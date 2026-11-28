@@ -1,11 +1,32 @@
-/* The planner boards' own font, beyond Interleaf's (references.json "fonts"): Patrick Hand stands in
-   for the generator's other hand (planner spec 002 FR-016; handwriting spec 007 FR-025), a neat,
-   upright, even hand that is plainly not the person's Kalam. A stand-in for the boards only, never
-   shipped. NOTICE.md says where it comes from. */
+/* The planner boards' own fonts, beyond Interleaf's (references.json "fonts"): the handwriting fonts
+   proposed for showing outside entries (planner spec 002 FR-016, the font choice until the handwriting
+   generator ships). Free (SIL OFL 1.1, no Reserved Font Name), upright and even, unlike the person's
+   Kalam. NOTICE.md says where each comes from. */
 @font-face {
   font-family: 'Patrick Hand';
   font-style: normal;
   font-weight: 400;
   font-display: block;
   src: url(PatrickHand-Regular.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Mali';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(Mali-Regular.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Itim';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(Itim-Regular.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Architects Daughter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(ArchitectsDaughter-Regular.ttf) format('truetype');
 }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The planner’s settings: where new entries go</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-spec-id="sync.defaults" style="width:1140px;height:1438px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">sync.defaults</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">The planner’s settings: where new entries go</h1>
+<p style="margin:0;max-width:1000px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">Where a new entry goes is picked in the planner, not in Settings: Settings only connects the accounts. In the planner’s settings, the Calendars group (a Show switch per calendar) has a row “New entries go to”, which names the calendar for each kind. A tap opens a sheet with one choice per kind, listing only the writable calendars that take it: events (Personal, Team, Family), to-dos and priorities (Personal, Team). Notes and habit marks stay on this device, so their only calendar is Personal, and the row says why. Moving one entry to another calendar stays on its page’s Calendar row (board sync.page). Upright, the settings take two pages, turned by ‹ and ›; turned, they fit in two columns.</p>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
+<dc-import name="Planner" voice="{{ voice }}" orient="{{ orient }}" tmpl="day-agenda" overlay="settings" sync="{{ sync }}" hand-font="{{ font }}" hint-size="{{ hint }}"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["settings", "more", "pick", "settings-land", "pick-land"], "default": "settings"}, "$preview": {"width": 1140, "height": 1438}, "$states": [{"id": "settings", "name": "The settings, page 1: Calendars with “New entries go to”, then Outside entries", "props": {"step": "settings"}}, {"id": "more", "name": "The settings, page 2: Agenda and From the system", "props": {"step": "more"}, "from": [{"state": "settings", "label": "›"}]}, {"id": "pick", "name": "The choice per kind: events to Personal, to-dos to Team", "props": {"step": "pick"}, "from": [{"state": "settings", "label": "tap New entries go to"}]}, {"id": "settings-land", "name": "Turned: the settings, page 1: Calendars with “New entries go to”, then Outside entries", "props": {"step": "settings-land"}, "from": [{"state": "settings", "label": "turn the device"}]}, {"id": "pick-land", "name": "Turned: the choice per kind: events to Personal, to-dos to Team", "props": {"step": "pick-land"}, "from": [{"state": "pick", "label": "turn the device"}]}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    const M = {"settings": ["set-all", "portrait", "patrick"], "more": ["set-all-2", "portrait", "patrick"], "pick": ["set-defaults", "portrait", "patrick"], "settings-land": ["set-all", "landscape", "patrick"], "pick-land": ["set-defaults", "landscape", "patrick"]};
+    const [sync, orient, font] = M[p.step] || M["settings"];
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), sync, orient, font, hint: orient === 'landscape' ? '1008px,760px' : '760px,1008px' };
+  }
+}
+</script>
+</body>
+</html>

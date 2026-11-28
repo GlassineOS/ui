@@ -115,11 +115,32 @@
     const o = opts || {}, fs = o.fs || 16;
     return String(text).split(' ').filter(Boolean).map(t => ({ t, st: 'font-size:' + fs.toFixed(1) + 'px;margin-right:' + (fs * 0.28).toFixed(1) + 'px', cls: 'pl-w pl-w--typed' + (o.struck ? ' is-struck' : '') }));
   };
-  /* an entry's title as shown: typed (outside), its own ink after it (Scenario 1), or ink only */
+  /* outside words in a handwriting font (planner spec 002 FR-016, FR-017): the font the person picked in
+     the planner's settings, one of the shipped free handwriting fonts (fonts/NOTICE.md: Patrick Hand, the
+     default font, and Itim), straight on the line, no wobble, in the pen colour. k: its size against the
+     typed face, so every font reads at the same height. edited: words (by index) the person changed in
+     text mode, theirs from then on, set in Autograph in their place (001 FR-014); struck: a cancelled
+     outside event, a light line through it */
+  P.HANDS = {
+    patrick: { name: 'Patrick Hand', fam: "'Patrick Hand'", k: 1.12 },
+    itim: { name: 'Itim', fam: "'Itim'", k: 1.0 }
+  };
+  /* the sample in the "Outside entries" choice: a fixed word per showing, picked at random from these
+     made-up event titles (no names, no brands) when the sheet opens */
+  P.SAMPLES = ['pancake review', 'sock audit', 'nap rehearsal', 'duck parade', 'cake summit', 'moon watch', 'kite meeting', 'snack council'];
+  P.hand = function (text, opts) {
+    const o = opts || {}, fs = o.fs || 17, edited = o.edited || {}, F = P.HANDS[o.font] || P.HANDS.patrick;
+    return String(text).split(' ').filter(Boolean).map((t, i) => edited[i] != null
+      ? { t: edited[i], st: 'font-size:' + (fs * 1.04).toFixed(1) + 'px;margin-right:' + (fs * 0.3).toFixed(1) + 'px', cls: 'pl-w pl-w--set' }
+      : { t, st: 'font-family:' + F.fam + ';font-size:' + (fs * F.k).toFixed(1) + 'px;margin-right:' + (fs * 0.3).toFixed(1) + 'px', cls: 'pl-w pl-w--hand' + (o.struck ? ' is-struck' : '') });
+  };
+  /* an entry's title as shown: typed (outside), in a handwriting font (outside, a font chosen; e.hand
+     names it), its own ink after it (Scenario 1), or ink only */
   P.words = function (e, ink, opts) {
     if (!e.typed) return ink(e.t, opts);
     const fs = Math.min(17, Math.max(13, ((opts && opts.fs) || 19) - 3));
-    return P.typed(e.t, { fs, struck: e.cancelled }).concat(e.ink ? ink(e.ink, Object.assign({}, opts, { salt: e.id + 'i' })) : []);
+    const own = e.hand ? P.hand(e.t, { fs, struck: e.cancelled, edited: e.edited, font: e.hand }) : P.typed(e.t, { fs, struck: e.cancelled });
+    return own.concat(e.ink ? ink(e.ink, Object.assign({}, opts, { salt: e.id + 'i' })) : []);
   };
 
   /* ---------- Widgets: what each declares (FR-041) ----------

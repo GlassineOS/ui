@@ -252,6 +252,9 @@ html, body { margin: 0; }
 .pl-sheet-h { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px; }
 .pl-sheet-h h2 { margin: 0; flex: 1; font: var(--v-h1-style) var(--v-h1-w) 21px/1.2 var(--v-head); }
 .pl-sheet-h p { margin: 0; }
+/* a sheet longer than the page turns pages, as every e-ink list does: ‹ 1 / 2 › beside Close */
+.pl-sheet-pg { display: flex; align-items: center; gap: 8px; font: 400 13px/1 var(--font-mono); color: var(--ink-soft); }
+.pl-sheet-pg .pl-btn { min-width: 40px; padding: 0; }
 .pl-sheet-lead { margin: 0; padding: 0 16px 10px; font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
 .pl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: var(--v-ui-radius); background: var(--paper); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--ink);
   font-family: var(--v-label); font-size: var(--v-label-size); font-weight: var(--v-label-w); text-transform: var(--v-label-case); font-variant: var(--v-label-variant); letter-spacing: var(--v-label-ls); white-space: nowrap; }
@@ -501,6 +504,31 @@ html, body { margin: 0; }
 .pl-w.pl-w--typed { font-family: var(--v-text); color: var(--ink); transform: none; }
 [data-theme^="white"] .pl-w.pl-w--typed { font-family: var(--font-plex); }
 .pl-w.pl-w--typed.is-struck { color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 1px; }
+/* a handwriting font for outside words (FR-016, FR-017): the font the person picked, in the pen colour,
+   upright and even on the line in every voice (data/planner.js sets the family per font). The person's
+   ink stays Kalam with its wobble, a word they changed in text mode is their Autograph (.pl-w--set). The
+   same font for every calendar (FR-005). */
+.pl-w.pl-w--hand { font-family: 'Patrick Hand', var(--font-hand); color: var(--pen); transform: none; }
+.pl-w.pl-w--hand.is-struck { color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 1px; }
+/* the "Outside entries" sheet (a row of the planner's settings opens it): one choice per row, a round mark
+   at its start and "team call" at its end as that choice shows it; the fonts under a small caption.
+   Unavailable (Another hand without the generator): soft, no sample, a dashed mark, and one sentence
+   under it saying why. */
+.pl-mi.pl-set-opt { min-height: 44px; }
+.pl-mi.pl-set-opt.is-font { min-height: 38px; padding-top: 3px; padding-bottom: 3px; }
+.pl-set-cap { padding: 6px 0 2px 32px; font-size: 12.5px; line-height: 1.2; color: var(--ink-soft); border-top: var(--v-row-rule); }
+[data-theme^="stationery"] .pl-set-cap { font-size: 15px; }
+.pl-rad { flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); position: relative; }
+.pl-rad.is-on::after { content: ""; position: absolute; left: 5px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+.pl-rad.is-off { box-shadow: none; border: 1.5px dashed var(--ink-soft); }
+[data-theme^="editorial"] .pl-rad, [data-theme^="editorial"] .pl-rad.is-on::after { border-radius: 0; }
+.pl-mi.pl-set-opt.is-off .tx { color: var(--ink-soft); }
+.pl-set-eg { flex: none; color: var(--pen); line-height: 1; white-space: nowrap; }
+.pl-set-eg.is-typed { color: var(--ink); }
+[data-theme^="white"] .pl-set-eg.is-typed { font-family: var(--font-plex) !important; }
+.pl-set-why { display: flex; gap: 8px; align-items: flex-start; margin: -2px 0 8px 32px; font-size: 13.5px; line-height: 1.35; color: var(--ink); }
+[data-theme^="stationery"] .pl-set-why { font-size: 16px; }
+.pl-set-why .pl-ico { width: 18px; height: 18px; flex: none; margin-top: 1px; }
 /* the scope card: one choice per line, full width, so each is a whole tap target (FR-032) */
 .pl-card.is-scope .pl-card-acts { flex-direction: column; align-items: stretch; gap: 6px; }
 .pl-card.is-scope .pl-card-acts .pl-btn.is-quiet { align-self: flex-end; }
@@ -527,5 +555,7 @@ html, body { margin: 0; }
 .pl-bezel.is-land .pl-hl.is-settings > * { break-inside: avoid; }
 .pl-bezel.is-land .pl-hl.is-settings .pl-hl-k { break-after: avoid; }
 .pl-bezel.is-land .pl-hl.is-settings .pl-hl-k.is-col { break-before: column; }
+/* the "Outside entries" sheet is one list of choices: one column when turned too, never split */
+.pl-bezel.is-land .pl-hl.is-settings:has(.pl-set-opt) { column-count: 1; max-width: 560px; }
 /* a page with a Calendar row: a row's name as long as "Calendar" fits the spaced small caps of Editorial and Stationery */
 [data-theme^="editorial"] .pl-evp.has-cal .pl-evp-r .k, [data-theme^="stationery"] .pl-evp.has-cal .pl-evp-r .k { width: 90px; }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The planner’s settings: how outside entries are shown</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-spec-id="sync.hand.settings" style="width:1140px;height:1438px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">sync.hand.settings</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">The planner’s settings: how outside entries are shown</h1>
+<p style="margin:0;max-width:1000px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">The planner’s settings (the cog) have an “Outside entries” row right after Calendars that names the current choice and shows a sample in it; a tap opens a sheet with one choice of how the words of entries the planner didn’t write are shown, the same for every calendar. Typed, the default, sets them in the voice’s text face. A handwriting font writes them in one of the free fonts shipped with the planner: Patrick Hand or Itim. Another hand, from the handwriting generator, is offered only while the system says the generator is available; until it ships, its row can’t be picked and says why in one sentence. When the generator arrives, the chosen font stays chosen. Each choice shows the same sample the way it would show it: a made-up event title, picked at random each time the sheet opens (here “pancake review” and “duck parade”). Upright, the settings take two pages; this one is the first.</p>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
+<dc-import name="Planner" voice="{{ voice }}" orient="{{ orient }}" tmpl="day-agenda" overlay="settings" sync="{{ sync }}" hand-font="{{ font }}" hint-size="{{ hint }}"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["row", "typed", "font", "hand", "row-land", "typed-land", "font-land", "hand-land"], "default": "row"}, "$preview": {"width": 1140, "height": 1438}, "$states": [{"id": "row", "name": "The settings: the “Outside entries” row after Calendars, Patrick Hand chosen", "props": {"step": "row"}}, {"id": "typed", "name": "The choice: Typed; no generator yet", "props": {"step": "typed"}, "from": [{"state": "row", "label": "tap Outside entries"}]}, {"id": "font", "name": "The choice: a handwriting font, Patrick Hand", "props": {"step": "font"}, "from": [{"state": "typed", "label": "pick Patrick Hand"}]}, {"id": "hand", "name": "Later: the generator installed and Another hand chosen", "props": {"step": "hand"}, "from": [{"state": "typed", "label": "the generator is installed, pick Another hand"}]}, {"id": "row-land", "name": "Turned: the settings: the “Outside entries” row after Calendars, Patrick Hand chosen", "props": {"step": "row-land"}, "from": [{"state": "row", "label": "turn the device"}]}, {"id": "typed-land", "name": "Turned: the choice: Typed; no generator yet", "props": {"step": "typed-land"}, "from": [{"state": "typed", "label": "turn the device"}]}, {"id": "font-land", "name": "Turned: the choice: a handwriting font, Patrick Hand", "props": {"step": "font-land"}, "from": [{"state": "font", "label": "turn the device"}]}, {"id": "hand-land", "name": "Turned: later: the generator installed and Another hand chosen", "props": {"step": "hand-land"}, "from": [{"state": "hand", "label": "turn the device"}]}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    const M = {"row": ["set-all", "portrait", "patrick"], "typed": ["set-typed", "portrait", "patrick"], "font": ["set-font", "portrait", "patrick"], "hand": ["set-hand", "portrait", "patrick"], "row-land": ["set-all", "landscape", "patrick"], "typed-land": ["set-typed", "landscape", "patrick"], "font-land": ["set-font", "landscape", "patrick"], "hand-land": ["set-hand", "landscape", "patrick"]};
+    const [sync, orient, font] = M[p.step] || M["row"];
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), sync, orient, font, hint: orient === 'landscape' ? '1008px,760px' : '760px,1008px' };
+  }
+}
+</script>
+</body>
+</html>

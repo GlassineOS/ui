@@ -52,7 +52,7 @@
   },
   {
    "id": "sync",
-   "name": "Synced calendars · outside events, scope, read-only, the calendar list"
+   "name": "Synced calendars · outside events, scope, read-only, the calendar list, another hand"
   },
   {
    "id": "parts",
@@ -671,6 +671,42 @@
    "title": "Synced · the calendars in the planner settings",
    "page": "sync",
    "is_interactive": false
+  },
+  "sync.hand.dc.html": {
+   "x": 0,
+   "y": 3036,
+   "w": 1140,
+   "h": 1438,
+   "title": "Synced · outside titles in another hand",
+   "page": "sync",
+   "is_interactive": false
+  },
+  "sync.hand.entry.dc.html": {
+   "x": 1220,
+   "y": 3036,
+   "w": 1140,
+   "h": 1438,
+   "title": "Synced · another hand on the card and the page",
+   "page": "sync",
+   "is_interactive": false
+  },
+  "sync.hand.settings.dc.html": {
+   "x": 2440,
+   "y": 3036,
+   "w": 1140,
+   "h": 1438,
+   "title": "Synced · the “Outside entries” row",
+   "page": "sync",
+   "is_interactive": false
+  },
+  "sync.default.dc.html": {
+   "x": 3660,
+   "y": 3036,
+   "w": 1140,
+   "h": 1438,
+   "title": "Synced · a new event names the default calendar",
+   "page": "sync",
+   "is_interactive": false
   }
  },
  "notes": {
@@ -862,7 +898,7 @@
   "t-sync": {
    "kind": "title1",
    "page": "sync",
-   "text": "Synced calendars · outside events, scope, read-only, the calendar list",
+   "text": "Synced calendars · outside events, scope, read-only, the calendar list, another hand",
    "x": 0,
    "y": -200,
    "w": 240,
@@ -870,7 +906,7 @@
   },
   "n-sync": {
    "page": "sync",
-   "text": "The boards for GlassineOS/planner spec 002 (synced calendars), a proposal. Times are local (the device here is in Berlin); an event from another zone names its own times on its page. Moves and deletes of one occurrence ask with three choices, text changes with two and only after the pen pauses; the first occurrence of a series gets two. Each calendar has a Show switch in the planner settings; accounts are set up in Settings, never in the planner. No calendar is marked by colour or pattern. All data is made up (example.org).",
+   "text": "The boards for GlassineOS/planner spec 002 (synced calendars), a proposal. Times are local (the device here is in Berlin); an event from another zone names its own times on its page. Moves and deletes of one occurrence ask with three choices, text changes with two and only after the pen pauses; the first occurrence of a series gets two. Each calendar has a Show switch in the planner settings; accounts are set up in Settings, never in the planner. No calendar is marked by colour or pattern. All data is made up (example.org). The third row: outside entries in another hand (FR-016 to FR-018: the agenda, the card and the page, the settings row with Another hand available and unavailable; Patrick Hand stands in for the generator’s other hand) and a new event’s card naming the default calendar (FR-002, FR-003).",
    "x": 0,
    "y": -120,
    "w": 1200
@@ -940,6 +976,10 @@
   "sync.page.dc.html",
   "sync.deleted.dc.html",
   "sync.settings.dc.html",
+  "sync.hand.dc.html",
+  "sync.hand.entry.dc.html",
+  "sync.hand.settings.dc.html",
+  "sync.default.dc.html",
   "Parts.dc.html",
   "Planner.dc.html",
   "Widget.dc.html",

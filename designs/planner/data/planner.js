@@ -115,11 +115,24 @@
     const o = opts || {}, fs = o.fs || 16;
     return String(text).split(' ').filter(Boolean).map(t => ({ t, st: 'font-size:' + fs.toFixed(1) + 'px;margin-right:' + (fs * 0.28).toFixed(1) + 'px', cls: 'pl-w pl-w--typed' + (o.struck ? ' is-struck' : '') }));
   };
-  /* an entry's title as shown: typed (outside), its own ink after it (Scenario 1), or ink only */
+  /* another hand (planner spec 002 FR-016, FR-017): an outside entry's words written in the device's
+     other hand, a neat, upright, even hand that is plainly not the person's. The boards stand it in
+     with Patrick Hand (fonts/NOTICE.md), straight on the line, no wobble, in the pen colour (it is
+     ink). edited: words (by index) the person changed in text mode, theirs from then on, set in
+     Autograph in their place (001 FR-014); struck: a cancelled outside event, a light line through it */
+  P.hand = function (text, opts) {
+    const o = opts || {}, fs = o.fs || 17, edited = o.edited || {};
+    return String(text).split(' ').filter(Boolean).map((t, i) => edited[i] != null
+      ? { t: edited[i], st: 'font-size:' + (fs * 1.04).toFixed(1) + 'px;margin-right:' + (fs * 0.3).toFixed(1) + 'px', cls: 'pl-w pl-w--set' }
+      : { t, st: 'font-size:' + (fs * 1.12).toFixed(1) + 'px;margin-right:' + (fs * 0.3).toFixed(1) + 'px', cls: 'pl-w pl-w--hand' + (o.struck ? ' is-struck' : '') });
+  };
+  /* an entry's title as shown: typed (outside), in the other hand (outside, Another hand chosen and
+     ready), its own ink after it (Scenario 1), or ink only */
   P.words = function (e, ink, opts) {
     if (!e.typed) return ink(e.t, opts);
     const fs = Math.min(17, Math.max(13, ((opts && opts.fs) || 19) - 3));
-    return P.typed(e.t, { fs, struck: e.cancelled }).concat(e.ink ? ink(e.ink, Object.assign({}, opts, { salt: e.id + 'i' })) : []);
+    const own = e.hand ? P.hand(e.t, { fs, struck: e.cancelled, edited: e.edited }) : P.typed(e.t, { fs, struck: e.cancelled });
+    return own.concat(e.ink ? ink(e.ink, Object.assign({}, opts, { salt: e.id + 'i' })) : []);
   };
 
   /* ---------- Widgets: what each declares (FR-041) ----------

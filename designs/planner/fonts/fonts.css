@@ -1,0 +1,11 @@
+/* The planner boards' own font, beyond Interleaf's (references.json "fonts"): Patrick Hand stands in
+   for the generator's other hand (planner spec 002 FR-016; handwriting spec 007 FR-025), a neat,
+   upright, even hand that is plainly not the person's Kalam. A stand-in for the boards only, never
+   shipped. NOTICE.md says where it comes from. */
+@font-face {
+  font-family: 'Patrick Hand';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(PatrickHand-Regular.ttf) format('truetype');
+}

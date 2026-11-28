@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The planner’s settings: the “Outside entries” row</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-spec-id="sync.hand.settings" style="width:1140px;height:1438px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">sync.hand.settings</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">The planner’s settings: the “Outside entries” row</h1>
+<p style="margin:0;max-width:1000px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">The planner’s settings (the cog) gain an “Outside entries” row: how the words of entries the planner didn’t write are shown. Typed, the default, sets them in the voice’s text face; Another hand writes them in the device’s other hand, the same for every calendar. Each choice is written as it would show the words. Another hand is offered only while the system says it is available; otherwise it can’t be picked, the row says why in one sentence, and outside entries are typed. Here it is unavailable because the handwriting generator isn’t installed, or because it is installed but didn’t pass its check. When it stops being available, outside entries are typed from the next drawing of each view and the choice is kept for when it comes back.</p>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
+<dc-import name="Planner" voice="{{ voice }}" orient="{{ orient }}" tmpl="day-agenda" overlay="settings" sync="{{ sync }}" hint-size="{{ hint }}"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["typed", "hand", "missing", "refused", "typed-land", "hand-land", "missing-land", "refused-land"], "default": "typed"}, "$preview": {"width": 1140, "height": 1438}, "$states": [{"id": "typed", "name": "Typed, Another hand available", "props": {"step": "typed"}}, {"id": "hand", "name": "Another hand chosen", "props": {"step": "hand"}, "from": [{"state": "typed", "label": "tap Another hand"}]}, {"id": "missing", "name": "Unavailable: the generator isn’t installed", "props": {"step": "missing"}, "from": [{"state": "typed", "label": "the generator is removed"}]}, {"id": "refused", "name": "Unavailable: the generator didn’t pass its check", "props": {"step": "refused"}, "from": [{"state": "typed", "label": "the generator fails its check"}]}, {"id": "typed-land", "name": "Turned: typed, Another hand available", "props": {"step": "typed-land"}, "from": [{"state": "typed", "label": "turn the device"}]}, {"id": "hand-land", "name": "Turned: another hand chosen", "props": {"step": "hand-land"}, "from": [{"state": "hand", "label": "turn the device"}]}, {"id": "missing-land", "name": "Turned: unavailable: the generator isn’t installed", "props": {"step": "missing-land"}, "from": [{"state": "missing", "label": "turn the device"}]}, {"id": "refused-land", "name": "Turned: unavailable: the generator didn’t pass its check", "props": {"step": "refused-land"}, "from": [{"state": "refused", "label": "turn the device"}]}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    const M = {"typed": ["set-typed", "portrait"], "hand": ["set-hand", "portrait"], "missing": ["set-missing", "portrait"], "refused": ["set-refused", "portrait"], "typed-land": ["set-typed", "landscape"], "hand-land": ["set-hand", "landscape"], "missing-land": ["set-missing", "landscape"], "refused-land": ["set-refused", "landscape"]};
+    const [sync, orient] = M[p.step] || M["typed"];
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), sync, orient, hint: orient === 'landscape' ? '1008px,760px' : '760px,1008px' };
+  }
+}
+</script>
+</body>
+</html>

@@ -501,6 +501,23 @@ html, body { margin: 0; }
 .pl-w.pl-w--typed { font-family: var(--v-text); color: var(--ink); transform: none; }
 [data-theme^="white"] .pl-w.pl-w--typed { font-family: var(--font-plex); }
 .pl-w.pl-w--typed.is-struck { color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 1px; }
+/* Another hand (FR-016, FR-017): the outside words written in the device's other hand, ink in the pen
+   colour, upright and even on the line in every voice; the boards stand it in with Patrick Hand
+   (fonts/NOTICE.md). The person's ink stays Kalam with its wobble, a word they changed in text mode is
+   their Autograph (.pl-w--set). The same hand for every calendar (FR-005). */
+.pl-w.pl-w--hand { font-family: 'Patrick Hand', var(--font-hand); color: var(--pen); transform: none; }
+.pl-w.pl-w--hand.is-struck { color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 1px; }
+/* the "Outside entries" row of the planner's settings: Typed or Another hand under the row's text; each
+   choice is written as it shows the words. Unavailable: Another hand can't be picked, the row's text says
+   why in one sentence. */
+.pl-set-seg { margin: 0 0 10px; height: 44px; }
+.pl-set-seg a .eg.is-typed, .pl-set-seg a .eg.is-hand { font-size: 17px; text-transform: none; letter-spacing: 0; font-variant: normal; font-weight: 400; font-family: var(--v-text); }
+[data-theme^="white"] .pl-set-seg a .eg.is-typed { font-family: var(--font-plex); }
+.pl-set-seg a .eg.is-hand { font-family: 'Patrick Hand', var(--font-hand); font-size: 20px; }
+.pl-set-seg a.is-off { color: var(--ink-soft); outline: 1.5px dashed var(--ink-soft); outline-offset: -7px; }
+.pl-set-why { display: flex; gap: 8px; align-items: flex-start; margin: -4px 0 10px; font-size: 13.5px; line-height: 1.35; color: var(--ink); }
+[data-theme^="stationery"] .pl-set-why { font-size: 16px; }
+.pl-set-why .pl-ico { width: 18px; height: 18px; flex: none; margin-top: 1px; }
 /* the scope card: one choice per line, full width, so each is a whole tap target (FR-032) */
 .pl-card.is-scope .pl-card-acts { flex-direction: column; align-items: stretch; gap: 6px; }
 .pl-card.is-scope .pl-card-acts .pl-btn.is-quiet { align-self: flex-end; }

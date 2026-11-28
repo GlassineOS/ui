@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Outside entries in another hand, in the day agenda</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-spec-id="sync.hand" style="width:1140px;height:1438px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">sync.hand</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">Outside entries in another hand, in the day agenda</h1>
+<p style="margin:0;max-width:1000px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">With Another hand chosen in the planner’s settings, the words of every entry the planner didn’t write are shown written in the device’s other hand: neat, upright and even, plainly not the person’s own ink (Patrick Hand stands in for the generator’s hand on these boards). “team call” from the Team calendar, the cancelled “budget review” (struck through lightly), “planning call” from another zone and the read-only “Spring holiday” all come in the same hand; no calendar is marked by colour or pattern. The person’s own events stay their ink. Written into with the pen, the new words are their ink after the other hand’s; a word changed in text mode (“call” to “meeting”) is theirs from then on and shown as their edited words are, in Autograph, while “team” keeps the other hand, also after the planner is closed and opened. Outside text is written in the other hand once, when it arrives, and kept: a title not ready yet is shown typed and replaced once, refreshing only its widget, never while the pen writes. The stored text is the same with either choice.</p>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
+<dc-import name="Planner" voice="{{ voice }}" orient="{{ orient }}" tmpl="day-agenda" sync="{{ sync }}" hint-size="{{ hint }}"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["hand", "mixed", "pending", "hand-land", "mixed-land", "pending-land"], "default": "hand"}, "$preview": {"width": 1140, "height": 1438}, "$states": [{"id": "hand", "name": "Outside titles in the other hand beside the person’s ink", "props": {"step": "hand"}}, {"id": "mixed", "name": "One title of three origins: the other hand, an edited word, the person’s ink", "props": {"step": "mixed"}, "from": [{"state": "hand", "label": "write after it, then change “call” in text mode"}]}, {"id": "pending", "name": "Just arrived, not written yet: typed until replaced once", "props": {"step": "pending"}, "from": [{"state": "hand", "label": "a sync brings “planning call”"}]}, {"id": "hand-land", "name": "Turned: outside titles in the other hand beside the person’s ink", "props": {"step": "hand-land"}, "from": [{"state": "hand", "label": "turn the device"}]}, {"id": "mixed-land", "name": "Turned: one title of three origins: the other hand, an edited word, the person’s ink", "props": {"step": "mixed-land"}, "from": [{"state": "mixed", "label": "turn the device"}]}, {"id": "pending-land", "name": "Turned: just arrived, not written yet: typed until replaced once", "props": {"step": "pending-land"}, "from": [{"state": "pending", "label": "turn the device"}]}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    const M = {"hand": ["hand", "portrait"], "mixed": ["hand-mixed", "portrait"], "pending": ["hand-pending", "portrait"], "hand-land": ["hand", "landscape"], "mixed-land": ["hand-mixed", "landscape"], "pending-land": ["hand-pending", "landscape"]};
+    const [sync, orient] = M[p.step] || M["hand"];
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), sync, orient, hint: orient === 'landscape' ? '1008px,760px' : '760px,1008px' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /* The planner boards' own fonts, beyond Interleaf's (references.json "fonts"): the handwriting fonts
-   proposed for showing outside entries (planner spec 002 FR-016, the font choice until the handwriting
+   shipped for showing outside entries (planner spec 002 FR-016, the font choice until the handwriting
    generator ships). Free (SIL OFL 1.1, no Reserved Font Name), upright and even, unlike the person's
    Kalam. NOTICE.md says where each comes from. */
 @font-face {
@@ -10,23 +10,9 @@
   src: url(PatrickHand-Regular.ttf) format('truetype');
 }
 @font-face {
-  font-family: 'Mali';
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  src: url(Mali-Regular.ttf) format('truetype');
-}
-@font-face {
   font-family: 'Itim';
   font-style: normal;
   font-weight: 400;
   font-display: block;
   src: url(Itim-Regular.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Architects Daughter';
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  src: url(ArchitectsDaughter-Regular.ttf) format('truetype');
 }

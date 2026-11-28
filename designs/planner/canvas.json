@@ -707,6 +707,15 @@
    "title": "Synced · a new event names the default calendar",
    "page": "sync",
    "is_interactive": false
+  },
+  "sync.defaults.dc.html": {
+   "x": 4880,
+   "y": 3036,
+   "w": 1140,
+   "h": 1438,
+   "title": "Synced · where new entries go, picked in the planner",
+   "page": "sync",
+   "is_interactive": false
   }
  },
  "notes": {
@@ -906,7 +915,7 @@
   },
   "n-sync": {
    "page": "sync",
-   "text": "The boards for GlassineOS/planner spec 002 (synced calendars), a proposal. Times are local (the device here is in Berlin); an event from another zone names its own times on its page. Moves and deletes of one occurrence ask with three choices, text changes with two and only after the pen pauses; the first occurrence of a series gets two. Each calendar has a Show switch in the planner settings; accounts are set up in Settings, never in the planner. No calendar is marked by colour or pattern. All data is made up (example.org). The third row: outside entries in a handwriting font (FR-016 to FR-018: the agenda in each proposed font, the card and the page, the “Outside entries” choice: Typed, a shipped free handwriting font, or later Another hand from the generator, shown unavailable until it ships) and a new event’s card naming the default calendar (FR-002, FR-003).",
+   "text": "The boards for GlassineOS/planner spec 002 (synced calendars), a proposal. Times are local (the device here is in Berlin); an event from another zone names its own times on its page. Moves and deletes of one occurrence ask with three choices, text changes with two and only after the pen pauses; the first occurrence of a series gets two. Each calendar has a Show switch in the planner settings; accounts are connected in Settings, never in the planner; which calendar new entries go to is picked in the planner. No calendar is marked by colour or pattern. All data is made up (example.org). The third row: outside entries in a handwriting font (FR-016 to FR-018: the agenda in Patrick Hand and Itim, the card and the page with every outside field in the font, the “Outside entries” choice right after Calendars: Typed, a shipped free handwriting font, or later Another hand from the generator, shown unavailable until it ships), a new event’s card naming the default calendar (FR-002, FR-003), and the default calendar per kind, picked in the planner’s settings (Settings only connects the accounts).",
    "x": 0,
    "y": -120,
    "w": 1200
@@ -980,6 +989,7 @@
   "sync.hand.entry.dc.html",
   "sync.hand.settings.dc.html",
   "sync.default.dc.html",
+  "sync.defaults.dc.html",
   "Parts.dc.html",
   "Planner.dc.html",
   "Widget.dc.html",

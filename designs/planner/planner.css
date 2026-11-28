@@ -252,6 +252,9 @@ html, body { margin: 0; }
 .pl-sheet-h { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px; }
 .pl-sheet-h h2 { margin: 0; flex: 1; font: var(--v-h1-style) var(--v-h1-w) 21px/1.2 var(--v-head); }
 .pl-sheet-h p { margin: 0; }
+/* a sheet longer than the page turns pages, as every e-ink list does: ‹ 1 / 2 › beside Close */
+.pl-sheet-pg { display: flex; align-items: center; gap: 8px; font: 400 13px/1 var(--font-mono); color: var(--ink-soft); }
+.pl-sheet-pg .pl-btn { min-width: 40px; padding: 0; }
 .pl-sheet-lead { margin: 0; padding: 0 16px 10px; font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
 .pl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: var(--v-ui-radius); background: var(--paper); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--ink);
   font-family: var(--v-label); font-size: var(--v-label-size); font-weight: var(--v-label-w); text-transform: var(--v-label-case); font-variant: var(--v-label-variant); letter-spacing: var(--v-label-ls); white-space: nowrap; }

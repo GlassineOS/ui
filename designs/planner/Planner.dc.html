@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="ds/web/tokens.css">
 <link rel="stylesheet" href="ds/web/bundle.css">
 <link rel="stylesheet" href="planner.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&amp;family=Mali&amp;family=Itim&amp;family=Architects+Daughter&amp;display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&amp;family=Itim&amp;display=block">
 </helmet>
 <div class="pl" data-theme="{{ theme }}" data-pen="1" data-widget="planner">
 
@@ -124,7 +124,7 @@
 
 <sc-if value="{{ sheetOv.on }}" hint-placeholder-val="{{ false }}">
 <div class="pl-sheet" style="height:{{ sheetOv.h }}px">
-<div class="pl-sheet-h"><h2>{{ sheetOv.title }}</h2><a class="pl-btn" href="#">Close</a></div>
+<div class="pl-sheet-h"><h2>{{ sheetOv.title }}</h2><sc-if value="{{ sheetOv.pg }}" hint-placeholder-val="{{ false }}"><span class="pl-sheet-pg"><a class="pl-btn is-icon" href="#" aria-label="Previous page">‹</a><span>{{ sheetOv.pg }}</span><a class="pl-btn is-icon" href="#" aria-label="Next page">›</a></span></sc-if><a class="pl-btn" href="#">Close</a></div>
 <p class="pl-sheet-lead">{{ sheetOv.lead }}</p>
 <sc-if value="{{ sheetOv.isHidden }}" hint-placeholder-val="{{ false }}"><div class="pl-hl"><sc-for list="{{ sheetOv.groups }}" as="hg" hint-placeholder-count="2"><div class="pl-hl-k">{{ hg.head }}<span>{{ hg.count }}</span></div><sc-for list="{{ hg.items }}" as="it" hint-placeholder-count="2"><div class="pl-hl-i"><span class="pl-ink"><sc-for list="{{ it.words }}" as="w" hint-placeholder-count="3"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span><span class="when">{{ it.when }}</span><span class="acts"><a href="#">Open</a><a href="#">Move</a><a href="#">Delete</a></span></div></sc-for></sc-for></div></sc-if>
 <sc-if value="{{ sheetOv.isMove }}" hint-placeholder-val="{{ false }}"><div class="pl-mv"><span class="pl-ink pl-mv-e"><sc-for list="{{ sheetOv.words }}" as="w" hint-placeholder-count="3"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span><div class="pl-ynav"><a href="#" aria-label="{{ sheetOv.prevLabel }}"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg></a><b>{{ sheetOv.head }}</b><a href="#" aria-label="{{ sheetOv.nextLabel }}"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></div><div class="{{ sheetOv.gridCls }}"><sc-for list="{{ sheetOv.heads }}" as="mh" hint-placeholder-count="7"><span class="h">{{ mh.t }}</span></sc-for><sc-for list="{{ sheetOv.cells }}" as="mc" hint-placeholder-count="31"><a class="{{ mc.cls }}" href="#">{{ mc.t }}</a></sc-for></div></div></sc-if>
@@ -171,7 +171,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "screen": {"editor": "enum", "options": ["view", "refused", "sheet", "picker", "year", "editor"], "default": "view"}, "tmpl": {"editor": "enum", "options": ["day-lists", "day-diary", "day-agenda", "week-columns", "week-spread", "week-lists", "month-grid", "month-goals"], "default": "day-lists"}, "hint": {"editor": "enum", "options": ["count", "none"], "default": "count"}, "search": {"editor": "enum", "options": ["none", "bar", "popup"], "default": "none"}, "overlay": {"editor": "enum", "options": ["none", "info", "cog", "hidden", "settings", "add", "used", "discard", "wset", "slot", "restore", "results", "open", "move"], "default": "none"}, "query": {"editor": "enum", "options": ["found", "more", "nothing"], "default": "found"}, "openFrom": {"editor": "enum", "options": ["title", "hidden"], "default": "title"}, "moveKind": {"editor": "enum", "options": ["day", "week", "month"], "default": "day"}, "strength": {"editor": "enum", "options": ["none", "light", "medium", "strong"], "default": "none"}, "range": {"editor": "enum", "options": ["none", "first", "last", "named"], "default": "none"}, "yearNav": {"editor": "boolean", "default": false}, "year": {"editor": "enum", "options": ["this", "next"], "default": "this"}, "day": {"editor": "enum", "options": ["11", "18"], "default": "11"}, "dev": {"editor": "boolean", "default": false}, "ink": {"editor": "enum", "options": ["raw", "neat", "font"], "default": "raw"}, "write": {"editor": "enum", "options": ["none", "writing", "settled"], "default": "none"}, "text": {"editor": "enum", "options": ["none", "field", "back", "view"], "default": "none"}, "leave": {"editor": "enum", "options": ["done", "outside"], "default": "done"}, "drag": {"editor": "enum", "options": ["none", "draw", "drawn", "titled", "grab", "moved", "released", "end", "start", "edge"], "default": "none"}, "title": {"editor": "enum", "options": ["grow", "shrink", "cut"], "default": "grow"}, "longTitle": {"editor": "boolean", "default": false}, "edit": {"editor": "enum", "options": ["select", "weight", "short", "land", "new", "copy", "name", "move", "remove", "saved", "edited"], "default": "select"}, "refuse": {"editor": "enum", "options": ["missing", "off"], "default": "missing"}, "refresh": {"editor": "boolean", "default": false}, "ev": {"editor": "enum", "options": ["none", "card", "confirm", "strike", "struck", "deleted", "page", "page-text", "page-confirm"], "default": "none"}, "stack": {"editor": "enum", "options": ["none", "two", "three", "writing"], "default": "none"}, "wrap": {"editor": "enum", "options": ["none", "written", "held", "dropped", "short", "cut", "card", "back"], "default": "none"}, "more": {"editor": "enum", "options": ["none", "rows", "land", "widget", "wday"], "default": "none"}, "route": {"editor": "enum", "options": ["none", "gap", "space", "joined"], "default": "none"}, "sync": {"editor": "enum", "options": ["none", "outside", "inked", "drag", "first", "write", "delete", "delete-first", "ro-card", "ro-page", "page", "gone", "cals", "cals-hidden", "hand", "hand-mixed", "hand-card", "hand-page", "set-row", "set-typed", "set-font", "set-hand", "default-card"], "default": "none"}, "handFont": {"editor": "enum", "options": ["patrick", "mali", "itim", "architects"], "default": "patrick"}, "live": {"editor": "boolean", "default": false}, "widget": {"editor": "enum", "options": ["agenda", "todo", "notes", "habits", "minimonth", "weekov", "priorities"], "default": "todo"}, "fill": {"editor": "enum", "options": ["empty", "full", "more"], "default": "full"}, "$preview": {"width": 760, "height": 1008}}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "screen": {"editor": "enum", "options": ["view", "refused", "sheet", "picker", "year", "editor"], "default": "view"}, "tmpl": {"editor": "enum", "options": ["day-lists", "day-diary", "day-agenda", "week-columns", "week-spread", "week-lists", "month-grid", "month-goals"], "default": "day-lists"}, "hint": {"editor": "enum", "options": ["count", "none"], "default": "count"}, "search": {"editor": "enum", "options": ["none", "bar", "popup"], "default": "none"}, "overlay": {"editor": "enum", "options": ["none", "info", "cog", "hidden", "settings", "add", "used", "discard", "wset", "slot", "restore", "results", "open", "move"], "default": "none"}, "query": {"editor": "enum", "options": ["found", "more", "nothing"], "default": "found"}, "openFrom": {"editor": "enum", "options": ["title", "hidden"], "default": "title"}, "moveKind": {"editor": "enum", "options": ["day", "week", "month"], "default": "day"}, "strength": {"editor": "enum", "options": ["none", "light", "medium", "strong"], "default": "none"}, "range": {"editor": "enum", "options": ["none", "first", "last", "named"], "default": "none"}, "yearNav": {"editor": "boolean", "default": false}, "year": {"editor": "enum", "options": ["this", "next"], "default": "this"}, "day": {"editor": "enum", "options": ["11", "18"], "default": "11"}, "dev": {"editor": "boolean", "default": false}, "ink": {"editor": "enum", "options": ["raw", "neat", "font"], "default": "raw"}, "write": {"editor": "enum", "options": ["none", "writing", "settled"], "default": "none"}, "text": {"editor": "enum", "options": ["none", "field", "back", "view"], "default": "none"}, "leave": {"editor": "enum", "options": ["done", "outside"], "default": "done"}, "drag": {"editor": "enum", "options": ["none", "draw", "drawn", "titled", "grab", "moved", "released", "end", "start", "edge"], "default": "none"}, "title": {"editor": "enum", "options": ["grow", "shrink", "cut"], "default": "grow"}, "longTitle": {"editor": "boolean", "default": false}, "edit": {"editor": "enum", "options": ["select", "weight", "short", "land", "new", "copy", "name", "move", "remove", "saved", "edited"], "default": "select"}, "refuse": {"editor": "enum", "options": ["missing", "off"], "default": "missing"}, "refresh": {"editor": "boolean", "default": false}, "ev": {"editor": "enum", "options": ["none", "card", "confirm", "strike", "struck", "deleted", "page", "page-text", "page-confirm"], "default": "none"}, "stack": {"editor": "enum", "options": ["none", "two", "three", "writing"], "default": "none"}, "wrap": {"editor": "enum", "options": ["none", "written", "held", "dropped", "short", "cut", "card", "back"], "default": "none"}, "more": {"editor": "enum", "options": ["none", "rows", "land", "widget", "wday"], "default": "none"}, "route": {"editor": "enum", "options": ["none", "gap", "space", "joined"], "default": "none"}, "sync": {"editor": "enum", "options": ["none", "outside", "inked", "drag", "first", "write", "delete", "delete-first", "ro-card", "ro-page", "page", "gone", "cals", "cals-hidden", "hand", "hand-mixed", "hand-card", "hand-page", "set-all", "set-all-2", "set-defaults", "set-typed", "set-font", "set-hand", "default-card"], "default": "none"}, "handFont": {"editor": "enum", "options": ["patrick", "itim"], "default": "patrick"}, "live": {"editor": "boolean", "default": false}, "widget": {"editor": "enum", "options": ["agenda", "todo", "notes", "habits", "minimonth", "weekov", "priorities"], "default": "todo"}, "fill": {"editor": "enum", "options": ["empty", "full", "more"], "default": "full"}, "$preview": {"width": 760, "height": 1008}}'>
 class Component extends DCLogic {
   state = {};
   /* a live board starts again from its props when another state is picked */
@@ -967,38 +967,48 @@ class Component extends DCLogic {
       ? { t: 'Neaten', sub: 'straighter lines, a steady slant, even sizes · ', str, tog: true, togCls: 'pl-tog is-on' }
       : { t: 'Neaten', sub: 'straighter lines, a steady slant, even sizes · Medium', tog: true, togCls: 'pl-tog' };
     // planner spec 002 FR-016: the "Outside entries" choice, on a sheet of its own (set-typed, set-font, set-hand),
-    // opened from one row of the settings that names the current choice (set-row)
+    // opened from one row of the settings that names the current choice (set-all)
+    const PL = window.PLANNER, sample = PL.SAMPLES[sync === 'set-all' || sync === 'set-hand' ? 3 : 0];
     if (sync === 'set-typed' || sync === 'set-font' || sync === 'set-hand')
       return { isSettings: true, h: pageH - 20, title: 'Outside entries', lead: 'How the words of entries you didn’t write here are shown: events and to-dos from your phone or a shared calendar. The same for every calendar; your own ink and words never change.',
-        rows: [this.outsideRow(sync)] };
-    const H0 = window.PLANNER.HANDS.patrick;
-    const outside = { head: 'Outside entries', items: [{ t: 'How their words are shown', sub: 'Patrick Hand · a handwriting font', eg: 'team call', egF: H0.fam, egS: (17 * H0.k).toFixed(1) + 'px', egCls: '', end: '›' }] };
-    return { isSettings: true, h: pageH - 20, title: 'Planner settings', lead: 'Ink is always kept as written; these change only how it is shown.',
-      rows: (sync === 'cals' || sync === 'cals-hidden' ? [this.calRows(sync)] : sync === 'set-row' ? [outside] : []).concat([
-        { head: 'Ink in every field', col: sync === 'cals' || sync === 'cals-hidden', items: [
+        rows: [this.outsideRow(sync, sample)] };
+    // planner spec 002 FR-002: the default calendar per kind, picked in the planner (set-defaults)
+    if (sync === 'set-defaults') return { isSettings: true, h: pageH - 20, title: 'New entries go to', lead: 'The calendar an entry you write here goes to, by its kind. Only calendars that take that kind are listed; read-only ones never are. Moving one entry: its page’s Calendar row.',
+      rows: this.defaultRows() };
+    const H0 = PL.HANDS.patrick, land = p.orient === 'landscape';
+    const outside = { head: 'Outside entries', items: [{ t: 'How their words are shown', sub: 'Patrick Hand · a handwriting font', eg: sample, egF: H0.fam, egS: (17 * H0.k).toFixed(1) + 'px', egCls: '', end: '›' }] };
+    // set-all: the whole sheet in its order: Calendars, then Outside entries (decided), then the rest; upright it
+    // takes two pages (‹ 1 / 2 ›), turned it fits in two columns
+    const all = /^set-all/.test(sync), page2 = sync === 'set-all-2' && !land;
+    const rest = [
+        { head: 'Ink in every field', col: sync === 'cals' || sync === 'cals-hidden' || all, items: [
           neaten,
           { t: 'Set in Autograph', sub: 'each word that was read, in your font', tog: true, togCls: 'pl-tog' },
           { t: 'One field’s own choice wins', sub: 'set it in that field’s text mode', end: '' }] },
         { head: 'Agenda', items: [{ t: 'Hours shown', sub: 'per template; this one: 07:00–21:00', end: '07–21' }, { t: 'Steps', sub: 'moving and stretching an event', end: '30 min' }] },
         { head: 'From the system', items: [{ t: 'First day of the week, date and time', sub: 'follow Settings › Language and region', end: 'Monday' }] }
-      ]) };
+      ];
+    const first = sync === 'cals' || sync === 'cals-hidden' ? [this.calRows(sync)] : all ? [this.calRows(sync), outside] : [];
+    return { isSettings: true, h: pageH - 20, title: 'Planner settings', lead: 'Ink is always kept as written; these change only how it is shown.',
+      pg: all && !land ? (page2 ? '2 / 2' : '1 / 2') : '',
+      rows: page2 ? rest.slice(1) : all && !land ? first.concat(rest.slice(0, 1)) : first.concat(rest) };
   }
 
   /* planner spec 002 FR-016: the "Outside entries" choice of how their words are shown: Typed (the default),
-     a handwriting font from the shipped list (fonts/NOTICE.md; the set is the user's choice), or Another
-     hand from the handwriting generator. Each choice shows "team call" as it would show it (Another hand
+     a handwriting font from the shipped list (fonts/NOTICE.md: Patrick Hand, Itim), or Another
+     hand from the handwriting generator. Each choice shows the sample (PL.SAMPLES, one per showing) as it would show it (Another hand
      has no sample until there is generated ink). Another hand is offered only while the system says the
      generator is available (handwriting 007 FR-004); otherwise its row says why in one sentence.
      set-typed and set-font: no generator yet; set-hand: it is installed and chosen. */
-  outsideRow(sync) {
+  outsideRow(sync, sample) {
     const PL = window.PLANNER, gen = sync === 'set-hand', pick = sync === 'set-font' ? 'patrick' : gen ? 'hand' : 'typed';
     const radio = (id, t, sub, eg, egF, egS, extra) => Object.assign({ cls: 'pl-mi pl-set-opt' + (pick === id ? ' is-on' : ''), rad: true,
       radCls: 'pl-rad' + (pick === id ? ' is-on' : ''), t, sub, eg, egF, egS, egCls: '', end: '' }, extra || {});
     // the fonts' caption is a small line, not a row
     const fonts = Object.keys(PL.HANDS).map(k => { const F = PL.HANDS[k];
-      return radio(k, F.name, '', 'team call', F.fam, (17 * F.k).toFixed(1) + 'px', { cls: 'pl-mi pl-set-opt is-font' + (pick === k ? ' is-on' : '') }); });
+      return radio(k, F.name, '', sample, F.fam, (17 * F.k).toFixed(1) + 'px', { cls: 'pl-mi pl-set-opt is-font' + (pick === k ? ' is-on' : '') }); });
     return { head: 'Show their words', items: [
-      radio('typed', 'Typed', 'in the voice’s text face', 'team call', 'var(--v-text)', '16px', { egCls: 'is-typed' }),
+      radio('typed', 'Typed', 'in the voice’s text face', sample, 'var(--v-text)', '16px', { egCls: 'is-typed' }),
       Object.assign(fonts[0], { cap: 'In a handwriting font' })
     ].concat(fonts.slice(1), [
       radio('hand', 'Another hand', gen ? 'written by the handwriting generator, plainly not your hand' : 'written by the handwriting generator', '', '', '17px', gen ? {} :
@@ -1011,7 +1021,22 @@ class Component extends DCLogic {
   calRows(sync) {
     const C = Component.SYNC.cals;
     return { head: 'Calendars', items: C.map(c => ({ t: c.name, sub: sync === 'cals-hidden' && c.name === 'Team' ? c.sub + ' · hidden here, still synced' : c.sub, tog: true, togCls: 'pl-tog' + (sync === 'cals-hidden' && c.name === 'Team' ? '' : ' is-on'), end: '' }))
+      .concat(/^set-all/.test(sync) ? [{ t: 'New entries go to', sub: 'events Personal · to-dos Team · notes Personal', end: '›' }] : [])
       .concat([{ t: 'Add a calendar in Settings', sub: 'accounts and their calendars are set up there; opens Settings › Accounts', end: 'Open ›' }]) };
+  }
+
+  /* planner spec 002 FR-002: where new entries go, one choice per kind, picked in the planner (Settings only
+     connects the accounts). Each kind lists the writable calendars that take it; notes and habit marks stay
+     on this device (pim 001), so their only choice is Personal and the row says why. */
+  defaultRows() {
+    const C = Component.SYNC.cals.filter(c => !c.ro);
+    const pick = (head, names, on) => ({ head, items: names.map(n => ({ cls: 'pl-mi pl-set-opt' + (n === on ? ' is-on' : ''), rad: true, radCls: 'pl-rad' + (n === on ? ' is-on' : ''),
+      t: n, sub: C.find(c => c.name === n).sub, end: '' })) });
+    return [
+      pick('Events', ['Personal', 'Team', 'Family'], 'Personal'),
+      pick('To-dos and priorities', ['Personal', 'Team'], 'Team'),
+      Object.assign(pick('Notes and habit marks', ['Personal'], 'Personal'), { why: true })
+    ].map(r => r.why ? Object.assign(r, { items: [Object.assign(r.items[0], { why: 'Notes stay on this device; no synced calendar takes them.', ico: Component.IC.info })] }) : r);
   }
 
   /* planner spec 002: the scope card (FR-032) after a drag, after writing and on the delete card; the
@@ -1034,8 +1059,8 @@ class Component extends DCLogic {
      read-only event's page (FR-020) and the page of an event deleted elsewhere (FR-015) */
   syncPage(PL, sync, ttl) {
     const day = ttl.main + ' ' + ttl.sub.split(' ·')[0], T = (t, fs) => PL.typed(t, { fs: fs || 17 });
-    // hand-page: the outside fields' words (title, place, notes) in the chosen handwriting font (FR-016); the participants'
-    // names stay typed (FR-011), Also lists names only
+    // hand-page: every outside field's words (title, place, notes, the participants' names) in the chosen
+    // handwriting font (FR-016); Also lists only the names of the properties the planner keeps unchanged
     const H = sync === 'hand-page' ? (t, fs) => PL.hand(t, { fs: fs || 17, font: this.props.handFont }) : T;
     const lines = (ws, n) => ws.concat(Array(Math.max(0, n - ws.length)).fill([])).map(w => ({ words: w }));
     const choose = (list, on) => list.map(t => ({ t, cls: t === on ? 'is-on' : '', on: null }));
@@ -1049,7 +1074,7 @@ class Component extends DCLogic {
       zone: '15:00–16:00 (9:00–10:00 New York time)',
       editable: true, noDelete: sync === 'gone', notice: sync === 'gone' ? 'This event was deleted elsewhere.' : '', noticeActs: sync === 'gone' ? [{ t: 'Close', cls: 'pl-btn', on: none }, { t: 'Keep it', cls: 'pl-btn is-primary', on: none }] : [],
       cals: choose(Component.SYNC.cals.filter(c => !c.ro).map(c => c.name), 'Team'),
-      place: H('online, link under Also', 17), notes: lines([H('Agenda in the shared folder.', 16)], 3), people: lines([T('Robin', 16).concat(T('·', 16), T('Kai', 16), T('·', 16), T('Noor', 16))], 1),
+      place: H('online, link under Also', 17), notes: lines([H('Agenda in the shared folder.', 16)], 3), people: lines([H('Robin', 16).concat(T('·', 16), H('Kai', 16), T('·', 16), H('Noor', 16))], 1),
       repeat: choose(['Never', 'Daily', 'Weekly', 'Monthly', 'Yearly'], 'Never'), remind: choose(['None', 'At start', '15 min', '1 h', '1 day'], '15 min'),
       alsoText: 'Link · Attachment · 2 more reminders · Status' });
   }

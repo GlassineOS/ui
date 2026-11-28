@@ -116,17 +116,18 @@
     return String(text).split(' ').filter(Boolean).map(t => ({ t, st: 'font-size:' + fs.toFixed(1) + 'px;margin-right:' + (fs * 0.28).toFixed(1) + 'px', cls: 'pl-w pl-w--typed' + (o.struck ? ' is-struck' : '') }));
   };
   /* outside words in a handwriting font (planner spec 002 FR-016, FR-017): the font the person picked in
-     the planner's settings, one of the shipped free handwriting fonts (fonts/NOTICE.md; the final set is
-     the user's choice), straight on the line, no wobble, in the pen colour. k: its size against the
+     the planner's settings, one of the shipped free handwriting fonts (fonts/NOTICE.md: Patrick Hand, the
+     default font, and Itim), straight on the line, no wobble, in the pen colour. k: its size against the
      typed face, so every font reads at the same height. edited: words (by index) the person changed in
      text mode, theirs from then on, set in Autograph in their place (001 FR-014); struck: a cancelled
      outside event, a light line through it */
   P.HANDS = {
     patrick: { name: 'Patrick Hand', fam: "'Patrick Hand'", k: 1.12 },
-    mali: { name: 'Mali', fam: "'Mali'", k: 0.94 },
-    itim: { name: 'Itim', fam: "'Itim'", k: 1.0 },
-    architects: { name: 'Architects Daughter', fam: "'Architects Daughter'", k: 0.94 }
+    itim: { name: 'Itim', fam: "'Itim'", k: 1.0 }
   };
+  /* the sample in the "Outside entries" choice: a fixed word per showing, picked at random from these
+     made-up event titles (no names, no brands) when the sheet opens */
+  P.SAMPLES = ['pancake review', 'sock audit', 'nap rehearsal', 'duck parade', 'cake summit', 'moon watch', 'kite meeting', 'snack council'];
   P.hand = function (text, opts) {
     const o = opts || {}, fs = o.fs || 17, edited = o.edited || {}, F = P.HANDS[o.font] || P.HANDS.patrick;
     return String(text).split(' ').filter(Boolean).map((t, i) => edited[i] != null

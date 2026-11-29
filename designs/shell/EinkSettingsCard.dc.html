@@ -448,7 +448,7 @@ class Component extends DCLogic {
 
   accPreset(p) {
     const base = { topic: 'accounts', sub: null, subPrev: null, pg: 0, accList: ['nc', 'club'], accSt: { nc: 'synced', club: 'signin' }, accSel: 'nc', accKind: 'nc', accAddr: '', accUser: '', accPw: '',
-      accShowPw: false, accFocus: null, accErr: null, accFind: 'looking', accFound: null, accBrowser: 'waiting', accCols: {}, accDefs: {}, accCopy: false, accSheet: null, accNote: null,
+      accShowPw: false, accFocus: null, accErr: null, accFind: 'looking', accFound: null, accBrowser: 'waiting', accCols: {}, accCopy: false, accSheet: null, accNote: null,
       accImp: 'choose', accImpTo: null, accVer: {}, accFrom: 'accounts', accName: undefined, pgHold: 0 };
     const dav = { topic: 'accAddress', accKind: 'dav', accAddr: 'example.org', accUser: 'club', accPw: 'mantel-ruby-4' }, ncA = { accKind: 'nc', accAddr: 'cloud.example.org' };
     const one = st => ({ topic: 'account', accList: ['nc'], accSel: 'nc', accSt: { nc: st } });
@@ -464,7 +464,7 @@ class Component extends DCLogic {
       finding: { ...dav, topic: 'accFinding' }, 'other-host': { ...dav, topic: 'accFinding', accFind: 'other', accFound: 'dav.example.net' },
       cert: { ...dav, topic: 'accCert', accFound: 'dav.example.org' },
       browser: { topic: 'accBrowser', ...ncA }, 'browser-link': { topic: 'accBrowser', ...ncA, accBrowser: 'link' }, 'browser-timeout': { topic: 'accBrowser', ...ncA, accBrowser: 'timeout' }, 'browser-none': { topic: 'accBrowser', ...ncA, accBrowser: 'nobrowser' },
-      choose: { topic: 'accChoose', ...ncA }, 'choose-p2': { topic: 'accChoose', ...ncA, pg: 1, pgHold: 1 }, 'choose-pick': { topic: 'accChoose', ...ncA, sub: { accPick: 'events' } }, leaves: { topic: 'accLeaves', ...ncA }, 'leaves-copy': { topic: 'accLeaves', ...ncA, accCopy: true },
+      choose: { topic: 'accChoose', ...ncA }, leaves: { topic: 'accLeaves', ...ncA }, 'leaves-copy': { topic: 'accLeaves', ...ncA, accCopy: true },
       remove: { ...one('synced'), accSheet: { remove: true } }, 'remove-waiting': { ...one('waiting'), accSheet: { remove: true } }, 'turn-off': { ...one('synced'), accSheet: { off: 'work' } },
       versions: { ...one('two'), topic: 'accVersions' },
       'import': { topic: 'accImport' }, 'import-done': { topic: 'accImport', accImp: 'done', accImpTo: 'Personal' }, 'import-bad': { topic: 'accImport', accImp: 'bad' }
@@ -979,12 +979,7 @@ class Component extends DCLogic {
     const found = s.accFound || (nc ? host : 'dav.example.org');
     // the collections the server offers (choosing, FR-015) and what the account has linked
     const COLS = AD.COLS, colOn = c => (s.accCols || {})[c.id] !== false;
-    const KINDS = [['events', 'Events'], ['todos', 'To-dos'], ['notes', 'Notes'], ['contacts', 'Contacts']];
-    const offers = kd => COLS.filter(c => colOn(c) && !c.ro && c.takes.includes(kd)).map(c => c.name).concat(['On this device']);
-    const defOf = kd => { const d = (s.accDefs || {})[kd], o = offers(kd); return d && o.includes(d) ? d : o[0]; };
-    const noTake = KINDS.filter(([kd]) => offers(kd).length === 1);
-    const defRows = () => KINDS.map(([kd, l]) => { const o = offers(kd); return o.length > 1 ? { ...W.link(l, null, () => u({ sub: { accPick: kd }, subPrev: sub, pg: 0 })), val: defOf(kd) } : W.info(l, 'On this device'); });
-    const stayLine = noTake.length ? note('This server’s calendars don’t take ' + noTake.map(x => x[1].toLowerCase()).join(' or ') + '; ' + noTake.map(x => x[1].toLowerCase()).join(' and ') + ' stay on this device.') : null;
+    // which collection new entries go to is each app's own choice (spec 014 FR-015), never Settings'
     const colRows = grp => COLS.filter(c => c.grp === grp).map(c => W.tog(c.name, c.note + (c.ro ? ' · read-only' : ''), colOn(c), () => topic === 'account' && colOn(c) && c.n ? u({ accSheet: { off: c.id } }) : u(st => ({ accCols: { ...(st.accCols || {}), [c.id]: !colOn(c) } }))));
     const cancelFlow = accGo(s.accFrom || 'accounts', { accErr: null, accFocus: null, accPw: '' });
     const contAddr = () => u(st => nc ? (st.accAddr ? { topic: 'accBrowser', accBrowser: 'waiting', accFocus: null, pg: 0 } : null)
@@ -1035,9 +1030,9 @@ class Component extends DCLogic {
           W.code('The link, as text', link), note('Settings goes on by itself once ' + host + ' allows this device.'), W.acts([pill('Cancel', cancelFlow)])])];
         return [S('', [para('Sign in in the browser. Settings goes on when you’re done.'), note('The sign-in page of ' + host + ' is open in the browser. Your password is typed there, never in Settings.'), W.acts([pill('Cancel', cancelFlow), pill('Show link', () => u({ accBrowser: 'link', pg: 0 }))])])]; },
       accChoose: () => accSecs([S('Calendars', colRows('cal'), { list: true, right: found }), S('Address books', colRows('book'), { list: true }),
-        S('New entries go to', [...defRows(), stayLine], { list: true, newPage: true }), S('', [W.acts([pill('Cancel', cancelFlow), pill('Continue', accGo('accLeaves'), { primary: true })])])]),
+        S('', [W.acts([pill('Cancel', cancelFlow), pill('Continue', accGo('accLeaves'), { primary: true })])])]),
       accLeaves: () => [S('', [para('Everything written in these calendars and address books, from now on and by any app, handwriting included, goes to ' + found + '.'),
-          W.tog('Also copy the ' + (AD.local.cal + AD.local.book) + ' entries already on this device', s.accCopy ? 'Into ' + defOf('events') + ' and ' + defOf('contacts') + ' on ' + found : 'They stay on this device only', !!s.accCopy, () => u(st => ({ accCopy: !st.accCopy }))),
+          W.tog('Also copy the ' + (AD.local.cal + AD.local.book) + ' entries already on this device', s.accCopy ? 'Copied to ' + found : 'They stay on this device only', !!s.accCopy, () => u(st => ({ accCopy: !st.accCopy }))),
           note('Nothing has been added yet. Cancel leaves no account and no password behind.'),
           W.acts([pill('Cancel', cancelFlow), pill('Start syncing', accGo('account', st => ({ accSel: 'new', accList: [...(st.accList || []).filter(x => x !== 'new'), 'new'], accSt: { ...(st.accSt || {}), new: 'first0' } })), { primary: true })])])],
       account: () => { const a = sel, paused = selSt === 'paused', busy = /^first|syncing/.test(selSt), w = STW(selSt, a);
@@ -1050,7 +1045,6 @@ class Component extends DCLogic {
           S('Sync', [W.tog('Sync', paused ? 'Paused: apps keep working on this device' : 'Every 15 minutes, and when something changes', !paused, () => u(st => ({ accSt: { ...(st.accSt || {}), [st.accSel]: paused ? 'syncing' : 'paused' } }))),
             W.btn('Sync now', paused ? 'Turn on Sync first' : busy ? 'Syncing now' : w.last || 'Last synced 5 minutes ago', 'Sync now', paused || busy ? null : () => u(st => ({ accSt: { ...(st.accSt || {}), [st.accSel]: 'syncing' } })), !paused && !busy)], { list: true }),
           S('Calendars', colRows('cal'), { list: true }), S('Address books', colRows('book'), { list: true }),
-          S('New entries go to', [...defRows(), stayLine], { summary: KINDS.map(([kd, l]) => l + ': ' + defOf(kd)).join(' · ') }),
           S('Changes', [W.count('Waiting', w.waiting || 0, w.waiting ? 'Not on the server yet' : 'Nothing waiting', w.waiting ? () => {} : null), W.count('Not accepted', w.refused || 0, w.refused ? 'Kept on this device · too large' : 'None', w.refused ? () => {} : null),
             ...(w.twice ? [W.count('Changed in two places', w.twice, 'Compare the two versions', accGo('accVersions'))] : [])], { summary: (w.waiting || 0) + ' waiting · ' + (w.refused || 0) + ' not accepted' }),
           S('', [W.btn('Remove account', 'Asks first; the server isn’t changed', 'Remove', () => u({ accSheet: { remove: true } }))])]); },
@@ -1107,7 +1101,6 @@ class Component extends DCLogic {
     sh.lines = sh.lines.map(l => ({ t: l.t, font: l.sub ? k.sub : k.row, c: l.sub ? k.subC : 'var(--il-ink,#111111)' }));
 
 
-    const isAccPick = !!(sub && sub.accPick);
     const isPick = !!(sub && sub.pick), isDet = !!(sub && sub.detail), isSec = !!(sub && sub.sec != null), isRange = !!(sub && sub.range);
     const pageTitle = topic === 'gallery' ? 'Widgets' : topic === 'app' ? appName : ACCT[topic] ? ACCT[topic][0] : PKT[topic] ? PKT[topic][0] : (tInfo ? tInfo[1] : 'Settings');
     let secs = isRange ? PAGES.lightRange() : (PAGES[topic] || PAGES.eink)();
@@ -1116,18 +1109,14 @@ class Component extends DCLogic {
       const kk = sub.pick, kind = kk === 'tz' ? 'tz' : kk === 'lang' ? 'lang' : 'g', cur = kind === 'tz' ? s.tz : kind === 'lang' ? s.lang : s.g[kk.slice(1)];
       secTitle = kind === 'tz' ? 'Time zone' : kind === 'lang' ? 'System language' : (kk[1] === '3' ? 'Three fingers' : 'Four fingers') + ' · ' + DIRS.find(d => d[0] === kk.slice(2))[2].toLowerCase();
       secs = [S(secTitle, (kind === 'tz' ? CITIES : kind === 'lang' ? LANGS : GACT).map(o => W.radio(o, o === cur, () => u(st => ({ ...(kind === 'tz' ? { tz: o } : kind === 'lang' ? { lang: o } : { g: { ...st.g, [kk.slice(1)]: o } }), sub: st.subPrev ?? null, subPrev: null, pg: 0 })))))];
-    } else if (isAccPick) { const kd = sub.accPick, L = { events: 'Events', todos: 'To-dos', notes: 'Notes', contacts: 'Contacts' }[kd];
-      secTitle = L;
-      secs = [S('New ' + L.toLowerCase() + ' go to', offers(kd).map(o => W.radio(o, o === defOf(kd), () => u(st => ({ accDefs: { ...(st.accDefs || {}), [kd]: o }, sub: null, subPrev: null, pg: 0 })))), { list: true }), S('', [note('Only collections that take ' + L.toLowerCase() + ' are offered.')])];
     } else if (isDet) { secTitle = sub.detail.title; secs = [S(secTitle, sub.detail.rows.map(([a, b]) => W.info(a, b)))]; }
     else if (isRange) secTitle = 'Range & schedule';
     else if (isSec) { const sc = secs[clamp(sub.sec, 0, secs.length - 1)]; secTitle = sc.title; secs = [{ ...sc, title: '' }]; }
 
-    const inSub = isPick || isAccPick || isDet || isSec || isRange;
+    const inSub = isPick || isDet || isSec || isRange;
     let hd;
     if (inSub) hd = { title: secTitle, backLabel: pageTitle, hasBack: true, back: () => u(st => ({ sub: (isPick || isDet) ? (st.subPrev ?? null) : null, subPrev: null, pg: 0 })) };
-    if (isAccPick) hd.backLabel = ACCT[topic] ? ACCT[topic][0] : pageTitle;
-    else if (ACCT[topic] && ACCT[topic][1]) hd = { title: ACCT[topic][0], backLabel: ACCT[topic][1], hasBack: true, back: accGo(ACCT[topic][2], { accSheet: null }) };
+    if (ACCT[topic] && ACCT[topic][1]) hd = { title: ACCT[topic][0], backLabel: ACCT[topic][1], hasBack: true, back: accGo(ACCT[topic][2], { accSheet: null }) };
     else if (PKT[topic]) hd = { title: PKT[topic][0], backLabel: PKT[topic][1], hasBack: true, back: () => u({ topic: PKT[topic][2], sub: null, subPrev: null, pg: 0 }) };
     else if (topic === 'app') hd = { title: appName, backLabel: 'Apps', hasBack: true, back: () => u({ topic: 'apps', sub: null, pg: 0 }) };
     else hd = { title: pageTitle, hasBack: false };
@@ -1192,7 +1181,7 @@ class Component extends DCLogic {
       barTitle: 'Settings — ' + pageTitle,
       gCols: cols2 ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)', gRows: rows2 ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)', gBg: win === 'full' ? t.screenBg : t.gridBg,
       others: win === 'full' ? [] : win === 'quarter' ? ['software', 'terminal', 'notes'] : ['browser'],
-      hd, blocks: shown, sh, pageId: (isRange ? 'light:range' : topic) + (isSec ? '#' + sub.sec : isAccPick ? ':' + sub.accPick : isPick ? ':' + sub.pick : isDet ? ':detail' : ''), fit, cap,
+      hd, blocks: shown, sh, pageId: (isRange ? 'light:range' : topic) + (isSec ? '#' + sub.sec : isPick ? ':' + sub.pick : isDet ? ':detail' : ''), fit, cap,
       paged: np > 1, hdPaged: np > 1 && compact, footPaged: np > 1 && !compact, pageShort: (pg + 1) + '/' + np, pageLabel: 'Page ' + (pg + 1) + ' of ' + np, prevFg: pg === 0 ? DIM : 'var(--il-ink,#111111)', nextFg: pg === np - 1 ? DIM : 'var(--il-ink,#111111)',
       prev: () => u({ pg: Math.max(0, pg - 1) }), next: () => u({ pg: Math.min(np - 1, pg + 1) }),
       tabs,

@@ -888,6 +888,33 @@
    "title": "Models · refused",
    "page": "learn",
    "is_interactive": true
+  },
+  "write.language.dc.html": {
+   "x": 7700,
+   "y": 0,
+   "w": 824,
+   "h": 1545,
+   "title": "Write · language of the prompts",
+   "page": "write",
+   "is_interactive": true
+  },
+  "write.german.dc.html": {
+   "x": 8604,
+   "y": 0,
+   "w": 824,
+   "h": 1545,
+   "title": "Write · German, no reading yet",
+   "page": "write",
+   "is_interactive": true
+  },
+  "guest.german.dc.html": {
+   "x": 12454,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "A guest · writing German",
+   "page": "guest",
+   "is_interactive": true
   }
  },
  "notes": {
@@ -907,7 +934,7 @@
    "x": 0,
    "y": -300,
    "w": 240,
-   "maxW": 7700
+   "maxW": 9508
   },
   "title_learn": {
    "kind": "title1",
@@ -979,7 +1006,7 @@
    "x": 0,
    "y": -300,
    "w": 240,
-   "maxW": 12454
+   "maxW": 13358
   },
   "title_parts": {
    "kind": "title1",
@@ -1009,6 +1036,8 @@
   "write.sets.dc.html",
   "write.landscape.dc.html",
   "write.check.landscape.dc.html",
+  "write.language.dc.html",
+  "write.german.dc.html",
   "font.none.dc.html",
   "font.learning.dc.html",
   "font.current.dc.html",
@@ -1082,6 +1111,7 @@
   "guest.hello.landscape.dc.html",
   "guest.write.landscape.dc.html",
   "guest.contribute.landscape.dc.html",
+  "guest.german.dc.html",
   "Handwriting.dc.html",
   "Paper.dc.html",
   "ThemeBar.dc.html"

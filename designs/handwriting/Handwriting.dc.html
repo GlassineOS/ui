@@ -94,8 +94,9 @@
 
 <sc-if value="{{ is.write }}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;display:flex;flex-direction:{{ wr.dir }};gap:20px">
 <div style="flex:{{ wr.leftFlex }};width:{{ wr.leftW }};min-width:0;display:flex;flex-direction:column;gap:14px">
-<div style="display:flex;align-items:center;gap:12px"><span style="flex:1;font:{{ k.lbl }};font-variant:{{ k.lblVar }};text-transform:{{ k.lblCase }};letter-spacing:{{ k.lblLs }};color:{{ k.lblC }}">{{ wr.eyebrow }}</span><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ wr.toSets }}" style="height:40px;padding:0 12px 0 14px;display:flex;align-items:center;gap:6px;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.sub }};color:var(--il-ink);box-shadow:{{ k.cardFlat }};white-space:nowrap">{{ wr.setName }}<span style="font:400 20px/1 'Material Symbols Outlined'">expand_more</span></div></div>
+<div style="display:flex;align-items:center;flex-wrap:{{ wr.wrap }};gap:12px"><span style="flex:1;white-space:nowrap;font:{{ k.lbl }};font-variant:{{ k.lblVar }};text-transform:{{ k.lblCase }};letter-spacing:{{ k.lblLs }};color:{{ k.lblC }}">{{ wr.eyebrow }}</span><sc-if value="{{ wr.hasLang }}" hint-placeholder-val="{{ true }}"><div tabindex="0" role="button" aria-label="{{ wr.langAria }}" onKeyDown="{{ ilKey }}" onClick="{{ wr.toLang }}" style="order:{{ wr.langOrder }};height:40px;padding:0 12px;display:flex;align-items:center;gap:6px;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.sub }};color:var(--il-ink);box-shadow:{{ k.cardFlat }};white-space:nowrap"><span style="font:400 20px/1 'Material Symbols Outlined'">translate</span>{{ wr.langName }}</div></sc-if><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ wr.toSets }}" style="height:40px;padding:0 12px 0 14px;display:flex;align-items:center;gap:6px;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.sub }};color:var(--il-ink);box-shadow:{{ k.cardFlat }};white-space:nowrap">{{ wr.setName }}<span style="font:400 20px/1 'Material Symbols Outlined'">expand_more</span></div></div>
 <span style="font:{{ wr.promptFont }};text-wrap:pretty">{{ wr.prompt }}</span>
+<sc-if value="{{ wr.noReading }}" hint-placeholder-val="{{ false }}"><div role="status" style="display:flex;align-items:flex-start;gap:14px;padding:12px 16px;border-radius:{{ k.cardR }};background:var(--il-sheet)"><span style="font:400 22px/1 'Material Symbols Outlined'">info</span><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:{{ k.row }};font-weight:600">German: no reading yet</span><span style="font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">This tablet has no German reader. Your writing is kept as German, and nothing is learned from it until one is installed.</span></div></div></sc-if>
 <sc-if value="{{ wr.isBest }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:10px">
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="height:34px;padding:0 12px 0 10px;box-sizing:border-box;display:flex;align-items:center;gap:6px;border-radius:{{ k.btnR }};box-shadow:inset 0 0 0 1.5px var(--il-ink);font:{{ k.sub }};font-style:normal;white-space:nowrap"><span style="font:400 20px/1 'Material Symbols Outlined'">{{ wr.markIcon }}</span>{{ wr.marker }}</span><sc-for list="{{ wr.steps }}" as="st" hint-placeholder-count="0"><span style="height:34px;padding:0 12px;box-sizing:border-box;display:flex;align-items:center;gap:6px;border-radius:{{ k.segR }};font:{{ k.sub }};font-style:normal;font-weight:{{ st.fw }};background:{{ st.bg }};color:{{ st.fg }};box-shadow:{{ st.sh }};white-space:nowrap"><span style="display:{{ st.iconD }};font:400 18px/1 'Material Symbols Outlined'">check</span>{{ st.label }}</span></sc-for></div>
 <span style="font:{{ k.lead }};color:var(--il-ink-soft);text-wrap:pretty">{{ wr.note }}</span>
@@ -423,7 +424,7 @@
 <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ chips }}" as="tb" hint-placeholder-count="12"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ tb.on }}" style="font:500 11.5px 'IBM Plex Mono';padding:7px 11px;border-radius:6px;border:1px solid rgba(0,0,0,.2);cursor:pointer;background:{{ tb.bg }};color:{{ tb.fg }}">{{ tb.label }}</div></sc-for></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1080}, "theme": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "scheme": {"editor": "enum", "options": ["paper", "night", "eink"], "default": "eink"}, "pen": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "screen": {"editor": "enum", "options": ["w-welcome", "w-try", "w-try-done", "w-private", "w-learning", "w-share", "w-licence", "w-ready", "write", "write-ink", "write-kept", "write-check", "write-sentence", "write-sets", "samples", "sample", "sample-delete", "coverage", "learn-few", "learn-waiting", "learn-running", "learn-better", "learn-kept", "best-write", "best-quick", "best-careful", "best-pick", "best-font-none", "best-font-learning", "best-font", "best-font-installed", "best-font-outdated", "best-font-rename", "best-font-relearn", "best-font-style-calligraphy", "best-font-style-brush", "best-char", "best-char-samples", "best-char-write", "best-char-pick", "best-char-missing", "best-char-sample", "best-char-redo", "best-char-delete", "best-char-version-samples", "best-neat", "best-neat-original", "best-neat-unlearned", "donate-off", "donate-licence", "donate-earlier", "donate-on", "donate-saved", "others", "others-empty", "others-add", "others-rename", "others-taken", "others-remove", "others-remove-plain", "others-done", "others-done-kept", "guest-hello", "guest-try", "guest-share", "guest-age", "guest-licence", "guest-write", "guest-sets", "guest-samples", "guest-contribute-off", "guest-contribute"], "default": "w-welcome"}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1080}, "theme": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "scheme": {"editor": "enum", "options": ["paper", "night", "eink"], "default": "eink"}, "pen": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "screen": {"editor": "enum", "options": ["w-welcome", "w-try", "w-try-done", "w-private", "w-learning", "w-share", "w-licence", "w-ready", "write", "write-ink", "write-kept", "write-check", "write-sentence", "write-sets", "write-language", "write-de", "samples", "sample", "sample-delete", "coverage", "learn-few", "learn-waiting", "learn-running", "learn-better", "learn-kept", "best-write", "best-quick", "best-careful", "best-pick", "best-font-none", "best-font-learning", "best-font", "best-font-installed", "best-font-outdated", "best-font-rename", "best-font-relearn", "best-font-style-calligraphy", "best-font-style-brush", "best-char", "best-char-samples", "best-char-write", "best-char-pick", "best-char-missing", "best-char-sample", "best-char-redo", "best-char-delete", "best-char-version-samples", "best-neat", "best-neat-original", "best-neat-unlearned", "donate-off", "donate-licence", "donate-earlier", "donate-on", "donate-saved", "others", "others-empty", "others-add", "others-rename", "others-taken", "others-remove", "others-remove-plain", "others-done", "others-done-kept", "guest-hello", "guest-try", "guest-share", "guest-age", "guest-licence", "guest-write", "guest-sets", "guest-write-de", "guest-samples", "guest-contribute-off", "guest-contribute"], "default": "w-welcome"}}'>
 class Component extends DCLogic {
   state = { screen: null, donating: null, licence: null, tried: 0, inkN: 0, clear: 0, picked: null, out: [] };
 
@@ -485,12 +486,12 @@ class Component extends DCLogic {
 
   screens() {
     return ['w-welcome', 'w-try', 'w-try-done', 'w-private', 'w-learning', 'w-share', 'w-licence', 'w-ready',
-      'write', 'write-ink', 'write-kept', 'write-check', 'write-sentence', 'write-sets', 'samples', 'sample', 'sample-delete', 'coverage',
+      'write', 'write-ink', 'write-kept', 'write-check', 'write-sentence', 'write-sets', 'write-language', 'write-de', 'samples', 'sample', 'sample-delete', 'coverage',
       'learn-few', 'learn-waiting', 'learn-running', 'learn-better', 'learn-kept', 'best-write', 'best-quick', 'best-careful', 'best-pick',
       'best-font-none', 'best-font-learning', 'best-font', 'best-font-installed', 'best-font-outdated', 'best-font-rename', 'best-font-relearn', 'best-font-style-calligraphy', 'best-font-style-brush', 'best-char', 'best-char-samples', 'best-char-write', 'best-char-pick', 'best-char-missing', 'best-char-sample', 'best-char-redo', 'best-char-delete', 'best-char-version-samples', 'best-neat', 'best-neat-original', 'best-neat-unlearned',
       'donate-off', 'donate-licence', 'donate-earlier', 'donate-on', 'donate-saved',
       'others', 'others-empty', 'others-add', 'others-rename', 'others-taken', 'others-remove', 'others-remove-plain', 'others-done', 'others-done-kept',
-      'guest-hello', 'guest-try', 'guest-share', 'guest-age', 'guest-licence', 'guest-write', 'guest-sets', 'guest-samples', 'guest-contribute-off', 'guest-contribute'];
+      'guest-hello', 'guest-try', 'guest-share', 'guest-age', 'guest-licence', 'guest-write', 'guest-sets', 'guest-write-de', 'guest-samples', 'guest-contribute-off', 'guest-contribute'];
   }
 
   renderVals() {
@@ -505,7 +506,7 @@ class Component extends DCLogic {
     // pages for that writer alone: the guest- screens are the owner's screens with G on, and G
     // stays on while the guest moves around, until Finish.
     const GBASE = { 'guest-hello': 'w-ghello', 'guest-try': 'w-try', 'guest-share': 'w-share', 'guest-age': 'w-gage', 'guest-licence': 'w-licence', 'guest-write': 'write',
-      'guest-sets': 'write-sets', 'guest-samples': 'samples', 'guest-contribute-off': 'donate-off', 'guest-contribute': 'donate-on',
+      'guest-sets': 'write-sets', 'guest-write-de': 'write-de', 'guest-samples': 'samples', 'guest-contribute-off': 'donate-off', 'guest-contribute': 'donate-on',
       'others-done': 'write', 'others-done-kept': 'write' };
     const G = raw.startsWith('guest-') || (!raw.startsWith('others') && !!s.guest);
     const screen = GBASE[raw] || raw;
@@ -564,6 +565,7 @@ class Component extends DCLogic {
 
     // ---- the page head (title block) per screen
     const APP_HEAD = {
+      'write-language': ['Language of the prompts', 'The language you write in. Each sample is kept in the language of its prompt.'],
       'write-sets': ['What to write', 'Choose what the prompts are made of. “What needs practice” mixes everything and favours the letters you have written least, or that it reads wrong most often.'],
       samples: ['312 samples', 'Everything you have written here, newest first. Tap one to look at it or delete it.'],
       coverage: ['How much of each character', 'The number is how many of your samples have it. Shaded ones could use more; a dot marks the ones it often reads wrong.'],
@@ -594,7 +596,7 @@ class Component extends DCLogic {
     else if (!wizard && APP_HEAD[headKey]) pg = { show: true, eyebrow: '', title: APP_HEAD[headKey][0], lead: APP_HEAD[headKey][1], font: k.displayS };
     if (screen === 'sample' || screen === 'sample-delete' || (land && (screen === 'donate-on' || screen === 'donate-saved' || screen.startsWith('learn') || headKey === 'best-font'))) pg = { show: false };
     pg.hasLead = !!pg.lead && screen !== 'donate-saved' && !(G && land && screen === 'w-ghello') && !(G && screen === 'donate-on') && !(land && !wizard && screen !== 'write-sets') && headKey !== 'best-font';
-    if (pg.show && !pg.eyebrow) pg.eyebrow = { 'best-pick': 'Autograph', 'best-neat': 'Autograph', 'write-sets': 'Write', learn: 'Learn', 'donate-off': 'Contribute', 'donate-on': 'Contribute', 'donate-licence': 'Contribute', 'donate-earlier': 'Contribute' }[headKey] || '';
+    if (pg.show && !pg.eyebrow) pg.eyebrow = { 'best-pick': 'Autograph', 'best-neat': 'Autograph', 'write-sets': 'Write', 'write-language': 'Write', learn: 'Learn', 'donate-off': 'Contribute', 'donate-on': 'Contribute', 'donate-licence': 'Contribute', 'donate-earlier': 'Contribute' }[headKey] || '';
     if (pg.show && othersList) pg.eyebrow = 'Other writers';
     pg.hasEyebrow = !!pg.eyebrow;
     // Samples and Coverage sit beneath Learn; a guest's samples beneath their Contribute tab
@@ -667,9 +669,11 @@ class Component extends DCLogic {
     ].map(([icon, label, value]) => ({ icon, label, value })) };
 
     // ---- Write
-    const PROMPT = { 'best-write': 'Thursday', 'best-quick': 'garden', 'best-careful': 'garden', write: 'quiet', 'write-ink': 'quiet', 'write-kept': 'o’clock', 'write-check': 'o’clock', 'write-sentence': 'The train left at 7:45 and came back at 9:10.' };
+    const PROMPT = { 'best-write': 'Thursday', 'best-quick': 'garden', 'best-careful': 'garden', write: 'quiet', 'write-ink': 'quiet', 'write-kept': 'o’clock', 'write-check': 'o’clock', 'write-sentence': 'The train left at 7:45 and came back at 9:10.', 'write-de': 'Straße' };
     const isW = screen in PROMPT;
     const sentence = screen === 'write-sentence';
+    // the language of the prompts (handwriting spec 002 FR-027): German has prompts but no reader yet
+    const de = screen === 'write-de', lang = de ? 'de' : 'en';
     const hasInk = screen === 'write-ink' || screen === 'best-write' || screen === 'best-quick' || sentence || s.inkN > 0;
     const wrInk = screen === 'best-write' ? 'Thursday' : screen === 'best-quick' ? 'garden' : screen === 'write-ink' ? 'quiet' : sentence ? (land ? 'The train left at 7:45 and|came back' : 'The train left at|7:45 and came') : '';
     const isBest = screen === 'best-write' || screen === 'best-quick' || screen === 'best-careful';
@@ -680,17 +684,19 @@ class Component extends DCLogic {
       steps: screen === 'best-write' ? [] : [seg('1 Quick', screen === 'best-quick', screen === 'best-careful'), seg('2 Careful', screen === 'best-careful', false)],
       note: screen === 'best-quick' ? 'First, write it quickly, the way you would in a note.' : screen === 'best-careful' ? 'Now once more, slowly. Write it the way you like it best.' : 'Take your time. Write it the way you like it best.',
       slant: screen === 'best-quick' ? '-14' : '0', lastSlant: screen === 'best-careful' ? '-14' : '0',
+      hasLang: !isBest, langName: land ? lang.toUpperCase() : lang === 'de' ? 'Deutsch' : 'English', langAria: 'Language of the prompts: ' + (lang === 'de' ? 'German' : 'English'),
+      toLang: () => u({ screen: 'write-language', guest: G, lang }), langOrder: land ? '1' : '0', noReading: de,
       prompt: PROMPT[screen] || '', promptFont: sentence ? k.promptS : k.prompt, setName: isBest ? (G ? 'Write it your best' : 'Autograph') : sentence ? 'Sentences' : 'What needs practice', toSets: go(isBest && !G ? 'best-font-installed' : 'write-sets'),
-      hasLast: screen === 'write-kept' || screen === 'best-careful', isCheck: screen === 'write-check',
-      lastInk: screen === 'best-careful' ? 'garden' : 'quiet', lastState: screen === 'best-careful' ? 'The quick one' : 'Kept', lastRead: screen === 'best-careful' ? 'Kept. Now the careful one.' : 'Read as “quiet”',
-      lastBtns: screen === 'best-careful' ? [btn('Redo', go('best-quick'))] : [btn('Redo', go('write')), btn('Discard', go('write'))],
+      hasLast: screen === 'write-kept' || screen === 'best-careful' || de, isCheck: screen === 'write-check',
+      lastInk: screen === 'best-careful' ? 'garden' : de ? 'Bäume' : 'quiet', lastState: screen === 'best-careful' ? 'The quick one' : 'Kept', lastRead: screen === 'best-careful' ? 'Kept. Now the careful one.' : de ? 'Kept as German · no reading yet' : 'Read as “quiet”',
+      lastBtns: screen === 'best-careful' ? [btn('Redo', go('best-quick'))] : [btn('Redo', go(de ? 'write-de' : 'write')), btn('Discard', go(de ? 'write-de' : 'write'))],
       checkBtns: [btn('Keep it', go('write-kept')), btn('Skip', go('write-kept')), btn('Redo', go('write'), 'pri')],
       ink: wrInk, inkSize: sentence ? '40' : '46', hint: screen === 'write' && !s.inkN ? 'Write here with the pen' : '',
       clear: String(s.clear), onInk: n => u({ inkN: n }),
-      counts: G ? (isBest ? '3 careful samples today' : 'Today 6 · 48 in all') : isBest ? '9 careful samples today' : 'Today 24 · 312 in all · 58 new to learn from',
+      counts: de ? 'Today 3 · 3 in all' : G ? (isBest ? '3 careful samples today' : 'Today 6 · 48 in all') : isBest ? '9 careful samples today' : 'Today 24 · 312 in all · 58 new to learn from',
       btns: [btn('Clear', hasInk ? () => u(st => ({ clear: st.clear + 1, inkN: 0, screen: screen === 'write-ink' ? 'write' : screen })) : null),
-        btn('Skip', hasInk || screen === 'write-check' ? null : go(isBest && !G ? 'best-font-installed' : isBest ? 'write' : 'write-kept')),
-        btn(screen === 'best-quick' ? 'Next: careful' : 'Next', hasInk ? () => u(st => ({ clear: st.clear + 1, inkN: 0, screen: screen === 'best-quick' ? 'best-careful' : isBest ? 'best-pick' : 'write-kept' })) : null, 'pri')],
+        btn('Skip', hasInk || screen === 'write-check' ? null : go(isBest && !G ? 'best-font-installed' : isBest ? 'write' : de ? 'write-de' : 'write-kept')),
+        btn(screen === 'best-quick' ? 'Next: careful' : 'Next', hasInk ? () => u(st => ({ clear: st.clear + 1, inkN: 0, screen: screen === 'best-quick' ? 'best-careful' : isBest ? 'best-pick' : de ? 'write-de' : 'write-kept' })) : null, 'pri')],
       dir: land ? 'row' : 'column', leftFlex: land ? 'none' : 'none', leftW: land ? '300px' : 'auto', side: land, below: !land, wrap: land ? 'wrap' : 'nowrap'
     };
 
@@ -702,9 +708,13 @@ class Component extends DCLogic {
     // a guest has no word list of their own (it is a file among the owner's files) and no Your
     // font tab, so the careful samples are a set here; the picks aren't offered to a guest
     const GSETS = [['best', 'Write it your best', 'A word written slowly and carefully, sometimes once quickly first', 'draw']];
-    const sets = (G ? [['auto', 'What needs practice', 'A mix, weighted towards what you have written least', 'auto_awesome'], ...SETS.filter(x => x[0] !== 'own' && x[0] !== 'auto'), ...GSETS] : SETS).map(([id, name, desc, icon]) => { const on = id === 'auto', x = on ? k.sel : { bg: 'transparent', fg: ink, sh: 'none' };
+    const LANGS = [['en', 'English', 'Read by this tablet · 312 samples', 'translate'], ['de', 'Deutsch', 'No reading yet, your writing is kept · 3 samples', 'translate']];
+    const langPage = screen === 'write-language';
+    const sets = langPage ? LANGS.map(([id, name, desc, icon]) => { const on = (s.lang ?? 'en') === id, x = on ? k.sel : { bg: 'transparent', fg: ink, sh: 'none' };
+      return { name, desc, icon, sel: String(on), vis: on ? 'visible' : 'hidden', on: go(id === 'de' ? 'write-de' : 'write'), ...x }; }) : (G ? [['auto', 'What needs practice', 'A mix, weighted towards what you have written least', 'auto_awesome'], ...SETS.filter(x => x[0] !== 'own' && x[0] !== 'auto'), ...GSETS] : SETS).map(([id, name, desc, icon]) => { const on = id === 'auto', x = on ? k.sel : { bg: 'transparent', fg: ink, sh: 'none' };
       return { name, desc, icon, sel: String(on), vis: on ? 'visible' : 'hidden', on: go(id === 'best' ? 'best-write' : id === 'pick' ? 'best-pick' : 'write'), ...x }; });
-    const setsNote = { rowH: G ? '54px' : '62px', show: G, text: 'No learning, font, neatening or own word list here: those are the owner’s.' };
+    const setsNote = langPage ? { rowH: '76px', show: true, text: 'Each language has its own prompts, its own rounds and its own coverage. Switching back finds each one as you left it. Nothing written in one language teaches the reader of another.' }
+      : { rowH: G ? '54px' : '62px', show: G, text: 'No learning, font, neatening or own word list here: those are the owner’s.' };
 
     const chosen = s.picked;
     const pick = { word: 'g', fs: land ? 150 : 170, guide: '60%', inkTop: land ? 'calc(60% - 112px)' : 'calc(60% - 128px)', note: (chosen != null ? 13 : 12) + ' picks today',
@@ -1140,14 +1150,14 @@ class Component extends DCLogic {
     const bar = { time: '14:20', icon: charging ? 'battery_charging_full' : 'battery_5_bar', bat: charging ? '81 %' : '74 %' };
 
     const LABEL = { 'w-welcome': '1 Welcome', 'w-try': '2 Try one', 'w-try-done': '2 Tried', 'w-private': '3 Your samples', 'w-learning': '4 Learning', 'w-share': '5 Contributing', 'w-licence': '5 Licence', 'w-ready': 'Ready',
-      write: 'Write', 'write-ink': 'Ink', 'write-kept': 'Kept', 'write-check': 'Check failed', 'write-sentence': 'Sentence', 'write-sets': 'Sets',
+      write: 'Write', 'write-ink': 'Ink', 'write-kept': 'Kept', 'write-check': 'Check failed', 'write-sentence': 'Sentence', 'write-sets': 'Sets', 'write-language': 'Language', 'write-de': 'German',
       samples: 'Samples', sample: 'Sample', 'sample-delete': 'Delete?', coverage: 'Coverage',
       'learn-few': 'Too few', 'learn-waiting': 'Waiting', 'learn-running': 'Learning', 'learn-better': 'Better', 'learn-kept': 'Not better', 'best-write': 'Your best', 'best-quick': 'Quick', 'best-careful': 'Careful', 'best-pick': 'Which one?',
       'best-font-none': 'Font · nothing written', 'best-font-learning': 'Font · learning', 'best-font': 'Font', 'best-font-installed': 'Font · up to date', 'best-font-outdated': 'Font · out of date', 'best-font-rename': 'Font · export', 'best-font-relearn': 'Font · relearning', 'best-font-style-calligraphy': 'Font · calligraphy', 'best-font-style-brush': 'Font · brush',
       'best-char': 'Character', 'best-char-samples': 'Its samples', 'best-char-write': 'Write more', 'best-char-pick': 'Compare', 'best-char-missing': 'Not covered', 'best-char-sample': 'A sample', 'best-char-redo': 'Write it again', 'best-char-delete': 'Delete?', 'best-char-version-samples': 'A version’s samples', 'best-neat': 'Neaten', 'best-neat-original': 'Original', 'best-neat-unlearned': 'Neaten · not learned',
       'donate-off': 'Contribute off', 'donate-licence': 'Licence', 'donate-earlier': 'Earlier samples', 'donate-on': 'Contribute on', 'donate-saved': 'Saved',
       others: 'Writers', 'others-empty': 'No writers', 'others-add': 'Add', 'others-rename': 'Rename', 'others-taken': 'Name taken', 'others-remove': 'Remove?', 'others-remove-plain': 'Remove? · nothing unsaved', 'others-done': 'After Finish', 'others-done-kept': 'After Finish · not contributing',
-      'guest-hello': '1 Hello', 'guest-try': '2 Try one', 'guest-share': '3 Contribute?', 'guest-age': '3 18 or older', 'guest-licence': '3 Licence', 'guest-write': 'Write', 'guest-sets': 'Sets', 'guest-samples': 'Your samples', 'guest-contribute-off': 'Contribute off', 'guest-contribute': 'Contribute on' };
+      'guest-hello': '1 Hello', 'guest-try': '2 Try one', 'guest-share': '3 Contribute?', 'guest-age': '3 18 or older', 'guest-licence': '3 Licence', 'guest-write': 'Write', 'guest-sets': 'Sets', 'guest-write-de': 'Write · German', 'guest-samples': 'Your samples', 'guest-contribute-off': 'Contribute off', 'guest-contribute': 'Contribute on' };
     // the screens of this part, and one chip to jump to each other part
     const AREAS = [['First start', 'w-'], ['Write', 'write'], ['Autograph', 'best-font', 'best-write', 'best-quick', 'best-careful', 'best-pick'],
       ['A character and neatening', 'best-char', 'best-neat'], ['Learn', 'learn', 'sample', 'coverage'], ['Contribute', 'donate'], ['Other writers', 'others'], ['A guest’s session', 'guest-']];
@@ -1158,7 +1168,7 @@ class Component extends DCLogic {
 
     const W = land ? 936 : 702, H = land ? 702 : 936;
     const is = { earlier: screen === 'donate-earlier', pick: screen === 'best-pick', wWelcome: screen === 'w-welcome', wTry: screen === 'w-try' || screen === 'w-try-done', wList: !!LISTS[screen], share: screen === 'w-share', licence: screen === 'w-licence' || screen === 'donate-licence',
-      pickLicence: screen === 'donate-licence', ready: screen === 'w-ready', write: isW, sets: screen === 'write-sets', samples: screen === 'samples', sample: screen === 'sample' || screen === 'sample-delete',
+      pickLicence: screen === 'donate-licence', ready: screen === 'w-ready', write: isW, sets: screen === 'write-sets' || langPage, samples: screen === 'samples', sample: screen === 'sample' || screen === 'sample-delete',
       font: fontScr, sheet: fontScr && sheetCh != null, neat: neatScr,
       coverage: screen === 'coverage', learn: screen.startsWith('learn'), donate: screen === 'donate-off' || screen === 'donate-on' || screen === 'donate-saved',
       others: othersList, gAge: G && screen === 'w-gage' };

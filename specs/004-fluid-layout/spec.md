@@ -27,10 +27,11 @@ Done does with it.
 ### Scenario 2 – Arranging looks and works the same (Priority: P1)
 
 **Given** a page being arranged in the planner and in Home, in any of the voices,
-**When** the person taps a widget, drags it onto another widget's edge, drags its own edge, or taps the controls in
-its tag and in the bar,
-**Then** the same thing happens in both, and the selection, the tag, the drop marker, the bar and the message
-that it doesn't fit look the same in the voice (apart from the program's own words and the size of its taps).
+**When** the person taps a widget, drags it onto another widget's edge, drags the gap between two widgets, or taps
+the controls in its tag and in the bar,
+**Then** the same thing happens in both, and the selection, the tag, the grips in the gaps, the divider, the drop
+marker, the bar and the message that it doesn't fit look the same in the voice (apart from the program's own words
+and the size of its taps).
 
 ### Scenario 3 – Nothing is lost on Cancel (Priority: P1)
 
@@ -47,10 +48,10 @@ once. Nothing changed in the stored arrangement until Done.
 
 ### Scenario 5 – A drag is quiet (Priority: P2)
 
-**Given** a person drags a widget or its edge,
+**Given** a person drags a widget, or the gap between two widgets,
 **When** the pointer moves,
-**Then** the layout doesn't move under the finger; only a marker shows where the widget would land, and the page
-changes once, when the finger lifts.
+**Then** the layout doesn't move under the finger; only a marker shows where the widget would land, or a divider
+shows where the gap would be with both widgets' weights, and the page changes once, when the finger lifts.
 
 ### Scenario 6 – A program that is not a planner (Priority: P2)
 
@@ -81,11 +82,13 @@ draws each widget's content.
 
 **Arranging**
 - **FR-010**: Arranging works on a copy of the tree; the program's stored arrangement is changed only by Done.
-- **FR-011**: A tap on an item selects it (a tap elsewhere selects none). The selected item shows a heavy edge, bars on
-  its right, lower and left edges, and a tag with its name and weight.
-- **FR-012**: The tag has a tap target for each of: before (the item swaps with its neighbour ahead), after,
-  less and more (the item's weight by one, 1 to 9; no change at either end), and settings (the program's: the
-  component only gives the control).
+- **FR-011**: A tap on an item selects it (a tap elsewhere selects none). The selected item shows a heavy edge and a
+  tag with its name and weight. Every gap between two neighbours of a row or a column shows a grip, selection or not.
+- **FR-012**: The tag has one tap target, settings (the program's: the component only gives the control), and it has
+  it only for an item that has options: the program says so for each item (the options callback of
+  `ui_flex_marks`; without the callback no item has any). An item without options has a tag with its name and weight
+  and no control. A weight is changed only by dragging a gap (FR-015); an item is moved only by dragging it (FR-014).
+  There is no button for either.
 - **FR-013**: The bar at the foot has Add (the program's: it makes the item, the component puts it into the tree
   next to the selected item, in the same row or column after it, or at the end of the root, and selects it),
   Remove (the selected item leaves the tree; a row or column left with one child gives way to it and an empty one
@@ -94,11 +97,27 @@ draws each widget's content.
 - **FR-014**: Dragging the selected item onto another item moves it to that item's nearest edge: beside it in the
   same row or column when that runs the way the edge asks, else in a new row or column in its place. While it
   is dragged a marker shows the edge; letting go over no item, or over itself, drops nothing.
-- **FR-015**: A drag starts on the selected item or just past it and is an edge drag when it starts within 14 px of its
-  right or lower border: the weight changes by one step per 60 px along the longer axis of the drag, applied
-  when the finger lifts (a step never takes the weight outside 1 to 9).
-- **FR-016**: A movement of less than 24 px in both axes is no drag: no marker, no change, and the release is a tap.
-- **FR-017**: There is no relayout while a drag is in progress except the marker; the layout settles once, on release.
+- **FR-015**: The gap between two neighbouring children of a row or a column is the handle that resizes them,
+  whichever pair of items, rows or columns they are, in a nested tree as in a flat one (the gap between the rows of
+  a column resizes those rows). Its grab zone is 48 px wide centred on the gap, so it overlaps both neighbours'
+  borders, and as long as the gap itself; it is active whether or not anything is selected, and it wins over the
+  selected item's own drag where they overlap. Where two zones cross, the one whose centre line is nearer wins. The
+  outer edges of the page are no gaps and are not draggable.
+  A drag of a gap moves the split between exactly those two neighbours: their weights are redistributed, their sum
+  kept, each between 1 and 9. The weights are shares of each other (the layout reads only their ratios), so the
+  gap's weights and those of its siblings are first expressed with the same ratios on the scale that gives the
+  pair the most positions (the siblings' weights are multiplied by one whole factor, none above 9; a pair whose
+  weights add up to 10 has nine). The split snaps: it takes the position, among those the weights allow, at which
+  the layout would put the divider nearest the pointer; a position the layout can't tell apart from the start
+  (the neighbours already at their least, or a column that nothing in it grows) is the start, and a drag that ends
+  there changes nothing. Nothing is applied before the finger lifts; then the pair's weights and, when the scale
+  changed, their siblings' are set, once.
+- **FR-016**: A movement of less than 24 px in both axes is no drag: no divider, no change, and the release is a tap
+  (also when the press was in a gap's zone: the tap goes to what is under the finger).
+- **FR-017**: There is no relayout of content while a drag is in progress: the layout and the tree stay as they are.
+  A dragged item shows its marker; a dragged gap shows its divider, a heavy bar across the gap's extent, at the
+  snapped position, and in each neighbour, where the tag shows the weight, its weight as it will be. The layout
+  settles once, on release.
 - **FR-018**: An item can be set to take leftover space, and a row or column to be the other kind when the screen
   is turned.
 - **FR-019**: Done is refused while the arrangement doesn't fit (FR-004) in the shown orientation or in the other;
@@ -110,13 +129,14 @@ draws each widget's content.
 
 **Chrome**
 - **FR-030**: The component draws the arranging chrome in each voice: the others' dashed edges, the selection, its tag,
-  the drop marker, the empty page (a dashed field that asks to add), the message that it doesn't fit, the bar, a
+  the grips in the gaps, the divider of a gap being dragged, the drop marker, the empty page (a dashed field that asks to add), the message that it doesn't fit, the bar, a
   button (plain, primary, off, quiet; with or without an icon), and a bottom sheet's frame with its title, Close
   and lead. The program draws the widgets' content and the header, and the sheets' and dialogs' content.
 - **FR-031**: Every control's tap target is given to the program in the layout pass, in the order drawn, with the
-  operation it stands for and an argument. The sizes of the tag's buttons (each is a target of its pitch wide
+  operation it stands for and an argument. The sizes of the tag's button (a target of its pitch wide
   and the tag's height high) and of the bar's and the sheet's buttons come from the look and are the program's to
-  set: the planner's are 36 × 38 and 40 high, Home's rule is 48 for all; the bar and the sheet follow.
+  set: the planner's are 36 × 38 and 40 high, Home's rule is 48 for all; the bar and the sheet follow. The gap's
+  grab zone is the component's and is not a control: a program passes it the pointer's positions (FR-020).
 - **FR-032**: A program supplies its words (the buttons' labels, the line at the foot, the empty page, the message)
   and the name of each item for its tag; the defaults are the planner's.
 - **FR-033**: At a fractional scale the chrome's boxes and rules lie on whole device pixels, like the library's other
@@ -129,9 +149,8 @@ draws each widget's content.
 - **FR-041**: A program says how its tree is read and changed (a node's kind, weight, children, and how each is set
   and a child put in or taken out) and the sizes its widgets declare; the tree and the widgets stay the program's. A
   plain tree is offered for programs that keep nothing of their own in a node.
-- **FR-042**: A program that has a layout and an arranging of its own and takes this one up keeps what it drew and
-  did: the same arrangement is laid out in the same places and is arranged by the same gestures, and what it draws
-  of the chrome is the pixels it drew.
+- **FR-042**: A program that has a layout of its own and takes this one up keeps what it had: the same arrangement is
+  laid out in the same places, and what it draws outside the arranging chrome is the pixels it drew.
 - **FR-043**: There is no relayout while the person writes: the pen being down on a widget's content, and a short
   time after it lifts, hold the layout as it is; it settles once. This is the program's, since only it knows what is
   written (the planner's FR-046); the component's part is that no operation of arranging moves a widget except the
@@ -143,7 +162,7 @@ draws each widget's content.
 
 | Contract | Owned / consumed | Version | Spec location |
 |---|---|---|---|
-| Fluid layout and arranging, C API (`glassine-ui-flex.h`, `GLASSINE_UI_FLEX_API`) | owned | 1 | this spec, README "Fluid layout and arranging" |
+| Fluid layout and arranging, C API (`glassine-ui-flex.h`, `GLASSINE_UI_FLEX_API`) | owned | 2 | this spec, README "Fluid layout and arranging" |
 | Icon path drawing (`ui_icon_path`, part of the C drawing API) | owned | 1 (additive to C API 1) | spec 001, README "C API" |
 
 ## Device scope and risk
@@ -154,12 +173,17 @@ Device-neutral. No device risk: nothing flashes or touches boot, recovery or use
 
 - Host: the layout tests of the component: the three steps with weights, the least sizes kept and the shortfall said,
   a column narrower than its widest child, turned kinds, leftover space only to the growing.
-- Host: every arranging operation on a tree (select, move, weight steps and their ends, grow, turned kind, drop onto each
-  edge, add, remove with the tree collapsing), the drag by hand (item, edge, short drag, marker once), the fit in both
-  orientations, Done and Cancel.
-- Host: the chrome in each voice: the targets it gives in the order drawn, none in the paint pass, the selection's edge drawn.
-- Host: the planner's tests and its renders (all voices, scales and text sizes) are identical before and after it uses the
-  component.
+- Host: every arranging operation on a tree (select, grow, turned kind, drop onto each edge, add, remove with the tree
+  collapsing), the drag by hand (item, gap, short drag, marker once), the fit in both orientations, Done and Cancel.
+- Host: the gap drag: the 48 px zones (both neighbours' sides, none outside, none at the page's edge) in a flat and in
+  a nested tree and where two cross; the redistribution (sum kept, 1 to 9, the siblings' scale); the snapping steps
+  and the divider's position equal to the boundary the layout gives after release; nothing in the tree or the layout
+  changes during the drag; a gap that can't move changes nothing; a press in a zone that ends as a tap.
+- Host: the chrome in each voice: the targets it gives in the order drawn, none in the paint pass, the selection's edge
+  drawn, the grips, the divider and the weights in the neighbours, the tag's settings control present only for an item
+  with options.
+- Host: the planner's tests and its renders outside the arranging chrome (all voices, scales and text sizes) are identical
+  before and after it uses the component.
 - By eye (the user): arranging a page in Home and in the planner feels the same.
 
 ## Out of scope

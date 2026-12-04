@@ -1,6 +1,9 @@
 /* glassine-ui-flex-draw.c: the chrome of arranging, in the voices (glassine-ui-flex.h). The
  * values are the planner's boards' (designs/planner: planner.css .pl-btn, .pl-ed-tag, .pl-sheet,
- * the template editor's marks): changing a look here changes every program that arranges. */
+ * the template editor's marks): changing a look here changes every program that arranges.
+ * ui_flex_look keeps those boards' values here, by voice name, apart from voices/voices.json (so
+ * that the planner's pixels stay as they were): moving them into the voice data is a follow-up
+ * that must keep the renders of the planner and Home. */
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -29,6 +32,7 @@ void ui_flex_look(const UiVoice *v, UiFlexLook *k)
     k->mono = "IBM Plex Mono";
     k->tag_pitch = 36;
     k->tag_h = 38;
+    k->btn_h = 40;
     if (ed) {
         k->text = "Source Serif 4";
         k->btn = (UiFont){ k->text, 400, 0, 16, 1, 0.1f, UI_CASE_LOWER };
@@ -49,6 +53,11 @@ void ui_flex_look(const UiVoice *v, UiFlexLook *k)
         k->wg_r = 16;
         k->edge = 1.5;
     }
+}
+
+double ui_flex_bar_h(const UiFlexLook *k)
+{
+    return k->btn_h + 17;
 }
 
 const UiFlexWords ui_flex_words_default = {
@@ -202,29 +211,30 @@ double ui_flex_btn(UiGc *g, const UiFlexLook *k, double x, double y, const char 
                    ui_col fg, ui_col bg, int op, int arg, int align, const UiFlexSink *s)
 {
     UiFont bf = k->btn;
+    double bh = k->btn_h;
     double w = tw(g, &bf, label) + (ic ? 50 : 28);
     if (align == 2)
         x -= w;
     if (style == 1)
-        box(g, x, y, w, 40, k->ui_r, 0, 0, fg);
+        box(g, x, y, w, bh, k->ui_r, 0, 0, fg);
     else if (style == 2) {
         if (g->paint) {
-            lk_rect(g->cr, x + 0.75, y + 0.75, w - 1.5, 38.5, k->ui_r);
+            lk_rect(g->cr, x + 0.75, y + 0.75, w - 1.5, bh - 1.5, k->ui_r);
             dashed_edge(g->cr, k->soft, 1.5, 4, 3);
         }
     } else if (style == 0)
-        box(g, x, y, w, 40, k->ui_r, k->edge, fg, bg);
+        box(g, x, y, w, bh, k->ui_r, k->edge, fg, bg);
     ui_col tc_ = style == 1 ? bg : style == 2 ? k->soft : fg;
     double tx = x + w / 2;
     if (ic) {
-        icon(g, ic, x + 14 + 9, y + 20, 18, tc_);
+        icon(g, ic, x + 14 + 9, y + bh / 2, 18, tc_);
         tx += 11;
     }
-    tc(g, &bf, label, tx, y + 20, 1, 0, tc_);
+    tc(g, &bf, label, tx, y + bh / 2, 1, 0, tc_);
     if (style == 3 && g->paint)
-        lk_rule(g->cr, x + 14, y + 28, w - 28, 1, tc_);
+        lk_rule(g->cr, x + 14, y + bh / 2 + 8, w - 28, 1, tc_);
     if (style != 2)
-        hit(s, g, x, y, w, 40, op, arg);
+        hit(s, g, x, y, w, bh, op, arg);
     return w;
 }
 
@@ -234,7 +244,7 @@ void ui_flex_footbar(UiGc *g, const UiFlexLook *k, const UiFlexWords *w, const U
                      const char *notice, const UiFlexExtra *extra, int nextra, const UiFlexSink *s)
 {
     if (g->paint) {
-        cairo_rectangle(g->cr, 0, y, W, UI_FLEX_BAR);
+        cairo_rectangle(g->cr, 0, y, W, ui_flex_bar_h(k));
         lk_fill(g->cr, k->paper);
         lk_rule(g->cr, 0, y, W, 1.5, k->ink);
     }
@@ -263,19 +273,19 @@ static void tag(UiGc *g, const UiFlexLook *k, const UiFlexPlaced *p, double ox, 
     UiFont tf = fam(k->mono, 500, 0, 12);
     static const char *lb[] = { "\xe2\x80\xb9", "\xe2\x80\xba", "\xe2\x88\x92", "+", "\xe2\x8b\xaf" };
     static const int op[] = { UI_FLEX_BEFORE, UI_FLEX_AFTER, UI_FLEX_LESS, UI_FLEX_MORE, UI_FLEX_SETTINGS };
-    double x = ox + p->x + 10, y = oy + p->y + 42, tww = tw(g, &tf, t), w = 10 + tww + 6 + 5 * 36 + 2;
+    double x = ox + p->x + 10, y = oy + p->y + 42, tww = tw(g, &tf, t), w = 10 + tww + 6 + 5 * k->tag_pitch + 2, th = k->tag_h, pitch = k->tag_pitch, pad = (pitch - 36) / 2;
     if (x + w > W - 4)
         x = W - 4 - w;
-    box(g, x, y, w, 38, 19, 0, 0, k->ink);
-    tc(g, &tf, t, x + 10, y + 19, 0, 0, k->paper);
+    box(g, x, y, w, th, th / 2, 0, 0, k->ink);
+    tc(g, &tf, t, x + 10, y + th / 2, 0, 0, k->paper);
     double bx = x + 10 + tww + 6;
     UiFont bf = fam(k->text, 500, 0, 16);
     for (int i = 0; i < 5; i++) {
         if (g->paint)
-            lk_stroke_box(g->cr, bx, y + 4, 30, 30, 15, 1.5, k->paper);
-        tc(g, &bf, lb[i], bx + 15, y + 19, 1, 0, k->paper);
-        hit(s, g, bx - 3, y, 36, 38, op[i], 0);
-        bx += 36;
+            lk_stroke_box(g->cr, bx + pad, y + (th - 30) / 2, 30, 30, 15, 1.5, k->paper);
+        tc(g, &bf, lb[i], bx + pad + 15, y + th / 2, 1, 0, k->paper);
+        hit(s, g, bx + pad + 15 - pitch / 2, y, pitch, th, op[i], 0);
+        bx += pitch;
     }
 }
 
@@ -355,7 +365,7 @@ void ui_flex_marks(UiGc *g, const UiFlexLook *k, const UiFlexWords *w, const UiF
 double ui_flex_sheet(UiGc *g, const UiFlexLook *k, const UiFlexWords *w, double W, double H, double sh,
                      const char *title, const char *lead, const UiFlexSink *s)
 {
-    double y = H - UI_FLEX_BAR - sh;
+    double y = H - ui_flex_bar_h(k) - sh, bh = k->btn_h;
     if (g->paint) {
         cairo_rectangle(g->cr, 0, y, W, sh);
         lk_fill(g->cr, k->paper);
@@ -363,9 +373,9 @@ double ui_flex_sheet(UiGc *g, const UiFlexLook *k, const UiFlexWords *w, double 
     }
     UiFont h2 = k->head;
     h2.px = 21;
-    tc(g, &h2, title, 16, y + 14 + 20, 0, W - 140, k->ink);
+    tc(g, &h2, title, 16, y + 14 + bh / 2, 0, W - 140, k->ink);
     ui_flex_btn(g, k, W - 16, y + 14, w->close, NULL, 0, k->ink, k->paper, UI_FLEX_CLOSE, 0, 2, s);
     UiFont lf = fam(k->text, 400, 0, 14);
-    double lh = ui_text_wrap(g, &lf, lead, 16, y + 66, W - 32, 3, 1.4, k->soft);
-    return y + 66 + lh + 12;
+    double lh = ui_text_wrap(g, &lf, lead, 16, y + 26 + bh, W - 32, 3, 1.4, k->soft);
+    return y + 26 + bh + lh + 12;
 }

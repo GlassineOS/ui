@@ -471,7 +471,7 @@ int ui_flex_release(UiFlexArrange *a, const UiFlexGrid *g, double x, double y, d
             int steps = ui_flex_edge_steps(x - a->x0, y - a->y0);
             for (int i = 0; i < abs(steps); i++)
                 ui_flex_act(a, steps > 0 ? UI_FLEX_MORE : UI_FLEX_LESS, 0);
-            return UI_FLEX_R_APPLIED;
+            return UI_FLEX_R_APPLIED | (steps ? UI_FLEX_R_ACTED : 0);
         }
         const void *t = NULL; /* the item: onto the nearest edge of the one under the pointer */
         int side = ui_flex_drop_at(g, a->sel, x - ox, y - oy, &t);
@@ -479,7 +479,7 @@ int ui_flex_release(UiFlexArrange *a, const UiFlexGrid *g, double x, double y, d
             a->target = (void *)t;
             ui_flex_act(a, UI_FLEX_DROP, side);
         }
-        return UI_FLEX_R_APPLIED;
+        return UI_FLEX_R_APPLIED | (side >= 0 ? UI_FLEX_R_ACTED : 0);
     }
     if (a->drop_target) { /* a short drag: no drop, the marker goes */
         a->drop_target = NULL;

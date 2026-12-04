@@ -24,7 +24,7 @@ extern "C" {
 
 #define GLASSINE_UI_FLEX_API 1          /* this part's contract version */
 #define UI_FLEX_MAX 32                  /* items in one layout */
-#define UI_FLEX_BAR 57                  /* the arranging bar's height at the foot */
+#define UI_FLEX_BAR 57                  /* the arranging bar's height at the foot with the default look (ui_flex_bar_h) */
 
 enum { UI_FLEX_ROW, UI_FLEX_COL, UI_FLEX_ITEM };
 
@@ -156,11 +156,13 @@ void ui_flex_fit(UiFlexArrange *a, void *ctx, double w, double h, double tw, dou
 #define UI_FLEX_SLOP 24
 #define UI_FLEX_EDGE 14
 #define UI_FLEX_TOUCH 12
-enum { UI_FLEX_R_NONE = 0, UI_FLEX_R_APPLIED = 1, UI_FLEX_R_CLEARED = 2 };
+enum { UI_FLEX_R_NONE = 0, UI_FLEX_R_APPLIED = 1, UI_FLEX_R_CLEARED = 2, UI_FLEX_R_ACTED = 4 };
 int ui_flex_press(UiFlexArrange *a, const UiFlexGrid *g, double x, double y, double ox, double oy);
 int ui_flex_motion(UiFlexArrange *a, const UiFlexGrid *g, double x, double y, double ox, double oy);
-/* APPLIED: a drag was applied (the tap is not one); CLEARED: a short drag, its marker went
- * (a tap follows); both ask for a new layout */
+/* flags: APPLIED: a drag was applied (the tap is not one); CLEARED: a short drag, its marker
+ * went (a tap follows); both ask for a new layout. ACTED (with APPLIED): it ran operations
+ * (weight steps, a drop onto an item), so the program's own per-action state (a notice of the
+ * last action) is stale; a drag that ran none (a drop over no item, no step) leaves it. */
 int ui_flex_release(UiFlexArrange *a, const UiFlexGrid *g, double x, double y, double ox, double oy);
 
 /* ---- the chrome (spec FR-030 to FR-036) ----------------------------------------------
@@ -175,9 +177,14 @@ typedef struct UiFlexLook {
     UiFont btn;                         /* a button's label */
     UiFont head;                        /* a sheet's title (drawn at 21 px) */
     double ui_r, wg_r, edge;            /* a control's radius, an item's, a control's keyline */
-    double tag_pitch, tag_h;            /* the tag's buttons: their pitch and the tag's height (the targets) */
+    /* the sizes of the controls, which are also their tap targets: the tag's buttons are tag_pitch
+     * wide and the tag tag_h high, a button of the bar and of a sheet btn_h high. The defaults
+     * (36, 38, 40) are the planner's; a program with a larger touch rule (Home: 48) sets them
+     * after ui_flex_look and its look follows (the bar is btn_h + 17 high). */
+    double tag_pitch, tag_h, btn_h;
 } UiFlexLook;
 void ui_flex_look(const UiVoice *v, UiFlexLook *out);
+double ui_flex_bar_h(const UiFlexLook *k);      /* the bar's height: UI_FLEX_BAR by default */
 
 typedef struct UiFlexWords {
     const char *add, *remove, *turned, *upright, *close;

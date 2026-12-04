@@ -114,8 +114,9 @@ draws each widget's content.
   button (plain, primary, off, quiet; with or without an icon), and a bottom sheet's frame with its title, Close
   and lead. The program draws the widgets' content and the header, and the sheets' and dialogs' content.
 - **FR-031**: Every control's tap target is given to the program in the layout pass, in the order drawn, with the
-  operation it stands for and an argument. The tag's targets are at least the size the program's look gives
-  (planner: 36 × 38; Home's rule is 48).
+  operation it stands for and an argument. The sizes of the tag's buttons (each is a target of its pitch wide
+  and the tag's height high) and of the bar's and the sheet's buttons come from the look and are the program's to
+  set: the planner's are 36 × 38 and 40 high, Home's rule is 48 for all; the bar and the sheet follow.
 - **FR-032**: A program supplies its words (the buttons' labels, the line at the foot, the empty page, the message)
   and the name of each item for its tag; the defaults are the planner's.
 - **FR-033**: At a fractional scale the chrome's boxes and rules lie on whole device pixels, like the library's other
@@ -123,13 +124,20 @@ draws each widget's content.
 - **FR-034**: The component never animates or redraws by itself; a drawing call draws once.
 
 **Contract and use**
-- **FR-040**: The component is part of the C library (header `glassine-ui-flex.h`, the same pkg-config name and
-  soname) and has its own contract version.
-- **FR-041**: A program describes its tree with a table of functions (how to read a node's kind, weight, children
-  and so on, and how to change them); a plain node and its table are included for programs that keep nothing of
-  their own in a node.
-- **FR-042**: Moving the planner onto the component changes none of its renders and none of its editor's behaviour
-  (its tests stay green and its renders are pixel identical).
+- **FR-040**: The component is offered in the C library, with its own contract version, and is usable from a program
+  that has no other use of the library's drawing beyond the voices.
+- **FR-041**: A program says how its tree is read and changed (a node's kind, weight, children, and how each is set
+  and a child put in or taken out) and the sizes its widgets declare; the tree and the widgets stay the program's. A
+  plain tree is offered for programs that keep nothing of their own in a node.
+- **FR-042**: A program that has a layout and an arranging of its own and takes this one up keeps what it drew and
+  did: the same arrangement is laid out in the same places and is arranged by the same gestures, and what it draws
+  of the chrome is the pixels it drew.
+- **FR-043**: There is no relayout while the person writes: the pen being down on a widget's content, and a short
+  time after it lifts, hold the layout as it is; it settles once. This is the program's, since only it knows what is
+  written (the planner's FR-046); the component's part is that no operation of arranging moves a widget except the
+  one asked for, and that a drag changes the layout only on release (FR-017). The settle is also a guarantee of
+  the component's tree: the places it gives for an unchanged tree and page are the same every time, so a program
+  may keep the last ones.
 
 ## Contracts
 

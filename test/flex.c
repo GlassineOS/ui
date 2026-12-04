@@ -182,7 +182,7 @@ static void dragging(void)
     CHECK(ui_flex_motion(&e, &g, mx, my, ox, oy) && e.drop_target == b && e.drop_side == 1);
     CHECK(!ui_flex_motion(&e, &g, mx, my, ox, oy));
     /* released over it: applied, the item lands after b, the marker is gone */
-    CHECK(ui_flex_release(&e, &g, mx, my, ox, oy) == UI_FLEX_R_APPLIED);
+    CHECK(ui_flex_release(&e, &g, mx, my, ox, oy) == (UI_FLEX_R_APPLIED | UI_FLEX_R_ACTED));
     CHECK(!e.drop_target && t.root->c[0] == b && t.root->c[1] == a && e.dirty);
     /* a short drag released: its marker goes, a tap follows */
     ui_flex_solve(&ui_flex_plain_ops, &t, 410, 100, 0, NULL, &g);
@@ -194,8 +194,16 @@ static void dragging(void)
     /* an edge dragged 130 px: two weight steps, applied when it lets go */
     ui_flex_press(&e, &g, ox + pa->x + pa->w - 5, oy + pa->y + 40, ox, oy);
     CHECK(e.drag == 2);
-    CHECK(ui_flex_release(&e, &g, ox + pa->x + pa->w - 5 + 130, oy + pa->y + 40, ox, oy) == UI_FLEX_R_APPLIED);
+    CHECK(ui_flex_release(&e, &g, ox + pa->x + pa->w - 5 + 130, oy + pa->y + 40, ox, oy) == (UI_FLEX_R_APPLIED | UI_FLEX_R_ACTED));
     CHECK(a->weight == 3);
+    /* a drag that runs nothing (an edge moved under a step, a drop onto no item) is applied, not acted */
+    ui_flex_solve(&ui_flex_plain_ops, &t, 410, 100, 0, NULL, &g);
+    pa = find(&g, a);
+    ui_flex_press(&e, &g, ox + pa->x + pa->w - 5, oy + pa->y + 40, ox, oy);
+    CHECK(ui_flex_release(&e, &g, ox + pa->x + pa->w - 5 + 25, oy + pa->y + 40, ox, oy) == UI_FLEX_R_APPLIED);
+    CHECK(a->weight == 3);
+    ui_flex_press(&e, &g, ox + pa->x + 40, oy + pa->y + 40, ox, oy);
+    CHECK(ui_flex_release(&e, &g, ox + 800, oy + 800, ox, oy) == UI_FLEX_R_APPLIED);
     ui_flex_node_free(t.root);
 }
 
@@ -246,8 +254,12 @@ static void chrome(void)
                 CHECK(hs.n == 8);
                 CHECK(hs.h[0].op == UI_FLEX_BEFORE && hs.h[4].op == UI_FLEX_SETTINGS && hs.h[5].op == UI_FLEX_ADD &&
                       hs.h[6].op == UI_FLEX_REMOVE && hs.h[7].op == UI_FLEX_TURN);
-                for (int i = 0; i < hs.n; i++)
-                    CHECK(hs.h[i].h >= 38 && hs.h[i].w >= 36);
+                /* the default look: the planner's sizes exactly */
+                for (int i = 0; i < 5; i++)
+                    CHECK(hs.h[i].w == 36 && hs.h[i].h == 38);
+                for (int i = 5; i < hs.n; i++)
+                    CHECK(hs.h[i].h == 40);
+                CHECK(ui_flex_bar_h(&k) == UI_FLEX_BAR);
             } else
                 CHECK(hs.n == 0);
         }
@@ -274,6 +286,22 @@ static void chrome(void)
         hs.n = 0;
         double top = ui_flex_sheet(&g0, &k, &ui_flex_words_default, 420, 400, 200, "A sheet", "What it does.", &s);
         CHECK(hs.n == 1 && hs.h[0].op == UI_FLEX_CLOSE && top > 400 - UI_FLEX_BAR - 200 + 66);
+        /* a larger touch rule (48): every target of the tag, the bar and the sheet follows the look */
+        UiFlexLook big = k;
+        big.tag_pitch = 48, big.tag_h = 48, big.btn_h = 48;
+        e.sel = a;
+        e.short_ = 0;
+        hs.n = 0;
+        ui_flex_marks(&g0, &big, &ui_flex_words_default, &e, &grid, 10, 10, 420, title, NULL, &s);
+        ui_flex_footbar(&g0, &big, &ui_flex_words_default, &e, 420, 400 - ui_flex_bar_h(&big), NULL, NULL, 0, &s);
+        CHECK(hs.n == 8 && ui_flex_bar_h(&big) == 65);
+        for (int i = 0; i < hs.n; i++)
+            CHECK(hs.h[i].w >= 48 && hs.h[i].h == 48);
+        for (int i = 1; i < 5; i++)
+            CHECK(hs.h[i].x - hs.h[i - 1].x == 48);   /* the tag's buttons 48 apart */
+        hs.n = 0;
+        double top2 = ui_flex_sheet(&g0, &big, &ui_flex_words_default, 420, 400, 200, "A sheet", "What it does.", &s);
+        CHECK(hs.n == 1 && hs.h[0].h == 48 && top2 > 0);
         cairo_destroy(cr);
         cairo_surface_destroy(sf);
         ui_flex_node_free(t.root);

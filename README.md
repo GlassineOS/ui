@@ -392,6 +392,33 @@ Contract: C API, version 1 (`GLASSINE_UI_API` in `glassine-ui.h`). `#include <gl
   calls only measure, and `ui_icon` answers as in the paint pass. The calls leave the context's line
   width and dash as they were.
 
+## Fluid layout and arranging
+
+Contract: fluid layout and arranging, C API version 1 (`GLASSINE_UI_FLEX_API` in `glassine-ui-flex.h`;
+spec `specs/004-fluid-layout`). `#include <glassine-ui-flex.h>`, the same pkg-config name and soname as the
+rest of the C API. One component for the programs that let a person place widgets on a page (the planner's
+templates, Home's pages), so both lay out and arrange the same.
+
+- **The tree is the program's.** `UiFlexOps` is a table of functions that read and change it (`kind`, `land`,
+  `weight`, `grow`, `nkids`, `kid`, `set_*`, `insert`, `remove`, `make`, `drop`, `root`/`set_root`) and give an
+  item's declared size (`size(ctx, item, width, &min, &need)`); a node is an opaque pointer. A plain node
+  (`UiFlexNode`, `ui_flex_node_new`, `_free`, `_clone`) and its table (`ui_flex_plain_ops`) are included.
+- **Layout:** `ui_flex_solve(ops, tree, w, h, turned, ctx, &grid)` shares the space (every child its minimum,
+  then its need by weight, then the rest to those that grow) and says by how much it does not fit (`short_`,
+  `deficit`). It reads, it never changes the tree.
+- **Arranging:** `UiFlexArrange` is the state of one session on a working copy: selection, target, turned,
+  dirty, the drop marker, the fit, the drag. `ui_flex_act` does select, before, after, less, more, remove,
+  turn, grow, land and drop; `ui_flex_add` puts a new item in; `ui_flex_press`, `_motion`, `_release` are the
+  drag by hand (an item onto an edge, its own edge as weight steps); `ui_flex_fit` checks both orientations;
+  `ui_flex_done`/`ui_flex_cancel` are the transaction (Done refused while it doesn't fit, Cancel asks once).
+- **Chrome in the voices:** `ui_flex_look(voice, &look)`, then `ui_flex_marks` (selection, tag, drop marker,
+  empty page, the message that it doesn't fit), `ui_flex_footbar`, `ui_flex_btn`, `ui_flex_sheet`. Their tap
+  targets go to a `UiFlexSink` in the layout pass, in the order drawn; the words (`UiFlexWords`) are the
+  program's, the defaults the planner's.
+- Operations that are the program's (settings, add, a sheet's close) have numbers in the same list
+  (`UI_FLEX_SETTINGS`, `UI_FLEX_ADD`, `UI_FLEX_CLOSE`); the program's own start at `UI_FLEX_APP`.
+- Nothing reads input, animates or redraws by itself; `test/flex.c` drives it all without a screen.
+
 ## Python API
 
 Contract: Python API, version 1 (`glassine_ui.API`).

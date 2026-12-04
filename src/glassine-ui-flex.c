@@ -117,14 +117,22 @@ static void place(const UiFlexOps *o, const void *n, double x, double y, double 
             if (gr[i])
                 s[i] += R * wt[i] / W;
     }
-    double p = axis_w ? x : y;
+    double p = axis_w ? x : y, need_all = o->gap * (nc > 0 ? nc - 1 : 0);
+    for (int i = 0; i < nc; i++)
+        need_all += s[i] > it[i].min ? s[i] : it[i].min;
+    int fits = need_all <= (axis_w ? w : h) + 1e-9; /* short: the minimums are kept, past the end */
     for (int i = 0; i < nc; i++) {
         double sz = s[i] > it[i].min ? s[i] : it[i].min;
         const void *c = o->kid(n, i);
+        /* start and size are rounded apart; when everything fits, a child ends no later than the
+         * parent does (the rounded sizes could add up to a px or two more) */
+        double end = axis_w ? x + w : y + h, a = round(p), l = round(sz);
+        if (fits && a + l > end)
+            l = a > end ? 0 : end - a;
         if (axis_w)
-            place(o, c, round(p), y, round(sz), h, land, ctx, out);
+            place(o, c, a, y, l, h, land, ctx, out);
         else
-            place(o, c, x, round(p), w, round(sz), land, ctx, out);
+            place(o, c, x, a, w, l, land, ctx, out);
         p += sz + o->gap;
     }
 }

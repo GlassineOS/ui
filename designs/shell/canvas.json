@@ -1165,6 +1165,87 @@
    "w": 1124,
    "x": 2408,
    "y": 16360
+  },
+  "home2.page.dc.html": {
+   "h": 1468,
+   "is_interactive": false,
+   "page": "home2",
+   "title": "home2.page · Home page, upright",
+   "w": 824,
+   "x": 0,
+   "y": 0
+  },
+  "home2.page.landscape.dc.html": {
+   "h": 1104,
+   "is_interactive": false,
+   "page": "home2",
+   "title": "home2.page.landscape · Home page, turned",
+   "w": 1080,
+   "x": 904,
+   "y": 0
+  },
+  "home2.arrange.dc.html": {
+   "h": 1544,
+   "is_interactive": false,
+   "page": "home2",
+   "title": "home2.arrange · Arranging Home (9 states)",
+   "w": 824,
+   "x": 2064,
+   "y": 0
+  },
+  "home2.arrange.landscape.dc.html": {
+   "h": 1104,
+   "is_interactive": false,
+   "page": "home2",
+   "title": "home2.arrange.landscape · Arranging Home, turned",
+   "w": 1080,
+   "x": 2968,
+   "y": 0
+  },
+  "home2.add.dc.html": {
+   "h": 1544,
+   "is_interactive": false,
+   "page": "home2",
+   "title": "home2.add · Add widget, with origins",
+   "w": 824,
+   "x": 4128,
+   "y": 0
+  },
+  "home2.widget.today.dc.html": {
+   "h": 1090,
+   "is_interactive": false,
+   "page": "home2",
+   "title": "home2.widget.today · Today",
+   "w": 920,
+   "x": 0,
+   "y": 1700
+  },
+  "home2.widget.week.dc.html": {
+   "h": 1120,
+   "is_interactive": false,
+   "page": "home2",
+   "title": "home2.widget.week · This week",
+   "w": 920,
+   "x": 1000,
+   "y": 1700
+  },
+  "home2.widget.todo.dc.html": {
+   "h": 1190,
+   "is_interactive": false,
+   "page": "home2",
+   "title": "home2.widget.todo · To-dos",
+   "w": 920,
+   "x": 2000,
+   "y": 1700
+  },
+  "home2.widget.month.dc.html": {
+   "h": 1090,
+   "is_interactive": false,
+   "page": "home2",
+   "title": "home2.widget.month · Month",
+   "w": 920,
+   "x": 3000,
+   "y": 1700
   }
  },
  "launch": {
@@ -1222,6 +1303,15 @@
    "maxW": 3536,
    "page": "shell",
    "text": "Shell · current spec",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "title_home2": {
+   "kind": "title1",
+   "maxW": 4800,
+   "page": "home2",
+   "text": "Home · fluid grid and arranging (proposal, replaces the 4 × 5 grid)",
    "w": 240,
    "x": 0,
    "y": -300
@@ -1340,7 +1430,18 @@
   "fit.packages-plan.dc.html",
   "fit.packages-changes.dc.html",
   "fit.packages-updates.dc.html",
-  "foundations.widgets.dc.html"
+  "foundations.widgets.dc.html",
+  "home2.page.dc.html",
+  "home2.page.landscape.dc.html",
+  "home2.arrange.dc.html",
+  "home2.arrange.landscape.dc.html",
+  "home2.add.dc.html",
+  "home2.widget.today.dc.html",
+  "home2.widget.week.dc.html",
+  "home2.widget.todo.dc.html",
+  "home2.widget.month.dc.html",
+  "HomeCard.dc.html",
+  "Home2.dc.html"
  ],
  "pages": [
   {
@@ -1354,6 +1455,10 @@
   {
    "id": "home",
    "name": "Home screen"
+  },
+  {
+   "id": "home2",
+   "name": "Home · fluid grid (proposed)"
   },
   {
    "id": "settings",

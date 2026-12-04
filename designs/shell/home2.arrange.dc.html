@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arranging Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-spec-id="home2.arrange" style="width:824px;height:1544px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">home2.arrange</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">Arranging Home</h1>
+<p style="margin:0;max-width:760px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">Arrange is the planner’s template editor on a Home page; the page keeps its size and place, nothing zooms. A tap selects a widget (heavy edge, bars on its edges). Its tag moves it before or after its neighbour (‹ ›), changes its weight (− +) and opens its settings (⋯); dragging the widget onto another’s edge, or dragging its own edge, does the same by hand, and every target is 48 px. Add widget puts one next to the selected widget, Remove takes the selected one out (a script widget’s file stays), and the page marks turn to another page; the two arrow buttons swap this whole page with the one before or after it and you stay on the page you moved. Done applies the page in one refresh; Cancel after a change asks first. Done is off while a widget would get less than its smallest size, in either orientation, and the message says by how much. While a drag is in progress the layout holds (one step, no animation); it settles once on release. This replaces the Swap-button Arrange of home.edit; the 4 × 5 grid, half and wide cards and 1/2/3/5 rows are gone.</p>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
+<dc-import name="Home2" voice="{{ voice }}" orient="portrait" mode="arrange" tmpl="{{ tmpl }}" edit="{{ edit }}" overlay="{{ overlay }}" sheet-page="1" page-no="{{ pageNo }}" sel="today" hint-size="760px,1008px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "tmpl": {"editor": "enum", "options": ["p1", "p1-w", "p1-d", "p1-x"], "default": "p1"}, "edit": {"editor": "enum", "options": ["select", "weight", "drag", "resize", "short", "swap", "dropped"], "default": "select"}, "overlay": {"editor": "enum", "options": ["none", "settings", "add"], "default": "none"}, "pageNo": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "$preview": {"width": 824, "height": 1544}, "$states": [{"id": "select", "name": "A widget selected", "props": {"tmpl": "p1", "edit": "select", "overlay": "none", "pageNo": "1"}}, {"id": "weight", "name": "More weight for Today", "props": {"tmpl": "p1-w", "edit": "weight", "overlay": "none", "pageNo": "1"}, "from": [{"state": "select", "label": "+"}]}, {"id": "drag", "name": "Today dragged onto the left edge of Favourite apps", "props": {"tmpl": "p1", "edit": "drag", "overlay": "none", "pageNo": "1"}, "from": [{"state": "select", "label": "drag Today"}]}, {"id": "dropped", "name": "Dropped: Today beside Favourite apps", "props": {"tmpl": "p1-d", "edit": "dropped", "overlay": "none", "pageNo": "1"}, "from": [{"state": "drag", "label": "release"}]}, {"id": "resize", "name": "Its lower edge dragged: more weight by hand", "props": {"tmpl": "p1", "edit": "resize", "overlay": "none", "pageNo": "1"}, "from": [{"state": "select", "label": "drag the lower edge"}]}, {"id": "settings", "name": "Today’s settings", "props": {"tmpl": "p1", "edit": "select", "overlay": "settings", "pageNo": "1"}, "from": [{"state": "select", "label": "⋯"}]}, {"id": "add", "name": "Add widget (the sheet is its own board)", "props": {"tmpl": "p1", "edit": "select", "overlay": "add", "pageNo": "1"}, "from": [{"state": "select", "label": "Add widget"}]}, {"id": "short", "name": "Doesn’t fit: Done is off", "props": {"tmpl": "p1-x", "edit": "short", "overlay": "none", "pageNo": "1"}, "from": [{"state": "add", "label": "three widgets added"}]}, {"id": "swap", "name": "Page swapped with the next one", "props": {"tmpl": "p1", "edit": "swap", "overlay": "none", "pageNo": "2"}, "from": [{"state": "select", "label": "swap ›"}]}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), tmpl: p.tmpl ?? 'p1', edit: p.edit ?? 'select', overlay: p.overlay ?? 'none', pageNo: p.pageNo ?? '1' };
+  }
+}
+</script>
+</body>
+</html>

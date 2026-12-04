@@ -21,12 +21,12 @@
 <dc-import name="Home2" voice="{{ voice }}" orient="landscape" mode="arrange" tmpl="{{ tmpl }}" edit="{{ edit }}" sel="today" hint-size="1008px,760px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "tmpl": {"editor": "enum", "options": ["p1", "p1-x"], "default": "p1"}, "edit": {"editor": "enum", "options": ["select", "short"], "default": "select"}, "$preview": {"width": 1080, "height": 1104}, "$states": [{"id": "select", "name": "A widget selected, turned", "props": {"tmpl": "p1", "edit": "select"}}, {"id": "short", "name": "Doesn’t fit, turned", "props": {"tmpl": "p1-x", "edit": "short"}, "from": [{"state": "select", "label": "three widgets added"}]}]}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "tmpl": {"editor": "enum", "options": ["p1", "p1-x"], "default": "p1"}, "edit": {"editor": "enum", "options": ["chosen", "short"], "default": "chosen"}, "$preview": {"width": 1080, "height": 1104}, "$states": [{"id": "chosen", "name": "A widget selected, turned", "props": {"tmpl": "p1", "edit": "chosen"}}, {"id": "short", "name": "Doesn’t fit, turned", "props": {"tmpl": "p1-x", "edit": "short"}, "from": [{"state": "chosen", "label": "three widgets added"}]}]}'>
 class Component extends DCLogic {
   state = {};
   renderVals() {
     const s = this.state, p = this.props;
-    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), tmpl: p.tmpl ?? 'p1', edit: p.edit ?? 'select' };
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), tmpl: p.tmpl ?? 'p1', edit: p.edit ?? 'chosen' };
   }
 }
 </script>

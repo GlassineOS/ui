@@ -21,8 +21,8 @@
   const TODO_DAY = [{ t: 'call the bank about the card', age: 3 }, { t: 'buy stamps', done: true, age: 2 }, { t: 'post the letter', age: 1 }];
   const TODO_WEEK = [{ t: 'book train tickets', age: 7 }, { t: 'water the plants', done: true, age: 6 }, { t: 'pay the gas bill', age: 5 },
     { t: 'return the library books', age: 4 }, { t: 'fix the bike light', done: true, age: 3 }, { t: 'order printer ink', age: 2 }, { t: 'sort the photos', age: 1 }];
-  const APPS = [['KOReader', 'book'], ['Firefox ESR', 'globe'], ['Notes', 'pencil'], ['Terminal', 'terminal'], ['Calendar', 'calendar'], ['Files', 'folder'], ['Mail', 'mail'], ['Chess', 'chess'],
-    ['Clock', 'clock'], ['Maps', 'globe'], ['Photos', 'folder'], ['Radio', 'clock'], ['Settings', 'tune'], ['Software', 'folder']];
+  const APPS = [['KOReader', 'book'], ['Firefox ESR', 'sphere'], ['Notes', 'pencil'], ['Terminal', 'terminal'], ['Calendar', 'calendar'], ['Files', 'folder'], ['Mail', 'mail'], ['Chess', 'chess'],
+    ['Clock', 'clock'], ['Maps', 'sphere'], ['Photos', 'folder'], ['Radio', 'clock'], ['Settings', 'tune'], ['Software', 'folder']];
 
   /* ---------- Icons (24 px, stroked) ---------- */
   const IC = {
@@ -31,7 +31,7 @@
     wifi: 'M3 9a14 14 0 0118 0 M6 12.5a10 10 0 0112 0 M9 16a6 6 0 016 0 M12 19.5v.1',
     battery: 'M3 8h15v8H3z M18 10.5h2.5v3H18', tune: 'M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 5v4 M8 15v4',
     book: 'M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z M12 6v13.5',
-    globe: 'M12 3a9 9 0 100 18 9 9 0 000-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',
+    sphere: 'M12 3a9 9 0 100 18 9 9 0 000-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',
     pencil: 'M4 20l1-4L16 5l3 3L8 19z M14 7l3 3', terminal: 'M4 5h16v14H4z M7 9l3 3-3 3 M12 15h5',
     calendar: 'M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5', folder: 'M3 6h6l2 2h10v11H3z', mail: 'M3 6h18v13H3z M3 7l9 7 9-7',
     chess: 'M12 5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z M9.5 12h5l-.5 4h-4z M7 19h10', clock: 'M12 3a9 9 0 100 18 9 9 0 000-18z M12 7v5l3 2',

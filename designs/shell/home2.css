@@ -64,8 +64,8 @@ html, body { margin: 0; }
 .hm-wg-head .lbl { font-family: var(--v-label); font-size: var(--v-label-size); font-weight: var(--v-label-w); text-transform: var(--v-label-case); font-variant: var(--v-label-variant); letter-spacing: var(--v-label-ls); color: var(--ink); white-space: nowrap; }
 [data-theme^="white"] .hm-wg-head .lbl { font-size: 11px; font-weight: 600; }
 [data-theme^="editorial"] .hm-wg-head .lbl, [data-theme^="stationery"] .hm-wg-head .lbl { font-size: 15px; }
-.hm-wg-head .tag { font: 400 11px/1 var(--font-mono); color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-theme^="editorial"] .hm-wg-head .tag, [data-theme^="stationery"] .hm-wg-head .tag { font: italic 400 13px/1 var(--v-text); }
+.hm-wg-head .tagl { font: 400 11px/1 var(--font-mono); color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-theme^="editorial"] .hm-wg-head .tagl, [data-theme^="stationery"] .hm-wg-head .tagl { font: italic 400 13px/1 var(--v-text); }
 .hm-wg-body { position: absolute; left: 0; right: 0; top: 34px; bottom: 0; overflow: hidden; }
 
 /* Ink: the person's own writing (synthetic here), or the entry's text where there is no ink */

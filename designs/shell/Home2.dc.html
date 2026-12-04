@@ -25,7 +25,7 @@
 <div class="{{ bezelCls }}">
 <div class="hm-screen" style="width:{{ W }}px;height:{{ H }}px">
 
-<div class="hm-bar"><span class="home"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.home }}"></path></svg></span><span class="scr"><span class="num">1/6</span><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.globe }}"></path></svg><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.book }}"></path></svg></span><span>14:20</span><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.wifi }}"></path></svg><span class="batt"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.battery }}"></path></svg>74 %</span><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.tune }}"></path></svg></div>
+<div class="hm-bar"><span class="home"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.home }}"></path></svg></span><span class="scr"><span class="num">1/6</span><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.sphere }}"></path></svg><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.book }}"></path></svg></span><span>14:20</span><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.wifi }}"></path></svg><span class="batt"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.battery }}"></path></svg>74 %</span><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.tune }}"></path></svg></div>
 
 <div class="hm-head">
 <div class="hm-title"><b>{{ head.title }}</b><span>{{ head.sub }}</span></div>
@@ -38,7 +38,7 @@
 <sc-for list="{{ widgets }}" as="g" hint-placeholder-count="4"><dc-import name="HomeCard" g="{{ g.c }}" voice="{{ voice }}" style="position:absolute;left:{{ g.x }}px;top:{{ g.y }}px;width:{{ g.w }}px;height:{{ g.h }}px" hint-size="200px,120px"></dc-import></sc-for>
 <sc-for list="{{ marks }}" as="mk" hint-placeholder-count="0"><div class="{{ mk.cls }}" style="left:{{ mk.x }}px;top:{{ mk.y }}px;width:{{ mk.w }}px;height:{{ mk.h }}px"><b>{{ mk.b }}</b><sc-if value="{{ mk.t }}" hint-placeholder-val="{{ true }}"><span>{{ mk.t }}</span></sc-if></div></sc-for>
 <sc-for list="{{ drops }}" as="dp" hint-placeholder-count="0"><div class="hm-drop" style="left:{{ dp.x }}px;top:{{ dp.y }}px;width:{{ dp.w }}px;height:{{ dp.h }}px"></div></sc-for>
-<sc-for list="{{ handles }}" as="hd" hint-placeholder-count="0"><span class="{{ hd.cls }}" style="left:{{ hd.x }}px;top:{{ hd.y }}px"></span></sc-for>
+<sc-for list="{{ handles }}" as="hx" hint-placeholder-count="0"><span class="{{ hx.cls }}" style="left:{{ hx.x }}px;top:{{ hx.y }}px"></span></sc-for>
 <sc-for list="{{ tags }}" as="tg" hint-placeholder-count="0"><span class="hm-tag" style="left:{{ tg.x }}px;top:{{ tg.y }}px"><span class="nm">{{ tg.t }}</span><sc-for list="{{ tg.btns }}" as="tb" hint-placeholder-count="5"><a href="#" aria-label="{{ tb.label }}">{{ tb.t }}</a></sc-for></span></sc-for>
 </div>
 <sc-for list="{{ warns }}" as="wn" hint-placeholder-count="0"><div class="hm-warn" style="top:{{ wn.y }}px"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.info }}"></path></svg><span><b>{{ wn.t }}</b>{{ wn.sub }}</span></div></sc-for>
@@ -69,12 +69,12 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "mode": {"editor": "enum", "options": ["browse", "arrange", "cases"], "default": "browse"}, "tmpl": {"editor": "enum", "options": ["p1", "p2", "p3", "p1-w", "p1-d", "p1-x", "p1-r"], "default": "p1"}, "pageNo": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "sel": {"editor": "enum", "options": ["none", "today", "continue", "apps", "week", "todo"], "default": "today"}, "edit": {"editor": "enum", "options": ["select", "weight", "drag", "resize", "short", "swap", "dropped", "removed"], "default": "select"}, "overlay": {"editor": "enum", "options": ["none", "settings", "add"], "default": "none"}, "sheetPage": {"editor": "enum", "options": ["1", "2"], "default": "1"}, "kind": {"editor": "enum", "options": ["today", "week", "todo", "month"], "default": "today"}, "later": {"editor": "boolean", "default": false}, "$preview": {"width": 760, "height": 1008}}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "mode": {"editor": "enum", "options": ["browse", "arrange", "sizes"], "default": "browse"}, "tmpl": {"editor": "enum", "options": ["p1", "p2", "p3", "p1-w", "p1-d", "p1-x", "p1-r"], "default": "p1"}, "pageNo": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "sel": {"editor": "enum", "options": ["none", "today", "continue", "apps", "week", "todo"], "default": "today"}, "edit": {"editor": "enum", "options": ["chosen", "heavier", "drag", "resize", "short", "swap", "dropped", "removed"], "default": "chosen"}, "overlay": {"editor": "enum", "options": ["none", "settings", "add"], "default": "none"}, "sheetPage": {"editor": "enum", "options": ["1", "2"], "default": "1"}, "kind": {"editor": "enum", "options": ["today", "week", "todo", "month"], "default": "today"}, "later": {"editor": "boolean", "default": false}, "$preview": {"width": 760, "height": 1008}}'>
 class Component extends DCLogic {
   renderVals() {
     const p = this.props, H = window.HOME, voice = p.voice || 'white', land = p.orient === 'landscape';
     const base = { theme: voice + '-eink', voice, ic: H.IC, isCases: false, isDevice: false };
-    if (p.mode === 'cases') return Object.assign(base, { isCases: true, cases: this.casesView(p) });
+    if (p.mode === 'sizes') return Object.assign(base, { isCases: true, cases: this.casesView(p) });
     const d = H.DIM[land ? 'landscape' : 'portrait'];
     const mode = p.mode || 'browse', arr = mode === 'arrange';
     const pg = H.page({ orient: p.orient, tmpl: p.tmpl || 'p1', ink: true });

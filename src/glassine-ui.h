@@ -146,6 +146,11 @@ int ui_icon(UiGc *g, const char *name, double px, double cx, double cy, ui_col c
  * tried in order, then the name itself; at the glyph's visual size within px
  * (glassine_ui.paint's ICONS and ISCALE). Returns 0 if none is installed. */
 int ui_icon_material(UiGc *g, const char *name, double px, double cx, double cy, ui_col c);
+/* an icon given as SVG path data in the design's 24-unit square (M L H V C S Q A Z, absolute
+ * and relative), stroked sw thick (<= 0: 1.6) with round caps and joins in colour c, px
+ * square with its top-left at x, y. Draws in the paint pass only (the caller's); it needs no
+ * UiGc. */
+void ui_icon_path(cairo_t *cr, const char *d, double x, double y, double px, ui_col c, double sw);
 /* parallel lines lw thick, step apart, inside the rounded rect. angle is a CSS
  * repeating-linear-gradient angle: the direction the gradient runs (0 up, clockwise), and
  * the lines stand across it. 135 runs from top left to bottom right, so its lines run from

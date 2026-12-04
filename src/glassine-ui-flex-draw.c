@@ -62,9 +62,10 @@ double ui_flex_bar_h(const UiFlexLook *k)
 
 const UiFlexWords ui_flex_words_default = {
     .add = "Add widget", .remove = "Remove", .turned = "Turned", .upright = "Upright", .close = "Close",
-    .note_idle = "tap a widget to select it \xc2\xb7 drag it, or its edge",
+    .note_idle = "tap a widget to select it \xc2\xb7 drag it, or the gap between two",
     .note_empty = "empty: Add widget puts the first one in",
     .note_drop = "release over a widget\xe2\x80\x99s edge to put it there",
+    .note_gap = "release to set the sizes where the divider is",
     .note_turned = "previewing turned",
     .empty = "A new template starts empty: Add widget puts the first one here.",
     .fit = "These widgets need %.0f px more than the page has%s.",
@@ -257,7 +258,9 @@ void ui_flex_footbar(UiGc *g, const UiFlexLook *k, const UiFlexWords *w, const U
     x += 4;
     int has = notice && notice[0];
     UiFont nf = fam(k->mono, has ? 600 : 400, 0, 12);
-    const char *note = has ? notice : a->drop_target ? w->note_drop : a->turned ? w->note_turned
+    const char *note = has ? notice : a->drop_target ? w->note_drop
+                       : a->drag == UI_FLEX_DRAG_GAP && a->gap.shown ? (w->note_gap ? w->note_gap : ui_flex_words_default.note_gap)
+                       : a->turned ? w->note_turned
                        : !ui_flex_items(a->o, a->o->root(a->tree)) ? w->note_empty : w->note_idle;
     if (g->paint)
         ui_text_wrap(g, &nf, note, x, y + 14, W - x - 12, 2, 1.3, k->soft);
@@ -266,32 +269,45 @@ void ui_flex_footbar(UiGc *g, const UiFlexLook *k, const UiFlexWords *w, const U
 /* ---- the marks over the items ---- */
 
 static void tag(UiGc *g, const UiFlexLook *k, const UiFlexPlaced *p, double ox, double oy, double W, const char *title,
-                double weight, const UiFlexSink *s)
+                double weight, int options, const UiFlexSink *s)
 {
     char t[96];
     snprintf(t, sizeof t, "%s \xc2\xb7 weight %g", title, weight);
     UiFont tf = fam(k->mono, 500, 0, 12);
-    static const char *lb[] = { "\xe2\x80\xb9", "\xe2\x80\xba", "\xe2\x88\x92", "+", "\xe2\x8b\xaf" };
-    static const int op[] = { UI_FLEX_BEFORE, UI_FLEX_AFTER, UI_FLEX_LESS, UI_FLEX_MORE, UI_FLEX_SETTINGS };
-    double x = ox + p->x + 10, y = oy + p->y + 42, tww = tw(g, &tf, t), w = 10 + tww + 6 + 5 * k->tag_pitch + 2, th = k->tag_h, pitch = k->tag_pitch, pad = (pitch - 36) / 2;
+    double x = ox + p->x + 10, y = oy + p->y + 42, tww = tw(g, &tf, t), th = k->tag_h, pitch = k->tag_pitch, pad = (pitch - 36) / 2;
+    double w = options ? 10 + tww + 6 + pitch + 2 : 10 + tww + 12;
     if (x + w > W - 4)
         x = W - 4 - w;
     box(g, x, y, w, th, th / 2, 0, 0, k->ink);
     tc(g, &tf, t, x + 10, y + th / 2, 0, 0, k->paper);
+    if (!options)
+        return;
     double bx = x + 10 + tww + 6;
     UiFont bf = fam(k->text, 500, 0, 16);
-    for (int i = 0; i < 5; i++) {
-        if (g->paint)
-            lk_stroke_box(g->cr, bx + pad, y + (th - 30) / 2, 30, 30, 15, 1.5, k->paper);
-        tc(g, &bf, lb[i], bx + pad + 15, y + th / 2, 1, 0, k->paper);
-        hit(s, g, bx + pad + 15 - pitch / 2, y, pitch, th, op[i], 0);
-        bx += pitch;
-    }
+    if (g->paint)
+        lk_stroke_box(g->cr, bx + pad, y + (th - 30) / 2, 30, 30, 15, 1.5, k->paper);
+    tc(g, &bf, "\xe2\x8b\xaf", bx + pad + 15, y + th / 2, 1, 0, k->paper);
+    hit(s, g, bx + pad + 15 - pitch / 2, y, pitch, th, UI_FLEX_SETTINGS, 0);
+}
+
+/* a neighbour's weight while its gap is dragged, where the tag shows it */
+static void weight_pill(UiGc *g, const UiFlexLook *k, const double b[4], double ox, double oy, double wt)
+{
+    char t[32];
+    snprintf(t, sizeof t, "weight %g", wt);
+    UiFont tf = fam(k->mono, 500, 0, 12);
+    double th = k->tag_h, x = ox + b[0] + 10, y = oy + b[1] + 42;
+    if (y > oy + b[1] + b[3] - th - 4)
+        y = oy + b[1] + b[3] - th - 4;
+    if (y < oy + b[1] + 4)
+        y = oy + b[1] + 4;
+    box(g, x, y, 10 + tw(g, &tf, t) + 10, th, th / 2, 0, 0, k->ink);
+    tc(g, &tf, t, x + 10, y + th / 2, 0, 0, k->paper);
 }
 
 void ui_flex_marks(UiGc *g, const UiFlexLook *k, const UiFlexWords *w, const UiFlexArrange *a, const UiFlexGrid *grid,
-                   double ox, double oy, double W, const char *(*title)(const void *item, void *ud), void *tud,
-                   const UiFlexSink *s)
+                   double ox, double oy, double W, const char *(*title)(const void *item, void *ud),
+                   int (*options)(const void *item, void *ud), void *tud, const UiFlexSink *s)
 {
     const UiFlexOps *o = a->o;
     const UiFlexPlaced *sel = NULL;
@@ -309,16 +325,42 @@ void ui_flex_marks(UiGc *g, const UiFlexLook *k, const UiFlexWords *w, const UiF
     if (sel && g->paint) {
         double x = ox + sel->x, y = oy + sel->y;
         lk_stroke_box(g->cr, x + 1.75, y + 1.75, sel->w - 3.5, sel->h - 3.5, k->wg_r, 3.5, k->ink);
-        lk_rect(g->cr, x + sel->w / 2 - 22, y + sel->h - 6, 44, 12, 6);
-        lk_fill(g->cr, k->ink);
-        lk_rect(g->cr, x - 6, y + sel->h / 2 - 22, 12, 44, 6);
-        lk_fill(g->cr, k->ink);
-        lk_rect(g->cr, x + sel->w - 6, y + sel->h / 2 - 22, 12, 44, 6);
+    }
+    const UiFlexGapDrag *gd = &a->gap;
+    int dragging = a->drag == UI_FLEX_DRAG_GAP && gd->shown;
+    if (sel && !a->drop_target && !dragging) {
+        double wt = o->weight(sel->n) > 0 ? o->weight(sel->n) : 1;
+        tag(g, k, sel, ox, oy, W, title ? title(sel->n, tud) : "", wt, options && options(sel->n, tud), s);
+    }
+    /* the grips in the gaps (the one being dragged is replaced by its divider) */
+    UiFlexGapZone zn[UI_FLEX_MAX * 2];
+    int nz = ui_flex_gaps(a, grid, zn, UI_FLEX_MAX * 2);
+    for (int i = 0; i < nz && g->paint; i++) {
+        const UiFlexGapZone *z = &zn[i];
+        if (a->drag == UI_FLEX_DRAG_GAP && z->vertical == gd->vertical && fabs(z->c - gd->pos[gd->start]) < 1.5 &&
+            fabs(z->c0 - gd->c0) < 1.5 && fabs(z->c1 - gd->c1) < 1.5)
+            continue;
+        double len = fmin(44, z->c1 - z->c0 - 8), gw = 6;
+        if (len < 12)
+            continue;
+        double m = (z->c0 + z->c1) / 2;
+        if (z->vertical)
+            lk_rect(g->cr, ox + z->c - gw / 2, oy + m - len / 2, gw, len, 3);
+        else
+            lk_rect(g->cr, ox + m - len / 2, oy + z->c - gw / 2, len, gw, 3);
         lk_fill(g->cr, k->ink);
     }
-    if (sel && !a->drop_target) {
-        double wt = o->weight(sel->n) > 0 ? o->weight(sel->n) : 1;
-        tag(g, k, sel, ox, oy, W, title ? title(sel->n, tud) : "", wt, s);
+    if (dragging) { /* the divider where the weights would put it, and both weights */
+        double c = gd->pos[gd->cur], dw = 8;
+        if (g->paint) {
+            if (gd->vertical)
+                lk_rect(g->cr, ox + c - dw / 2, oy + gd->c0, dw, gd->c1 - gd->c0, 4);
+            else
+                lk_rect(g->cr, ox + gd->c0, oy + c - dw / 2, gd->c1 - gd->c0, dw, 4);
+            lk_fill(g->cr, k->ink);
+        }
+        weight_pill(g, k, gd->abox, ox, oy, gd->wa[gd->cur]);
+        weight_pill(g, k, gd->bbox, ox, oy, gd->wb[gd->cur]);
     }
     for (int i = 0; a->drop_target && i < grid->n; i++) { /* where it lands */
         const UiFlexPlaced *p = &grid->p[i];

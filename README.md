@@ -394,7 +394,7 @@ Contract: C API, version 1 (`GLASSINE_UI_API` in `glassine-ui.h`). `#include <gl
 
 ## Fluid layout and arranging
 
-Contract: fluid layout and arranging, C API version 1 (`GLASSINE_UI_FLEX_API` in `glassine-ui-flex.h`;
+Contract: fluid layout and arranging, C API version 2 (`GLASSINE_UI_FLEX_API` in `glassine-ui-flex.h`;
 spec `specs/004-fluid-layout`). `#include <glassine-ui-flex.h>`, the same pkg-config name and soname as the
 rest of the C API. One component for the programs that let a person place widgets on a page (the planner's
 templates, Home's pages), so both lay out and arrange the same.
@@ -407,12 +407,17 @@ templates, Home's pages), so both lay out and arrange the same.
   then its need by weight, then the rest to those that grow) and says by how much it does not fit (`short_`,
   `deficit`). It reads, it never changes the tree.
 - **Arranging:** `UiFlexArrange` is the state of one session on a working copy: selection, target, turned,
-  dirty, the drop marker, the fit, the drag. `ui_flex_act` does select, before, after, less, more, remove,
-  turn, grow, land and drop; `ui_flex_add` puts a new item in; `ui_flex_press`, `_motion`, `_release` are the
-  drag by hand (an item onto an edge, its own edge as weight steps); `ui_flex_fit` checks both orientations;
+  dirty, the drop marker, the divider of a gap, the fit, the drag. `ui_flex_act` does select, remove, turn,
+  grow, land and drop; `ui_flex_add` puts a new item in; `ui_flex_press`, `_motion`, `_release` are the drag by
+  hand: an item onto an edge, or the gap between two neighbours (a grab zone 48 px wide centred on the gap, no
+  selection needed) as the pair's new weights, the divider shown at the snapped position while the finger moves
+  and everything applied once on release (the grid passed in is the one `ui_flex_solve` gave: it carries the
+  sizes the weights are tried against); `ui_flex_drag_cancel` drops a drag; `ui_flex_gaps` lists the gaps;
+  there are no buttons for weight or move; `ui_flex_fit` checks both orientations;
   `ui_flex_done`/`ui_flex_cancel` are the transaction (Done refused while it doesn't fit, Cancel asks once).
-- **Chrome in the voices:** `ui_flex_look(voice, &look)`, then `ui_flex_marks` (selection, tag, drop marker,
-  empty page, the message that it doesn't fit), `ui_flex_footbar`, `ui_flex_btn`, `ui_flex_sheet`. Their tap
+- **Chrome in the voices:** `ui_flex_look(voice, &look)`, then `ui_flex_marks` (selection, tag with its settings
+  control only for an item the `options` callback says has options, the grips in the gaps and the divider of a gap
+  being dragged with both weights, drop marker, empty page, the message that it doesn't fit), `ui_flex_footbar`, `ui_flex_btn`, `ui_flex_sheet`. Their tap
   targets go to a `UiFlexSink` in the layout pass, in the order drawn; the words (`UiFlexWords`) are the
   program's, the defaults the planner's.
 - Operations that are the program's (settings, add, a sheet's close) have numbers in the same list

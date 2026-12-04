@@ -127,14 +127,6 @@ static void arranging(void)
     e.target = a;
     ui_flex_act(&e, UI_FLEX_SELECT, 0);
     CHECK(e.sel == a && !e.dirty);
-    /* move: before the first does nothing, after swaps */
-    CHECK(!ui_flex_act(&e, UI_FLEX_BEFORE, 0));
-    CHECK(ui_flex_act(&e, UI_FLEX_AFTER, 0) && t.root->c[0]->c[0] == b && t.root->c[0]->c[1] == a && e.dirty);
-    /* weight steps, 1..9 */
-    CHECK(!ui_flex_act(&e, UI_FLEX_LESS, 0));
-    for (int i = 0; i < 8; i++)
-        CHECK(ui_flex_act(&e, UI_FLEX_MORE, 0));
-    CHECK(a->weight == 9 && !ui_flex_act(&e, UI_FLEX_MORE, 0));
     /* grow, land, turn */
     ui_flex_act(&e, UI_FLEX_GROW, 0);
     CHECK(a->grow == 1);
@@ -196,11 +188,9 @@ static void dragging(void)
     CHECK(ui_flex_drop_at(&g, a, pb->x + 5, pb->y + 50, NULL) == 0);
     CHECK(ui_flex_drop_at(&g, a, pb->x + pb->w - 3, pb->y + 50, NULL) == 1);
     CHECK(ui_flex_drop_at(&g, a, 1000, 1000, NULL) == -1);
-    CHECK(ui_flex_edge_steps(130, 10) == 2 && ui_flex_edge_steps(-70, 0) == -1 && ui_flex_edge_steps(20, 0) == 0);
-    /* press in the middle: the item; at its lower right: the edge; outside: none */
-    CHECK(ui_flex_press(&e, &g, ox + pa->x + 40, oy + pa->y + 40, ox, oy) == 1);
-    CHECK(ui_flex_press(&e, &g, ox + pa->x + pa->w - 5, oy + pa->y + 40, ox, oy) == 2);
-    CHECK(ui_flex_press(&e, &g, ox + 500, oy + 500, ox, oy) == 0);
+    /* press in the middle of the selected item: the item; outside everything: none */
+    CHECK(ui_flex_press(&e, &g, ox + pa->x + 40, oy + pa->y + 40, ox, oy) == UI_FLEX_DRAG_ITEM);
+    CHECK(ui_flex_press(&e, &g, ox + 500, oy + 500, ox, oy) == UI_FLEX_DRAG_NONE);
     /* a short move: no marker; past the slop: a marker where it would land, once */
     ui_flex_press(&e, &g, ox + pa->x + 40, oy + pa->y + 40, ox, oy);
     CHECK(!ui_flex_motion(&e, &g, ox + pa->x + 50, oy + pa->y + 40, ox, oy) && !e.drop_target);
@@ -217,20 +207,231 @@ static void dragging(void)
     e.drop_target = b;
     CHECK(ui_flex_release(&e, &g, ox + pa->x + 41, oy + pa->y + 40, ox, oy) == UI_FLEX_R_CLEARED && !e.drop_target);
     CHECK(ui_flex_release(&e, &g, 0, 0, ox, oy) == UI_FLEX_R_NONE);
-    /* an edge dragged 130 px: two weight steps, applied when it lets go */
-    ui_flex_press(&e, &g, ox + pa->x + pa->w - 5, oy + pa->y + 40, ox, oy);
-    CHECK(e.drag == 2);
-    CHECK(ui_flex_release(&e, &g, ox + pa->x + pa->w - 5 + 130, oy + pa->y + 40, ox, oy) == (UI_FLEX_R_APPLIED | UI_FLEX_R_ACTED));
-    CHECK(a->weight == 3);
-    /* a drag that runs nothing (an edge moved under a step, a drop onto no item) is applied, not acted */
-    ui_flex_solve(&ui_flex_plain_ops, &t, 410, 100, 0, NULL, &g);
-    pa = find(&g, a);
-    ui_flex_press(&e, &g, ox + pa->x + pa->w - 5, oy + pa->y + 40, ox, oy);
-    CHECK(ui_flex_release(&e, &g, ox + pa->x + pa->w - 5 + 25, oy + pa->y + 40, ox, oy) == UI_FLEX_R_APPLIED);
-    CHECK(a->weight == 3);
+    /* a drop onto no item is applied, not acted */
     ui_flex_press(&e, &g, ox + pa->x + 40, oy + pa->y + 40, ox, oy);
     CHECK(ui_flex_release(&e, &g, ox + 800, oy + 800, ox, oy) == UI_FLEX_R_APPLIED);
+    /* the pointer taken away: nothing shown, nothing applied */
+    ui_flex_press(&e, &g, ox + pa->x + 40, oy + pa->y + 40, ox, oy);
+    ui_flex_motion(&e, &g, mx, my, ox, oy);
+    ui_flex_drag_cancel(&e);
+    CHECK(!e.drag && !e.drop_target && ui_flex_release(&e, &g, mx, my, ox, oy) == UI_FLEX_R_NONE);
     ui_flex_node_free(t.root);
+}
+
+/* a row of two items whose content wants more than the page gives: the weights share what is left */
+static UiFlexNode *wide(void) { return item(100, 600, 50, 50); }
+
+static void relayout(UiFlexPlain *t, double w, double h, UiFlexGrid *g)
+{
+    ui_flex_solve(&ui_flex_plain_ops, t, w, h, 0, NULL, g);
+}
+
+static void gaps(void)
+{
+    const double ox = 12, oy = 72;
+    UiFlexNode *a = wide(), *b = wide();
+    UiFlexPlain t = { box(UI_FLEX_ROW, a, b, NULL) };
+    UiFlexArrange e;
+    ui_flex_arrange_init(&e, &ui_flex_plain_ops, &t);
+    UiFlexGrid g;
+    relayout(&t, 410, 200, &g);
+    const UiFlexPlaced *pa = find(&g, a), *pb = find(&g, b);
+    double c = (pa->x + pa->w + pb->x) / 2;     /* the gap's centre line */
+    double my = oy + 100;
+    UiFlexGapZone z[8];
+    CHECK(ui_flex_gaps(&e, &g, z, 8) == 1 && z[0].vertical && fabs(z[0].w - UI_FLEX_GAP_ZONE) < 1e-9);
+    NEAR(z[0].x + z[0].w / 2, c);
+    /* the zone is 48 wide, centred on the gap, over both neighbours' borders, with nothing selected */
+    CHECK(!e.sel);
+    CHECK(ui_flex_press(&e, &g, ox + c - 23, my, ox, oy) == UI_FLEX_DRAG_GAP);
+    CHECK(ui_flex_press(&e, &g, ox + c + 23, my, ox, oy) == UI_FLEX_DRAG_GAP);
+    CHECK(ui_flex_press(&e, &g, ox + c - 25, my, ox, oy) == UI_FLEX_DRAG_NONE);
+    CHECK(ui_flex_press(&e, &g, ox + c + 25, my, ox, oy) == UI_FLEX_DRAG_NONE);
+    CHECK(ui_flex_press(&e, &g, ox + c, oy - 5, ox, oy) == UI_FLEX_DRAG_NONE);     /* above the page */
+    CHECK(ui_flex_press(&e, &g, ox + 2, my, ox, oy) == UI_FLEX_DRAG_NONE);          /* the outer edge is no gap */
+    CHECK(ui_flex_press(&e, &g, ox + 408, my, ox, oy) == UI_FLEX_DRAG_NONE);
+    /* where the selected item's drag and the gap's zone overlap, the gap wins; outside it, the item's drag stays */
+    e.sel = a;
+    CHECK(ui_flex_press(&e, &g, ox + c - 20, my, ox, oy) == UI_FLEX_DRAG_GAP);
+    CHECK(ui_flex_press(&e, &g, ox + c - 40, my, ox, oy) == UI_FLEX_DRAG_ITEM);
+    e.sel = NULL;
+
+    /* default weights have a scale: 1 : 1 is 5 : 5, nine positions, and the layout is unchanged by it */
+    UiFlexGrid g5;
+    a->weight = b->weight = 5;
+    relayout(&t, 410, 200, &g5);
+    NEAR(find(&g5, a)->w, pa->w);
+    a->weight = b->weight = 0;
+    CHECK(ui_flex_press(&e, &g, ox + c, my, ox, oy) == UI_FLEX_DRAG_GAP);
+    CHECK(e.gap.n == 9 && e.gap.start == 4 && e.gap.cur == 4 && e.gap.wa[4] == 5 && e.gap.wb[4] == 5 && e.gap.scale == 5);
+    for (int k = 0; k < 9; k++)
+        CHECK(e.gap.wa[k] + e.gap.wb[k] == 10 && e.gap.wa[k] >= 1 && e.gap.wb[k] >= 1 && e.gap.wa[k] <= 9 && e.gap.wb[k] <= 9);
+    for (int k = 1; k < 9; k++)
+        CHECK(e.gap.pos[k] > e.gap.pos[k - 1]);
+    CHECK(a->weight == 0 && b->weight == 0);   /* asking the layout changed nothing */
+    /* under the slop: no divider, no change, the release is a tap */
+    CHECK(!ui_flex_motion(&e, &g, ox + c + 10, my, ox, oy) && !e.gap.shown);
+    CHECK(ui_flex_release(&e, &g, ox + c + 10, my, ox, oy) == UI_FLEX_R_NONE && !e.dirty);
+    /* past the slop: the divider is shown at a snapped position, the tree and the layout stay */
+    ui_flex_press(&e, &g, ox + c, my, ox, oy);
+    UiFlexGrid before = g;
+    CHECK(ui_flex_motion(&e, &g, ox + c + 60, my, ox, oy) && e.gap.shown);
+    int cur = e.gap.cur;
+    CHECK(cur > 4);
+    CHECK(a->weight == 0 && b->weight == 0 && !e.dirty);
+    relayout(&t, 410, 200, &g);
+    CHECK(g.n == before.n);
+    for (int i = 0; i < g.n; i++)
+        CHECK(g.p[i].x == before.p[i].x && g.p[i].w == before.p[i].w);
+    CHECK(!ui_flex_motion(&e, &g, ox + c + 61, my, ox, oy));       /* the same snapped position: nothing new to draw */
+    /* the nearest position to where the pointer is: a pixel short of the next boundary stays */
+    double want = e.gap.pos[4] + 60;
+    for (int k = 0; k < 9; k++)
+        CHECK(fabs(e.gap.pos[cur] - want) <= fabs(e.gap.pos[k] - want) + 1e-9);
+    /* released: the pair's weights and the siblings' scale are set, once; the layout puts the divider where it was shown */
+    double shown = e.gap.pos[cur];
+    CHECK(ui_flex_release(&e, &g, ox + c + 60, my, ox, oy) == (UI_FLEX_R_APPLIED | UI_FLEX_R_ACTED) && e.dirty);
+    CHECK(a->weight + b->weight == 10 && a->weight == e.gap.wa[cur] && !e.gap.shown);
+    relayout(&t, 410, 200, &g);
+    NEAR((find(&g, a)->x + find(&g, a)->w + find(&g, b)->x) / 2, shown);
+    /* far past either end: the limits, 1 and 9, the sum kept */
+    ui_flex_press(&e, &g, ox + c, my, ox, oy);
+    pa = find(&g, a), pb = find(&g, b);
+    double c2 = (pa->x + pa->w + pb->x) / 2;
+    ui_flex_press(&e, &g, ox + c2, my, ox, oy);
+    ui_flex_release(&e, &g, ox + c2 + 400, my, ox, oy);
+    CHECK(a->weight == 9 && b->weight == 1);
+    relayout(&t, 410, 200, &g);
+    pa = find(&g, a), pb = find(&g, b);
+    c2 = (pa->x + pa->w + pb->x) / 2;
+    ui_flex_press(&e, &g, ox + c2, my, ox, oy);
+    ui_flex_release(&e, &g, ox + c2 - 400, my, ox, oy);
+    CHECK(a->weight == 1 && b->weight == 9);
+    ui_flex_node_free(t.root);
+
+    /* three siblings: the third is scaled with the pair, and at 9 nothing may scale */
+    UiFlexNode *x = wide(), *y = wide(), *w3 = wide();
+    UiFlexPlain t3 = { box(UI_FLEX_ROW, x, y, w3) };
+    ui_flex_arrange_init(&e, &ui_flex_plain_ops, &t3);
+    relayout(&t3, 800, 200, &g);
+    pa = find(&g, x), pb = find(&g, y);
+    c2 = (pa->x + pa->w + pb->x) / 2;
+    ui_flex_press(&e, &g, ox + c2, my, ox, oy);
+    ui_flex_release(&e, &g, ox + c2 + 400, my, ox, oy);
+    CHECK(x->weight == 9 && y->weight == 1 && w3->weight == 5);
+    x->weight = 2, y->weight = 3, w3->weight = 9;
+    relayout(&t3, 800, 200, &g);
+    pa = find(&g, x), pb = find(&g, y);
+    c2 = (pa->x + pa->w + pb->x) / 2;
+    ui_flex_press(&e, &g, ox + c2, my, ox, oy);
+    CHECK(e.gap.scale == 1 && e.gap.n == 4);
+    ui_flex_release(&e, &g, ox + c2 + 400, my, ox, oy);
+    CHECK(x->weight == 4 && y->weight == 1 && w3->weight == 9);
+    ui_flex_press(&e, &g, ox + c2, my, ox, oy);
+    ui_flex_release(&e, &g, ox + c2 - 600, my, ox, oy);
+    CHECK(x->weight == 1 && y->weight == 4 && w3->weight == 9);
+    ui_flex_node_free(t3.root);
+
+    /* a pair that is already at nine and nine has one position: it can't move */
+    UiFlexNode *n1 = wide(), *n2 = wide();
+    n1->weight = n2->weight = 9;
+    UiFlexPlain t9 = { box(UI_FLEX_ROW, n1, n2, NULL) };
+    ui_flex_arrange_init(&e, &ui_flex_plain_ops, &t9);
+    relayout(&t9, 410, 200, &g);
+    pa = find(&g, n1), pb = find(&g, n2);
+    c2 = (pa->x + pa->w + pb->x) / 2;
+    ui_flex_press(&e, &g, ox + c2, my, ox, oy);
+    CHECK(e.gap.n == 1);
+    CHECK(ui_flex_release(&e, &g, ox + c2 + 200, my, ox, oy) == UI_FLEX_R_APPLIED && !e.dirty && n1->weight == 9);
+    ui_flex_node_free(t9.root);
+
+    /* a column in which nothing grows: the weights change nothing, so the drag changes nothing */
+    UiFlexNode *u = item(100, 100, 60, 60), *v = item(100, 100, 60, 60);
+    UiFlexPlain tc = { box(UI_FLEX_COL, u, v, NULL) };
+    ui_flex_arrange_init(&e, &ui_flex_plain_ops, &tc);
+    relayout(&tc, 200, 400, &g);
+    pa = find(&g, u), pb = find(&g, v);
+    c2 = (pa->y + pa->h + pb->y) / 2;
+    CHECK(ui_flex_press(&e, &g, ox + 100, oy + c2, ox, oy) == UI_FLEX_DRAG_GAP && !e.gap.vertical);
+    CHECK(!ui_flex_motion(&e, &g, ox + 100, oy + c2 + 90, ox, oy) || e.gap.cur == e.gap.start);
+    CHECK(ui_flex_release(&e, &g, ox + 100, oy + c2 + 90, ox, oy) == UI_FLEX_R_APPLIED && !e.dirty && u->weight == 0 && v->weight == 0);
+    ui_flex_node_free(tc.root);
+}
+
+/* turned: a row that is a column when the screen is turned has a horizontal divider, and the grid's own orientation
+ * is what the candidates are laid out in */
+static void turned(void)
+{
+    const double ox = 12, oy = 72;
+    UiFlexNode *a = item(60, 600, 60, 600), *b = item(60, 600, 60, 600);
+    UiFlexNode *r = box(UI_FLEX_ROW, a, b, NULL);
+    r->land = UI_FLEX_COL;
+    UiFlexPlain t = { r };
+    UiFlexArrange e;
+    ui_flex_arrange_init(&e, &ui_flex_plain_ops, &t);
+    UiFlexGrid g;
+    ui_flex_solve(&ui_flex_plain_ops, &t, 300, 500, 1, NULL, &g);
+    CHECK(g.land == 1 && g.w == 300 && g.h == 500);
+    const UiFlexPlaced *pa = find(&g, a), *pb = find(&g, b);
+    double c = (pa->y + pa->h + pb->y) / 2;
+    CHECK(ui_flex_press(&e, &g, ox + 100, oy + c, ox, oy) == UI_FLEX_DRAG_GAP && !e.gap.vertical);
+    ui_flex_motion(&e, &g, ox + 100, oy + c + 70, ox, oy);
+    double shown = e.gap.pos[e.gap.cur];
+    CHECK(e.gap.cur > e.gap.start);
+    CHECK(ui_flex_release(&e, &g, ox + 100, oy + c + 70, ox, oy) & UI_FLEX_R_ACTED);
+    ui_flex_solve(&ui_flex_plain_ops, &t, 300, 500, 1, NULL, &g);
+    NEAR((find(&g, a)->y + find(&g, a)->h + find(&g, b)->y) / 2, shown);
+    ui_flex_node_free(r);
+}
+
+/* nested trees: the gap of a column inside a row, the gap between two rows of a column, and where zones cross */
+static void nested(void)
+{
+    const double ox = 12, oy = 72;
+    UiFlexNode *a = wide(), *b = item(60, 400, 60, 400), *c = item(60, 400, 60, 400);
+    UiFlexNode *col = box(UI_FLEX_COL, b, c, NULL);
+    UiFlexPlain t = { box(UI_FLEX_ROW, a, col, NULL) };
+    UiFlexArrange e;
+    ui_flex_arrange_init(&e, &ui_flex_plain_ops, &t);
+    UiFlexGrid g;
+    relayout(&t, 700, 500, &g);
+    UiFlexGapZone z[8];
+    CHECK(ui_flex_gaps(&e, &g, z, 8) == 2);
+    const UiFlexPlaced *pa = find(&g, a), *pb = find(&g, b), *pc = find(&g, c);
+    double cv = (pa->x + pa->w + pb->x) / 2, ch = (pb->y + pb->h + pc->y) / 2;
+    /* the column's own gap resizes its two items, over the column's width only */
+    CHECK(ui_flex_press(&e, &g, ox + pb->x + 100, oy + ch, ox, oy) == UI_FLEX_DRAG_GAP && !e.gap.vertical && e.gap.parent == col);
+    CHECK(ui_flex_press(&e, &g, ox + pb->x + 100, oy + ch + 30, ox, oy) == UI_FLEX_DRAG_NONE);
+    /* the row's gap runs the whole height, past the column's gap */
+    CHECK(ui_flex_press(&e, &g, ox + cv, oy + 10, ox, oy) == UI_FLEX_DRAG_GAP && e.gap.vertical && e.gap.parent == t.root);
+    CHECK(ui_flex_press(&e, &g, ox + cv, oy + ch, ox, oy) == UI_FLEX_DRAG_GAP && e.gap.vertical);
+    /* where the zones cross, the nearer centre line wins */
+    CHECK(ui_flex_press(&e, &g, ox + pb->x + 2, oy + ch, ox, oy) == UI_FLEX_DRAG_GAP && !e.gap.vertical);
+    CHECK(ui_flex_press(&e, &g, ox + cv + 1, oy + ch + 14, ox, oy) == UI_FLEX_DRAG_GAP && e.gap.vertical);
+    /* dragging the column's gap changes b and c only */
+    ui_flex_press(&e, &g, ox + pb->x + 100, oy + ch, ox, oy);
+    ui_flex_release(&e, &g, ox + pb->x + 100, oy + ch + 200, ox, oy);
+    CHECK(b->weight > c->weight && b->weight + c->weight == 10 && a->weight == 0 && col->weight == 0);
+    CHECK(e.dirty);
+    ui_flex_node_free(t.root);
+
+    /* the gap between two rows of a column resizes those rows (their weights, the items keep theirs) */
+    UiFlexNode *p = item(60, 400, 60, 400), *q = item(60, 400, 60, 400), *r = item(60, 400, 60, 400), *s = item(60, 400, 60, 400);
+    UiFlexNode *r1 = box(UI_FLEX_ROW, p, q, NULL), *r2 = box(UI_FLEX_ROW, r, s, NULL);
+    UiFlexPlain t2 = { box(UI_FLEX_COL, r1, r2, NULL) };
+    ui_flex_arrange_init(&e, &ui_flex_plain_ops, &t2);
+    r1->grow = r2->grow = 1;
+    relayout(&t2, 500, 500, &g);
+    UiFlexGapZone z2[8];
+    CHECK(ui_flex_gaps(&e, &g, z2, 8) == 3);
+    const UiFlexPlaced *pp = find(&g, p), *pr = find(&g, r);
+    double cm = (pp->y + pp->h + pr->y) / 2;
+    CHECK(ui_flex_press(&e, &g, ox + 250, oy + cm, ox, oy) == UI_FLEX_DRAG_GAP && e.gap.parent == t2.root && !e.gap.vertical);
+    ui_flex_release(&e, &g, ox + 250, oy + cm - 150, ox, oy);
+    CHECK(r1->weight < r2->weight && r1->weight + r2->weight == 10 && p->weight == 0 && q->weight == 0);
+    relayout(&t2, 500, 500, &g);
+    CHECK(find(&g, p)->h < find(&g, r)->h);
+    ui_flex_node_free(t2.root);
 }
 
 struct hits { int n; struct { int op, arg; double x, y, w, h; } h[64]; };
@@ -241,6 +442,10 @@ static void sink(void *ud, double x, double y, double w, double h, int op, int a
         s->h[s->n++] = (typeof(s->h[0])){ op, arg, x, y, w, h };
 }
 static const char *title(const void *n, void *ud) { return "Item"; }
+static int has_opts(const void *n, void *ud) { return 1; }
+static int no_opts(const void *n, void *ud) { return 0; }
+/* an item has options when the program says so: here only the first of two */
+static int first_opts(const void *n, void *ud) { return n == ud; }
 
 static int dark(cairo_surface_t *sf, int x, int y)
 {
@@ -272,25 +477,24 @@ static void chrome(void)
             UiGc g = { cr, pass, v };
             struct hits hs = { 0 };
             UiFlexSink s = { sink, &hs };
-            ui_flex_marks(&g, &k, &ui_flex_words_default, &e, &grid, 10, 10, 420, title, NULL, &s);
+            ui_flex_marks(&g, &k, &ui_flex_words_default, &e, &grid, 10, 10, 420, title, has_opts, NULL, &s);
             ui_flex_footbar(&g, &k, &ui_flex_words_default, &e, 420, 400 - UI_FLEX_BAR, NULL, NULL, 0, &s);
             if (pass == 0) {
-                /* the layout pass gives the targets, in order: the tag's five, the bar's Add,
-                 * Remove, Turned; none in the paint pass */
-                CHECK(hs.n == 8);
-                CHECK(hs.h[0].op == UI_FLEX_BEFORE && hs.h[4].op == UI_FLEX_SETTINGS && hs.h[5].op == UI_FLEX_ADD &&
-                      hs.h[6].op == UI_FLEX_REMOVE && hs.h[7].op == UI_FLEX_TURN);
+                /* the layout pass gives the targets, in order: the tag's settings (the item has options), the
+                 * bar's Add, Remove, Turned; none in the paint pass */
+                CHECK(hs.n == 4);
+                CHECK(hs.h[0].op == UI_FLEX_SETTINGS && hs.h[1].op == UI_FLEX_ADD && hs.h[2].op == UI_FLEX_REMOVE &&
+                      hs.h[3].op == UI_FLEX_TURN);
                 /* the default look: the planner's sizes exactly */
-                for (int i = 0; i < 5; i++)
-                    CHECK(hs.h[i].w == 36 && hs.h[i].h == 38);
-                for (int i = 5; i < hs.n; i++)
+                CHECK(hs.h[0].w == 36 && hs.h[0].h == 38);
+                for (int i = 1; i < hs.n; i++)
                     CHECK(hs.h[i].h == 40);
                 CHECK(ui_flex_bar_h(&k) == UI_FLEX_BAR);
             } else
                 CHECK(hs.n == 0);
         }
         /* the selected item's edge is drawn: ink at its border, white inside */
-        CHECK(dark(sf, 10 + 1, 10 + 100));
+        CHECK(dark(sf, 10 + 3, 10 + 100));
         CHECK(!dark(sf, 10 + 60, 10 + 150));
         /* no item selected: Remove is off (no target); an empty page asks to add; a layout that
          * doesn't fit says so */
@@ -300,7 +504,7 @@ static void chrome(void)
         struct hits hs = { 0 };
         UiFlexSink s = { sink, &hs };
         UiFlexGrid none = { .n = 0 };
-        ui_flex_marks(&g0, &k, &ui_flex_words_default, &e, &none, 10, 10, 420, title, NULL, &s);
+        ui_flex_marks(&g0, &k, &ui_flex_words_default, &e, &none, 10, 10, 420, title, has_opts, NULL, &s);
         CHECK(hs.n == 1 && hs.h[0].op == UI_FLEX_ADD && hs.h[0].h == 220);
         hs.n = 0;
         ui_flex_footbar(&g0, &k, &ui_flex_words_default, &e, 420, 343, NULL, NULL, 0, &s);
@@ -318,16 +522,54 @@ static void chrome(void)
         e.sel = a;
         e.short_ = 0;
         hs.n = 0;
-        ui_flex_marks(&g0, &big, &ui_flex_words_default, &e, &grid, 10, 10, 420, title, NULL, &s);
+        ui_flex_marks(&g0, &big, &ui_flex_words_default, &e, &grid, 10, 10, 420, title, has_opts, NULL, &s);
         ui_flex_footbar(&g0, &big, &ui_flex_words_default, &e, 420, 400 - ui_flex_bar_h(&big), NULL, NULL, 0, &s);
-        CHECK(hs.n == 8 && ui_flex_bar_h(&big) == 65);
+        CHECK(hs.n == 4 && ui_flex_bar_h(&big) == 65);
         for (int i = 0; i < hs.n; i++)
             CHECK(hs.h[i].w >= 48 && hs.h[i].h == 48);
-        for (int i = 1; i < 5; i++)
-            CHECK(hs.h[i].x - hs.h[i - 1].x == 48);   /* the tag's buttons 48 apart */
         hs.n = 0;
         double top2 = ui_flex_sheet(&g0, &big, &ui_flex_words_default, 420, 400, 200, "A sheet", "What it does.", &s);
         CHECK(hs.n == 1 && hs.h[0].h == 48 && top2 > 0);
+        /* "..." only for an item that has options: the program answers; without the callback no item has any */
+        e.sel = a;
+        e.drag = 0;
+        const struct { int (*fn)(const void *, void *); void *ud; int want; } cases[] = {
+            { NULL, NULL, 0 }, { no_opts, NULL, 0 }, { has_opts, NULL, 1 }, { first_opts, a, 1 }, { first_opts, b, 0 } };
+        for (int ci = 0; ci < 5; ci++) {
+            hs.n = 0;
+            ui_flex_marks(&g0, &k, &ui_flex_words_default, &e, &grid, 10, 10, 420, title, cases[ci].fn, cases[ci].ud, &s);
+            CHECK(hs.n == cases[ci].want && (!hs.n || hs.h[0].op == UI_FLEX_SETTINGS));
+        }
+        /* the grip of the gap is drawn when nothing is selected, a dragged gap shows its divider at the snapped
+         * position, both weights where the tag shows them, and no tag */
+        e.sel = NULL;
+        e.short_ = 0;
+        const UiFlexPlaced *ga = find(&grid, a), *gb = find(&grid, b);
+        double gc = (ga->x + ga->w + gb->x) / 2;
+        cairo_set_source_rgb(cr, 1, 1, 1);
+        cairo_paint(cr);
+        UiGc gp = { cr, 1, v };
+        ui_flex_marks(&gp, &k, &ui_flex_words_default, &e, &grid, 10, 10, 420, title, has_opts, NULL, NULL);
+        CHECK(dark(sf, (int)(10 + gc), 10 + (int)(ga->h / 2)));
+        UiFlexGrid sg = grid;
+        a->weight = b->weight = 0;
+        e.sel = NULL;
+        ui_flex_press(&e, &sg, 10 + gc, 10 + 100, 10, 10);
+        ui_flex_motion(&e, &sg, 10 + gc + 60, 10 + 100, 10, 10);
+        CHECK(e.gap.shown && e.gap.cur > e.gap.start);
+        cairo_set_source_rgb(cr, 1, 1, 1);
+        cairo_paint(cr);
+        hs.n = 0;
+        UiGc gl = { cr, 0, v };
+        ui_flex_marks(&gl, &k, &ui_flex_words_default, &e, &sg, 10, 10, 420, title, has_opts, NULL, &s);
+        CHECK(hs.n == 0);
+        ui_flex_marks(&gp, &k, &ui_flex_words_default, &e, &sg, 10, 10, 420, title, has_opts, NULL, NULL);
+        CHECK(dark(sf, (int)(10 + e.gap.pos[e.gap.cur]), 10 + 100));
+        CHECK(!dark(sf, (int)(10 + gc), 10 + 100));         /* not at the old gap */
+        char wa[32];
+        snprintf(wa, sizeof wa, "%g", e.gap.wa[e.gap.cur]);
+        CHECK(e.gap.wa[e.gap.cur] + e.gap.wb[e.gap.cur] == 10);
+        ui_flex_release(&e, &sg, 10 + gc, 10 + 100, 10, 10);
         cairo_destroy(cr);
         cairo_surface_destroy(sf);
         ui_flex_node_free(t.root);
@@ -340,6 +582,9 @@ int main(void)
     no_overflow();
     arranging();
     dragging();
+    gaps();
+    nested();
+    turned();
     chrome();
     printf("flex       %d checks, %d failed\n", checks, fails);
     return fails != 0;

@@ -200,10 +200,11 @@
         { wg: 'habits', period: 'month', title: 'Habits' },
         { wg: 'notes', period: 'month', slot: 'notes', title: 'Notes', grow: true }] } }
   };
-  // editor-only variants: more weight for the agenda; two widgets added (too small to save)
+  // editor-only variants: the gap after the agenda was given more weight; two widgets added (too small to save)
   const clone = x => JSON.parse(JSON.stringify(x));
   T['day-lists-w'] = Object.assign(clone(T['day-lists']), { hidden: true });
-  T['day-lists-w'].root.c[0].c[0].w = 4;
+  T['day-lists-w'].root.c[0].c[0].w = 7;                     // the gap between the agenda and its column dragged one step: 3 : 2 is 6 : 4 on the pair's scale, then 7 : 3
+  T['day-lists-w'].root.c[0].c[1].w = 3;
   T['day-lists-x'] = Object.assign(clone(T['day-lists']), { hidden: true });
   T['day-lists-x'].root.c[0].c[1].c.push({ wg: 'habits', period: 'day', title: 'Habits' }, { wg: 'priorities', period: 'day', title: 'Priorities' }, { wg: 'weekov', title: 'This week' });
   // the editor's states: a new template starts empty; Notes removed; a saved copy
@@ -437,6 +438,32 @@
   }
 
   /* ---------- One screen ---------- */
+  /* The gaps of a laid-out template (the editor's grips and dividers): the gap between two neighbouring children
+     of a row or a column, whichever kind they are. A child's box is that of the widgets under it (leaves carry
+     their path), and which way the pair lies is read from the boxes. */
+  P.gaps = (root, leaves) => {
+    const out = [];
+    const box = path => leaves.reduce((b, l) => {
+      if (l.path !== path && !String(l.path).startsWith(path + '.')) return b;
+      return b ? { x0: Math.min(b.x0, l.x), y0: Math.min(b.y0, l.y), x1: Math.max(b.x1, l.x + l.w), y1: Math.max(b.y1, l.y + l.h) } : { x0: l.x, y0: l.y, x1: l.x + l.w, y1: l.y + l.h };
+    }, null);
+    const walk = (n, path) => {
+      if (n.wg || !n.c) return;
+      const bx = n.c.map((_, i) => box(path + '.' + i));
+      for (let i = 0; i + 1 < n.c.length; i++) {
+        const A = bx[i], B = bx[i + 1];
+        if (!A || !B) continue;
+        const vertical = B.x0 - A.x1 > B.y0 - A.y1;
+        out.push({ vertical, path, idx: i, A, B,
+          c: vertical ? (A.x1 + B.x0) / 2 : (A.y1 + B.y0) / 2,
+          c0: vertical ? Math.min(A.y0, B.y0) : Math.min(A.x0, B.x0), c1: vertical ? Math.max(A.y1, B.y1) : Math.max(A.x1, B.x1) });
+      }
+      n.c.forEach((ch, i) => walk(ch, path + '.' + i));
+    };
+    walk(root, 'r');
+    return out;
+  };
+
   P.page = function (o) {
     const tid = o.tmpl, t = T[tid], view = t.kind, land = !!o.land;
     const W = o.W, H = o.H;

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journal · writing, settled, text mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-spec-id="journal.write" style="width:824px;height:1444px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">journal.write</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">Journal · writing, settled, text mode</h1>
+<p style="margin:0;max-width:756px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">Writing in a journal entry is the planner’s writing: the same pen path, nothing moves while the pen writes, and a moment after a pause the entry’s reading is stored. The planner shows only the ink, never the reading (dashed box: what the planner holds still, which it doesn’t draw). After the pause the entry grows in one refresh of only the lines it gained. A finger tap on the entry opens text mode: the reading as a text field on the system keyboard, with this entry’s Neaten and Set in Autograph and the way out; back in ink, only the word that was changed, “shelf”, is set in the person’s font in its place. The journal adds no writing behaviour of its own.</p>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
+<dc-import name="Journal" voice="{{ voice }}" orient="portrait" view="{{ view }}" hint-size="760px,1008px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["writing", "settled", "text", "back"], "default": "writing"}, "$preview": {"width": 824, "height": 1444}, "$states": [{"id": "writing", "name": "Writing: nothing moves", "props": {"step": "writing"}}, {"id": "settled", "name": "Settled after the pause", "props": {"step": "settled"}, "from": [{"state": "writing", "label": "a pause"}]}, {"id": "text", "name": "A finger tap: the reading, typed", "props": {"step": "text"}, "from": [{"state": "settled", "label": "a finger tap on the entry"}]}, {"id": "back", "name": "Back in ink: “shelf” in Autograph", "props": {"step": "back"}, "from": [{"state": "text", "label": "Done"}]}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    const M = {"writing": {"view": "writing"}, "settled": {"view": "settled"}, "text": {"view": "text"}, "back": {"view": "back"}};
+    const m = M[p.step] || M[Object.keys(M)[0]];
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), view: m.view, jr: m.jr || 'none', tmpl: m.tmpl || 'day-lists' };
+  }
+}
+</script>
+</body>
+</html>

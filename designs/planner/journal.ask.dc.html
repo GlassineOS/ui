@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journal · the paper replies</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-spec-id="journal.ask" style="width:824px;height:1467px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">journal.ask</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">Journal · the paper replies</h1>
+<p style="margin:0;max-width:756px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">Ask is the one deliberate way to make the paper answer; nothing the person writes starts it. The question is the reading of the last paragraph of the entry, without the question mark. The answer is a frame laid over the page below the last line, set apart from the entry in four ways: it is typed in the planner’s text face, never ink; it has a solid label strip with its own close mark; every row carries its kind word (Entry, Note, Event, To-do), a date and a cut reading; it has a foot line with the index’s date. It covers no ink, and when it is gone the page is as it was. At most eight rows and a More; a tap on a row opens the thing. The controls have hidden themselves by now; Ask again is in them. Other states: one result, nothing related found, an index still empty, the service missing (each offers searching the words), and an entry with no reading.</p>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
+<dc-import name="Journal" voice="{{ voice }}" orient="portrait" view="{{ view }}" hint-size="760px,1008px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["ask", "ask-one", "ask-more", "ask-none", "ask-empty", "ask-missing", "ask-noread"], "default": "ask"}, "$preview": {"width": 824, "height": 1467}, "$states": [{"id": "ask", "name": "Ask: five related things", "props": {"step": "ask"}}, {"id": "ask-one", "name": "One result", "props": {"step": "ask-one"}}, {"id": "ask-more", "name": "Eight, and More", "props": {"step": "ask-more"}}, {"id": "ask-none", "name": "Nothing related found", "props": {"step": "ask-none"}}, {"id": "ask-empty", "name": "The index is still empty", "props": {"step": "ask-empty"}}, {"id": "ask-missing", "name": "The search service is missing", "props": {"step": "ask-missing"}}, {"id": "ask-noread", "name": "The entry has no reading", "props": {"step": "ask-noread"}}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    const M = {"ask": {"view": "ask"}, "ask-one": {"view": "ask-one"}, "ask-more": {"view": "ask-more"}, "ask-none": {"view": "ask-none"}, "ask-empty": {"view": "ask-empty"}, "ask-missing": {"view": "ask-missing"}, "ask-noread": {"view": "ask-noread"}};
+    const m = M[p.step] || M[Object.keys(M)[0]];
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), view: m.view, jr: m.jr || 'none', tmpl: m.tmpl || 'day-lists' };
+  }
+}
+</script>
+</body>
+</html>

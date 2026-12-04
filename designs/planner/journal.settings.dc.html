@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journal · where it is kept, how often it syncs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-spec-id="journal.settings" style="width:824px;height:1467px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">journal.settings</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">Journal · where it is kept, how often it syncs</h1>
+<p style="margin:0;max-width:756px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">The planner’s settings hold a Journal section: paper, where the journal is kept, how often it syncs, how often the search index is brought up to date and when the paper’s reply closes. Where the journal is kept: On this device (the default; the entries never leave it) or one of the person’s accounts. An account is offered only when its server takes journal entries; one that says it does not is shown, disabled, with its reason; one that says nothing is offered with a line that the planner tries once and says why if it is refused. Choosing an account asks first, with the number of entries and notes that move. How often it syncs applies only to an account, so it is dimmed while the journal is on this device. The index interval and the sync interval are sheets of their own.</p>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
+<dc-import name="Planner" voice="{{ voice }}" orient="portrait" tmpl="{{ tmpl }}" jr="{{ jr }}" hint-size="760px,1008px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["set", "set-place", "set-move", "set-sync", "set-index"], "default": "set"}, "$preview": {"width": 824, "height": 1467}, "$states": [{"id": "set", "name": "The Journal section", "props": {"step": "set"}}, {"id": "set-place", "name": "Where the journal is kept", "props": {"step": "set-place"}, "from": [{"state": "set", "label": "Where the journal is kept"}]}, {"id": "set-move", "name": "Choosing an account: the move asked first", "props": {"step": "set-move"}, "from": [{"state": "set-place", "label": "cloud.example.org"}]}, {"id": "set-sync", "name": "How often it syncs", "props": {"step": "set-sync"}, "from": [{"state": "set", "label": "How often it syncs"}]}, {"id": "set-index", "name": "The search index", "props": {"step": "set-index"}, "from": [{"state": "set", "label": "Search index"}]}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    const M = {"set": {"jr": "set", "tmpl": "day-agenda"}, "set-place": {"jr": "set-place", "tmpl": "day-agenda"}, "set-move": {"jr": "set-move", "tmpl": "day-agenda"}, "set-sync": {"jr": "set-sync", "tmpl": "day-agenda"}, "set-index": {"jr": "set-index", "tmpl": "day-agenda"}};
+    const m = M[p.step] || M[Object.keys(M)[0]];
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), view: m.view, jr: m.jr || 'none', tmpl: m.tmpl || 'day-lists' };
+  }
+}
+</script>
+</body>
+</html>

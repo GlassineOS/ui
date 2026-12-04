@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Month · the journal mark, turned</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-spec-id="journal.marks.month.landscape" style="width:1080px;height:1150px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">journal.marks.month.landscape</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">Month · the journal mark, turned</h1>
+<p style="margin:0;max-width:1012px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">Dates that hold journal entries or event notes carry a small ribbon in their header; a date with none carries nothing. It is the planner’s own small drawing, never a widget, and doesn’t change a template. It is the same wherever the date appears: in the day’s bar, in a week’s column or row, in a month’s day and in the mini month (where the dot stays an event dot). A tap on the date’s header opens that date’s journal page (48 px high at least), and the bar’s Back returns to the view it came from. “Journal” is the fourth view in the bar, shown here and on the other journal boards; the other planner boards are as they were. Month: one ribbon per marked day.</p>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
+<dc-import name="Planner" voice="{{ voice }}" orient="landscape" tmpl="{{ tmpl }}" jr="{{ jr }}" hint-size="1008px,760px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["marks"], "default": "marks"}, "$preview": {"width": 1080, "height": 1150}, "$states": [{"id": "marks", "name": "Marks", "props": {"step": "marks"}}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    const M = {"marks": {"jr": "marks", "tmpl": "month-grid"}};
+    const m = M[p.step] || M[Object.keys(M)[0]];
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), view: m.view, jr: m.jr || 'none', tmpl: m.tmpl || 'day-lists' };
+  }
+}
+</script>
+</body>
+</html>

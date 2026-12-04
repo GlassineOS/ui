@@ -85,6 +85,32 @@ static void layout(void)
     ui_flex_node_free(w.root);
 }
 
+/* no solved rectangle leaves the page when the layout fits, for odd sizes and weights, both orientations */
+static void no_overflow(void)
+{
+    for (int variant = 0; variant < 3; variant++) {
+        UiFlexNode *a = item(101, 333, 57, 91), *b = item(73, 211, 63, 133), *c = item(89, 157, 41, 77), *d = item(67, 123, 59, 101);
+        UiFlexNode *r = box(UI_FLEX_ROW, b, c, NULL), *root;
+        r->land = UI_FLEX_COL;
+        r->weight = 3;
+        a->weight = 2, b->weight = 5, c->weight = 7, d->weight = variant + 1, d->grow = 1, a->grow = variant & 1;
+        root = box(UI_FLEX_COL, a, r, d);
+        root->land = UI_FLEX_ROW;
+        UiFlexPlain t = { root };
+        for (int land = 0; land < 2; land++)
+            for (double w = 300; w < 1100; w += 13.37)
+                for (double h = 330; h < 900; h += 17.71) {
+                    UiFlexGrid g;
+                    ui_flex_solve(&ui_flex_plain_ops, &t, w, h, land, NULL, &g);
+                    if (g.short_)
+                        continue;
+                    for (int i = 0; i < g.n; i++)
+                        CHECK(g.p[i].x >= 0 && g.p[i].y >= 0 && g.p[i].x + g.p[i].w <= w + 1e-9 && g.p[i].y + g.p[i].h <= h + 1e-9);
+                }
+        ui_flex_node_free(root);
+    }
+}
+
 static int count(UiFlexPlain *t) { return ui_flex_items(&ui_flex_plain_ops, t->root); }
 
 static void arranging(void)
@@ -311,6 +337,7 @@ static void chrome(void)
 int main(void)
 {
     layout();
+    no_overflow();
     arranging();
     dragging();
     chrome();

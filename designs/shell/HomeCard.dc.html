@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home widget card</title>
+<script src="./support.js"></script>
+<script src="data/home2.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="ds/web/bundle.css">
+<link rel="stylesheet" href="home2.css">
+</helmet>
+<div class="hm" data-theme="{{ theme }}" data-pen="1" style="position:absolute;left:0;top:0;width:100%;height:100%">
+<div class="{{ g.cls }}" style="left:0;top:0;width:100%;height:100%" data-widget="home-widget" data-widget-label="{{ g.title }}">
+<div class="hm-wg-head"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ g.icon }}"></path></svg><span class="lbl">{{ g.title }}</span><span class="tagl">{{ g.tag }}</span></div>
+<div class="hm-wg-body">
+<sc-if value="{{ g.isRows }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3"><div class="{{ r.cls }}" style="{{ r.st }}"><sc-if value="{{ r.isLead }}" hint-placeholder-val="{{ false }}"><span class="lead">{{ r.lead }}</span></sc-if><sc-if value="{{ r.isTick }}" hint-placeholder-val="{{ false }}"><span class="slot"><sc-if value="{{ r.later }}" hint-placeholder-val="{{ false }}"><span class="later"></span></sc-if><span class="tick"></span></span></sc-if><span class="hm-ink"><sc-for list="{{ r.words }}" as="w" hint-placeholder-count="3"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span></div></sc-for></sc-if>
+<sc-if value="{{ g.isEmpty }}" hint-placeholder-val="{{ false }}"><div class="hm-empty"><b>{{ g.emptyA }}</b><span>{{ g.emptyB }}</span></div></sc-if>
+<sc-if value="{{ g.isWeek }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ g.days }}" as="dy" hint-placeholder-count="7"><div class="{{ dy.cls }}" style="{{ dy.st }}"><span class="d">{{ dy.lead }}<b>{{ dy.num }}</b></span><span class="es"><sc-for list="{{ dy.ev }}" as="de" hint-placeholder-count="1"><span class="e"><span class="at">{{ de.at }}</span><span class="hm-ink"><sc-for list="{{ de.words }}" as="w" hint-placeholder-count="2"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span></span></sc-for></span><sc-if value="{{ dy.left }}" hint-placeholder-val="{{ false }}"><span class="m">{{ dy.left }}</span></sc-if></div></sc-for></sc-if>
+<sc-if value="{{ g.isMonth }}" hint-placeholder-val="{{ false }}"><div class="hm-mm"><sc-for list="{{ g.hdr }}" as="hx" hint-placeholder-count="7"><span class="hm-mm-h">{{ hd }}</span></sc-for><sc-for list="{{ g.cells }}" as="cl" hint-placeholder-count="35"><span class="{{ cl.cls }}"><b>{{ cl.d }}</b></span></sc-for></div></sc-if>
+<sc-if value="{{ g.isApps }}" hint-placeholder-val="{{ false }}"><div class="hm-apps" style="grid-template-columns:repeat({{ g.cols }},1fr)"><sc-for list="{{ g.apps }}" as="ap" hint-placeholder-count="8"><div class="hm-app"><span class="ic"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ap.icon }}"></path></svg></span><span>{{ ap.name }}</span></div></sc-for></div></sc-if>
+<sc-if value="{{ g.isCont }}" hint-placeholder-val="{{ false }}"><div class="hm-cr"><div class="hm-cover"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ g.icon }}"></path></svg></div><div class="tx"><h3>Invisible Cities</h3><div class="hm-prog"><i></i><span>63 %</span></div><div><a class="hm-btn" href="#"><svg class="hm-ico" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"></path></svg>Continue</a></div></div></div></sc-if>
+<sc-if value="{{ g.isSky }}" hint-placeholder-val="{{ false }}"><div class="hm-sky"><b>Moon 42 %</b><span>Sets 01:12 · Saturn high in the south</span><small>Your widget · sky.lua</small></div></sc-if>
+<sc-if value="{{ g.hasMore }}" hint-placeholder-val="{{ false }}"><div class="hm-more">{{ g.moreT }}</div></sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"g": {"editor": null}, "voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "$preview": {"width": 300, "height": 240}}'>
+class Component extends DCLogic {
+  // One widget of a Home page, drawn from the view model Home2 gives it (data/home2.js).
+  renderVals() {
+    let g = this.props.g;
+    if (!g || !g.kind) g = window.HOME.card({ wg: 'todo', id: 'todo' }, 300, 240, { ink: true });
+    const r = (g.rows || []).map(x => Object.assign({}, x, { isLead: x.k !== 'td', isTick: x.k === 'td' }));
+    return { theme: (this.props.voice || 'white') + '-eink', g: Object.assign({}, g, { rows: r,
+      cls: g.cls || 'hm-wg',
+      isRows: g.body === 'rows', isEmpty: g.body === 'empty', isWeek: g.body === 'week', isMonth: g.body === 'month', isApps: g.body === 'apps', isCont: g.body === 'continue', isSky: g.body === 'sky',
+      emptyA: g.empty ? g.empty.a : '', emptyB: g.empty ? g.empty.b : '', hasMore: !!g.more }) };
+  }
+}
+</script>
+</body>
+</html>

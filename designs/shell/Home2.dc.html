@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home on the fluid grid</title>
+<script src="./support.js"></script>
+<script src="data/home2.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="ds/web/bundle.css">
+<link rel="stylesheet" href="home2.css">
+</helmet>
+<div class="hm" data-theme="{{ theme }}" data-pen="1" data-widget="home">
+
+<sc-if value="{{ isCases }}" hint-placeholder-val="{{ false }}">
+<div style="position:relative;width:{{ cases.W }}px;height:{{ cases.H }}px;">
+<sc-for list="{{ cases.items }}" as="cs" hint-placeholder-count="3"><div class="hm-case" style="left:{{ cs.x }}px;top:{{ cs.y }}px;width:{{ cs.w }}px;height:{{ cs.h }}px"><span class="cap"><b>{{ cs.cap }}</b> · {{ cs.size }}</span><dc-import name="HomeCard" g="{{ cs.c }}" voice="{{ voice }}" style="position:absolute;left:0;top:0;width:{{ cs.w }}px;height:{{ cs.h }}px" hint-size="200px,120px"></dc-import></div></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDevice }}" hint-placeholder-val="{{ true }}">
+<div class="{{ bezelCls }}">
+<div class="hm-screen" style="width:{{ W }}px;height:{{ H }}px">
+
+<div class="hm-bar"><span class="home"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.home }}"></path></svg></span><span class="scr"><span class="num">1/6</span><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.sphere }}"></path></svg><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.book }}"></path></svg></span><span>14:20</span><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.wifi }}"></path></svg><span class="batt"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.battery }}"></path></svg>74 %</span><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.tune }}"></path></svg></div>
+
+<div class="hm-head">
+<div class="hm-title"><b>{{ head.title }}</b><span>{{ head.sub }}</span></div>
+<sc-if value="{{ head.browse }}" hint-placeholder-val="{{ true }}"><a class="hm-btn" href="#" aria-label="Arrange Home"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.app }}"></path></svg>Arrange</a></sc-if>
+<sc-if value="{{ head.arrange }}" hint-placeholder-val="{{ false }}"><a class="hm-btn is-quiet" href="#">Cancel</a><a class="{{ head.doneCls }}" href="#" aria-label="Done arranging"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.check }}"></path></svg>Done</a></sc-if>
+</div>
+
+<div class="hm-page">
+<div class="hm-content" style="left:{{ cx }}px;top:{{ cy }}px;width:{{ cw }}px;height:{{ ch }}px">
+<sc-for list="{{ widgets }}" as="g" hint-placeholder-count="4"><dc-import name="HomeCard" g="{{ g.c }}" voice="{{ voice }}" style="position:absolute;left:{{ g.x }}px;top:{{ g.y }}px;width:{{ g.w }}px;height:{{ g.h }}px" hint-size="200px,120px"></dc-import></sc-for>
+<sc-for list="{{ marks }}" as="mk" hint-placeholder-count="0"><div class="{{ mk.cls }}" style="left:{{ mk.x }}px;top:{{ mk.y }}px;width:{{ mk.w }}px;height:{{ mk.h }}px"><b>{{ mk.b }}</b><sc-if value="{{ mk.t }}" hint-placeholder-val="{{ true }}"><span>{{ mk.t }}</span></sc-if></div></sc-for>
+<sc-for list="{{ drops }}" as="dp" hint-placeholder-count="0"><div class="hm-drop" style="left:{{ dp.x }}px;top:{{ dp.y }}px;width:{{ dp.w }}px;height:{{ dp.h }}px"></div></sc-for>
+<sc-for list="{{ handles }}" as="hx" hint-placeholder-count="0"><span class="{{ hx.cls }}" style="left:{{ hx.x }}px;top:{{ hx.y }}px"></span></sc-for>
+<sc-for list="{{ tags }}" as="tg" hint-placeholder-count="0"><span class="hm-tag" style="left:{{ tg.x }}px;top:{{ tg.y }}px"><span class="nm">{{ tg.t }}</span><sc-for list="{{ tg.btns }}" as="tb" hint-placeholder-count="5"><a href="#" aria-label="{{ tb.label }}">{{ tb.t }}</a></sc-for></span></sc-for>
+</div>
+<sc-for list="{{ warns }}" as="wn" hint-placeholder-count="0"><div class="hm-warn" style="top:{{ wn.y }}px"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.info }}"></path></svg><span><b>{{ wn.t }}</b>{{ wn.sub }}</span></div></sc-for>
+</div>
+
+<div class="hm-bot">
+<sc-if value="{{ bot.browse }}" hint-placeholder-val="{{ true }}">
+<div class="row is-mid"><a class="hm-btn is-sq" href="#" aria-label="The page before"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg></a><div class="hm-pm" role="group" aria-label="Pages"><sc-for list="{{ bot.marks }}" as="pm" hint-placeholder-count="3"><a class="{{ pm.cls }}" href="#" aria-label="{{ pm.label }}">{{ pm.t }}</a></sc-for></div><a class="hm-btn is-sq" href="#" aria-label="The page after"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></div>
+<div class="hint">{{ bot.hint }}</div>
+</sc-if>
+<sc-if value="{{ bot.arrange }}" hint-placeholder-val="{{ false }}">
+<div class="row"><a class="hm-btn" href="#"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.plus }}"></path></svg>Add widget</a><a class="{{ bot.removeCls }}" href="#"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.trash }}"></path></svg>Remove</a><span class="sp"></span><span class="hm-pm"><span class="cap">{{ bot.selCap }}</span></span></div>
+<div class="row"><a class="hm-btn is-sq" href="#" aria-label="Swap this page with the one before it"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.swapL }}"></path></svg></a><span class="sp"></span><div class="hm-pm" role="group" aria-label="Pages"><span class="cap">PAGE</span><sc-for list="{{ bot.marks }}" as="pm" hint-placeholder-count="3"><a class="{{ pm.cls }}" href="#" aria-label="{{ pm.label }}">{{ pm.t }}</a></sc-for><a class="hm-btn is-new is-sq" href="#" aria-label="A new page after this one"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.plus }}"></path></svg></a></div><span class="sp"></span><a class="hm-btn is-sq" href="#" aria-label="Swap this page with the one after it"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.swapR }}"></path></svg></a></div>
+</sc-if>
+</div>
+
+<sc-if value="{{ sheet.on }}" hint-placeholder-val="{{ false }}">
+<div class="hm-sheet">
+<div class="hm-sheet-h"><h2>{{ sheet.title }}</h2><sc-if value="{{ sheet.paged }}" hint-placeholder-val="{{ false }}"><span class="pg"><a class="hm-btn is-sq" href="#" aria-label="Previous page of the sheet"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg></a>{{ sheet.pg }}<a class="hm-btn is-sq" href="#" aria-label="Next page of the sheet"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></span></sc-if><a class="hm-btn" href="#">Close</a></div>
+<p class="hm-sheet-lead">{{ sheet.lead }}</p>
+<sc-if value="{{ sheet.isSettings }}" hint-placeholder-val="{{ false }}"><div class="hm-set"><sc-for list="{{ sheet.rows }}" as="sr" hint-placeholder-count="2"><div class="r"><span class="k">{{ sr.k }}<small>{{ sr.sub }}</small></span><sc-if value="{{ sr.hasSeg }}" hint-placeholder-val="{{ true }}"><span class="hm-seg"><sc-for list="{{ sr.opts }}" as="so" hint-placeholder-count="3"><a class="{{ so.cls }}" href="#" role="radio" aria-checked="{{ so.on }}">{{ so.t }}</a></sc-for></span></sc-if></div></sc-for></div></sc-if>
+<sc-if value="{{ sheet.isAdd }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ sheet.groups }}" as="gp" hint-placeholder-count="2"><div class="hm-grp"><b>{{ gp.grp }}</b><span>{{ gp.sub }}</span></div><div class="hm-add"><sc-for list="{{ gp.tiles }}" as="tl" hint-placeholder-count="4"><a class="{{ tl.cls }}" href="#"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ tl.icon }}"></path></svg><span><b>{{ tl.name }}</b><small>{{ tl.shows }}</small><small>{{ tl.size }}</small></span></a></sc-for></div></sc-for></sc-if>
+</div>
+</sc-if>
+
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "mode": {"editor": "enum", "options": ["browse", "arrange", "sizes"], "default": "browse"}, "tmpl": {"editor": "enum", "options": ["p1", "p2", "p3", "p1-w", "p1-d", "p1-x", "p1-r"], "default": "p1"}, "pageNo": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "sel": {"editor": "enum", "options": ["none", "today", "continue", "apps", "week", "todo"], "default": "today"}, "edit": {"editor": "enum", "options": ["chosen", "heavier", "drag", "resize", "short", "swap", "dropped", "removed"], "default": "chosen"}, "overlay": {"editor": "enum", "options": ["none", "settings", "add"], "default": "none"}, "sheetPage": {"editor": "enum", "options": ["1", "2"], "default": "1"}, "kind": {"editor": "enum", "options": ["today", "week", "todo", "month"], "default": "today"}, "later": {"editor": "boolean", "default": false}, "$preview": {"width": 760, "height": 1008}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, H = window.HOME, voice = p.voice || 'white', land = p.orient === 'landscape';
+    const base = { theme: voice + '-eink', voice, ic: H.IC, isCases: false, isDevice: false };
+    if (p.mode === 'sizes') return Object.assign(base, { isCases: true, cases: this.casesView(p) });
+    const d = H.DIM[land ? 'landscape' : 'portrait'];
+    const mode = p.mode || 'browse', arr = mode === 'arrange';
+    const pg = H.page({ orient: p.orient, tmpl: p.tmpl || 'p1', ink: true });
+    const widgets = pg.widgets.map(w => Object.assign({}, w, { c: Object.assign({}, w.c, { cls: 'hm-wg' + (arr ? ' is-edit' : '') + (arr && w.id === p.sel ? ' is-sel' : '') + (arr && p.edit === 'drag' && w.id === p.sel ? ' is-src' : '') }) }));
+    const marks = [], handles = [], tags = [], warns = [], drops = [];
+    if (arr) this.editMarks(widgets, p, pg, d, marks, handles, tags, warns, drops);
+    const pn = Number(p.pageNo || '1');
+    const mk = i => ({ t: String(i), cls: i === pn ? 'is-here' : '', label: 'Page ' + i + (i === pn ? ', this page' : '') });
+    const marksList = [1, 2, 3].map(mk);
+    const selW = widgets.find(w => w.id === p.sel);
+    const short = arr && pg.short;
+    const head = arr
+      ? { browse: false, arrange: true, title: 'Arrange Home', sub: 'Page ' + pn + ' of 3 · tap a widget to select it · drag it or its edge', doneCls: short ? 'hm-btn is-off' : 'hm-btn is-primary' }
+      : { browse: true, arrange: false, title: 'Thursday 11 March', sub: '14:20 · battery 74 % · 3 updates waiting' };
+    const bot = arr
+      ? { browse: false, arrange: true, marks: marksList, removeCls: selW ? 'hm-btn' : 'hm-btn is-off', selCap: selW ? selW.c.title + ' selected' : 'nothing selected' }
+      : { browse: true, arrange: false, marks: marksList, hint: 'Tap an entry to open it in the planner · pages are one screen wide' };
+    return Object.assign(base, { isDevice: true, bezelCls: land ? 'hm-bezel is-land' : 'hm-bezel', W: d.W, H: d.H, cx: 16, cy: 10, cw: d.cw, ch: d.ch,
+      widgets, marks, handles, tags, warns, drops, head, bot, sheet: this.sheetView(p, d, selW) });
+  }
+
+  editMarks(widgets, p, pg, d, marks, handles, tags, warns, drops) {
+    const sel = widgets.find(w => w.id === p.sel);
+    const get = id => widgets.find(w => w.id === id);
+    if (sel && p.edit !== 'drag') {
+      const cx = Math.round(sel.x + sel.w / 2), cy = Math.round(sel.y + sel.h / 2);
+      const resizing = p.edit === 'resize';
+      const dy = resizing ? 40 : 0;
+      handles.push({ cls: 'hm-ed-h is-bar', x: cx, y: sel.y + sel.h + dy }, { cls: 'hm-ed-h is-vbar', x: sel.x, y: cy }, { cls: 'hm-ed-h is-vbar', x: sel.x + sel.w, y: cy });
+      const wt = window.HOME.weightOf(p.tmpl || 'p1', sel.id);
+      if (!['drag', 'resize', 'short'].includes(p.edit) && (p.overlay || 'none') === 'none') {
+        const label = sel.c.title + ' · weight ' + wt, tw = 30 + label.length * 7.4 + 5 * 52;
+        const tx = Math.max(4, Math.min(sel.x + 10, d.cw - tw - 4)), ty = Math.min(sel.y + 42, d.ch - 70);
+        tags.push({ x: Math.round(tx), y: Math.round(ty), t: label, btns: [{ t: '‹', label: 'Move before the one ahead of it' }, { t: '›', label: 'Move after the one behind it' }, { t: '−', label: 'Less weight' }, { t: '+', label: 'More weight' }, { t: '⋯', label: 'Widget settings' }] });
+      }
+      if (resizing) {
+        const nb = get('apps');
+        marks.push({ cls: 'hm-mark is-below', x: sel.x, y: sel.y + sel.h - 2, w: sel.w, h: dy + 2, b: '', t: 'dragging the lower edge: ' + sel.c.title + ' weight ' + wt + ' → ' + (wt + 1) + ', taking ' + dy + ' px from ' + (nb ? nb.c.title : 'its neighbour') });
+      }
+    }
+    if (p.edit === 'drag') {
+      const t = get('apps'), s = get('today');
+      if (t && s) {
+        const zw = Math.round(t.w / 2) - 20;
+        marks.push({ cls: 'hm-mark', x: t.x + 16, y: t.y + 6, w: zw, h: t.h - 12, b: '', t: '' });
+        marks.push({ cls: 'hm-mark is-ghost', x: t.x + 60, y: t.y + 30, w: Math.round(Math.min(300, d.cw * 0.42)), h: 110, b: s.c.title, t: 'drops here: left of ' + t.c.title });
+        drops.push({ x: t.x, y: t.y, w: 10, h: t.h });
+      }
+    }
+    if (p.edit === 'short') {
+      const dN = pg.deficit, dO = pg.deficitOther, cur = pg.orient, oth = cur === 'portrait' ? 'turned' : 'upright';
+      const nm = cur === 'portrait' ? 'Upright' : 'Turned', nmO = cur === 'portrait' ? 'turned' : 'upright';
+      const first = dN ? nm + ', these widgets need ' + dN + ' px more height than the page has.' : 'Turned, these widgets need ' + dO + ' px more height than the page has.';
+      const sub = (dN && dO ? ' ' + nmO[0].toUpperCase() + nmO.slice(1) + ' they need ' + dO + ' px more.' : (dN && !dO ? ' (' + nmO[0].toUpperCase() + nmO.slice(1) + ' they fit.)' : '')) + ' Every widget keeps its minimum, so this page can’t be kept like this: remove a widget or put two side by side.';
+      warns.push({ y: 12, t: first, sub });
+    }
+    if (p.edit === 'swap') marks.push({ cls: 'hm-mark', x: 0, y: 0, w: d.cw, h: d.ch, b: '', t: 'this page moved from 1 to 2: whole pages swap, and you stay on the page you moved' });
+  }
+
+  sheetView(p, d, sel) {
+    const H = window.HOME, none = { on: false };
+    if (p.overlay === 'settings' && sel) {
+      return { on: true, isSettings: true, isAdd: false, paged: false, title: sel.c.title + ' · settings', lead: 'From the planner · module planner-today. A tap on an entry opens the planner at that day or item.',
+        rows: [{ k: 'Shows', sub: 'what the widget lists', hasSeg: true, opts: [{ t: 'Events and to-dos', cls: 'is-on', on: 'true' }, { t: 'Events', cls: '', on: 'false' }, { t: 'To-dos', cls: '', on: 'false' }] },
+          { k: 'Day', sub: 'which day it shows', hasSeg: true, opts: [{ t: 'Today', cls: 'is-on', on: 'true' }, { t: 'Tomorrow', cls: '', on: 'false' }] }] };
+    }
+    if (p.overlay === 'add') {
+      const pgN = Number(p.sheetPage || '1'), grps = pgN === 1 ? H.ADD.slice(0, 1) : H.ADD.slice(1);
+      const groups = grps.map(g => ({ grp: g.grp + (g.grp === 'From the planner' ? ' · modules' : ''), sub: g.sub,
+        tiles: g.ids.map(id => { const w = H.WG[id]; return { cls: '', icon: H.IC[w.icon], name: w.name, shows: w.shows, size: 'smallest ' + w.minW + ' × ' + w.minH + ' · prefers ' + w.prefW + ' wide' }; }) }));
+      return { on: true, isAdd: true, isSettings: false, paged: true, pg: pgN + ' / 2', title: 'Add widget', lead: 'Each widget needs at least its smallest size; Home says so if the page can’t give it. It joins the selected widget’s row or column.', groups };
+    }
+    return none;
+  }
+
+  casesView(p) {
+    const H = window.HOME, c = H.cases(p.kind || 'today', { later: p.later });
+    const gx = 20, top0 = 34, gap = 16, items = [];
+    let x = 0, y = top0;
+    c.sm.forEach(cs => { items.push(Object.assign({ x, y }, cs)); x += cs.w + gap; });
+    const h1 = c.sm[0].h; y = top0 + h1 + 56; x = 0;
+    c.lg.forEach(cs => { items.push(Object.assign({ x, y }, cs)); x += cs.w + gap; });
+    const W = Math.max(...items.map(i => i.x + i.w)), Hh = y + c.lg[0].h + 4;
+    return { W, H: Hh, items };
+  }
+}
+</script>
+</body>
+</html>

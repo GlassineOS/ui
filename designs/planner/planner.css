@@ -318,10 +318,11 @@ html, body { margin: 0; }
 .pl-wg.is-edit { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .pl-wg.is-edit::after { content: ""; position: absolute; inset: 0; background: transparent; border: 1.5px dashed var(--ink-soft); border-radius: inherit; }
 .pl-wg.is-sel { box-shadow: inset 0 0 0 3.5px var(--ink); }
-.pl-ed-h { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 2.5px var(--ink); }
-.pl-ed-h.is-bar { width: 44px; height: 12px; margin: -6px 0 0 -22px; border-radius: 6px; background: var(--ink); box-shadow: none; }
-.pl-ed-h.is-vbar { width: 12px; height: 44px; margin: -22px 0 0 -6px; border-radius: 6px; background: var(--ink); box-shadow: none; }
-.pl-ed-tag { position: absolute; display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; background: var(--ink); color: var(--paper); border-radius: 18px; font: 500 12px/1 var(--font-mono); white-space: nowrap; }
+.pl-ed-g { position: absolute; width: 6px; height: 44px; margin: -22px 0 0 -3px; border-radius: 3px; background: var(--ink); }
+.pl-ed-g.is-h { width: 44px; height: 6px; margin: -3px 0 0 -22px; }
+.pl-mark.pl-ed-div { border: 0; border-radius: 4px; background: var(--ink); }
+.pl-ed-tag { position: absolute; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; background: var(--ink); color: var(--paper); border-radius: 18px; font: 500 12px/1 var(--font-mono); white-space: nowrap; }
+.pl-ed-tag.is-plain { box-sizing: border-box; min-height: 38px; padding-right: 12px; }
 .pl-ed-tag a { color: var(--paper); text-decoration: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 15px; box-shadow: inset 0 0 0 1.5px var(--paper); font-size: 16px; }
 /* the editor's head: the name is a tap target; tapped, it is a field written with the pen */
 .pl-ed-title { font: var(--v-h1-style) var(--v-h1-w) 22px/1.1 var(--v-head); letter-spacing: var(--v-h1-ls); color: inherit; text-decoration: underline dotted 1.5px; text-underline-offset: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -157,13 +157,35 @@
   };
   const clone = x => JSON.parse(JSON.stringify(x));
   // variants for the arranging states
-  P['p1-w'] = clone(P.p1); P['p1-w'].root.c[0].c[1].w = 3;                       // Today: weight 3 instead of 2
+  P['p1-w'] = clone(P.p1); P['p1-w'].root.c[0].w = 7; P['p1-w'].root.c[1].w = 3;  // the gap between the page's two parts dragged one step: 3 : 2 is 6 : 4 on the pair's scale, then 7 : 3
   P['p1-d'] = { root: { k: 'col', land: 'row', c: [                              // Today dropped to the left of Favourite apps
     W('continue', 'continue'), { k: 'row', land: 'col', w: 2, c: [W('today', 'today', { grow: true }), W('apps', 'apps', { grow: true })] }, W('sky', 'sky')] } };
   P['p1-x'] = clone(P.p1);                                                        // too much for the page: three more widgets
   P['p1-x'].root.c[1].c.push(W('week', 'week'), W('todo', 'todo'), W('month', 'month'));
   P['p1-r'] = clone(P.p1); P['p1-r'].root.c[0].c.pop(); P['p1-r'].root.c[0].c.push(W('today', 'today', { w: 2, grow: true }));
   H.P = P;
+  /* The gaps of a laid-out page: between two neighbouring children of a row or column, whichever kind (spec 004
+     FR-015). A child's box is that of the widgets under it; which way the pair lies is read from the boxes. */
+  H.gaps = (root, placed) => {
+    const out = [];
+    const box = n => { let b = null; const walk = m => { if (m.wg) { const r = placed.find(q => q.n === m); if (r) b = b ? { x0: Math.min(b.x0, r.x), y0: Math.min(b.y0, r.y), x1: Math.max(b.x1, r.x + r.w), y1: Math.max(b.y1, r.y + r.h) } : { x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }; } else (m.c || []).forEach(walk); }; walk(n); return b; };
+    const walk = n => {
+      if (n.wg || !n.c) return;
+      const bx = n.c.map(box);
+      for (let i = 0; i + 1 < n.c.length; i++) {
+        const A = bx[i], B = bx[i + 1];
+        if (!A || !B) continue;
+        const vertical = B.x0 - A.x1 > B.y0 - A.y1;
+        out.push({ vertical, node: n, idx: i, A, B, c: vertical ? (A.x1 + B.x0) / 2 : (A.y1 + B.y0) / 2,
+          c0: vertical ? Math.min(A.y0, B.y0) : Math.min(A.x0, B.x0), c1: vertical ? Math.max(A.y1, B.y1) : Math.max(A.x1, B.x1) });
+      }
+      n.c.forEach(walk);
+    };
+    walk(root);
+    return out;
+  };
+  // a widget has options when its module has a settings sheet: those from the planner do
+  H.hasOptions = id => (WG[id] || {}).origin === 'From the planner';
   H.weightOf = (tmpl, id) => { let r = 1; const walk = n => { if (n.id === id) r = n.w || 1; (n.c || []).forEach(walk); }; walk((P[tmpl] || P.p1).root); return r; };
 
   /* ---------- A card's content ---------- */

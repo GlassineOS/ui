@@ -141,12 +141,13 @@ html, body { margin: 0; }
 .hm-wg.is-edit::after { content: ""; position: absolute; inset: 0; border: 1.5px dashed var(--ink-soft); border-radius: inherit; }
 .hm-wg.is-sel { box-shadow: inset 0 0 0 3.5px var(--ink); }
 .hm-wg.is-src::after { border-color: var(--ink); border-style: dotted; }
-.hm-ed-h { position: absolute; border-radius: 8px; background: var(--ink); }
-.hm-ed-h.is-bar { width: 64px; height: 14px; margin: -7px 0 0 -32px; }
-.hm-ed-h.is-vbar { width: 14px; height: 64px; margin: -32px 0 0 -7px; }
-.hm-tag { position: absolute; display: flex; align-items: center; gap: 4px; padding: 5px 5px 5px 14px; background: var(--ink); color: var(--paper); border-radius: 31px; font: 500 12px/1 var(--font-mono); white-space: nowrap; }
+.hm-ed-g { position: absolute; width: 6px; height: 44px; margin: -22px 0 0 -3px; border-radius: 3px; background: var(--ink); }
+.hm-ed-g.is-h { width: 44px; height: 6px; margin: -3px 0 0 -22px; }
+.hm-tag { position: absolute; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 5px 5px 5px 14px; background: var(--ink); color: var(--paper); border-radius: 31px; font: 500 12px/1 var(--font-mono); white-space: nowrap; }
 .hm-tag a { color: var(--paper); display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; box-shadow: inset 0 0 0 1.5px var(--paper); font-size: 20px; margin-left: 2px; }
 .hm-tag .nm { margin-right: 6px; }
+.hm-tag.is-plain { box-sizing: border-box; min-height: 48px; padding: 0 14px; }
+.hm-tag.is-plain .nm { margin-right: 0; }
 .hm-mark { position: absolute; border: 2px dashed var(--ink); pointer-events: none; }
 .hm-mark span { position: absolute; left: -2px; top: -26px; padding: 4px 8px; background: var(--ink); color: var(--paper); font: 600 11px/1 var(--font-mono); white-space: nowrap; }
 .hm-mark.is-below span { top: auto; bottom: -26px; }

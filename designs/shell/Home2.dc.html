@@ -39,7 +39,7 @@
 <sc-for list="{{ marks }}" as="mk" hint-placeholder-count="0"><div class="{{ mk.cls }}" style="left:{{ mk.x }}px;top:{{ mk.y }}px;width:{{ mk.w }}px;height:{{ mk.h }}px"><b>{{ mk.b }}</b><sc-if value="{{ mk.t }}" hint-placeholder-val="{{ true }}"><span>{{ mk.t }}</span></sc-if></div></sc-for>
 <sc-for list="{{ drops }}" as="dp" hint-placeholder-count="0"><div class="hm-drop" style="left:{{ dp.x }}px;top:{{ dp.y }}px;width:{{ dp.w }}px;height:{{ dp.h }}px"></div></sc-for>
 <sc-for list="{{ handles }}" as="hx" hint-placeholder-count="0"><span class="{{ hx.cls }}" style="left:{{ hx.x }}px;top:{{ hx.y }}px"></span></sc-for>
-<sc-for list="{{ tags }}" as="tg" hint-placeholder-count="0"><span class="hm-tag" style="left:{{ tg.x }}px;top:{{ tg.y }}px"><span class="nm">{{ tg.t }}</span><sc-for list="{{ tg.btns }}" as="tb" hint-placeholder-count="5"><a href="#" aria-label="{{ tb.label }}">{{ tb.t }}</a></sc-for></span></sc-for>
+<sc-for list="{{ tags }}" as="tg" hint-placeholder-count="0"><span class="{{ tg.cls }}" style="left:{{ tg.x }}px;top:{{ tg.y }}px"><span class="nm">{{ tg.t }}</span><sc-for list="{{ tg.btns }}" as="tb" hint-placeholder-count="5"><a href="#" aria-label="{{ tb.label }}">{{ tb.t }}</a></sc-for></span></sc-for>
 </div>
 <sc-for list="{{ warns }}" as="wn" hint-placeholder-count="0"><div class="hm-warn" style="top:{{ wn.y }}px"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.info }}"></path></svg><span><b>{{ wn.t }}</b>{{ wn.sub }}</span></div></sc-for>
 </div>
@@ -69,7 +69,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "mode": {"editor": "enum", "options": ["browse", "arrange", "sizes"], "default": "browse"}, "tmpl": {"editor": "enum", "options": ["p1", "p2", "p3", "p1-w", "p1-d", "p1-x", "p1-r"], "default": "p1"}, "pageNo": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "sel": {"editor": "enum", "options": ["none", "today", "continue", "apps", "week", "todo"], "default": "today"}, "edit": {"editor": "enum", "options": ["chosen", "heavier", "drag", "resize", "short", "swap", "dropped", "removed"], "default": "chosen"}, "overlay": {"editor": "enum", "options": ["none", "settings", "add"], "default": "none"}, "sheetPage": {"editor": "enum", "options": ["1", "2"], "default": "1"}, "kind": {"editor": "enum", "options": ["today", "week", "todo", "month"], "default": "today"}, "later": {"editor": "boolean", "default": false}, "$preview": {"width": 760, "height": 1008}}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "mode": {"editor": "enum", "options": ["browse", "arrange", "sizes"], "default": "browse"}, "tmpl": {"editor": "enum", "options": ["p1", "p2", "p3", "p1-w", "p1-d", "p1-x", "p1-r"], "default": "p1"}, "pageNo": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "sel": {"editor": "enum", "options": ["none", "today", "continue", "apps", "week", "todo"], "default": "today"}, "edit": {"editor": "enum", "options": ["chosen", "heavier", "drag", "resize", "inner", "short", "swap", "dropped", "removed"], "default": "chosen"}, "overlay": {"editor": "enum", "options": ["none", "settings", "add"], "default": "none"}, "sheetPage": {"editor": "enum", "options": ["1", "2"], "default": "1"}, "kind": {"editor": "enum", "options": ["today", "week", "todo", "month"], "default": "today"}, "later": {"editor": "boolean", "default": false}, "$preview": {"width": 760, "height": 1008}}'>
 class Component extends DCLogic {
   renderVals() {
     const p = this.props, H = window.HOME, voice = p.voice || 'white', land = p.orient === 'landscape';
@@ -87,7 +87,7 @@ class Component extends DCLogic {
     const selW = widgets.find(w => w.id === p.sel);
     const short = arr && pg.short;
     const head = arr
-      ? { browse: false, arrange: true, title: 'Arrange Home', sub: 'Page ' + pn + ' of 3 · tap a widget to select it · drag it or its edge', doneCls: short ? 'hm-btn is-off' : 'hm-btn is-primary' }
+      ? { browse: false, arrange: true, title: 'Arrange Home', sub: 'Page ' + pn + ' of 3 · tap a widget to select it · drag it, or the gap between two', doneCls: short ? 'hm-btn is-off' : 'hm-btn is-primary' }
       : { browse: true, arrange: false, title: 'Thursday 11 March', sub: '14:20 · battery 74 % · 3 updates waiting' };
     const bot = arr
       ? { browse: false, arrange: true, marks: marksList, removeCls: selW ? 'hm-btn' : 'hm-btn is-off', selCap: selW ? selW.c.title + ' selected' : 'nothing selected' }
@@ -99,20 +99,31 @@ class Component extends DCLogic {
   editMarks(widgets, p, pg, d, marks, handles, tags, warns, drops) {
     const sel = widgets.find(w => w.id === p.sel);
     const get = id => widgets.find(w => w.id === id);
-    if (sel && p.edit !== 'drag') {
-      const cx = Math.round(sel.x + sel.w / 2), cy = Math.round(sel.y + sel.h / 2);
-      const resizing = p.edit === 'resize';
-      const dy = resizing ? 40 : 0;
-      handles.push({ cls: 'hm-ed-h is-bar', x: cx, y: sel.y + sel.h + dy }, { cls: 'hm-ed-h is-vbar', x: sel.x, y: cy }, { cls: 'hm-ed-h is-vbar', x: sel.x + sel.w, y: cy });
-      const wt = window.HOME.weightOf(p.tmpl || 'p1', sel.id);
-      if (!['drag', 'resize', 'short'].includes(p.edit) && (p.overlay || 'none') === 'none') {
-        const label = sel.c.title + ' · weight ' + wt, tw = 30 + label.length * 7.4 + 5 * 52;
-        const tx = Math.max(4, Math.min(sel.x + 10, d.cw - tw - 4)), ty = Math.min(sel.y + 42, d.ch - 70);
-        tags.push({ x: Math.round(tx), y: Math.round(ty), t: label, btns: [{ t: '‹', label: 'Move before the one ahead of it' }, { t: '›', label: 'Move after the one behind it' }, { t: '−', label: 'Less weight' }, { t: '+', label: 'More weight' }, { t: '⋯', label: 'Widget settings' }] });
+    const H = window.HOME, land = d === H.DIM.landscape, tree = (H.P[p.tmpl || 'p1'] || H.P.p1).root;
+    if (p.edit !== 'drag') {
+      const gaps = H.gaps(tree, H.layout(tree, land));
+      // a gap being dragged (spec 004 FR-015, FR-017): the divider at the snapped position, both neighbours' weights where the
+      // tag shows it, nothing else moves. 'resize': the gap between the page's two parts, one step down (3 : 2 is 6 : 4, then 7 : 3);
+      // 'inner': the gap inside the first part, between Continue reading and Today, a step down
+      const drag = p.edit === 'resize' ? { node: tree, idx: 0, d: 36, a: 7, b: 3 } : p.edit === 'inner' ? { node: tree.c[0], idx: 0, d: 30, a: 4, b: 5 } : null;
+      const act = drag && gaps.find(g => g.node === drag.node && g.idx === drag.idx);
+      gaps.forEach(g => {
+        if (g === act) return;
+        const len = Math.min(44, g.c1 - g.c0 - 8), mid = (g.c0 + g.c1) / 2;
+        if (len >= 12) handles.push({ cls: g.vertical ? 'hm-ed-g' : 'hm-ed-g is-h', x: Math.round(g.vertical ? g.c : mid), y: Math.round(g.vertical ? mid : g.c) });
+      });
+      if (act) {
+        const c = act.c + drag.d;
+        drops.push(act.vertical ? { x: Math.round(c - 4), y: Math.round(act.c0), w: 8, h: Math.round(act.c1 - act.c0) } : { x: Math.round(act.c0), y: Math.round(c - 4), w: Math.round(act.c1 - act.c0), h: 8 });
+        [[act.A, drag.a], [act.B, drag.b]].forEach(([b, wt]) => tags.push({ x: Math.round(b.x0 + 10), y: Math.round(Math.min(b.y0 + 42, b.y1 - 58)), t: 'weight ' + wt, cls: 'hm-tag is-plain', btns: [] }));
       }
-      if (resizing) {
-        const nb = get('apps');
-        marks.push({ cls: 'hm-mark is-below', x: sel.x, y: sel.y + sel.h - 2, w: sel.w, h: dy + 2, b: '', t: 'dragging the lower edge: ' + sel.c.title + ' weight ' + wt + ' → ' + (wt + 1) + ', taking ' + dy + ' px from ' + (nb ? nb.c.title : 'its neighbour') });
+    }
+    if (sel && p.edit !== 'drag') {
+      const wt = window.HOME.weightOf(p.tmpl || 'p1', sel.id), opts = window.HOME.hasOptions(sel.kind);
+      if (!['drag', 'resize', 'inner', 'short'].includes(p.edit) && (p.overlay || 'none') === 'none') {
+        const label = sel.c.title + ' · weight ' + wt, tw = 28 + label.length * 7.4 + (opts ? 52 : 0);
+        const tx = Math.max(4, Math.min(sel.x + 10, d.cw - tw - 4)), ty = Math.min(sel.y + 42, d.ch - 70);
+        tags.push({ x: Math.round(tx), y: Math.round(ty), t: label, cls: opts ? 'hm-tag' : 'hm-tag is-plain', btns: opts ? [{ t: '⋯', label: 'Widget settings' }] : [] });
       }
     }
     if (p.edit === 'drag') {

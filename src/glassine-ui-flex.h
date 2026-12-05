@@ -1,7 +1,8 @@
 /* glassine-ui-flex.h: the fluid layout and the arranging of it (spec 004-fluid-layout), for
  * programs that let a person place widgets on a page: a tree of rows and columns whose leaves
  * are items, the space shared between them, and the interaction that edits the tree (select,
- * move, size, weight, drop onto an edge, Done / Cancel), with its chrome drawn in the voices.
+ * move, resize by dragging the gap between two items, drop onto an edge, Done / Cancel), with its
+ * chrome drawn in the voices.
  * Contract: C API v1, part "flex" (GLASSINE_UI_FLEX_API; README "Fluid layout"). `#include
  * <glassine-ui-flex.h>`, the same library, pkg-config glassine-ui.
  *
@@ -22,7 +23,7 @@
 extern "C" {
 #endif
 
-#define GLASSINE_UI_FLEX_API 1          /* this part's contract version */
+#define GLASSINE_UI_FLEX_API 2          /* this part's contract version */
 #define UI_FLEX_MAX 32                  /* items in one layout */
 #define UI_FLEX_BAR 57                  /* the arranging bar's height at the foot with the default look (ui_flex_bar_h) */
 
@@ -64,12 +65,18 @@ typedef struct UiFlexOps {
  * part that grows). No child gets less than its minimum: when they don't fit, the layout
  * says so and by how much (short_, deficit; also when a column is narrower than its
  * widest child's minimum or a row lower than its highest). */
-typedef struct { const void *n; double x, y, w, h; } UiFlexPlaced;
+typedef struct {
+    const void *n;
+    double x, y, w, h;
+    double min_w, need_w, min_h, need_h;    /* what the item declared for this layout (a gap drag re-lays out with them) */
+} UiFlexPlaced;
 typedef struct {
     UiFlexPlaced p[UI_FLEX_MAX];
     int n;
     int short_;
     double deficit;
+    double w, h;                /* the area it was laid out in, and */
+    int land;                   /* the orientation (ui_flex_solve sets them; a program that copies a grid keeps them) */
 } UiFlexGrid;
 
 void ui_flex_solve(const UiFlexOps *o, const void *tree, double w, double h, int land, void *ctx, UiFlexGrid *out);
@@ -83,11 +90,7 @@ int ui_flex_items(const UiFlexOps *o, const void *n);       /* items under n */
  * it, so a test drives it without a screen. */
 enum {
     UI_FLEX_SELECT,     /* arg: unused; the node is a->target */
-    UI_FLEX_BEFORE,     /* the selected item before the one ahead of it */
-    UI_FLEX_AFTER,
-    UI_FLEX_LESS,       /* weight, 1..9 */
-    UI_FLEX_MORE,
-    UI_FLEX_SETTINGS,   /* the program's: the library only draws its button */
+    UI_FLEX_SETTINGS,   /* the program's: the library only draws its button (for an item with options) */
     UI_FLEX_REMOVE,
     UI_FLEX_ADD,        /* the program's (it makes the item, then ui_flex_add) */
     UI_FLEX_TURN,       /* preview the other orientation */
@@ -97,6 +100,22 @@ enum {
     UI_FLEX_CLOSE,      /* a sheet's Close: the program's */
     UI_FLEX_APP = 32    /* the program's own operations start here */
 };
+
+/* A gap being dragged (the two neighbours' weights as they would be; nothing in the tree changes before
+ * release). Candidates are the splits the weights allow: pair weights wa[k], wb[k], and where the layout
+ * would put the divider for them (pos[k], grid coordinates along the axis). */
+#define UI_FLEX_CAND 9
+typedef struct UiFlexGapDrag {
+    int shown;                  /* past the slop: the divider is drawn at pos[cur] */
+    int vertical;               /* the divider is a vertical line (the neighbours side by side) */
+    double c0, c1;              /* its extent across, grid coordinates */
+    double abox[4], bbox[4];    /* the two neighbours as laid out: x, y, w, h */
+    int n, start, cur;          /* candidates, the one at the start, the one now */
+    double wa[UI_FLEX_CAND], wb[UI_FLEX_CAND], pos[UI_FLEX_CAND];
+    double scale;               /* the siblings' weights are multiplied by it when the drag is applied */
+    void *parent;
+    int idx;                    /* the pair is the children idx and idx + 1 of parent */
+} UiFlexGapDrag;
 
 typedef struct UiFlexArrange {
     const UiFlexOps *o;
@@ -112,9 +131,10 @@ typedef struct UiFlexArrange {
     int short_;
     double deficit;
     int short_turned;           /* the shortfall is in the other orientation */
-    /* a drag in progress (ui_flex_press): 0 none, 1 the item, 2 its edge */
+    /* a drag in progress (ui_flex_press): UI_FLEX_DRAG_* */
     int drag;
     double x0, y0;
+    UiFlexGapDrag gap;
 } UiFlexArrange;
 
 void ui_flex_arrange_init(UiFlexArrange *a, const UiFlexOps *o, void *tree);
@@ -134,8 +154,6 @@ int ui_flex_done(const UiFlexArrange *a);
 int ui_flex_cancel(const UiFlexArrange *a, int asking);
 /* the item under x, y and the nearest of its four sides, or -1 (grid coordinates) */
 int ui_flex_drop_at(const UiFlexGrid *g, const void *sel, double x, double y, const void **target);
-/* an edge dragged by dx, dy: weight steps (one per 60 px along the longer axis) */
-int ui_flex_edge_steps(double dx, double dy);
 /* the window when the screen is turned: the system's bar of height sysbar stays on top, so
  * the window gains its height across and loses it down */
 void ui_flex_turned_size(double W, double H, double sysbar, double *tw, double *th);
@@ -143,19 +161,23 @@ void ui_flex_turned_size(double W, double H, double sysbar, double *tw, double *
  * tw x th turned; sets short_, deficit, short_turned */
 void ui_flex_fit(UiFlexArrange *a, void *ctx, double w, double h, double tw, double th, int land);
 
-/* The drag by hand. All positions are the pointer's; (ox, oy) is where the grid's origin lies.
- *   press: on the selected item or just past its right or lower edge it starts a drag
- *          (the edge when within UI_FLEX_EDGE of the right or lower border). Returns the
- *          drag (0 none, 1 the item, 2 its edge); a program calls it when the selection is
- *          shown and no sheet is open.
- *   motion: a dragged item shows where it would land once the pointer has moved
- *          UI_FLEX_SLOP; returns 1 when the marker changed (the program lays out and sends
- *          a motion frame).
- *   release: after UI_FLEX_SLOP of movement the drag is applied: an item dropped onto the
- *          nearest edge of the item under it, an edge as weight steps; returns UI_FLEX_R_*. */
+/* The drag by hand. All positions are the pointer's; (ox, oy) is where the grid's origin lies. The
+ * grid is the one ui_flex_solve gave for the tree as it is (it carries the sizes and the area a gap
+ * drag needs).
+ *   press: in the grab zone of a gap (UI_FLEX_GAP_ZONE wide, centred on the gap between two
+ *          neighbours, selection or not) it starts a gap drag; else on the selected item it starts
+ *          an item drag. Returns the drag (UI_FLEX_DRAG_*; 0 none); a program calls it when no
+ *          sheet is open and the press is not on one of its controls.
+ *   motion: once the pointer has moved UI_FLEX_SLOP, a dragged item shows where it would land and a
+ *          dragged gap its divider at the position the weights allow nearest the pointer; returns 1
+ *          when what is shown changed (the program draws the marks again; it does not lay out the
+ *          tree anew: it is unchanged).
+ *   release: after UI_FLEX_SLOP of movement the drag is applied: an item dropped onto the nearest
+ *          edge of the item under it, a gap as the pair's new weights; returns UI_FLEX_R_*.
+ *   ui_flex_drag_cancel: the pointer was taken away: what is shown goes, nothing is applied. */
 #define UI_FLEX_SLOP 24
-#define UI_FLEX_EDGE 14
-#define UI_FLEX_TOUCH 12
+#define UI_FLEX_GAP_ZONE 48
+enum { UI_FLEX_DRAG_NONE, UI_FLEX_DRAG_ITEM, UI_FLEX_DRAG_GAP };
 enum { UI_FLEX_R_NONE = 0, UI_FLEX_R_APPLIED = 1, UI_FLEX_R_CLEARED = 2, UI_FLEX_R_ACTED = 4 };
 int ui_flex_press(UiFlexArrange *a, const UiFlexGrid *g, double x, double y, double ox, double oy);
 int ui_flex_motion(UiFlexArrange *a, const UiFlexGrid *g, double x, double y, double ox, double oy);
@@ -164,10 +186,21 @@ int ui_flex_motion(UiFlexArrange *a, const UiFlexGrid *g, double x, double y, do
  * (weight steps, a drop onto an item), so the program's own per-action state (a notice of the
  * last action) is stale; a drag that ran none (a drop over no item, no step) leaves it. */
 int ui_flex_release(UiFlexArrange *a, const UiFlexGrid *g, double x, double y, double ox, double oy);
+void ui_flex_drag_cancel(UiFlexArrange *a);
+/* the gaps of a laid-out grid: where each lies and its grab zone, in grid coordinates (the chrome draws a
+ * grip in each; a test or a program's own hit map may want them); returns how many (at most max) */
+typedef struct {
+    double x, y, w, h;          /* the grab zone */
+    int vertical;               /* the divider is a vertical line (the neighbours lie side by side) */
+    double c;                   /* its centre line across the axis */
+    double c0, c1;              /* its extent along it */
+} UiFlexGapZone;
+int ui_flex_gaps(const UiFlexArrange *a, const UiFlexGrid *g, UiFlexGapZone *out, int max);
 
 /* ---- the chrome (spec FR-030 to FR-036) ----------------------------------------------
  * Drawn in the voice: the selected item's edge and handles, its tag with the buttons for
- * before, after, less, more and settings, the dashed edges of the others, the marker of a
+ * settings (when the item has options), the grips in the gaps and the divider of a gap being
+ * dragged with the weights of its two neighbours, the dashed edges of the others, the marker of a
  * drop, the empty page, the message that it doesn't fit, the bar at the foot, a button, a
  * bottom sheet's frame. Every control's tap target is given to a sink, in the layout pass
  * (paint = 0), in the order the controls are drawn. */
@@ -177,7 +210,7 @@ typedef struct UiFlexLook {
     UiFont btn;                         /* a button's label */
     UiFont head;                        /* a sheet's title (drawn at 21 px) */
     double ui_r, wg_r, edge;            /* a control's radius, an item's, a control's keyline */
-    /* the sizes of the controls, which are also their tap targets: the tag's buttons are tag_pitch
+    /* the sizes of the controls, which are also their tap targets: the tag's button is tag_pitch
      * wide and the tag tag_h high, a button of the bar and of a sheet btn_h high. The defaults
      * (36, 38, 40) are the planner's; a program with a larger touch rule (Home: 48) sets them
      * after ui_flex_look and its look follows (the bar is btn_h + 17 high). */
@@ -188,7 +221,7 @@ double ui_flex_bar_h(const UiFlexLook *k);      /* the bar's height: UI_FLEX_BAR
 
 typedef struct UiFlexWords {
     const char *add, *remove, *turned, *upright, *close;
-    const char *note_idle, *note_empty, *note_drop, *note_turned;   /* beside the bar's buttons */
+    const char *note_idle, *note_empty, *note_drop, *note_gap, *note_turned;   /* beside the bar's buttons (note_gap NULL: the default) */
     const char *empty;                  /* the empty page */
     const char *fit, *fit_turned, *fit_sub;     /* "... need %.0f px more ...%s.", the turned part, the rest */
 } UiFlexWords;
@@ -211,10 +244,11 @@ double ui_flex_btn(UiGc *g, const UiFlexLook *k, double x, double y, const char 
 void ui_flex_footbar(UiGc *g, const UiFlexLook *k, const UiFlexWords *w, const UiFlexArrange *a, double W, double y,
                      const char *notice, const UiFlexExtra *extra, int nextra, const UiFlexSink *s);
 /* the marks over the laid-out items (grid placed at ox, oy on a page W wide): title(n) is
- * the selected item's name in its tag */
+ * the selected item's name in its tag; options(n) says whether the item has anything to set: only then
+ * does its tag have the settings control (NULL: no item has any) */
 void ui_flex_marks(UiGc *g, const UiFlexLook *k, const UiFlexWords *w, const UiFlexArrange *a, const UiFlexGrid *grid,
-                   double ox, double oy, double W, const char *(*title)(const void *item, void *ud), void *tud,
-                   const UiFlexSink *s);
+                   double ox, double oy, double W, const char *(*title)(const void *item, void *ud),
+                   int (*options)(const void *item, void *ud), void *tud, const UiFlexSink *s);
 /* a bottom sheet of height sh above the bar: its frame, title, Close and lead; returns the y
  * where its content starts */
 double ui_flex_sheet(UiGc *g, const UiFlexLook *k, const UiFlexWords *w, double W, double H, double sh,

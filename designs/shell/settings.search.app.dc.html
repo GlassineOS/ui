@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One app’s indexes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#1b1b1b}a:hover{color:#4a4a4a}</style>
+</helmet>
+<div data-spec-id="settings.search.app" style="width:1124px;height:1540px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">settings.search.app</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">One app’s indexes</h1>
+<p style="margin:0;max-width:1000px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">An app’s page: each of its indexes with its documents, its space, who may read it and how far it is read (the service’s own words: up to date, reading with the number waiting, re-reading for a new model, or waiting for the app to hand its documents again); Clear on each, asking first. Limits: how many documents and how much space the app may use, three steps each, with what it uses now. At the foot, Clear all of the app’s indexes. Clearing removes the index only; the app’s own data is never touched, and the app can build the index again.</p>
+<span style="font:500 13px/1.4 'IBM Plex Mono',monospace;color:#1b1b1b">{{ stateName }}</span>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" scheme="{{ scheme }}" pen="{{ pen }}" show-win="{{ yes }}" win="{{ win }}" orient="{{ orient }}" on-pick="{{ pick }}" hint-size="100%,150px"></dc-import>
+<sc-if value="{{ noKbd }}" hint-placeholder-val="{{ true }}"><dc-import name="EinkSettings" theme="{{ voice }}" scheme="{{ scheme }}" pen="{{ pen }}" win="{{ win }}" orient="{{ orient }}" nav="folder" page="searchApp" pk="{{ pk }}" hint-size="760px,1140px"></dc-import></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "win": {"editor": "enum", "options": ["full", "column", "row", "quarter"], "default": "full"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "step": {"editor": "enum", "options": ["app", "app-rereading", "app-reading", "clear", "clear-one"], "default": "app"}, "$preview": {"width": 1124, "height": 1540}, "$states": [{"id": "app", "name": "Journal: two indexes, one shared", "props": {"step": "app"}}, {"id": "app-rereading", "name": "Mail: not yet handed over after a model change", "props": {"step": "app-rereading"}}, {"id": "app-reading", "name": "Feeds: reading, 120 waiting", "props": {"step": "app-reading"}}, {"id": "clear", "name": "Clear all: the question", "props": {"step": "clear"}, "from": [{"state": "app", "label": "Clear all of Journal’s indexes"}]}, {"id": "clear-one", "name": "Clear one index: the question", "props": {"step": "clear-one"}, "from": [{"state": "app", "label": "Clear on the “notes” index"}]}, {"id": "app-landscape", "name": "Journal, turned", "props": {"step": "app", "orient": "landscape"}, "from": [{"state": "app", "label": "turn the device"}]}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props, step = p.step ?? "app", orient = s.orient ?? p.orient ?? 'portrait', L = orient === 'landscape';
+    const KB = {}, kb = KB[step];
+    const ST = {"app": "Journal: two indexes, one shared", "app-rereading": "Mail: not yet handed over after a model change", "app-reading": "Feeds: reading, 120 waiting", "clear": "Clear all: the question", "clear-one": "Clear one index: the question"};
+    return { voice: s.voice ?? p.voice ?? 'white', scheme: 'eink', pen: '1', win: s.win ?? p.win ?? 'full', orient, yes: true, pick: (k, v) => this.setState({ [k]: v }),
+      pk: 'srch-' + step, stateName: ST[step] || '', kbd: !!kb, noKbd: !kb, kbPurpose: kb || 'normal', kbPen: kb !== 'password',
+      f: L ? { ow: '1060px', pad: '29px 28px 29px 44px', sw: '936px', sh: '702px' } : { ow: '760px', pad: '28px 29px 44px', sw: '702px', sh: '936px' } };
+  }
+}
+</script>
+</body>
+</html>

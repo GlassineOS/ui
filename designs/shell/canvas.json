@@ -1246,6 +1246,42 @@
    "w": 920,
    "x": 3000,
    "y": 1700
+  },
+  "settings.search.dc.html": {
+   "h": 1540,
+   "is_interactive": true,
+   "page": "settings",
+   "title": "settings.search · Search: the model and the apps’ indexes",
+   "w": 1124,
+   "x": 0,
+   "y": 17980
+  },
+  "settings.search.app.dc.html": {
+   "h": 1540,
+   "is_interactive": true,
+   "page": "settings",
+   "title": "settings.search.app · One app’s indexes",
+   "w": 1124,
+   "x": 1204,
+   "y": 17980
+  },
+  "fit.search.dc.html": {
+   "h": 1900,
+   "is_interactive": true,
+   "page": "fit",
+   "title": "fit.search · Search in every window",
+   "w": 1640,
+   "x": 0,
+   "y": 26260
+  },
+  "fit.search-app.dc.html": {
+   "h": 1900,
+   "is_interactive": true,
+   "page": "fit",
+   "title": "fit.search-app · An app’s indexes in every window",
+   "w": 1640,
+   "x": 0,
+   "y": 28280
   }
  },
  "launch": {
@@ -1441,7 +1477,11 @@
   "home2.widget.todo.dc.html",
   "home2.widget.month.dc.html",
   "HomeCard.dc.html",
-  "Home2.dc.html"
+  "Home2.dc.html",
+  "settings.search.dc.html",
+  "settings.search.app.dc.html",
+  "fit.search.dc.html",
+  "fit.search-app.dc.html"
  ],
  "pages": [
   {

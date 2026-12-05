@@ -97,7 +97,7 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "view": {"editor": "enum", "options": ["page", "blank", "pen", "controls", "events", "entries", "writing", "settled", "text", "back", "card", "card-confirm", "card-note", "ask", "ask-one", "ask-more", "ask-none", "ask-empty", "ask-missing", "slot", "slot-pen", "notes", "notepage"], "default": "page"}, "$preview": {"width": 760, "height": 1008}}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "view": {"editor": "enum", "options": ["page", "blank", "pen", "controls", "events", "entries", "writing", "settled", "text", "back", "card", "card-confirm", "card-note", "ask", "ask-one", "ask-more", "ask-none", "ask-empty", "ask-missing", "ask-wait", "slot", "slot-pen", "notes", "notepage"], "default": "page"}, "$preview": {"width": 760, "height": 1008}}'>
 class Component extends DCLogic {
   state = {};
   renderVals() {
@@ -207,6 +207,7 @@ class Component extends DCLogic {
       if (/^ask(-one|-more)?$/.test(V)) Object.assign(L, { lead: n === 1 ? 'One thing is related:' : 'Related, closest first:', rows, more: V === 'ask-more', foot });
       else if (V === 'ask-none') Object.assign(L, { msg: 'Nothing related found.', small: 'Something written since ' + J.INDEX_NEWEST + ' may not be in the index yet.', acts: true, foot });
       else if (V === 'ask-empty') Object.assign(L, { msg: 'Nothing is in the index yet.', small: 'The planner hands its entries over once a day; something written today may be found tomorrow.', acts: true });
+      else if (V === 'ask-wait') Object.assign(L, { msg: 'Looking…', small: '' });
       else if (V === 'ask-missing') Object.assign(L, { msg: 'The search service isn’t there.', small: 'Without it the paper can’t look by meaning.', acts: true });
       // the note never covers the asked entry: below it, as many results as fit, then More (FR-041)
       const cpl = Math.floor((NW - 40) / 8.2), top = Y.y0 + Y.n * PITCH + 6, room = BH - top - 14;

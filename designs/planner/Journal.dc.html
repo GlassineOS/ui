@@ -106,7 +106,9 @@ class Component extends DCLogic {
     const land = p.orient === 'landscape';
     const W = land ? 936 : 702, H = land ? 702 : 936, BH = H - 40;
     const V = p.view || 'page';
-    const FS = 22, PITCH = 40, TX = 76, RM = land ? 190 : 168, TW = W - TX - RM - 6, MX = TX + TW + 12;
+    const evShown = V === 'events';
+    // the margin for the day's events is reserved only while they are shown (FR-012); hidden, the writing area has the full width
+    const FS = 22, PITCH = 40, TX = 76, RM = evShown ? (land ? 190 : 168) : 0, TW = W - TX - RM - 6, MX = TX + TW + 12;
     const lined = V !== 'blank' && p.paper !== 'blank';
     const rows = [], marks = [];
     const ln = (x, y, w, words) => ({ isLn: true, x, y, w, words, cls: 'pj-ln' + (lined ? ' is-ruled' : '') });
@@ -156,8 +158,8 @@ class Component extends DCLogic {
     if (V === 'pen') { rows.push({ isSep: true, x: 14, y: y + 8, w: TX + TW - 14 }); y += 22; newY = y; }
     if (lined) for (let yy = y; yy + PITCH <= BH; yy += PITCH) rows.push(ln(TX, yy, TW, []));
 
-    // ---- the day's events in the margin (FR-012): the lighter shade, beside the entries, nothing moves
-    const marg = { on: V === 'events' };
+    // ---- the day's events in the margin (FR-012): the lighter shade, beside the entries; the page narrows by the margin and the ink is rewrapped by its words (FR-007)
+    const marg = { on: evShown };
     if (marg.on) {
       const evs = J.EVENTS.map((e, i) => ({ y: 4 + i * 72, when: e.when, label: e.t + ', ' + e.when + ': opens the event', words: PL.ink(e.t, { fs: 16, salt: e.id }) }));
       Object.assign(marg, { x: MX, y: 76, w: W - MX - 10, h: 4 + evs.length * 72, evs });
@@ -226,7 +228,7 @@ class Component extends DCLogic {
       marks.push({ cls: 'pl-mark is-below', x: 3, y: 3, w: W - 6, h: 60, t: 'redrawn: only the bar' });
       marks.push({ cls: 'pl-refresh is-below', x: 3, y: BH - 75, w: W - 6, h: 72, t: 'only the tools' });
     }
-    if (V === 'events') marks.push({ cls: 'pl-mark is-below', x: MX - 6, y: 72, w: W - MX - 4, h: 4 + J.EVENTS.length * 72 + 8, t: 'only the margin; no ink has moved' });
+    if (V === 'events') marks.push({ cls: 'pl-mark is-below', x: MX - 6, y: 72, w: W - MX - 4, h: 4 + J.EVENTS.length * 72 + 8, t: 'margin in; ink rewrapped' });
     if (V === 'writing') { const Y = lineY.j3; marks.push({ cls: 'pl-mark', x: TX - 8, y: Y.y0 - 4, w: TW + 14, h: Y.n * PITCH + 8, t: 'nothing moves while the pen writes' }); }
     if (V === 'settled') { const Y = lineY.j3; marks.push({ cls: 'pl-refresh', x: TX - 8, y: Y.y0 + (Y.n - 2) * PITCH - 4, w: TW + 14, h: 2 * PITCH + 8, t: 'after the pause: one refresh of the lines it gained' }); }
     if (V === 'slot' || V === 'slot-pen') marks.push({ cls: 'pl-mark is-below', x: TX - 12, y: slotBox.y - 4, w: TW + 16, h: slotBox.h + 8, t: V === 'slot-pen' ? 'a pen stroke here keeps nothing' : 'read-only: only the day view changes it' });

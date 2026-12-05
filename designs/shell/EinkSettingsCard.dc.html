@@ -363,6 +363,7 @@ class Component extends DCLogic {
 
   pkPreset(p) {
     if (/^acc-/.test(String(p))) return this.accPreset(p);
+    if (/^srch-/.test(String(p))) return this.srchPreset(p);
     const r = { op: 'install', name: 'retroarch' };
     return ({
       typing: { topic: 'packages', pkQ: 'retroa' },
@@ -392,6 +393,35 @@ class Component extends DCLogic {
     })[p] || null;
   }
 
+
+  // ---------- Search (search service, spec 001: the Admin interface for Settings) ----------
+  // Example data: what ListCollections, GetQuota, ModelsInUse and GetModel return, in words. Nothing is typed by the person.
+  srchData() {
+    if (Component._srch) return Component._srch;
+    const C = (name, docs, mb, o) => ({ name, docs, mb, shared: [], st: 'ready', ...(o || {}) });
+    const A = {
+      journal: { name: 'Journal', icon: 'edit_note', cols: [C('entries', 3420, 14.8, { shared: ['Home'] }), C('notes', 410, 1.9)] },
+      notes: { name: 'Notes', icon: 'description', cols: [C('pages', 1180, 5.1)] },
+      mail: { name: 'Mail', icon: 'mail', cols: [C('messages', 18900, 61.4)] },
+      feeds: { name: 'Feeds', icon: 'rss_feed', cols: [C('articles', 2650, 9.7)] }
+    };
+    const KEPT = [{ id: 'recipes', name: 'Recipes', cols: [C('recipes', 640, 2.2)] }];
+    return (Component._srch = { A, KEPT, ORDER: ['journal', 'notes', 'mail', 'feeds'],
+      model: { now: 'Small multilingual model · 2026.2', langs: 'English, German', size: '118 MB' }, old: { now: 'Small multilingual model · 2026.1', size: '112 MB' },
+      defaults: { docs: 100000, mb: 200 } });
+  }
+
+  srchPreset(p) {
+    const base = { topic: 'search', sub: null, subPrev: null, pg: 0, srchMode: 'main', srchSel: 'journal', srchSheet: null, srchNote: null, srchGone: {}, srchLim: {}, pgHold: 0 };
+    const P = {
+      main: {}, rereading: { srchMode: 'rereading' }, kept: { srchMode: 'kept' }, empty: { srchMode: 'empty' }, missing: { srchMode: 'missing' },
+      app: { topic: 'searchApp' }, 'app-rereading': { topic: 'searchApp', srchMode: 'rereading', srchSel: 'mail' }, 'app-reading': { topic: 'searchApp', srchMode: 'reading', srchSel: 'feeds' },
+      clear: { topic: 'searchApp', srchSheet: { app: 'journal' } }, 'clear-one': { topic: 'searchApp', srchSheet: { app: 'journal', col: 'notes' } },
+      'kept-delete': { srchMode: 'kept', srchSheet: { kept: 'recipes' } }
+    };
+    const k = String(p).replace(/^srch-/, '');
+    return P[k] ? { ...base, ...P[k] } : null;
+  }
 
   // ---------- Accounts (shell spec 014): example data, the account service's status words, presets ----------
   accData() {
@@ -786,7 +816,7 @@ class Component extends DCLogic {
     const kbForgot = (st, more) => ({ kbLearnedW: 0, kbGoneN: 0, kbPerLang: Object.fromEntries(Object.keys(st.kbPerLang).map(l => [l, 0])), kbSheet: null, ...(more || {}) });
     const det = (title, rows) => () => u({ sub: { detail: { title, rows } }, subPrev: sub, pg: 0 });
     const pickGo = key => () => u({ sub: { pick: key }, subPrev: sub, pg: 0 });
-    const TOP = [['eink', 'E-ink', 'tablet_android'], ['apps', 'Apps', 'apps'], ['power', 'Power', 'battery_5_bar', 1], ['appearance', 'Appearance', 'format_paint'], ['network', 'Wi-Fi', 'wifi'], ['sound', 'Sound', 'volume_up', 1], ['light', 'Light', 'light_mode', 1], ['bluetooth', 'Bluetooth', 'bluetooth'], ['accounts', 'Accounts', 'cloud_sync'], ['keyboard', 'Keyboard', 'keyboard', 1], ['gestures', 'Gestures', 'swipe'], ['time', 'Date & time', 'schedule'], ['language', 'Language', 'language'], ['about', 'About', 'info']];
+    const TOP = [['eink', 'E-ink', 'tablet_android'], ['apps', 'Apps', 'apps'], ['power', 'Power', 'battery_5_bar', 1], ['appearance', 'Appearance', 'format_paint'], ['network', 'Wi-Fi', 'wifi'], ['sound', 'Sound', 'volume_up', 1], ['light', 'Light', 'light_mode', 1], ['bluetooth', 'Bluetooth', 'bluetooth'], ['accounts', 'Accounts', 'cloud_sync'], ['search', 'Search', 'search'], ['keyboard', 'Keyboard', 'keyboard', 1], ['gestures', 'Gestures', 'swipe'], ['time', 'Date & time', 'schedule'], ['language', 'Language', 'language'], ['about', 'About', 'info']];
     const tInfo = TOP.find(x => x[0] === topic);
     const DIRS = [['left', 'arrow_back', 'Swipe left'], ['right', 'arrow_forward', 'Swipe right'], ['up', 'arrow_upward', 'Swipe up'], ['down', 'arrow_downward', 'Swipe down']];
     const GACT = ['Previous screen', 'Next screen', 'Full screen', 'Leave full screen', 'Home', 'Notifications', 'Quick settings', 'Refresh screen', 'Back', 'Forward', 'Nothing'];
@@ -1057,11 +1087,55 @@ class Component extends DCLogic {
         return [S('', [W.info('File', f.name), W.info('In it', f.what)]), S('Import into', f.into.map(c => W.radio(c, c === (s.accImpTo || f.into[0]), () => u({ accImpTo: c }))), { list: true, right: 'Takes events' }),
           S('', [note('Entries already in your calendars are left as they are.'), W.acts([pill('Cancel', accGo('accounts')), pill('Import', () => u({ accImp: 'done' }), { primary: true })])])]; }
     });
+    // ---------- Search (search service spec 001, Admin interface): the model, the apps' indexes, the quotas ----------
+    const SD = this.srchData(), srGo = (t, more) => () => u(st => ({ topic: t, sub: null, subPrev: null, pg: 0, pgHold: 0, srchSheet: null, ...(typeof more === 'function' ? more(st) : more || {}) }));
+    const SM = s.srchMode || 'main', n0 = n => n.toLocaleString('en-US'), mbT = x => (x < 10 ? x.toFixed(1) : Math.round(x)) + ' MB';
+    const srApp = id => { id = SD.A[id] ? id : 'journal'; const a = SD.A[id], gone = (s.srchGone || {})[id] || [];
+      const cols = a.cols.filter(c => !gone.includes(c.name)).map(c => {
+        if (SM === 'rereading' && id === 'journal' && c.name === 'entries') return { ...c, st: 'reread', read: 1900 };
+        if (SM === 'rereading' && id === 'journal') return { ...c, st: 'reread', read: 410 };
+        if (SM === 'rereading' && id === 'mail') return { ...c, st: 'ask' };
+        if (SM === 'reading' && id === 'feeds') return { ...c, st: 'waiting', wait: 120 };
+        return c; });
+      return { id, ...a, cols, docs: cols.reduce((x, c) => x + c.docs, 0), mb: cols.reduce((x, c) => x + c.mb, 0) }; };
+    const stWords = (c, an) => c.st === 'reread' ? 'Re-reading: ' + n0(c.read) + ' of ' + n0(c.docs) : c.st === 'ask' ? 'Waiting for ' + an + ' to hand its documents again' : c.st === 'waiting' ? 'Reading: ' + n0(c.wait) + ' waiting' : 'Up to date';
+    const srApps = SM === 'empty' || SM === 'missing' ? [] : SD.ORDER.map(srApp).filter(a => a.cols.length);
+    const rer = SM === 'rereading', srDone = srApps.filter(a => a.cols.every(c => c.st === 'ready')).length;
+    const srLim = id => ({ docs: (s.srchLim || {})[id + 'd'] ?? SD.defaults.docs, mb: (s.srchLim || {})[id + 'm'] ?? SD.defaults.mb });
+    const srQ = (() => { const Q = s.srchSheet; if (!Q) return null;
+      if (Q.kept) { const kp = SD.KEPT.find(x => x.id === Q.kept), c = kp.cols[0];
+        return { title: 'Delete what ' + kp.name + ' left?', lines: [{ t: n0(c.docs) + ' documents (' + mbT(c.mb) + ') are deleted from this device. ' + kp.name + ' isn’t installed, so nothing reads them.' }, { t: 'This can’t be undone.', sub: true }], cta: 'Delete',
+          done: () => u(st => ({ srchSheet: null, srchGone: { ...(st.srchGone || {}), ['kept-' + kp.id]: true }, srchNote: 'What ' + kp.name + ' left was deleted.' })) }; }
+      const a = srApp(Q.app), one = Q.col ? a.cols.find(c => c.name === Q.col) : null, d = one ? one.docs : a.docs, m = one ? one.mb : a.mb;
+      return { title: one ? 'Clear the “' + one.name + '” index?' : 'Clear ' + a.name + '’s index?', lines: [{ t: n0(d) + ' documents (' + mbT(m) + ') are removed from the search service. ' + a.name + '’s own data isn’t touched.' }, { t: 'Searching in ' + a.name + ' finds nothing until it has read its documents again.', sub: true }], cta: 'Clear',
+        done: () => u(st => { const g = { ...(st.srchGone || {}) }, rest = a.cols.filter(c => !one || c.name !== one.name).length;
+          g[a.id] = [...(g[a.id] || []), ...(one ? [one.name] : a.cols.map(c => c.name))];
+          return rest ? { srchSheet: null, srchGone: g } : { srchSheet: null, srchGone: g, topic: 'search', sub: null, pg: 0, srchNote: a.name + '’s index was cleared.' }; }) }; })();
+    const srAsk = srQ && (narrow || winH < 700) ? srQ : null;
+    Object.assign(PAGES, {
+      search: () => { if (srAsk) { const Q = srAsk; return [S('', [{ ...para(Q.title), label: Q.title }, ...Q.lines.map(l => l.sub ? note(l.t) : para(l.t)), W.acts([pill('Cancel', () => u({ srchSheet: null })), pill(Q.cta, Q.done, { primary: true })])])]; }
+        const kept = SM === 'kept' && !(s.srchGone || {})['kept-recipes'] ? SD.KEPT : [], M = SD.model;
+        if (SM === 'missing') return [S('', [para('The search service isn’t running. It starts when an app asks it to, and nothing is read until then.'), note('Apps carry on without it; searching by meaning waits for it.')])];
+        return [s.srchNote ? S('', [note(s.srchNote)]) : null,
+          S('Model', [W.info('Used for searching', M.now), W.info('Languages', M.langs), rer && W.info('Also installed', SD.old.now + ' · still needed'), note('The model comes with system updates; nothing here is fetched. A model no index needs any more is removed by itself.')], { summary: M.now + (rer ? ' · the older one is still needed' : '') }),
+          rer ? S('After the model change', [W.info('Indexes re-read', srDone + ' of ' + srApps.length + ' apps'), note('Searching works throughout, with the old model until an app has been read again. An app that doesn’t answer keeps the old model.')], { summary: srDone + ' of ' + srApps.length + ' apps re-read' }) : null,
+          srApps.length ? S('Apps', srApps.map(a => W.app(a.name, a.icon, (a.cols.length === 1 ? '1 index' : a.cols.length + ' indexes') + ' · ' + n0(a.docs) + ' documents · ' + mbT(a.mb) + (a.cols.some(c => c.st !== 'ready') ? ' · ' + (rer ? 're-reading' : 'reading') : ''), srGo('searchApp', { srchSel: a.id })) ), { list: true, right: srApps.length === 1 ? '1 app' : srApps.length + ' apps' })
+            : S('', [para('No app has an index yet. An app that searches by meaning makes one the first time it is used.')]),
+          kept.length ? S('Left by removed apps', kept.map(kp => W.btn(kp.name, n0(kp.cols[0].docs) + ' documents · ' + mbT(kp.cols[0].mb) + ' · unreadable until the app is back', 'Delete', () => u({ srchSheet: { kept: kp.id } }))), { list: true }) : null,
+          S('', [note('Indexes stay on this device. They hold what is needed to find things, not the text of your documents.')])].filter(Boolean); },
+      searchApp: () => { if (srAsk) { const Q = srAsk; return [S('', [{ ...para(Q.title), label: Q.title }, ...Q.lines.map(l => l.sub ? note(l.t) : para(l.t)), W.acts([pill('Cancel', () => u({ srchSheet: null })), pill(Q.cta, Q.done, { primary: true })])])]; }
+        const a = srApp(s.srchSel), L = srLim(a.id), ask = a.cols.find(c => c.st === 'ask'), per = (c) => n0(c.docs) + ' documents · ' + mbT(c.mb) + (c.shared.length ? ' · read by ' + c.shared.join(', ') : '') + (c.st === 'ready' ? '' : ' · ' + stWords(c, a.name).toLowerCase());
+        return [ask ? S('', [note(a.name + ' hasn’t handed its documents again since the model changed. Its index still answers with the old model.')]) : null,
+          S('Indexes', a.cols.map(c => W.btn(c.name, per(c), 'Clear', () => u({ srchSheet: { app: a.id, col: c.name } }))), { right: n0(a.docs) + ' documents · ' + mbT(a.mb) }),
+          S('Limits', [W.seg('Documents', ['50,000', '100,000', '200,000'], n0(L.docs), v => u(st => ({ srchLim: { ...(st.srchLim || {}), [a.id + 'd']: +v.replace(',', '') } })), null), W.seg('Index size', ['100 MB', '200 MB', '400 MB'], L.mb + ' MB', v => u(st => ({ srchLim: { ...(st.srchLim || {}), [a.id + 'm']: parseInt(v) } }))), note('Used: ' + n0(a.docs) + ' of ' + n0(L.docs) + ' documents · ' + mbT(a.mb) + ' of ' + L.mb + ' MB. Over a limit, ' + a.name + ' is told and stops adding.')], { summary: n0(a.docs) + ' of ' + n0(L.docs) + ' documents' }),
+          S('Clear', [W.btn('Clear all of ' + a.name + '’s indexes', a.name + ' keeps its own data and can build them again', 'Clear', () => u({ srchSheet: { app: a.id } }))])].filter(Boolean); }
+    });
     // the add pages are steps, not places: their Back says Back and goes to the step before (FR-010 to FR-016)
     const ACCT = { accounts: ['Accounts'], accKind: ['Add an account', 'Accounts', 'accounts'], accAddress: [nc ? 'Nextcloud' : 'Other server', 'Back', 'accKind'],
       accFinding: [s.accFind === 'other' ? 'Another server' : 'Finding', 'Back', 'accAddress'], accCert: ['Certificate', 'Back', s.accFrom === 'account' ? 'account' : 'accAddress'],
       accBrowser: ['Sign in', 'Back', s.accFrom === 'account' ? 'account' : 'accAddress'], accChoose: ['Calendars', 'Back', nc ? 'accAddress' : 'accFinding'],
       accLeaves: ['Before syncing', 'Back', 'accChoose'], account: [s.accName ?? sel.name, 'Accounts', 'accounts'], accVersions: ['Versions', 'Account', 'account'], accImport: ['Import a file', 'Accounts', 'accounts'] };
+    const SRT = { searchApp: [srApp(s.srchSel).name, 'Search', 'search'] };
     const PKT = { packages: ['Packages', 'Apps', 'apps'], pkgSearch: ['“' + (s.pkQ || '') + '”', 'Packages', 'packages'],
       pkg: [s.pkSel, s.pkFrom === 'pkgChanges' ? 'Your changes' : s.pkFrom === 'pkgSearch' ? 'Results' : 'Packages', s.pkFrom || 'pkgSearch'],
       pkgChanges: ['Your changes', 'Packages', 'packages'], pkgUpdates: ['Updates', 'Packages', 'packages'], pkgOutput: ['apk output', s.pkSel, 'pkg'], kbWords: ['Words', 'Keyboard', 'keyboard'], screenSize: ['Optoma HD146X', 'Appearance', 'appearance'], kbLangs: ['Languages', 'Keyboard', 'keyboard'] };
@@ -1084,6 +1158,8 @@ class Component extends DCLogic {
       const close = () => u({ accSheet: null });
       sh = { show: true, icon: 'delete', title: accQ.title, lines: accQ.lines, hasWarn: !!accQ.warn, warn: accQ.warn, warnNames: accQ.warnNames,
         b3: btnP('Cancel', close), b2: btnP('Remove from this device', accQ.done(false)), b1: btnP('Keep a copy on this device', accQ.done(true)) };
+    } else if (srQ && !srAsk) {
+      sh = { show: true, icon: 'delete', title: srQ.title, lines: srQ.lines, b2: btnP('Cancel', () => u({ srchSheet: null })), b1: btnP(srQ.cta, srQ.done) };
     } else if (s.kbSheet === 'forget') {
       sh = { show: true, icon: 'delete', title: 'Forget all learned words?', lines: [{ t: 'The learned words and the list of removed words are deleted from this device. Removed words can be suggested again. This can’t be undone.' }],
         b2: btnP('Cancel', () => u({ kbSheet: null })), b1: btnP('Forget', () => u(kbForgot(s))) };
@@ -1102,7 +1178,7 @@ class Component extends DCLogic {
 
 
     const isPick = !!(sub && sub.pick), isDet = !!(sub && sub.detail), isSec = !!(sub && sub.sec != null), isRange = !!(sub && sub.range);
-    const pageTitle = topic === 'gallery' ? 'Widgets' : topic === 'app' ? appName : ACCT[topic] ? ACCT[topic][0] : PKT[topic] ? PKT[topic][0] : (tInfo ? tInfo[1] : 'Settings');
+    const pageTitle = topic === 'gallery' ? 'Widgets' : topic === 'app' ? appName : ACCT[topic] ? ACCT[topic][0] : SRT[topic] ? SRT[topic][0] : PKT[topic] ? PKT[topic][0] : (tInfo ? tInfo[1] : 'Settings');
     let secs = isRange ? PAGES.lightRange() : (PAGES[topic] || PAGES.eink)();
     let secTitle = '';
     if (isPick) {
@@ -1117,6 +1193,7 @@ class Component extends DCLogic {
     let hd;
     if (inSub) hd = { title: secTitle, backLabel: pageTitle, hasBack: true, back: () => u(st => ({ sub: (isPick || isDet) ? (st.subPrev ?? null) : null, subPrev: null, pg: 0 })) };
     if (ACCT[topic] && ACCT[topic][1]) hd = { title: ACCT[topic][0], backLabel: ACCT[topic][1], hasBack: true, back: accGo(ACCT[topic][2], { accSheet: null }) };
+    else if (SRT[topic]) hd = { title: SRT[topic][0], backLabel: SRT[topic][1], hasBack: true, back: srGo(SRT[topic][2]) };
     else if (PKT[topic]) hd = { title: PKT[topic][0], backLabel: PKT[topic][1], hasBack: true, back: () => u({ topic: PKT[topic][2], sub: null, subPrev: null, pg: 0 }) };
     else if (topic === 'app') hd = { title: appName, backLabel: 'Apps', hasBack: true, back: () => u({ topic: 'apps', sub: null, pg: 0 }) };
     else hd = { title: pageTitle, hasBack: false };
@@ -1156,7 +1233,7 @@ class Component extends DCLogic {
       isHead: b.k === 'section-head', isTog: b.k === 'toggle', isSeg: b.k === 'segmented', isNote: b.k === 'note', isSl: b.k === 'slider', isRange: b.k === 'range', isLink: b.k === 'link', isInfo: b.k === 'info', isApp: b.k === 'app', isRadio: b.k === 'radio', isDith: b.k === 'dithering', isBars: b.k === 'bars', isAxis: b.k === 'axis', isOff: b.k === 'offset', isBtn: b.k === 'button', isRot: b.k === 'rotation', isSearch: b.k === 'search', isPkg: b.k === 'pkg', isStatus: b.k === 'status', isPara: b.k === 'para', isMono: b.k === 'mono', isRuler: b.k === 'ruler', isNum: b.k === 'num', isField: b.k === 'field', isAlert: b.k === 'alert', isActs: b.k === 'acts', isAcct: b.k === 'acct', isAccSt: b.k === 'accSt', isCode: b.k === 'code', isVers: b.k === 'vers', valD: b.k === 'link' && b.val ? 'block' : 'none', instD: b.instD || 'none',
       subD: b.sub ? 'block' : 'none', iconD: b.icon ? 'block' : 'none', rightD: b.right && cw > 380 ? 'block' : 'none' }; });
 
-    const active = ACCT[topic] ? 'accounts' : topic === 'kbWords' || topic === 'kbLangs' ? 'keyboard' : topic === 'screenSize' ? 'appearance' : topic === 'app' || PKT[topic] ? 'apps' : topic;
+    const active = ACCT[topic] ? 'accounts' : SRT[topic] ? 'search' : topic === 'kbWords' || topic === 'kbLangs' ? 'keyboard' : topic === 'screenSize' ? 'appearance' : topic === 'app' || PKT[topic] ? 'apps' : topic;
     const goTopic = id => () => u({ topic: id, sub: null, subPrev: null, pg: 0 });
     const mkTab = (label, icon, on, isOn, fill) => ({ label, icon, on, fill: fill ? 1 : 0, bg: isOn ? k.tabOnBg : 'var(--il-paper,#ffffff)', fg: isOn ? k.tabOnFg : 'var(--il-ink,#111111)', sh: isOn ? k.tabOnSh : k.tabSh, w: (isOn ? tabW + 12 : tabW) + 'px', ml: isOn ? '-4px' : '0', bl: isOn ? 'none' : '1.5px solid var(--il-ink,#111111)', extra: '', exD: 'none' });
     const slots = Math.floor((cardH - 15 + 5) / (tabH + 5));
@@ -1170,7 +1247,7 @@ class Component extends DCLogic {
 
     const plateOn = { bg: t.plateOnBg, fg: t.plateOnFg, sh: t.plateOnSh }, plateOff = { bg: 'transparent', fg: t.barFg, sh: t.plateOffSh };
     const escKey = e => { if (e.key !== 'Escape') return; const st = this.state; let pp = null;
-      if (st.pkSheet) pp = { pkSheet: null }; else if (st.pkRes) pp = { pkRes: null }; else if (st.accSheet) pp = { accSheet: null };
+      if (st.pkSheet) pp = { pkSheet: null }; else if (st.pkRes) pp = { pkRes: null }; else if (st.accSheet) pp = { accSheet: null }; else if (st.srchSheet) pp = { srchSheet: null };
       else if (hd.hasBack) { e.preventDefault(); hd.back(); return; }
       if (pp) { e.preventDefault(); u(pp); } };
     return { escKey, ilKey: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } }, 

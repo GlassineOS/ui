@@ -46,15 +46,18 @@
 
 <sc-if value="{{ m.tf.on }}" hint-placeholder-val="{{ false }}"><div class="pj-tf" style="left:{{ m.tf.x }}px;top:{{ m.tf.y }}px;width:{{ m.tf.w }}px;height:{{ m.tf.h }}px">{{ m.tf.text }}<span class="caret"></span></div></sc-if>
 
-<sc-if value="{{ m.layer.on }}" hint-placeholder-val="{{ false }}">
-<div class="pj-layer" role="dialog" aria-label="The paper’s reply: typed, not part of the page" style="top:{{ m.layer.y }}px;height:{{ m.layer.h }}px">
-<div class="pj-lh"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.ask }}"></path></svg><span class="lbl">{{ m.layer.head }}</span><span class="sub">{{ m.layer.sub }}</span><a class="pj-x" href="#" aria-label="Close the reply"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.close }}"></path></svg></a></div>
-<sc-for list="{{ m.layer.rows }}" as="rr" hint-placeholder-count="5"><a class="pj-rr" href="#" aria-label="{{ rr.label }}"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ rr.icon }}"></path></svg><span class="k">{{ rr.kind }}</span><span class="d">{{ rr.date }}</span><span class="{{ rr.xCls }}">{{ rr.t }}</span><span class="end">›</span></a></sc-for>
-<sc-if value="{{ m.layer.more }}" hint-placeholder-val="{{ false }}"><a class="pj-rr is-more" href="#">More<svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></sc-if>
-<sc-if value="{{ m.layer.msg }}" hint-placeholder-val="{{ false }}"><div class="pj-lm">{{ m.layer.msg }}<small>{{ m.layer.small }}</small></div></sc-if>
-<sc-if value="{{ m.layer.acts }}" hint-placeholder-val="{{ false }}"><div class="pj-la"><sc-for list="{{ m.layer.actList }}" as="la" hint-placeholder-count="1"><a class="pl-btn" href="#"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.search }}"></path></svg>{{ la.t }}</a></sc-for></div></sc-if>
-<sc-if value="{{ m.layer.foot }}" hint-placeholder-val="{{ false }}"><div class="pj-lf">{{ m.layer.foot }}</div></sc-if>
-<sc-if value="{{ m.layer.cut }}" hint-placeholder-val="{{ false }}"><div class="pj-fade">scrolls: the page has no free paper below</div></sc-if>
+<sc-if value="{{ m.card.on }}" hint-placeholder-val="{{ false }}">
+<div class="pl-pop pl-card is-confirm pj-card" role="dialog" aria-label="{{ m.card.label }}" style="left:{{ m.card.x }}px;top:{{ m.card.y }}px;width:{{ m.card.w }}px"><sc-if value="{{ m.card.q }}" hint-placeholder-val="{{ false }}"><div class="pl-card-q">{{ m.card.q }}</div></sc-if><div class="pl-card-fact">{{ m.card.fact }}</div><div class="pl-card-acts"><sc-for list="{{ m.card.acts }}" as="ca" hint-placeholder-count="3"><a class="{{ ca.cls }}" href="#">{{ ca.t }}</a></sc-for></div></div>
+</sc-if>
+
+<sc-if value="{{ m.note.on }}" hint-placeholder-val="{{ false }}">
+<div class="pj-sticky" role="dialog" aria-label="The paper’s answer: typed, not part of the page" style="top:{{ m.note.y }}px;width:{{ m.note.w }}px;max-height:{{ m.note.h }}px">
+<sc-if value="{{ m.note.lead }}" hint-placeholder-val="{{ false }}"><div class="pj-sn-lead">{{ m.note.lead }}</div></sc-if>
+<sc-for list="{{ m.note.rows }}" as="rr" hint-placeholder-count="5"><a class="pj-sn-r" href="#" aria-label="{{ rr.label }}"><span class="m">{{ rr.kind }} · {{ rr.date }}</span><span class="{{ rr.xCls }}">{{ rr.t }}</span></a></sc-for>
+<sc-if value="{{ m.note.more }}" hint-placeholder-val="{{ false }}"><a class="pj-sn-r is-more" href="#">More<svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></sc-if>
+<sc-if value="{{ m.note.msg }}" hint-placeholder-val="{{ false }}"><div class="pj-sn-msg">{{ m.note.msg }}<small>{{ m.note.small }}</small></div></sc-if>
+<sc-if value="{{ m.note.acts }}" hint-placeholder-val="{{ false }}"><div class="pj-sn-acts"><a class="pl-btn" href="#"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.search }}"></path></svg>Search the words</a></div></sc-if>
+<sc-if value="{{ m.note.foot }}" hint-placeholder-val="{{ false }}"><div class="pj-sn-foot">{{ m.note.foot }}</div></sc-if>
 </div>
 </sc-if>
 
@@ -78,7 +81,6 @@
 <span class="pj-tool is-seg" role="radiogroup" aria-label="Paper"><span class="{{ m.tools.lined }}" role="radio">Lined</span><span class="{{ m.tools.blank }}" role="radio">Blank</span></span>
 <a class="pj-tool" href="#"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.plus }}"></path></svg>New entry</a>
 <a class="pj-tool" href="#" aria-label="Show the day’s events in the margin"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.margin }}"></path></svg>Events<span class="{{ m.tools.tog }}"></span></a>
-<a class="{{ m.tools.askCls }}" href="#"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.ask }}"></path></svg>Ask</a>
 <span class="sp"></span>
 <a class="{{ m.tools.listCls }}" href="#" aria-label="The day’s entries"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.list }}"></path></svg><span class="n">{{ m.tools.n }}</span></a>
 </div>
@@ -95,7 +97,7 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "view": {"editor": "enum", "options": ["page", "blank", "pen", "controls", "events", "entries", "writing", "settled", "text", "back", "ask", "ask-one", "ask-more", "ask-none", "ask-empty", "ask-missing", "ask-noread", "slot", "slot-pen", "notes", "notepage"], "default": "page"}, "$preview": {"width": 760, "height": 1008}}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "view": {"editor": "enum", "options": ["page", "blank", "pen", "controls", "events", "entries", "writing", "settled", "text", "back", "card", "card-confirm", "card-note", "ask", "ask-one", "ask-more", "ask-none", "ask-empty", "ask-missing", "slot", "slot-pen", "notes", "notepage"], "default": "page"}, "$preview": {"width": 760, "height": 1008}}'>
 class Component extends DCLogic {
   state = {};
   renderVals() {
@@ -176,28 +178,45 @@ class Component extends DCLogic {
     const showCtl = V === 'controls' || V === 'events' || V === 'entries';
     const kinds = ['Month', 'Week', 'Day', 'Journal'].map(t => ({ t, on: String(t === 'Journal'), cls: t === 'Journal' ? 'is-on' : '' }));
     const bar = { on: showCtl, main: 'Thursday 11', sub: 'March · week 10', kinds };
-    const tools = { lined: lined ? 'is-on' : '', blank: lined ? '' : 'is-on', tog: 'pl-tog' + (V === 'events' ? ' is-on' : ''), askCls: 'pj-tool', listCls: 'pj-tool' + (V === 'entries' ? ' is-on' : ''), n: String(J.ENTRIES.length) };
+    const tools = { lined: lined ? 'is-on' : '', blank: lined ? '' : 'is-on', tog: 'pl-tog' + (V === 'events' ? ' is-on' : ''), listCls: 'pj-tool' + (V === 'entries' ? ' is-on' : ''), n: String(J.ENTRIES.length) };
     const lst = { on: V === 'entries', items: V === 'entries' ? J.ENTRIES.map(e => ({ time: e.time, words: J.words(e.text.split(' ').slice(0, 6).join(' '), 18, e.id), k: e.note ? 'note · ' + e.note.title : '' })) : [] };
 
-    // ---- the paper replies (FR-040 to FR-048): typed, framed, over the page, below the last line of the entry
-    const layer = { on: /^ask/.test(V) };
-    if (layer.on) {
-      const top = endY + 12, avail = BH - top - 12;
-      const R = J.RESULTS, n = V === 'ask-one' ? 1 : V === 'ask-more' ? 8 : 5;
-      const shown = R.slice(0, n).map(r => ({ icon: J.IC[J.ICON[r.kind]], kind: r.kind, date: J.dateText(r.d), t: r.t, xCls: 'x' + (r.done ? ' is-done' : ''), label: r.kind + ', ' + J.dateText(r.d) + ': ' + r.t }));
-      const foot = 'Index up to ' + J.INDEX_NEWEST + ' · closest first';
-      let L = { head: 'The paper replies', sub: 'typed, not part of the page', rows: [], more: false, msg: '', small: '', acts: false, actList: [{ t: 'Search the words' }], foot: '' };
-      if (/^ask(-one|-more)?$/.test(V)) Object.assign(L, { rows: shown, more: V === 'ask-more', foot });
-      else if (V === 'ask-none') Object.assign(L, { msg: 'Nothing related found.', small: 'The index is up to ' + J.INDEX_NEWEST + '; something written since may not be in it yet. The words can be searched exactly.', acts: true, foot });
-      else if (V === 'ask-empty') Object.assign(L, { msg: 'Nothing is in the search index yet.', small: 'The planner hands its entries over once a day, when the device is idle or charging; an entry written today may be found tomorrow.', acts: true });
-      else if (V === 'ask-missing') Object.assign(L, { msg: 'The system’s search service isn’t available.', small: 'The paper can’t look by meaning without it. The words can still be searched exactly.', acts: true });
-      else if (V === 'ask-noread') Object.assign(L, { msg: 'Nothing to ask with yet.', small: 'This entry has no reading. Write a few words, then ask again.' });
-      const rowsH = L.rows.length * 52 + (L.more ? 52 : 0);
-      const msgH = L.msg ? 44 + Math.ceil((L.small || '').length / 52) * 20 + 22 + (L.acts ? 70 : 0) : 0;
-      const full = 48 + rowsH + msgH + (L.foot ? 40 : 0);
-      layer.cut = full > avail;
-      Object.assign(layer, L, { y: top, h: layer.cut ? avail : full });
-      marks.push({ cls: 'pl-refresh', x: 6, y: top - 6, w: W - 12, h: layer.h + 12, t: 'one refresh, only this area' });
+    // ---- an entry's card (FR-039): a finger tap on an entry opens it beside the entry, like an event's card
+    const card = { on: /^card/.test(V) };
+    if (card.on) {
+      const id = V === 'card-note' ? 'j2' : 'j3', en = list.find(x => x.e.id === id).e, Y = lineY[id];
+      const CW = land ? 420 : 392, ch = V === 'card-confirm' ? 150 : 112;
+      const below = Y.y0 + Y.n * PITCH + 4, up = below + ch > BH - 8;
+      const fact = en.time + ' · ' + J.dateText(J.TODAY) + (en.note ? ' · note on ' + en.note.title : '');
+      const acts = V === 'card-confirm' ? [{ t: 'Keep', cls: 'pl-btn pj-big' }, { t: 'Delete entry', cls: 'pl-btn pj-big is-primary' }]
+        : [{ t: 'Delete entry', cls: 'pl-btn pj-big pj-left' }, { t: 'Type', cls: 'pl-btn pj-big' }, { t: 'Ask', cls: 'pl-btn pj-big is-primary' }];
+      Object.assign(card, { x: TX - 6, y: up ? Y.y0 - ch - 8 - (en.note ? 48 : 0) : below, w: CW, fact, acts,
+        q: V === 'card-confirm' ? 'Delete this entry?' : '', label: V === 'card-confirm' ? 'Delete this entry?' : 'The entry' });
+      marks.push({ cls: 'pl-mark', x: TX - 12, y: Y.y0 - 4, w: TW + 16, h: Y.n * PITCH + 8, t: 'a finger tap on the entry' });
+    }
+
+    // ---- the paper replies (FR-040 to FR-048): a note on the right, just below the asked entry
+    const note = { on: /^ask/.test(V) };
+    if (note.on) {
+      const Y = lineY[J.ASK.id], NW = Math.round((land ? 0.5 : 0.66) * W), R = J.RESULTS, n = V === 'ask-one' ? 1 : V === 'ask-more' ? 8 : 5;
+      const rows = R.slice(0, n).map(r => ({ kind: r.kind, date: J.dateText(r.d), t: r.t, xCls: 'x' + (r.done ? ' is-done' : ''), label: r.kind + ', ' + J.dateText(r.d) + ': ' + r.t }));
+      const foot = 'index up to ' + J.INDEX_NEWEST;
+      let L = { lead: '', rows: [], more: false, msg: '', small: '', acts: false, foot: '' };
+      if (/^ask(-one|-more)?$/.test(V)) Object.assign(L, { lead: n === 1 ? 'One thing is related:' : 'Related, closest first:', rows, more: V === 'ask-more', foot });
+      else if (V === 'ask-none') Object.assign(L, { msg: 'Nothing related found.', small: 'Something written since ' + J.INDEX_NEWEST + ' may not be in the index yet.', acts: true, foot });
+      else if (V === 'ask-empty') Object.assign(L, { msg: 'Nothing is in the index yet.', small: 'The planner hands its entries over once a day; something written today may be found tomorrow.', acts: true });
+      else if (V === 'ask-missing') Object.assign(L, { msg: 'The search service isn’t there.', small: 'Without it the paper can’t look by meaning.', acts: true });
+      // the note never covers the asked entry: below it, as many results as fit, then More (FR-041)
+      const cpl = Math.floor((NW - 40) / 8.2), top = Y.y0 + Y.n * PITCH + 6, room = BH - top - 14;
+      const rowH = r => 21 + 21 * Math.min(2, Math.ceil(r.t.length / cpl)) + 13;
+      const fixed = 22 + (L.lead ? 30 : 0) + (L.foot ? 33 : 0);
+      const msgH = L.msg ? 34 + Math.ceil(L.small.length / (cpl + 4)) * 20 + 12 + (L.acts ? 64 : 0) : 0;
+      let used = fixed + msgH + (L.more ? 44 : 0), fit = [];
+      for (const r of L.rows) { if (used + rowH(r) + (fit.length < L.rows.length - 1 && !L.more ? 44 : 0) > room) { L.more = true; used += 44; break; } fit.push(r); used += rowH(r); }
+      L.rows = fit;
+      const full = Math.min(used, room);
+      Object.assign(note, L, { y: top, w: NW, h: full });
+      marks.push({ cls: 'pl-refresh', x: W - NW - 18, y: top - 6, w: NW + 12, h: full + 12, t: 'one refresh, only the note' });
     }
 
     // ---- notes on the board's own states
@@ -213,7 +232,7 @@ class Component extends DCLogic {
     if (V === 'slot' || V === 'slot-pen') marks.push({ cls: 'pl-mark is-below', x: TX - 12, y: slotBox.y - 4, w: TW + 16, h: slotBox.h + 8, t: V === 'slot-pen' ? 'a pen stroke here keeps nothing' : 'read-only: only the day view changes it' });
 
     const noteBar = V === 'notepage';
-    const m = { rows, marg, pen, tf, kbd, bar, tools, list: lst, layer, marks, noteBar, noteSub: 'on dentist · ' + J.dateText(J.TODAY) };
+    const m = { rows, marg, pen, tf, kbd, bar, tools, list: lst, card, note, marks, noteBar, noteSub: 'on dentist · ' + J.dateText(J.TODAY) };
     return { theme: voice + '-eink', ic: J.IC, W, H, bezelCls: land ? 'pl-bezel is-land' : 'pl-bezel', m };
   }
 }

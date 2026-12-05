@@ -780,7 +780,7 @@
    "y": 4595,
    "w": 824,
    "h": 1467,
-   "title": "Journal · the paper replies",
+   "title": "Journal · an entry’s card, and the paper’s answer",
    "page": "journal",
    "is_interactive": false
   },
@@ -789,7 +789,7 @@
    "y": 4595,
    "w": 1080,
    "h": 1173,
-   "title": "Journal · the paper replies, turned",
+   "title": "Journal · an entry’s card, and the paper’s answer, turned",
    "page": "journal",
    "is_interactive": false
   },

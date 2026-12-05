@@ -1048,7 +1048,7 @@ class Component extends DCLogic {
         rows: [{ head: 'Keep the journal', items }] });
     }
     if (jr === 'set-sync') return Object.assign(base, { title: 'How often the journal syncs', lead: 'Writing never waits for it: an entry written just now reaches the account at the next sync.',
-      rows: [{ head: 'Kept in cloud.example.org', items: [radio(false, 'Every hour', ''), radio(true, 'Once a day', 'the default'), radio(false, 'Only when I ask', 'a Sync now row appears here')] }] });
+      rows: [{ head: 'Kept in cloud.example.org', items: [radio(false, 'Every hour', ''), radio(true, 'Once a day', 'the default'), radio(false, 'Only when I ask', '')] }] });
     if (jr === 'set-index') return Object.assign(base, { title: 'Search index', lead: 'How often the planner hands its entries to the system’s search, so that the paper can find them by meaning. Never while you write; an entry written today may be found tomorrow.',
       rows: [{ head: 'Bring the index up to date', items: [radio(true, 'Once a day', 'the default · when the device is idle or charging'), radio(false, 'When the device is idle or charging', 'as soon as it is'), radio(false, 'Every hour', ''), radio(false, 'Only when I ask', '')] },
         { head: 'Now', items: [{ cls: 'pl-mi', t: 'Last brought up to date', sub: 'the newest entry it knows', end: J.INDEX_NEWEST }] }] });

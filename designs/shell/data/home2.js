@@ -39,7 +39,7 @@
     todo: 'M4 7l2 2 3-3 M12 7h8 M4 15l2 2 3-3 M12 15h8', month: 'M4 5h16v15H4z M4 10h16 M10 5v15 M15 5v15',
     star: 'M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z', update: 'M12 4v10 M8 10l4 4 4-4 M5 19h14',
     swapL: 'M20 12H5 M10 6l-6 6 6 6', swapR: 'M4 12h15 M14 6l6 6-6 6', more: 'M5 12h.1 M12 12h.1 M19 12h.1', info: 'M12 3a9 9 0 100 18 9 9 0 000-18z M12 11v6 M12 7.5v.1',
-    app: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 16.5h7 M16.5 13v7', cat: 'M4 6h16 M4 12h16 M4 18h10'
+    rotate: 'M5 12a7 7 0 107-7 M5 4v5h5', app: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 16.5h7 M16.5 13v7', cat: 'M4 6h16 M4 12h16 M4 18h10'
   };
   H.IC = IC;
 

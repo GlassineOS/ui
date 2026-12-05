@@ -38,11 +38,6 @@ html, body { margin: 0; }
 .hm-btn.is-off { box-shadow: inset 0 0 0 1.5px var(--ink-soft); color: var(--ink-soft); border: 1.5px dashed var(--ink-soft); }
 .hm-btn.is-sq { padding: 0; width: 48px; }
 .hm-btn .hm-ico { width: 20px; height: 20px; }
-.hm-bot { position: absolute; left: 0; right: 0; bottom: 0; height: 108px; padding: 5px 16px 3px; display: flex; flex-direction: column; justify-content: center; gap: 4px; border-top: var(--v-row-rule); background: var(--paper); }
-.hm-bot.is-under { top: 116px; bottom: auto; height: 65px; padding: 8px 12px 9px; justify-content: flex-start; }
-.hm-bot .row { display: flex; align-items: center; gap: 8px; }
-.hm-bot .row.is-mid { justify-content: center; }
-.hm-bot .sp { flex: 1; }
 .hm-pm { display: flex; align-items: center; gap: 6px; }
 .hm-pm a { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: var(--v-ui-radius); box-shadow: inset 0 0 0 1.5px var(--ink); font: 600 15px/1 var(--font-mono); }
 [data-theme^="editorial"] .hm-pm a { box-shadow: inset 0 0 0 1px var(--ink); }
@@ -53,7 +48,7 @@ html, body { margin: 0; }
 .hm-pm .cap { font: 400 12px/1 var(--font-mono); color: var(--ink-soft); padding: 0 6px; }
 
 /* ---------- The page: the widgets on the fluid grid ---------- */
-.hm-page { position: absolute; left: 0; right: 0; top: 181px; bottom: 12px; overflow: hidden; }
+.hm-page { position: absolute; left: 0; right: 0; top: 116px; bottom: 12px; overflow: hidden; }
 .hm-content { position: absolute; }
 .hm-wg { position: absolute; overflow: hidden; background: var(--paper); border-radius: var(--v-card-radius); box-shadow: inset 0 0 0 1.5px var(--ink); }
 [data-theme^="editorial"] .hm-wg { box-shadow: inset 0 0 0 1px var(--ink); }

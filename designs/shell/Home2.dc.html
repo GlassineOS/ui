@@ -30,7 +30,7 @@
 <div class="hm-head">
 <div class="hm-title"><b>{{ head.title }}</b><span>{{ head.sub }}</span></div>
 <sc-if value="{{ head.paged }}" hint-placeholder-val="{{ true }}"><div class="hm-pm" role="group" aria-label="Pages"><a class="hm-btn is-sq" href="#" aria-label="The page before"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg></a><sc-for list="{{ head.marks }}" as="pm" hint-placeholder-count="3"><a class="{{ pm.cls }}" href="#" aria-label="{{ pm.label }}">{{ pm.t }}</a></sc-for><a class="hm-btn is-sq" href="#" aria-label="The page after"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></div></sc-if>
-<sc-if value="{{ head.arrange }}" hint-placeholder-val="{{ false }}"><div class="hm-pm" role="group" aria-label="Pages"><a class="hm-btn is-sq" href="#" aria-label="Swap this page with the one before it"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.swapL }}"></path></svg></a><sc-for list="{{ head.marks }}" as="pm" hint-placeholder-count="3"><a class="{{ pm.cls }}" href="#" aria-label="{{ pm.label }}">{{ pm.t }}</a></sc-for><a class="hm-btn is-new is-sq" href="#" aria-label="A new page after this one"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.plus }}"></path></svg></a><a class="hm-btn is-sq" href="#" aria-label="Swap this page with the one after it"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.swapR }}"></path></svg></a></div></sc-if>
+<sc-if value="{{ head.arrange }}" hint-placeholder-val="{{ false }}"><div class="hm-pm" role="group" aria-label="Pages"><a class="hm-btn is-sq" href="#" aria-label="Swap this page with the one before it"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.swapL }}"></path></svg></a><sc-if value="{{ head.collapsed }}" hint-placeholder-val="{{ true }}"><a class="hm-btn is-sq" href="#" aria-label="The page before"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg></a><span class="cap">{{ head.pageOf }}</span><a class="hm-btn is-sq" href="#" aria-label="The page after"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></sc-if><sc-if value="{{ head.full }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ head.marks }}" as="pm" hint-placeholder-count="3"><a class="{{ pm.cls }}" href="#" aria-label="{{ pm.label }}">{{ pm.t }}</a></sc-for></sc-if><a class="hm-btn is-new is-sq" href="#" aria-label="A new page after this one"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.plus }}"></path></svg></a><a class="hm-btn is-sq" href="#" aria-label="Swap this page with the one after it"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.swapR }}"></path></svg></a></div><div class="hm-pm"><a class="hm-btn is-sq" href="#" aria-label="Add widget"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.plus }}"></path></svg></a><a class="{{ head.removeCls }}" href="#" aria-label="Remove"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.trash }}"></path></svg></a><a class="hm-btn is-sq" href="#" aria-label="Turned"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.rotate }}"></path></svg></a></div></sc-if>
 <sc-if value="{{ head.browse }}" hint-placeholder-val="{{ true }}"><a class="hm-btn" href="#" aria-label="Arrange Home"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.app }}"></path></svg>Arrange</a></sc-if>
 <sc-if value="{{ head.arrange }}" hint-placeholder-val="{{ false }}"><a class="hm-btn is-quiet" href="#">Cancel</a><a class="{{ head.doneCls }}" href="#" aria-label="Done arranging"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.check }}"></path></svg>Done</a></sc-if>
 </div>
@@ -46,9 +46,6 @@
 <sc-for list="{{ warns }}" as="wn" hint-placeholder-count="0"><div class="hm-warn" style="top:{{ wn.y }}px"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.info }}"></path></svg><span><b>{{ wn.t }}</b>{{ wn.sub }}</span></div></sc-for>
 </div>
 
-<sc-if value="{{ bot.arrange }}" hint-placeholder-val="{{ false }}">
-<div class="hm-bot is-under"><div class="row"><a class="hm-btn" href="#"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.plus }}"></path></svg>Add widget</a><a class="{{ bot.removeCls }}" href="#"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.trash }}"></path></svg>Remove</a><a class="hm-btn" href="#"><svg class="hm-ico" viewBox="0 0 24 24"><path d="{{ ic.rotate }}"></path></svg>Turned</a><span class="sp"></span><span class="hm-pm"><span class="cap">{{ bot.selCap }}</span></span></div></div>
-</sc-if>
 
 <sc-if value="{{ sheet.on }}" hint-placeholder-val="{{ false }}">
 <div class="hm-sheet">
@@ -72,7 +69,7 @@ class Component extends DCLogic {
     if (p.mode === 'sizes') return Object.assign(base, { isCases: true, cases: this.casesView(p) });
     const d = H.DIM[land ? 'landscape' : 'portrait'];
     const mode = p.mode || 'browse', arr = mode === 'arrange';
-    const dh = 31, pg = H.page({ orient: p.orient, tmpl: p.tmpl || 'p1', ink: true, dh });
+    const dh = 96, pg = H.page({ orient: p.orient, tmpl: p.tmpl || 'p1', ink: true, dh });
     const widgets = pg.widgets.map(w => Object.assign({}, w, { c: Object.assign({}, w.c, { cls: 'hm-wg' + (arr ? ' is-edit' : '') + (arr && w.id === p.sel ? ' is-sel' : '') + (arr && p.edit === 'drag' && w.id === p.sel ? ' is-src' : '') }) }));
     const marks = [], handles = [], tags = [], warns = [], drops = [];
     if (arr) this.editMarks(widgets, p, pg, d, marks, handles, tags, warns, drops);
@@ -82,13 +79,10 @@ class Component extends DCLogic {
     const selW = widgets.find(w => w.id === p.sel);
     const short = arr && pg.short;
     const head = arr
-      ? { browse: false, arrange: true, title: 'Arrange Home', sub: 'Page ' + pn + ' of ' + np, marks: marksList, doneCls: short ? 'hm-btn is-off' : 'hm-btn is-primary' }
+      ? { browse: false, arrange: true, title: 'Arrange Home', sub: 'Page ' + pn + ' of ' + np, marks: marksList, collapsed: !land, full: land, pageOf: pn + '/' + np, removeCls: selW ? 'hm-btn is-sq' : 'hm-btn is-sq is-off', doneCls: short ? 'hm-btn is-off' : 'hm-btn is-primary' }
       : { browse: true, arrange: false, paged: np > 1, marks: marksList, title: 'Thursday 11 March', sub: '14:20 · battery 74 % · 3 updates waiting' };
-    const bot = arr
-      ? { browse: false, arrange: true, removeCls: selW ? 'hm-btn' : 'hm-btn is-off', selCap: selW ? selW.c.title + ' selected' : 'nothing selected' }
-      : { browse: true, arrange: false, marks: marksList };
     return Object.assign(base, { isDevice: true, bezelCls: land ? 'hm-bezel is-land' : 'hm-bezel', W: d.W, H: d.H, cx: 16, cy: 10, cw: d.cw, ch: d.ch + dh,
-      widgets, marks, handles, tags, warns, drops, head, bot, sheet: this.sheetView(p, d, selW) });
+      widgets, marks, handles, tags, warns, drops, head, sheet: this.sheetView(p, d, selW) });
   }
 
   editMarks(widgets, p, pg, d, marks, handles, tags, warns, drops) {

@@ -59,7 +59,7 @@
 </div>
 <sc-for list="{{ cross }}" as="cx" hint-placeholder-count="0"><div tabindex="{{ cx.tab }}" role="button" aria-label="{{ cx.aria }}" title="{{ cx.aria }}" data-widget="page-move" onKeyDown="{{ key }}" onClick="{{ cx.on }}" style="opacity:{{ cx.op }};position:absolute;left:{{ cx.x }};top:50%;transform:translate(-50%,-50%);z-index:4;width:44px;height:44px;box-sizing:border-box;border-radius:50%;background:var(--il-paper,#ffffff);color:var(--il-ink,#111111);border:2px solid var(--il-ink,#111111);box-shadow:0 0 0 3px var(--il-paper,#ffffff);display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font:400 24px/1 'Material Symbols Outlined'">{{ cx.icon }}</span></div></sc-for>
 </div>
-<div style="flex:none;text-align:center;font:{{ t.dateFont }};font-size:12.5px;color:{{ t.sub }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ hint }}</div>
+<sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><div style="flex:none;text-align:center;font:{{ t.dateFont }};font-size:12.5px;color:{{ t.sub }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ hint }}</div></sc-if>
 
 <sc-if value="{{ showSheet }}" hint-placeholder-val="{{ false }}">
 <div onClick="{{ closeSheet }}" style="position:absolute;inset:0;z-index:4;background:transparent"></div>
@@ -255,7 +255,7 @@ class Component extends DCLogic {
       headBtns: editing ? [hb('check', 'Done arranging', () => u({ edit: false, add: false }), true)] : [hb('dashboard_customize', 'Arrange widgets', () => u({ edit: true }), false)],
       paged: nP > 1, pgLabel: (pg + 1) + '/' + nP, pgPrev: () => u({ pg: Math.max(0, pg - 1) }), pgNext: () => u({ pg: Math.min(nP - 1, pg + 1) }), pgPrevFg: pg === 0 ? FAINT : INK, pgNextFg: pg === nP - 1 ? FAINT : INK,
       openAdd: () => u({ add: true }),
-      hint: editing ? '⤢ changes size · × removes · round buttons swap whole pages' : 'Tap an app to open it on a new screen · hold for more',
+      hint: editing ? '⤢ changes size · × removes · round buttons swap whole pages' : '',
       showSheet: !!sheet, sheet: sheet ? { cols: 1, w: L.sheetW, ...sheet, hasNote: !!sheet.note, rowH: sheet.cols === 2 ? '84px' : '56px', clamp: sheet.cols === 2 ? 3 : 1, rows: sheet.rows.map(r => ({ rowOn: null, rowAria: r.name, ...r, cur: r.rowOn ? 'pointer' : 'default' })) } : { wid: '', cols: 1, w: L.sheetW, rowH: '56px', clamp: 1, icon: '', title: '', sub: '', rows: [], note: '' }, closeSheet: () => u({ add: false, menu: null, cfg: null }) };
   }
 }

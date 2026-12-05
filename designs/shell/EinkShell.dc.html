@@ -731,7 +731,7 @@ class Component extends DCLogic {
       pageApps: list.slice(lp * per, lp * per + per).map(tileOf), isHome: s.cat === 'Home', notHome: s.cat !== 'Home',
       homeSecs: [homeSec('Recent', RECENT, 'rpg'), homeSec('Favourites', FAV, 'fpg')], lRowH: LAND ? '84px' : '112px', lCmt: LAND ? 'none' : 'block',
       lW: LAND ? '640px' : '560px', am, showAppMenu: !!amApp && v === 'launcher', closeAppMenu: () => u({ appMenu: null }), pages, pageNum: lp + 1, cats,
-      pageLabel: 'Page ' + (lp + 1) + ' of ' + pages, launchHint: s.opening && v === 'launcher' ? 'Opening ' + s.opening + ' in Settings → Apps…' : 'Tap to open on a new screen · hold for more',
+      pageLabel: 'Page ' + (lp + 1) + ' of ' + pages, launchHint: s.opening && v === 'launcher' ? 'Opening ' + s.opening + ' in Settings → Apps…' : '',
       prevFg: lp === 0 ? sub : INK, nextFg: lp === pages - 1 ? sub : INK,
       prev: () => u(st => ({ lp: Math.max(0, st.lp - 1) })), next: () => u(st => ({ lp: Math.min(pages - 1, st.lp + 1) })),
       goLaunch: () => u(st => ({ view: st.view === 'launcher' ? 'idle' : 'launcher', drag: false, lp: 0, rpg: 0, fpg: 0, cat: 'Home', appMenu: null })),

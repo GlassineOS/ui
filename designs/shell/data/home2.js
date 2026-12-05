@@ -142,7 +142,7 @@
   }
   const DIM = { portrait: { W: 702, H: 936, cw: 670, ch: 692 }, landscape: { W: 936, H: 702, cw: 904, ch: 458 } };
   H.DIM = DIM;
-  H.layout = (tree, land, o) => { const d = DIM[land ? 'landscape' : 'portrait'], out = []; place(tree, 0, 0, d.cw, d.ch, Object.assign({ land }, o || {}), out); return out; };
+  H.layout = (tree, land, o) => { const d = DIM[land ? 'landscape' : 'portrait'], out = []; place(tree, 0, 0, d.cw, d.ch + ((o && o.dh) || 0), Object.assign({ land }, o || {}), out); return out; };
 
   /* ---------- The pages: one tree each, turned where noted ---------- */
   const W = (id, wg, x) => Object.assign({ id, wg }, x || {});
@@ -257,8 +257,8 @@
   H.page = o => {
     const land = o.orient === 'landscape', d = DIM[land ? 'landscape' : 'portrait'];
     const tree = (P[o.tmpl || 'p1'] || P.p1).root;
-    const lay = H.layout(tree, land);
-    const other = H.layout(tree, !land);
+    const lay = H.layout(tree, land, { dh: o.dh });
+    const other = H.layout(tree, !land, { dh: o.dh });
     const widgets = lay.map(r => ({ id: r.n.id, kind: r.n.wg, x: r.x, y: r.y, w: r.w, h: r.h, cls: 'hm-wg', c: H.card(r.n, r.w, r.h, o) }));
     return { d, widgets, short: !!lay.short, deficit: lay.deficit || 0, shortOther: !!other.short, deficitOther: other.deficit || 0, orient: land ? 'landscape' : 'portrait' };
   };

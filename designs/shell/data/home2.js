@@ -39,7 +39,7 @@
     todo: 'M4 7l2 2 3-3 M12 7h8 M4 15l2 2 3-3 M12 15h8', month: 'M4 5h16v15H4z M4 10h16 M10 5v15 M15 5v15',
     star: 'M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z', update: 'M12 4v10 M8 10l4 4 4-4 M5 19h14',
     swapL: 'M20 12H5 M10 6l-6 6 6 6', swapR: 'M4 12h15 M14 6l6 6-6 6', more: 'M5 12h.1 M12 12h.1 M19 12h.1', info: 'M12 3a9 9 0 100 18 9 9 0 000-18z M12 11v6 M12 7.5v.1',
-    app: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 16.5h7 M16.5 13v7', cat: 'M4 6h16 M4 12h16 M4 18h10'
+    rotate: 'M5 12a7 7 0 107-7 M5 4v5h5', app: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 16.5h7 M16.5 13v7', cat: 'M4 6h16 M4 12h16 M4 18h10'
   };
   H.IC = IC;
 
@@ -142,7 +142,7 @@
   }
   const DIM = { portrait: { W: 702, H: 936, cw: 670, ch: 692 }, landscape: { W: 936, H: 702, cw: 904, ch: 458 } };
   H.DIM = DIM;
-  H.layout = (tree, land, o) => { const d = DIM[land ? 'landscape' : 'portrait'], out = []; place(tree, 0, 0, d.cw, d.ch, Object.assign({ land }, o || {}), out); return out; };
+  H.layout = (tree, land, o) => { const d = DIM[land ? 'landscape' : 'portrait'], out = []; place(tree, 0, 0, d.cw, d.ch + ((o && o.dh) || 0), Object.assign({ land }, o || {}), out); return out; };
 
   /* ---------- The pages: one tree each, turned where noted ---------- */
   const W = (id, wg, x) => Object.assign({ id, wg }, x || {});
@@ -257,8 +257,8 @@
   H.page = o => {
     const land = o.orient === 'landscape', d = DIM[land ? 'landscape' : 'portrait'];
     const tree = (P[o.tmpl || 'p1'] || P.p1).root;
-    const lay = H.layout(tree, land);
-    const other = H.layout(tree, !land);
+    const lay = H.layout(tree, land, { dh: o.dh });
+    const other = H.layout(tree, !land, { dh: o.dh });
     const widgets = lay.map(r => ({ id: r.n.id, kind: r.n.wg, x: r.x, y: r.y, w: r.w, h: r.h, cls: 'hm-wg', c: H.card(r.n, r.w, r.h, o) }));
     return { d, widgets, short: !!lay.short, deficit: lay.deficit || 0, shortOther: !!other.short, deficitOther: other.deficit || 0, orient: land ? 'landscape' : 'portrait' };
   };

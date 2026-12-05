@@ -15,18 +15,18 @@
 <div style="display:flex;flex-direction:column;gap:6px">
 <span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">home2.page.landscape</span>
 <h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">Home on the fluid grid, turned</h1>
-<p style="margin:0;max-width:1016px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">The same pages turned: the root column of page 1 becomes a row, so Continue reading with Today sits beside Favourite apps with the script widget, and page 2’s week sits beside its to-dos and month. There is no second layout to keep: a part of the page that is a column upright is a row turned, as in the planner’s templates. The view follows the orientation of the screen. The page strip keeps its place and size.</p>
+<p style="margin:0;max-width:1016px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">The same pages turned: the root column of page 1 becomes a row, so Continue reading with Today sits beside Favourite apps with the script widget, and page 2’s week sits beside its to-dos and month. There is no second layout to keep: a part of the page that is a column upright is a row turned, as in the planner’s templates. The view follows the orientation of the screen. The page marks keep their place in the header, and with one page they are not there.</p>
 </div>
 <dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
-<dc-import name="Home2" voice="{{ voice }}" orient="landscape" mode="browse" tmpl="{{ tmpl }}" page-no="{{ pageNo }}" hint-size="1008px,760px"></dc-import>
+<dc-import name="Home2" voice="{{ voice }}" orient="landscape" mode="browse" tmpl="{{ tmpl }}" page-no="{{ pageNo }}" pages="{{ pages }}" hint-size="1008px,760px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "tmpl": {"editor": "enum", "options": ["p1", "p2", "p3"], "default": "p1"}, "pageNo": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "$preview": {"width": 1080, "height": 1104}, "$states": [{"id": "page1", "name": "Page 1 turned", "props": {"tmpl": "p1", "pageNo": "1"}}, {"id": "page2", "name": "Page 2 turned", "props": {"tmpl": "p2", "pageNo": "2"}, "from": [{"state": "page1", "label": "›"}]}, {"id": "page3", "name": "Page 3 turned", "props": {"tmpl": "p3", "pageNo": "3"}, "from": [{"state": "page2", "label": "›"}]}]}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "tmpl": {"editor": "enum", "options": ["p1", "p2", "p3"], "default": "p1"}, "pageNo": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "pages": {"editor": "enum", "options": ["1", "3"], "default": "3"}, "$preview": {"width": 1080, "height": 1104}, "$states": [{"id": "page1", "name": "Page 1 turned", "props": {"tmpl": "p1", "pageNo": "1"}}, {"id": "page2", "name": "Page 2 turned", "props": {"tmpl": "p2", "pageNo": "2"}, "from": [{"state": "page1", "label": "›"}]}, {"id": "page3", "name": "Page 3 turned", "props": {"tmpl": "p3", "pageNo": "3"}, "from": [{"state": "page2", "label": "›"}]}, {"id": "single", "name": "One page: no page marks, the page takes the room", "props": {"tmpl": "p1", "pageNo": "1", "pages": "1"}}]}'>
 class Component extends DCLogic {
   state = {};
   renderVals() {
     const s = this.state, p = this.props;
-    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), tmpl: p.tmpl ?? 'p1', pageNo: p.pageNo ?? '1' };
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), tmpl: p.tmpl ?? 'p1', pageNo: p.pageNo ?? '1', pages: p.pages ?? '3' };
   }
 }
 </script>

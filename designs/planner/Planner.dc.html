@@ -5,6 +5,7 @@
 <title>Planner</title>
 <script src="./support.js"></script>
 <script src="data/planner.js"></script>
+<script src="data/journal.js"></script>
 </head>
 <body>
 <x-dc>
@@ -12,6 +13,7 @@
 <link rel="stylesheet" href="ds/web/tokens.css">
 <link rel="stylesheet" href="ds/web/bundle.css">
 <link rel="stylesheet" href="planner.css">
+<link rel="stylesheet" href="journal.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&amp;family=Itim&amp;display=block">
 </helmet>
 <div class="pl" data-theme="{{ theme }}" data-pen="1" data-widget="planner">
@@ -34,7 +36,7 @@
 <sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}">
 <nav class="pl-bar" aria-label="Planner">
 <sc-if value="{{ bar.back }}" hint-placeholder-val="{{ false }}"><a class="pl-btn pl-back" href="#" aria-label="Back to the page the widget is on" onClick="{{ bar.onBack }}"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg>Back</a></sc-if>
-<div class="pl-title"><b>{{ bar.main }}</b><span>{{ bar.sub }}</span></div>
+<div class="pl-title"><b>{{ bar.main }}<sc-if value="{{ bar.jmark }}" hint-placeholder-val="{{ false }}"><svg class="pj-jm" viewBox="0 0 11 15" aria-label="This day has journal entries: a tap opens its journal page"><path d="M1 0.75h9v13L5.5 11 1 13.75z"></path></svg></sc-if></b><span>{{ bar.sub }}</span></div>
 <div class="pl-seg" role="tablist"><sc-for list="{{ bar.kinds }}" as="k" hint-placeholder-count="3"><a class="{{ k.cls }}" href="{{ k.href }}" role="tab" aria-selected="{{ k.on }}">{{ k.t }}</a></sc-for></div>
 <div class="pl-nav"><a href="#" aria-label="{{ bar.prevLabel }}"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg></a><a class="{{ bar.todayCls }}" href="#">{{ bar.today }}</a><a href="#" aria-label="{{ bar.nextLabel }}"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></div>
 <div class="pl-tools"><sc-if value="{{ bar.search }}" hint-placeholder-val="{{ false }}"><a class="pl-tool" href="#" aria-label="Search the planner"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.search }}"></path></svg></a></sc-if><a class="{{ bar.infoCls }}" href="#" aria-label="{{ bar.infoLabel }}" aria-expanded="{{ bar.infoOpen }}"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.info }}"></path></svg><sc-if value="{{ bar.badge }}" hint-placeholder-val="{{ false }}"><span class="pl-badge" aria-hidden="true">{{ bar.badge }}</span></sc-if></a></div>
@@ -86,6 +88,7 @@
 <sc-for list="{{ evp.fixedRows }}" as="fr" hint-placeholder-count="0"><div class="pl-evp-r"><span class="k">{{ fr.k }}</span><div class="v"><div class="pl-evp-fixed">{{ fr.v }}</div></div></div></sc-for>
 <sc-if value="{{ evp.editable }}" hint-placeholder-val="{{ true }}"><div class="pl-evp-r"><span class="k">Where</span><div class="v"><div class="pl-evp-line" role="textbox" aria-label="Where"><span class="pl-ink"><sc-for list="{{ evp.place }}" as="w" hint-placeholder-count="2"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span></div></div></div>
 <div class="pl-evp-r"><span class="k">Notes</span><div class="v"><sc-for list="{{ evp.notes }}" as="nl" hint-placeholder-count="4"><div class="pl-evp-line" role="textbox" aria-label="Notes"><span class="pl-ink"><sc-for list="{{ nl.words }}" as="w" hint-placeholder-count="2"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span></div></sc-for></div></div>
+<sc-if value="{{ evp.jr.on }}" hint-placeholder-val="{{ false }}"><div class="pl-evp-r pj-notes"><span class="k">Journal</span><div class="v"><sc-for list="{{ evp.jr.notes }}" as="jn" hint-placeholder-count="2"><a class="pj-note" href="#" aria-label="Open this note"><span class="t">{{ jn.time }}</span><span class="pl-ink"><sc-for list="{{ jn.words }}" as="w" hint-placeholder-count="3"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span><span class="end">›</span></a></sc-for><a class="pl-btn pj-add" href="#"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.plus }}"></path></svg>Add note</a></div></div></sc-if>
 <div class="pl-evp-r"><span class="k">With</span><div class="v"><sc-for list="{{ evp.people }}" as="pp" hint-placeholder-count="2"><div class="pl-evp-line" role="textbox" aria-label="Participants"><span class="pl-ink"><sc-for list="{{ pp.words }}" as="w" hint-placeholder-count="2"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span></div></sc-for></div></div></sc-if>
 <sc-if value="{{ evp.editable }}" hint-placeholder-val="{{ true }}"><div class="pl-evp-r is-wide"><span class="k">Repeat</span><div class="v"><div class="pl-evp-seg" role="radiogroup" aria-label="Repeat"><sc-for list="{{ evp.repeat }}" as="o" hint-placeholder-count="5"><a class="{{ o.cls }}" href="#" role="radio" onClick="{{ o.on }}">{{ o.t }}</a></sc-for></div></div></div>
 <div class="pl-evp-r is-wide"><span class="k">Remind</span><div class="v"><div class="pl-evp-seg" role="radiogroup" aria-label="Reminder, before the start"><sc-for list="{{ evp.remind }}" as="o" hint-placeholder-count="5"><a class="{{ o.cls }}" href="#" role="radio" onClick="{{ o.on }}">{{ o.t }}</a></sc-for></div></div></div></sc-if>
@@ -171,7 +174,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "screen": {"editor": "enum", "options": ["view", "refused", "sheet", "picker", "year", "editor"], "default": "view"}, "tmpl": {"editor": "enum", "options": ["day-lists", "day-diary", "day-agenda", "week-columns", "week-spread", "week-lists", "month-grid", "month-goals"], "default": "day-lists"}, "hint": {"editor": "enum", "options": ["count", "none"], "default": "count"}, "search": {"editor": "enum", "options": ["none", "bar", "popup"], "default": "none"}, "overlay": {"editor": "enum", "options": ["none", "info", "cog", "hidden", "settings", "add", "used", "discard", "wset", "slot", "restore", "results", "open", "move"], "default": "none"}, "query": {"editor": "enum", "options": ["found", "more", "nothing"], "default": "found"}, "openFrom": {"editor": "enum", "options": ["title", "hidden"], "default": "title"}, "moveKind": {"editor": "enum", "options": ["day", "week", "month"], "default": "day"}, "strength": {"editor": "enum", "options": ["none", "light", "medium", "strong"], "default": "none"}, "range": {"editor": "enum", "options": ["none", "first", "last", "named"], "default": "none"}, "yearNav": {"editor": "boolean", "default": false}, "year": {"editor": "enum", "options": ["this", "next"], "default": "this"}, "day": {"editor": "enum", "options": ["11", "18"], "default": "11"}, "dev": {"editor": "boolean", "default": false}, "ink": {"editor": "enum", "options": ["raw", "neat", "font"], "default": "raw"}, "write": {"editor": "enum", "options": ["none", "writing", "settled"], "default": "none"}, "text": {"editor": "enum", "options": ["none", "field", "back", "view"], "default": "none"}, "leave": {"editor": "enum", "options": ["done", "outside"], "default": "done"}, "drag": {"editor": "enum", "options": ["none", "draw", "drawn", "titled", "grab", "moved", "released", "end", "start", "edge"], "default": "none"}, "title": {"editor": "enum", "options": ["grow", "shrink", "cut"], "default": "grow"}, "longTitle": {"editor": "boolean", "default": false}, "edit": {"editor": "enum", "options": ["select", "weight", "gap", "nested", "short", "land", "new", "copy", "name", "move", "remove", "saved", "edited"], "default": "select"}, "refuse": {"editor": "enum", "options": ["missing", "off"], "default": "missing"}, "refresh": {"editor": "boolean", "default": false}, "ev": {"editor": "enum", "options": ["none", "card", "confirm", "strike", "struck", "deleted", "page", "page-text", "page-confirm"], "default": "none"}, "stack": {"editor": "enum", "options": ["none", "two", "three", "writing"], "default": "none"}, "wrap": {"editor": "enum", "options": ["none", "written", "held", "dropped", "short", "cut", "card", "back"], "default": "none"}, "more": {"editor": "enum", "options": ["none", "rows", "land", "widget", "wday"], "default": "none"}, "route": {"editor": "enum", "options": ["none", "gap", "space", "joined"], "default": "none"}, "sync": {"editor": "enum", "options": ["none", "outside", "inked", "drag", "first", "write", "delete", "delete-first", "ro-card", "ro-page", "page", "gone", "cals", "cals-hidden", "hand", "hand-mixed", "hand-card", "hand-page", "set-all", "set-all-2", "set-defaults", "set-typed", "set-font", "set-hand", "default-card"], "default": "none"}, "handFont": {"editor": "enum", "options": ["patrick", "itim"], "default": "patrick"}, "live": {"editor": "boolean", "default": false}, "widget": {"editor": "enum", "options": ["agenda", "todo", "notes", "habits", "minimonth", "weekov", "priorities"], "default": "todo"}, "fill": {"editor": "enum", "options": ["empty", "full", "more"], "default": "full"}, "$preview": {"width": 760, "height": 1008}}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "screen": {"editor": "enum", "options": ["view", "refused", "sheet", "picker", "year", "editor"], "default": "view"}, "tmpl": {"editor": "enum", "options": ["day-lists", "day-diary", "day-agenda", "week-columns", "week-spread", "week-lists", "month-grid", "month-goals"], "default": "day-lists"}, "hint": {"editor": "enum", "options": ["count", "none"], "default": "count"}, "search": {"editor": "enum", "options": ["none", "bar", "popup"], "default": "none"}, "overlay": {"editor": "enum", "options": ["none", "info", "cog", "hidden", "settings", "add", "used", "discard", "wset", "slot", "restore", "results", "open", "move"], "default": "none"}, "query": {"editor": "enum", "options": ["found", "more", "nothing"], "default": "found"}, "openFrom": {"editor": "enum", "options": ["title", "hidden"], "default": "title"}, "moveKind": {"editor": "enum", "options": ["day", "week", "month"], "default": "day"}, "strength": {"editor": "enum", "options": ["none", "light", "medium", "strong"], "default": "none"}, "range": {"editor": "enum", "options": ["none", "first", "last", "named"], "default": "none"}, "yearNav": {"editor": "boolean", "default": false}, "year": {"editor": "enum", "options": ["this", "next"], "default": "this"}, "day": {"editor": "enum", "options": ["11", "18"], "default": "11"}, "dev": {"editor": "boolean", "default": false}, "ink": {"editor": "enum", "options": ["raw", "neat", "font"], "default": "raw"}, "write": {"editor": "enum", "options": ["none", "writing", "settled"], "default": "none"}, "text": {"editor": "enum", "options": ["none", "field", "back", "view"], "default": "none"}, "leave": {"editor": "enum", "options": ["done", "outside"], "default": "done"}, "drag": {"editor": "enum", "options": ["none", "draw", "drawn", "titled", "grab", "moved", "released", "end", "start", "edge"], "default": "none"}, "title": {"editor": "enum", "options": ["grow", "shrink", "cut"], "default": "grow"}, "longTitle": {"editor": "boolean", "default": false}, "edit": {"editor": "enum", "options": ["select", "weight", "gap", "nested", "short", "land", "new", "copy", "name", "move", "remove", "saved", "edited"], "default": "select"}, "refuse": {"editor": "enum", "options": ["missing", "off"], "default": "missing"}, "refresh": {"editor": "boolean", "default": false}, "ev": {"editor": "enum", "options": ["none", "card", "confirm", "strike", "struck", "deleted", "page", "page-text", "page-confirm"], "default": "none"}, "stack": {"editor": "enum", "options": ["none", "two", "three", "writing"], "default": "none"}, "wrap": {"editor": "enum", "options": ["none", "written", "held", "dropped", "short", "cut", "card", "back"], "default": "none"}, "more": {"editor": "enum", "options": ["none", "rows", "land", "widget", "wday"], "default": "none"}, "route": {"editor": "enum", "options": ["none", "gap", "space", "joined"], "default": "none"}, "sync": {"editor": "enum", "options": ["none", "outside", "inked", "drag", "first", "write", "delete", "delete-first", "ro-card", "ro-page", "page", "gone", "cals", "cals-hidden", "hand", "hand-mixed", "hand-card", "hand-page", "set-all", "set-all-2", "set-defaults", "set-typed", "set-font", "set-hand", "default-card"], "default": "none"}, "handFont": {"editor": "enum", "options": ["patrick", "itim"], "default": "patrick"}, "jr": {"editor": "enum", "options": ["none", "marks", "card", "page", "confirm", "set", "set-place", "set-move", "set-sync", "set-index"], "default": "none"}, "live": {"editor": "boolean", "default": false}, "widget": {"editor": "enum", "options": ["agenda", "todo", "notes", "habits", "minimonth", "weekov", "priorities"], "default": "todo"}, "fill": {"editor": "enum", "options": ["empty", "full", "more"], "default": "full"}, "$preview": {"width": 760, "height": 1008}}'>
 class Component extends DCLogic {
   state = {};
   /* a live board starts again from its props when another state is picked */
@@ -197,8 +200,10 @@ class Component extends DCLogic {
     if (screen === 'picker' && p.edit === 'saved') tid = 'day-lists-c';
     const t = PL.T[tid], kind = t.kind;
     this._tid = tid;
-    const ev = L ? L.ev : p.wrap === 'card' ? 'card' : (p.ev || 'none'), evPage = ev === 'page' || ev === 'page-text' || ev === 'page-confirm';
-    const overlay = p.overlay || 'none', text = p.text || 'none', drag = L ? 'none' : (p.drag || 'none'), write = p.write || 'none';
+    // planner spec 003: the journal's steps on the planner's own screens (marks, the event's notes, the journal's settings)
+    const jr = p.jr && p.jr !== 'none' ? p.jr : null;
+    const ev = L ? L.ev : jr === 'card' ? 'card' : jr === 'page' ? 'page' : jr === 'confirm' ? 'page-confirm' : p.wrap === 'card' ? 'card' : (p.ev || 'none'), evPage = ev === 'page' || ev === 'page-text' || ev === 'page-confirm';
+    const overlay = jr && /^set/.test(jr) ? 'settings' : p.overlay || 'none', text = p.text || 'none', drag = L ? 'none' : (p.drag || 'none'), write = p.write || 'none';
     const editing = screen === 'editor';
     const kbdOn = text === 'field' || text === 'view' || ev === 'page-text';
     const KBD = 236;
@@ -316,7 +321,7 @@ class Component extends DCLogic {
     // still on it, or Delete event on its card)
     const card = { on: overlay === 'open' || ev === 'card' || ev === 'confirm' || ev === 'struck' };
     if (overlay === 'open') Object.assign(card, this.wholeCard(PL, p, widgets, pad, cw, pageH));
-    else if (card.on) Object.assign(card, this.eventCard(PL, agenda, pad, pg.title, L ? L.id : p.wrap === 'card' ? 'w1' : 'e3', ev === 'card' ? 'card' : 'confirm'));
+    else if (card.on) Object.assign(card, this.eventCard(PL, agenda, pad, pg.title, L ? L.id : p.wrap === 'card' ? 'w1' : 'e3', ev === 'card' ? 'card' : 'confirm', jr));
     if (sync && Component.SYNC.cards[sync]) Object.assign(card, { on: true, note: '', cls: 'pl-pop pl-card is-confirm' }, this.syncCard(PL, agenda, pad, pg.title, sync));
     // a new event goes to the default calendar for events (FR-002); its card names it, as there is more than one (FR-003)
     if (sync === 'default-card' && card.on) card.fact += ' · Personal';
@@ -324,7 +329,7 @@ class Component extends DCLogic {
     let evp = { on: evPage || (sync === 'ro-page' || sync === 'page' || sync === 'gone' || sync === 'hand-page') };
     if (evPage) Object.assign(evp, this.eventPage(PL, ev, pg.title, agenda, L));
     else if (evp.on) Object.assign(evp, this.syncPage(PL, sync, pg.title));
-    if (evp.on) evp = Object.assign({ canDelete: evp.editable !== false && !evp.noDelete },{ notice: '', noticeActs: [], hasCal: false, calFixed: false, cals: [], calText: '', alsoText: '', zone: '', whenFixed: false, whenText: '', editable: true, fixedRows: [] }, evp);
+    if (evp.on) evp = Object.assign({ canDelete: evp.editable !== false && !evp.noDelete },{ jr: { on: false, notes: [] }, notice: '', noticeActs: [], hasCal: false, calFixed: false, cals: [], calText: '', alsoText: '', zone: '', whenFixed: false, whenText: '', editable: true, fixedRows: [] }, evp);
     // a page with a Calendar row widens Stationery's row names so "Calendar" fits (planner.css); other pages keep theirs
     evp.cls = 'pl-evp' + (evp.on && evp.hasCal ? ' has-cal' : '');
     const sheetOv = { on: overlay === 'hidden' || overlay === 'add' || overlay === 'settings' || overlay === 'wset' || overlay === 'slot' || overlay === 'move' || (overlay === 'open' && p.openFrom === 'hidden') };
@@ -338,8 +343,16 @@ class Component extends DCLogic {
     if (overlay === 'settings') Object.assign(sheetOv, this.settingsSheet(pageH, p, sync));
     // a settings sheet's group that starts the second column when turned (planner.css)
     if (sheetOv.rows) sheetOv.rows = sheetOv.rows.map(r => Object.assign({ cls: 'pl-hl-k' + (r.col ? ' is-col' : '') }, r, { items: r.items.map(i => Object.assign({ cls: 'pl-mi' }, i)) }));
-    const dialog = { on: overlay === 'used' || overlay === 'discard' || overlay === 'restore' || ev === 'page-confirm' };
-    if (ev === 'page-confirm') Object.assign(dialog, { top: 200, title: 'Delete this event?',
+    const dialog = { on: overlay === 'used' || overlay === 'discard' || overlay === 'restore' || ev === 'page-confirm' || jr === 'set-move' };
+    if (jr === 'set-move') Object.assign(dialog, { top: 220, title: 'Move the journal to cloud.example.org?',
+      body: '14 entries and 3 event notes move there, with their ink, and sync at the next sync.',
+      soft: 'You can keep writing meanwhile. Nothing leaves this device until you confirm, and nothing is deleted from it before the move is done.',
+      acts: [{ t: 'Keep it here', cls: 'pl-btn pj-big is-quiet' }, { t: 'Move 17', cls: 'pl-btn pj-big is-primary' }] });
+    if (ev === 'page-confirm' && jr === 'confirm') Object.assign(dialog, { top: 200, title: 'Delete this event?',
+      body: 'This event has 2 notes.',
+      soft: 'Delete the event with its notes, or keep the notes as journal entries of ' + evp.sub + ', each headed “Note on dentist”.',
+      acts: [{ t: 'Keep', cls: 'pl-btn pj-big is-quiet', on: e => this.act(e, { ev: 'page' }) }, { t: 'Delete event, keep notes', cls: 'pl-btn pj-big', on: e => this.del(e, 'e3') }, { t: 'Delete event and its notes', cls: 'pl-btn pj-big is-primary', on: e => this.del(e, 'e3') }] });
+    else if (ev === 'page-confirm') Object.assign(dialog, { top: 200, title: 'Delete this event?',
       body: 'This event, ' + evp.start + '–' + evp.end + ' on ' + evp.sub + ', leaves the planner, with its place, notes and participants.',
       soft: 'Nothing else changes.',
       acts: [{ t: 'Keep', cls: 'pl-btn', on: e => this.act(e, { ev: 'page' }) }, { t: 'Delete event', cls: 'pl-btn is-primary', on: e => this.del(e, L ? L.id : 'e3') }] });
@@ -367,7 +380,7 @@ class Component extends DCLogic {
           { t: 'Set in Autograph', cls: 'pl-btn is-quiet', tog: true, togCls: 'pl-tog' }]).concat(leaveOutside ? [] : [{ t: 'Done', cls: 'pl-btn is-primary' }]) };
 
     // ---- the bar
-    const kinds = [['month', 'Month'], ['week', 'Week'], ['day', 'Day']].map(([id, label]) => ({ t: label, on: String(id === kind), cls: id === kind ? 'is-on' : '', href: '#' }));
+    const kinds = [['month', 'Month'], ['week', 'Week'], ['day', 'Day']].concat(jr === 'marks' ? [['journal', 'Journal']] : []).map(([id, label]) => ({ t: label, on: String(id === kind), cls: id === kind ? 'is-on' : '', href: '#' }));
     const ttl = pg.title;
     const isToday = true;
     const infoOpen = info.on;
@@ -376,6 +389,7 @@ class Component extends DCLogic {
     // page the widget is on; Day, Today or the arrows choose another period, and Back goes
     const fromFold = p.more === 'wday' || (p.screen === 'sheet' && screen === 'view');
     const bar = { back: fromFold, onBack: e => this.act(e, { toDay: false }),
+      jmark: jr === 'marks' && kind === 'day' && window.JOURNAL.isMarked(window.PLANNER.MONTH.today),
       main: ttl.main, sub: ttl.sub, kinds, today: 'Today', todayCls: isToday ? 'is-here' : '',
       prevLabel: 'Previous ' + kind, nextLabel: 'Next ' + kind, search: p.search === 'bar', badge,
       infoCls: 'pl-tool' + (badge ? ' has-badge' : '') + (infoOpen ? ' is-open' : ''), infoOpen: String(infoOpen),
@@ -454,6 +468,13 @@ class Component extends DCLogic {
       out.doodleY = 34 + 2;
     }
     if (isList) out.list = g.list.map(r => ({ ...r, text: p.text === 'view' && !r.empty }));
+    // planner spec 003 FR-013: a small mark in the header of every date that holds journal entries or event notes
+    if (p.jr === 'marks') {
+      const J = window.JOURNAL;
+      if (g.kind === 'cagenda' && g.day) out.jmark = J.isMarked(g.day);
+      if (out.isWeek) out.days = g.days.map(d => Object.assign({}, d, { jm: J.isMarked(+d.num) }));
+      if (out.isMonth) out.cells = g.cells.map(c => Object.assign({}, c, { jm: !!c.t && J.isMarked(+c.t) }));
+    }
     return out;
   }
 
@@ -777,9 +798,9 @@ class Component extends DCLogic {
   }
 
   /* an event's card under its title: the title as written, time and day, and its actions */
-  eventCard(PL, ag, pad, ttl, id, kind) {
+  eventCard(PL, ag, pad, ttl, id, kind, jr) {
     const e = ag && ag.evs.find(x => x.id === id);
-    const CW = 340, day = ttl.main + ' ' + ttl.sub.split(' ·')[0];
+    const CW = jr === 'card' ? 392 : 340, day = ttl.main + ' ' + ttl.sub.split(' ·')[0];
     const x = ag && e ? Math.min(ag.x + e.tx, ag.x + ag.w - 4 - CW) : 0;
     const y = ag && e ? ag.y + 34 + e.y + Math.max(e.h, e.th) + 6 : 300;
     const up = y + 150 > ag.y + ag.h; // no room below: above the title
@@ -787,8 +808,9 @@ class Component extends DCLogic {
     const act = (t, cls, step) => ({ t, cls, on: ev => step === 'deleted' ? this.del(ev, id) : this.act(ev, { ev: step, id, stroke: null }) });
     return { cls: 'pl-pop pl-card is-confirm', label: confirm ? 'Delete this event?' : 'The event', hasActs: true, q: confirm ? 'Delete this event?' : '',
       x: pad + x, y: pad + (up && e ? ag.y + 34 + e.y - 156 : y), w: CW,
-      words: e ? e.written || e.words : PL.ink('dentist', { fs: 19, salt: 'e3' }), fact: (e ? e.when : '14:00–15:00') + ' · ' + day,
+      words: e ? e.written || e.words : PL.ink('dentist', { fs: 19, salt: 'e3' }), fact: (e ? e.when : '14:00–15:00') + ' · ' + day + (jr === 'card' ? ' · 2 notes' : ''),
       acts: confirm ? [act('Keep', 'pl-btn', 'none'), act('Delete event', 'pl-btn is-primary', 'deleted')]
+        : jr === 'card' ? [act('Delete event', 'pl-btn pj-big', 'confirm'), act('Add note', 'pl-btn pj-big', 'page'), act('Open', 'pl-btn pj-big is-primary', 'page')]
         : [act('Delete event', 'pl-btn', 'confirm'), act('Open', 'pl-btn is-primary', 'page')],
       scrim: !!this.props.live, close: ev => this.act(ev, { ev: 'none', stroke: null }) };
   }
@@ -818,6 +840,7 @@ class Component extends DCLogic {
       people: lines([PL.ink('Anna', { fs: 19, salt: id + 'a' })], 2),
       repeat: choose('rep', ['Never', 'Daily', 'Weekly', 'Monthly', 'Yearly'], (L && L.rep) || 'Never'),
       remind: choose('rem', ['None', 'At start', '15 min', '1 h', '1 day'], (L && L.rem) || '1 h'),
+      jr: this.props.jr === 'page' || this.props.jr === 'confirm' ? { on: true, notes: window.JOURNAL.ENTRIES.slice(1, 2).concat([window.JOURNAL.NOTE2]).map(n => ({ time: n.time, words: PL.ink(n.text.split(' ').slice(0, 7).join(' '), { fs: 17, salt: n.id }) })) } : { on: false, notes: [] },
       del: evt => this.act(evt, { ev: 'page-confirm' }),
       textTap: evt => this.act(evt, { ev: 'page-text' }), editable: true };
   }
@@ -976,6 +999,7 @@ class Component extends DCLogic {
   }
 
   settingsSheet(pageH, p, sync) {
+    if (p.jr && /^set/.test(p.jr)) return this.journalSheet(pageH, p);
     const str = { light: 'Light', medium: 'Medium', strong: 'Strong' }[p.strength];
     const neaten = str
       ? { t: 'Neaten', sub: 'straighter lines, a steady slant, even sizes · ', str, tog: true, togCls: 'pl-tog is-on' }
@@ -1006,6 +1030,41 @@ class Component extends DCLogic {
     return { isSettings: true, h: pageH - 20, title: 'Planner settings', lead: 'Ink is always kept as written; these change only how it is shown.',
       pg: all && !land ? (page2 ? '2 / 2' : '1 / 2') : '',
       rows: page2 ? rest.slice(1) : all && !land ? first.concat(rest.slice(0, 1)) : first.concat(rest) };
+  }
+
+  /* planner spec 003 FR-050: the Journal section of the settings, and the sheets it opens: where the journal is kept
+     (FR-024; an account whose server refuses journal entries is shown, disabled, with its reason), how often it
+     syncs (FR-027) and how often the search index is brought up to date (FR-047) */
+  journalSheet(pageH, p) {
+    const J = window.JOURNAL, jr = p.jr, IC = Component.IC;
+    const radio = (on, t, sub, extra) => Object.assign({ cls: 'pl-mi pl-set-opt' + (on ? ' is-on' : ''), rad: true, radCls: 'pl-rad' + (on ? ' is-on' : ''), t, sub, end: '' }, extra || {});
+    const base = { isSettings: true, h: pageH - 20 };
+    if (jr === 'set-place' || jr === 'set-move') {
+      const picked = jr === 'set-move' ? 'cloud' : 'device';
+      const items = J.PLACES.map(pl => pl.state === 'refused' ? radio(false, pl.name, pl.sub, { cls: 'pl-mi pl-set-opt is-off', radCls: 'pl-rad is-off', why: pl.why, ico: IC.info })
+        : pl.state === 'unknown' ? radio(picked === pl.id, pl.name, pl.sub, { why: pl.why, ico: IC.info })
+        : radio(picked === pl.id, pl.name, pl.sub));
+      return Object.assign(base, { title: 'Where the journal is kept', lead: 'Journal entries and event notes are kept in one place. On this device they never leave it; in an account they sync with that account, as often as you say. Only accounts whose server takes journal entries are offered.',
+        rows: [{ head: 'Keep the journal', items }] });
+    }
+    if (jr === 'set-sync') return Object.assign(base, { title: 'How often the journal syncs', lead: 'Writing never waits for it: an entry written just now reaches the account at the next sync.',
+      rows: [{ head: 'Kept in cloud.example.org', items: [radio(false, 'Every hour', ''), radio(true, 'Once a day', 'the default'), radio(false, 'Only when I ask', 'a Sync now row appears here')] }] });
+    if (jr === 'set-index') return Object.assign(base, { title: 'Search index', lead: 'How often the planner hands its entries to the system’s search, so that the paper can find them by meaning. Never while you write; an entry written today may be found tomorrow.',
+      rows: [{ head: 'Bring the index up to date', items: [radio(true, 'Once a day', 'the default · when the device is idle or charging'), radio(false, 'When the device is idle or charging', 'as soon as it is'), radio(false, 'Every hour', ''), radio(false, 'Only when I ask', '')] },
+        { head: 'Now', items: [{ cls: 'pl-mi', t: 'Last brought up to date', sub: 'the newest entry it knows', end: J.INDEX_NEWEST }] }] });
+    // set: the section among the planner's other settings
+    return Object.assign(base, { title: 'Planner settings', lead: 'Ink is always kept as written; these change only how it is shown.',
+      rows: [
+        { head: 'Journal', items: [
+          { t: 'Paper', sub: 'lined or blank, on every journal page', end: 'Lined ›' },
+          { t: 'Where the journal is kept', sub: 'entries and event notes · never synced', end: 'On this device ›' },
+          { cls: 'pl-mi pl-set-opt is-off', t: 'How often it syncs', sub: 'only when the journal is kept in an account', end: 'Once a day' },
+          { t: 'Search index', sub: 'how often the planner hands its entries to the system’s search', end: 'Once a day ›' },
+          { t: 'The paper’s reply closes after', sub: 'with no touch, or when the screen sleeps', end: '10 min ›' }] },
+        { head: 'Ink in every field', items: [
+          { t: 'Neaten', sub: 'straighter lines, a steady slant, even sizes · Medium', tog: true, togCls: 'pl-tog' },
+          { t: 'Set in Autograph', sub: 'each word that was read, in your font', tog: true, togCls: 'pl-tog' },
+          { t: 'One field’s own choice wins', sub: 'set it in that field’s text mode', end: '' }] }] });
   }
 
   /* planner spec 002 FR-016: the "Outside entries" choice of how their words are shown: Typed (the default),

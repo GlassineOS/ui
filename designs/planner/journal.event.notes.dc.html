@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Event · its notes on the day’s journal page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-spec-id="journal.event.notes" style="width:824px;height:1398px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">journal.event.notes</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">Event · its notes on the day’s journal page</h1>
+<p style="margin:0;max-width:756px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">The same event’s notes on the day’s journal page: both stand among the day’s entries in the order begun (14:55 and 16:10), each under a small heading with the event’s title in its own ink; a tap on the heading opens the event’s card, and changing the event’s title changes the heading. A tap on a note in the event’s page opens the note’s own page: the event’s title and date, and paper to write on. A note never shows in an agenda, in a template or as an event.</p>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
+<dc-import name="Journal" voice="{{ voice }}" orient="portrait" view="{{ view }}" hint-size="760px,1008px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["notes", "notepage"], "default": "notes"}, "$preview": {"width": 824, "height": 1398}, "$states": [{"id": "notes", "name": "The day’s page: two notes on the dentist", "props": {"step": "notes"}}, {"id": "notepage", "name": "One note’s page", "props": {"step": "notepage"}, "from": [{"state": "notes", "label": "a tap on the note’s heading"}]}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    const M = {"notes": {"view": "notes"}, "notepage": {"view": "notepage"}};
+    const m = M[p.step] || M[Object.keys(M)[0]];
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), view: m.view, jr: m.jr || 'none', tmpl: m.tmpl || 'day-lists' };
+  }
+}
+</script>
+</body>
+</html>

@@ -55,6 +55,10 @@
    "name": "Synced calendars · outside events, scope, read-only, the calendar list, outside entries in a hand"
   },
   {
+   "id": "journal",
+   "name": "Journal · a page per date, the paper that answers, notes on events"
+  },
+  {
    "id": "parts",
    "name": "Parts"
   }
@@ -715,6 +719,186 @@
    "h": 1438,
    "title": "Synced · where new entries go, picked in the planner",
    "page": "sync",
+   "is_interactive": false
+  },
+  "journal.page.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 824,
+   "h": 1444,
+   "title": "Journal · a page of the day",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.page.landscape.dc.html": {
+   "x": 904,
+   "y": 0,
+   "w": 1080,
+   "h": 1150,
+   "title": "Journal · a page of the day, turned",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.controls.dc.html": {
+   "x": 0,
+   "y": 1524,
+   "w": 824,
+   "h": 1467,
+   "title": "Journal · controls shown by a tap",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.controls.landscape.dc.html": {
+   "x": 904,
+   "y": 1524,
+   "w": 1080,
+   "h": 1173,
+   "title": "Journal · controls shown by a tap, turned",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.write.dc.html": {
+   "x": 0,
+   "y": 3071,
+   "w": 824,
+   "h": 1444,
+   "title": "Journal · writing, settled, text mode",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.write.landscape.dc.html": {
+   "x": 904,
+   "y": 3071,
+   "w": 1080,
+   "h": 1150,
+   "title": "Journal · writing and settled, turned",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.ask.dc.html": {
+   "x": 0,
+   "y": 4595,
+   "w": 824,
+   "h": 1467,
+   "title": "Journal · an entry’s card, and the paper’s answer",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.ask.landscape.dc.html": {
+   "x": 904,
+   "y": 4595,
+   "w": 1080,
+   "h": 1173,
+   "title": "Journal · an entry’s card, and the paper’s answer, turned",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.marks.day.dc.html": {
+   "x": 0,
+   "y": 6142,
+   "w": 824,
+   "h": 1444,
+   "title": "Day · the journal mark",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.marks.week.dc.html": {
+   "x": 904,
+   "y": 6142,
+   "w": 824,
+   "h": 1444,
+   "title": "Week · the journal mark",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.marks.day.landscape.dc.html": {
+   "x": 1808,
+   "y": 6142,
+   "w": 1080,
+   "h": 1150,
+   "title": "Day · the journal mark, turned",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.marks.week.landscape.dc.html": {
+   "x": 2968,
+   "y": 6142,
+   "w": 1080,
+   "h": 1150,
+   "title": "Week · the journal mark, turned",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.marks.month.dc.html": {
+   "x": 4128,
+   "y": 6142,
+   "w": 824,
+   "h": 1444,
+   "title": "Month · the journal mark",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.marks.month.landscape.dc.html": {
+   "x": 5032,
+   "y": 6142,
+   "w": 1080,
+   "h": 1150,
+   "title": "Month · the journal mark, turned",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.event.dc.html": {
+   "x": 0,
+   "y": 7666,
+   "w": 824,
+   "h": 1421,
+   "title": "Event · several notes",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.event.notes.dc.html": {
+   "x": 904,
+   "y": 7666,
+   "w": 824,
+   "h": 1398,
+   "title": "Event · its notes on the day’s journal page",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.slot.dc.html": {
+   "x": 0,
+   "y": 9167,
+   "w": 824,
+   "h": 1398,
+   "title": "Journal · the day’s slot note, set apart",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.slot.landscape.dc.html": {
+   "x": 904,
+   "y": 9167,
+   "w": 1080,
+   "h": 1127,
+   "title": "Journal · the day’s slot note, set apart, turned",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.settings.dc.html": {
+   "x": 0,
+   "y": 10645,
+   "w": 824,
+   "h": 1467,
+   "title": "Journal · where it is kept, how often it syncs",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.settings.landscape.dc.html": {
+   "x": 904,
+   "y": 10645,
+   "w": 1080,
+   "h": 1173,
+   "title": "Journal · settings, turned",
+   "page": "journal",
    "is_interactive": false
   }
  },

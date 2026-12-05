@@ -431,7 +431,7 @@
           when: hm(e.s) + '–' + hm(e.e), cls: 'pl-ev' + (y2 - y1 < 24 ? ' is-short' : '') };
       });
       const allDay = compact || empty ? [] : EV.concat(o.extra || []).filter(e => e.day === day && e.allDay && !(o.drop || []).includes(e.id)).map(e => ({ id: e.id, words: P.words(e, ink, { fs: 15, salt: e.id }) }));
-      return Object.assign(base, { compact, title: compact ? DOW2[wd(day)] + ' ' + day : 'Agenda', tag: compact ? '' : hm(n.from * 2) + '–' + hm(n.to * 2), today: day === MONTH.today, hrs, blocks, allDay, hasAllDay: allDay.length > 0,
+      return Object.assign(base, { compact, day, title: compact ? DOW2[wd(day)] + ' ' + day : 'Agenda', tag: compact ? '' : hm(n.from * 2) + '–' + hm(n.to * 2), today: day === MONTH.today, hrs, blocks, allDay, hasAllDay: allDay.length > 0,
         before, after, beforeLabel: compact ? '↑' + before : '↑ ' + before + ' earlier', afterLabel: compact ? '↓' + after : '↓ ' + after + ' later', pitch, top, from: n.from });
     }
     return base;

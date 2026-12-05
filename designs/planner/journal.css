@@ -1,0 +1,133 @@
+/* The planner's journal (GlassineOS/planner spec 003): a page of paper per date. Built on planner.css and the
+ * voices' variables only: --ink, --ink-soft (the lighter shade of what is not being written), --pen,
+ * --paper, --rule, --highlight and the voice's own edges. No opacity, no gradient, nothing moves.
+ * Targets of controls are 48 px (one device pixel is two panel pixels), the planner's 40 px buttons are
+ * not used for anything new. */
+
+.pj-body { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--paper); }
+
+/* ---------- The page: lines of ink on ruling, the time in the left margin ---------- */
+.pj-ln { position: absolute; height: 40px; display: flex; align-items: flex-end; padding: 0 0 8px 2px; overflow: hidden; }
+.pj-ln.is-ruled { border-bottom: var(--v-row-rule); }
+[data-theme^="white"] .pj-ln.is-ruled { border-bottom: 1.5px dotted var(--rule); }
+.pj-ln .pl-ink { flex-wrap: nowrap; }
+.pj-time { position: absolute; width: 58px; height: 40px; display: flex; align-items: flex-end; padding-bottom: 9px; font: 500 12.5px/1 var(--font-mono); color: var(--ink-soft); }
+.pj-sep { position: absolute; border-top: 1px solid var(--ink-soft); }
+/* the heading of an event note: the event's title in its own ink, a tap opens the event */
+.pj-head { position: absolute; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 6px 0 2px; color: var(--ink); text-decoration: none; }
+.pj-head .pl-ico { width: 18px; height: 18px; flex: none; color: var(--ink-soft); }
+.pj-head .lbl { flex: none; font-family: var(--v-label); font-size: var(--v-label-size); font-weight: var(--v-label-w); text-transform: var(--v-label-case);
+  font-variant: var(--v-label-variant); letter-spacing: var(--v-label-ls); color: var(--ink-soft); }
+[data-theme^="white"] .pj-head .lbl { font-size: 11px; font-weight: 600; }
+[data-theme^="editorial"] .pj-head .lbl, [data-theme^="stationery"] .pj-head .lbl { font-size: 15px; }
+.pj-head .pl-ink { align-items: flex-end; }
+.pj-head .when { flex: none; font: 400 11.5px/1 var(--font-mono); color: var(--ink-soft); }
+.pj-head .end { flex: none; font: 400 14px/1 var(--font-mono); color: var(--ink-soft); }
+
+/* a slot note of the day: a frame under the slot's name, the lighter shade, read-only (FR-025a) */
+.pj-slot { position: absolute; border-radius: var(--v-card-radius); box-shadow: inset 0 0 0 1px var(--ink-soft); overflow: hidden; }
+[data-theme^="stationery"] .pj-slot { border-radius: 3px; }
+.pj-slot-h { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--ink-soft); }
+.pj-slot-h .lbl { font-family: var(--v-label); font-size: var(--v-label-size); font-weight: var(--v-label-w); text-transform: var(--v-label-case);
+  font-variant: var(--v-label-variant); letter-spacing: var(--v-label-ls); color: var(--ink-soft); white-space: nowrap; }
+[data-theme^="white"] .pj-slot-h .lbl { font-size: 11px; font-weight: 600; }
+[data-theme^="editorial"] .pj-slot-h .lbl, [data-theme^="stationery"] .pj-slot-h .lbl { font-size: 15px; }
+.pj-slot-h .sp { flex: 1; }
+.pj-slot-h .tag { display: flex; align-items: center; gap: 6px; font: 400 11px/1 var(--font-mono); color: var(--ink-soft); white-space: nowrap; }
+[data-theme^="editorial"] .pj-slot-h .tag, [data-theme^="stationery"] .pj-slot-h .tag { font: italic 400 13px/1 var(--v-text); }
+.pj-slot-h .tag .pl-ico { width: 14px; height: 14px; }
+.pj-slot .pj-ln { left: 10px; padding-left: 2px; }
+.pj-slot .pl-w { color: var(--ink-soft); }
+
+/* the day's events in the margin, faint: time over the title, one per row (FR-012) */
+.pj-marg { position: absolute; border-left: 1px solid var(--ink-soft); }
+.pj-ev { position: absolute; left: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 0 0 0 12px; color: var(--ink-soft); text-decoration: none; overflow: hidden; }
+.pj-ev .t { font: 500 11px/1 var(--font-mono); color: var(--ink-soft); }
+.pj-ev .pl-w { color: var(--ink-soft); }
+.pj-ev .pl-ink { align-items: flex-end; flex-wrap: wrap; row-gap: 2px; }
+
+/* ---------- The controls: shown by a finger tap, over the page ---------- */
+.pj-bar { position: absolute; left: 0; right: 0; top: 0; z-index: 5; height: 64px; }
+.pj-bar .pl-seg { height: 48px; }
+.pj-bar .pl-seg a { min-width: 54px; padding: 0 8px; }
+.pj-bar .pl-nav a { height: 48px; min-width: 48px; }
+.pj-bar .pl-tool { width: 48px; height: 48px; }
+.pj-bar .pl-nav .is-here { opacity: 1; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; }
+.pj-date { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.pj-date .pl-ico { width: 20px; height: 20px; flex: none; }
+.pj-date .pl-title { flex: 1; }
+.pj-tools { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; height: 72px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--paper); border-top: 1.5px solid var(--ink); }
+.pj-tool { flex: none; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: var(--v-ui-radius); background: var(--paper);
+  color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--ink); font: 500 15px/1 var(--v-text); white-space: nowrap; }
+[data-theme^="editorial"] .pj-tool { box-shadow: inset 0 0 0 1px var(--ink); }
+.pj-tool .pl-ico { width: 20px; height: 20px; }
+.pj-tool.is-on { background: var(--ink); color: var(--paper); }
+.pj-tool .n { font: 600 12px/1 var(--font-mono); }
+.pj-tool.is-seg { padding: 0; overflow: hidden; gap: 0; }
+.pj-tool.is-seg span { min-height: 48px; display: flex; align-items: center; padding: 0 12px; }
+.pj-tool.is-seg span + span { box-shadow: inset 1.5px 0 0 var(--ink); }
+.pj-tool.is-seg span.is-on { background: var(--ink); color: var(--paper); }
+.pj-tools .sp { flex: 1; }
+.pj-tool .pl-tog { width: 40px; }
+
+/* the day's entries, listed above the controls: a line of ink and the time begun, a tap goes to it (FR-009) */
+.pj-list { position: absolute; z-index: 6; left: 12px; right: 12px; background: var(--paper); border-radius: var(--v-card-radius); box-shadow: var(--v-card-edge); padding: 0 0 4px; }
+[data-theme^="stationery"] .pj-list { box-shadow: 0 0 0 1px var(--ink), 0 3px 0 var(--shade); }
+.pj-list-h { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 6px 0 16px; border-bottom: var(--v-row-rule); }
+.pj-list-h .lbl { flex: 1; font-family: var(--v-label); font-size: var(--v-label-size); font-weight: var(--v-label-w); text-transform: var(--v-label-case); font-variant: var(--v-label-variant); letter-spacing: var(--v-label-ls); color: var(--ink-soft); }
+.pj-li { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; color: var(--ink); text-decoration: none; border-bottom: var(--v-row-rule); overflow: hidden; }
+.pj-li:last-child { border-bottom: 0; }
+.pj-li .t { flex: none; width: 46px; font: 500 12.5px/1 var(--font-mono); color: var(--ink-soft); }
+.pj-li .pl-ink { flex: 1; min-width: 0; align-items: flex-end; height: 34px; overflow: hidden; }
+.pj-li .k { flex: none; font: 400 11.5px/1 var(--font-mono); color: var(--ink-soft); }
+
+/* ---------- The reply layer: typed, framed, over the page, never ink (FR-041, FR-042) ---------- */
+
+/* ---------- Text mode: the entry's reading, typed, on the system keyboard ---------- */
+.pj-tf { position: absolute; padding: 10px 12px; background: var(--paper); border-radius: var(--v-ui-radius); box-shadow: inset 0 0 0 2px var(--ink); font: 400 18px/1.5 var(--font-plex); color: var(--ink); }
+.pj-tf .caret { display: inline-block; width: 2px; height: 22px; background: var(--ink); margin: 0 1px; vertical-align: -4px; }
+
+/* ---------- Journal marks (FR-013): a ribbon in the date's header; the mini month's dot stays an event dot ---------- */
+.pl .pj-jm { display: inline-block; flex: none; width: 11px; height: 15px; vertical-align: -2px; }
+.pl .pj-jm path { fill: var(--ink); stroke: none; }
+.pl-title b .pj-jm { margin-left: 8px; vertical-align: 0; }
+.pl-wg-head .pj-jm { margin-left: auto; }
+.pl-mm-d .pj-jm { position: absolute; top: 1px; right: 2px; width: 8px; height: 11px; }
+.pl-mm.is-large .pl-mm-d .pj-jm { width: 11px; height: 15px; top: 3px; right: 4px; }
+.pl-wk-day .d .pj-jm { margin-left: 2px; width: 9px; height: 13px; align-self: center; }
+
+/* ---------- The event's page: its notes, one line of ink and the time begun each, and Add note (FR-014) ---------- */
+.pj-notes .v { gap: 0; }
+.pj-note { display: flex; align-items: flex-end; gap: 12px; min-height: 48px; padding: 0 2px 8px; color: var(--ink); text-decoration: none; border-bottom: 1.5px dotted var(--ink); overflow: hidden; }
+.pj-note .t { flex: none; width: 46px; padding-bottom: 2px; font: 500 12.5px/1 var(--font-mono); color: var(--ink-soft); }
+.pj-note .pl-ink { flex: 1; min-width: 0; align-items: flex-end; height: 34px; overflow: hidden; }
+.pj-note .end { flex: none; font: 400 14px/1 var(--font-mono); color: var(--ink-soft); padding-bottom: 2px; }
+.pj-add { align-self: flex-start; min-height: 48px; margin-top: 10px; }
+
+/* new buttons on the planner's cards are 48 px */
+.pl-btn.pj-big { min-height: 48px; }
+
+/* an entry's card (FR-039): the event card's look; Delete entry stands apart on the left */
+.pj-card .pl-card-fact { margin-top: 0; border-top: 0; }
+.pj-card .pl-btn.pj-left { margin-right: auto; }
+
+/* the paper's answer (FR-041): a sticky note laid on the page at the right, below the asked entry;
+   its own light shade and a lifted edge, typed, never ink, no title and no close mark */
+.pj-sticky { position: absolute; z-index: 6; right: 10px; box-sizing: border-box; padding: 12px 16px 10px; overflow: hidden;
+  background: color-mix(in srgb, var(--shade) 28%, var(--paper)); color: var(--ink); font-family: var(--v-text);
+  border-radius: 2px 2px 2px 14px; box-shadow: 0 0 0 1px var(--ink-soft), 3px 4px 0 color-mix(in srgb, var(--shade) 70%, var(--paper)); }
+[data-theme^="stationery"] .pj-sticky { box-shadow: 0 0 0 1px var(--ink), 3px 4px 0 var(--shade); }
+.pj-sticky::before { content: ""; position: absolute; left: 50%; top: -6px; width: 86px; height: 16px; margin-left: -43px; background: color-mix(in srgb, var(--shade) 55%, var(--paper)); opacity: .9; }
+.pj-sn-lead { height: 30px; font: italic 400 15px/24px var(--v-text); color: var(--ink-soft); }
+.pj-sn-r { display: flex; flex-direction: column; gap: 3px; padding: 6px 0 6px; color: var(--ink); text-decoration: none; }
+.pj-sn-r + .pj-sn-r { border-top: 1px dotted var(--ink-soft); }
+.pj-sn-r .m { font: 500 11.5px/18px var(--font-mono); color: var(--ink-soft); }
+.pj-sn-r .x { font-size: 16px; line-height: 21px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pj-sn-r .x.is-done { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.pj-sn-r.is-more { flex-direction: row; align-items: center; justify-content: flex-end; gap: 6px; height: 32px; font: 500 15px/1 var(--v-text); }
+.pj-sn-r.is-more .pl-ico { width: 18px; height: 18px; }
+.pj-sn-msg { padding: 4px 0 6px; font-size: 17px; line-height: 1.4; }
+.pj-sn-msg small { display: block; margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--ink-soft); }
+.pj-sn-acts { display: flex; justify-content: flex-end; padding: 8px 0 4px; }
+.pj-sn-acts .pl-btn { min-height: 48px; }
+.pj-sn-foot { margin-top: 4px; padding-top: 8px; border-top: 1px dotted var(--ink-soft); font: italic 400 13px/20px var(--v-text); color: var(--ink-soft); text-align: right; }

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Planner journal</title>
+<script src="./support.js"></script>
+<script src="data/planner.js"></script>
+<script src="data/journal.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="ds/web/bundle.css">
+<link rel="stylesheet" href="planner.css">
+<link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&amp;family=Itim&amp;display=block">
+</helmet>
+<div class="pl" data-theme="{{ theme }}" data-pen="1" data-widget="planner">
+<div class="{{ bezelCls }}">
+<div class="pl-screen" style="width:{{ W }}px;height:{{ H }}px">
+<div class="pl-status" aria-label="Status bar"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.home }}"></path></svg><span class="sp"></span><span>22:05</span><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.wifi }}"></path></svg><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.battery }}"></path></svg><span>71 %</span></div>
+
+<sc-if value="{{ m.noteBar }}" hint-placeholder-val="{{ false }}">
+<nav class="pl-bar" aria-label="Note">
+<a class="pl-btn pl-back" href="#" aria-label="Back to the event"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg>Back</a>
+<div class="pl-title"><b>Note</b><span>{{ m.noteSub }}</span></div>
+</nav>
+</sc-if>
+
+<div class="pj-body">
+<sc-for list="{{ m.rows }}" as="r" hint-placeholder-count="12">
+<sc-if value="{{ r.isLn }}" hint-placeholder-val="{{ false }}"><div class="{{ r.cls }}" style="left:{{ r.x }}px;top:{{ r.y }}px;width:{{ r.w }}px"><span class="pl-ink"><sc-for list="{{ r.words }}" as="w" hint-placeholder-count="3"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span></div></sc-if>
+<sc-if value="{{ r.isTime }}" hint-placeholder-val="{{ false }}"><span class="pj-time" style="left:{{ r.x }}px;top:{{ r.y }}px">{{ r.t }}</span></sc-if>
+<sc-if value="{{ r.isSep }}" hint-placeholder-val="{{ false }}"><div class="pj-sep" style="left:{{ r.x }}px;top:{{ r.y }}px;width:{{ r.w }}px"></div></sc-if>
+<sc-if value="{{ r.isHead }}" hint-placeholder-val="{{ false }}"><a class="pj-head" href="#" aria-label="{{ r.label }}" style="left:{{ r.x }}px;top:{{ r.y }}px;width:{{ r.w }}px"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.link }}"></path></svg><span class="lbl">Note on</span><span class="pl-ink"><sc-for list="{{ r.words }}" as="w" hint-placeholder-count="1"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span><span class="when">{{ r.when }}</span><span class="end">›</span></a></sc-if>
+<sc-if value="{{ r.isSlot }}" hint-placeholder-val="{{ false }}"><div class="pj-slot" style="left:{{ r.x }}px;top:{{ r.y }}px;width:{{ r.w }}px;height:{{ r.h }}px"><div class="pj-slot-h"><span class="lbl">{{ r.name }}</span><span class="tag">slot</span><span class="sp"></span><span class="tag"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.lock }}"></path></svg>changed in the day view</span></div><sc-for list="{{ r.lines }}" as="sl" hint-placeholder-count="2"><div class="{{ sl.cls }}" style="top:{{ sl.y }}px;width:{{ sl.w }}px"><span class="pl-ink"><sc-for list="{{ sl.words }}" as="w" hint-placeholder-count="3"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span></div></sc-for></div></sc-if>
+<sc-if value="{{ r.isBig }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:{{ r.x }}px;top:{{ r.y }}px;width:{{ r.w }}px"><span class="pl-ink"><sc-for list="{{ r.words }}" as="w" hint-placeholder-count="1"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span><div style="margin-top:8px;font:400 13px/1.2 var(--font-mono);color:var(--ink-soft)">{{ r.sub }}</div></div></sc-if>
+</sc-for>
+
+<sc-if value="{{ m.marg.on }}" hint-placeholder-val="{{ false }}">
+<div class="pj-marg" style="left:{{ m.marg.x }}px;top:{{ m.marg.y }}px;width:{{ m.marg.w }}px;height:{{ m.marg.h }}px">
+<sc-for list="{{ m.marg.evs }}" as="ev" hint-placeholder-count="5"><a class="pj-ev" href="#" aria-label="{{ ev.label }}" style="top:{{ ev.y }}px;width:{{ m.marg.w }}px;height:68px"><span class="t">{{ ev.when }}</span><span class="pl-ink"><sc-for list="{{ ev.words }}" as="w" hint-placeholder-count="2"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span></a></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ m.tf.on }}" hint-placeholder-val="{{ false }}"><div class="pj-tf" style="left:{{ m.tf.x }}px;top:{{ m.tf.y }}px;width:{{ m.tf.w }}px;height:{{ m.tf.h }}px">{{ m.tf.text }}<span class="caret"></span></div></sc-if>
+
+<sc-if value="{{ m.card.on }}" hint-placeholder-val="{{ false }}">
+<div class="pl-pop pl-card is-confirm pj-card" role="dialog" aria-label="{{ m.card.label }}" style="left:{{ m.card.x }}px;top:{{ m.card.y }}px;width:{{ m.card.w }}px"><sc-if value="{{ m.card.q }}" hint-placeholder-val="{{ false }}"><div class="pl-card-q">{{ m.card.q }}</div></sc-if><div class="pl-card-fact">{{ m.card.fact }}</div><div class="pl-card-acts"><sc-for list="{{ m.card.acts }}" as="ca" hint-placeholder-count="3"><a class="{{ ca.cls }}" href="#">{{ ca.t }}</a></sc-for></div></div>
+</sc-if>
+
+<sc-if value="{{ m.note.on }}" hint-placeholder-val="{{ false }}">
+<div class="pj-sticky" role="dialog" aria-label="The paper’s answer: typed, not part of the page" style="top:{{ m.note.y }}px;width:{{ m.note.w }}px;max-height:{{ m.note.h }}px">
+<sc-if value="{{ m.note.lead }}" hint-placeholder-val="{{ false }}"><div class="pj-sn-lead">{{ m.note.lead }}</div></sc-if>
+<sc-for list="{{ m.note.rows }}" as="rr" hint-placeholder-count="5"><a class="pj-sn-r" href="#" aria-label="{{ rr.label }}"><span class="m">{{ rr.kind }} · {{ rr.date }}</span><span class="{{ rr.xCls }}">{{ rr.t }}</span></a></sc-for>
+<sc-if value="{{ m.note.more }}" hint-placeholder-val="{{ false }}"><a class="pj-sn-r is-more" href="#">More<svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></sc-if>
+<sc-if value="{{ m.note.msg }}" hint-placeholder-val="{{ false }}"><div class="pj-sn-msg">{{ m.note.msg }}<small>{{ m.note.small }}</small></div></sc-if>
+<sc-if value="{{ m.note.acts }}" hint-placeholder-val="{{ false }}"><div class="pj-sn-acts"><a class="pl-btn" href="#"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.search }}"></path></svg>Search the words</a></div></sc-if>
+<sc-if value="{{ m.note.foot }}" hint-placeholder-val="{{ false }}"><div class="pj-sn-foot">{{ m.note.foot }}</div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ m.list.on }}" hint-placeholder-val="{{ false }}">
+<div class="pj-list" role="dialog" aria-label="The day’s entries" style="bottom:84px">
+<div class="pj-list-h"><span class="lbl">The day’s entries</span><a class="pj-x" href="#" style="color:var(--ink)" aria-label="Close the list"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.close }}"></path></svg></a></div>
+<sc-for list="{{ m.list.items }}" as="li" hint-placeholder-count="3"><a class="pj-li" href="#"><span class="t">{{ li.time }}</span><span class="pl-ink"><sc-for list="{{ li.words }}" as="w" hint-placeholder-count="3"><span class="{{ w.cls }}" style="{{ w.st }}">{{ w.t }}</span></sc-for></span><span class="k">{{ li.k }}</span></a></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ m.pen.on }}" hint-placeholder-val="{{ false }}"><svg class="pl-pen" viewBox="0 0 46 46" style="left:{{ m.pen.x }}px;top:{{ m.pen.y }}px;z-index:7"><path d="M3 43l5-14 26-26 9 9-26 26z M8 29l9 9 M30 7l9 9" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"></path></svg></sc-if>
+
+<sc-if value="{{ m.bar.on }}" hint-placeholder-val="{{ false }}">
+<nav class="pl-bar pj-bar" aria-label="Journal controls">
+<a class="pj-date" href="#" aria-label="The date: opens the date picker"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.calendar }}"></path></svg><div class="pl-title"><b>{{ m.bar.main }}</b><span>{{ m.bar.sub }}</span></div></a>
+<div class="pl-seg" role="tablist"><sc-for list="{{ m.bar.kinds }}" as="k" hint-placeholder-count="4"><a class="{{ k.cls }}" href="#" role="tab" aria-selected="{{ k.on }}">{{ k.t }}</a></sc-for></div>
+<div class="pl-nav"><a href="#" aria-label="Previous day"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg></a><a class="is-here" href="#">Today</a><a href="#" aria-label="Next day"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></div>
+<div class="pl-tools"><a class="pl-tool" href="#" aria-label="About this page"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.info }}"></path></svg></a></div>
+</nav>
+<div class="pj-tools" aria-label="Journal tools">
+<span class="pj-tool is-seg" role="radiogroup" aria-label="Paper"><span class="{{ m.tools.lined }}" role="radio">Lined</span><span class="{{ m.tools.blank }}" role="radio">Blank</span></span>
+<a class="pj-tool" href="#"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.plus }}"></path></svg>New entry</a>
+<a class="pj-tool" href="#" aria-label="Show the day’s events in the margin"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.margin }}"></path></svg>Events<span class="{{ m.tools.tog }}"></span></a>
+<span class="sp"></span>
+<a class="{{ m.tools.listCls }}" href="#" aria-label="The day’s entries"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.list }}"></path></svg><span class="n">{{ m.tools.n }}</span></a>
+</div>
+</sc-if>
+
+<sc-for list="{{ m.marks }}" as="mk" hint-placeholder-count="0"><div class="{{ mk.cls }}" style="left:{{ mk.x }}px;top:{{ mk.y }}px;width:{{ mk.w }}px;height:{{ mk.h }}px"><span>{{ mk.t }}</span></div></sc-for>
+</div>
+
+<sc-if value="{{ m.kbd.on }}" hint-placeholder-val="{{ false }}">
+<div class="pl-tbar" style="bottom:{{ m.kbd.h }}px"><span class="lbl">Text mode for this entry</span><a class="pl-btn is-quiet" href="#"><span class="pl-tog"></span>Neaten</a><a class="pl-btn is-quiet" href="#"><span class="pl-tog"></span>Set in Autograph</a><a class="pl-btn is-primary" href="#">Done</a></div>
+<div class="pl-kbd" style="height:{{ m.kbd.h }}px"><sc-for list="{{ m.kbd.rows }}" as="kr" hint-placeholder-count="4"><div class="kr"><sc-for list="{{ kr.keys }}" as="ky" hint-placeholder-count="10"><span class="{{ ky.cls }}">{{ ky.t }}</span></sc-for></div></sc-for><div class="cap">the system keyboard (GlassineOS/shell); not part of these boards</div></div>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "view": {"editor": "enum", "options": ["page", "blank", "pen", "controls", "events", "entries", "writing", "settled", "text", "back", "card", "card-confirm", "card-note", "ask", "ask-one", "ask-more", "ask-none", "ask-empty", "ask-missing", "slot", "slot-pen", "notes", "notepage"], "default": "page"}, "$preview": {"width": 760, "height": 1008}}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const p = this.props, J = window.JOURNAL, PL = window.PLANNER;
+    const voice = ['white', 'editorial', 'stationery'].includes(p.voice) ? p.voice : 'white';
+    const land = p.orient === 'landscape';
+    const W = land ? 936 : 702, H = land ? 702 : 936, BH = H - 40;
+    const V = p.view || 'page';
+    const FS = 22, PITCH = 40, TX = 76, RM = land ? 190 : 168, TW = W - TX - RM - 6, MX = TX + TW + 12;
+    const lined = V !== 'blank' && p.paper !== 'blank';
+    const rows = [], marks = [];
+    const ln = (x, y, w, words) => ({ isLn: true, x, y, w, words, cls: 'pj-ln' + (lined ? ' is-ruled' : '') });
+
+    // ---- which entries the state shows, and what is special about them
+    const byId = id => J.ENTRIES.find(e => e.id === id);
+    const mk = (e, o) => Object.assign({ e, words: J.words(e.text, FS, e.id) }, o || {});
+    let list = [mk(byId('j1')), mk(byId('j2')), mk(byId('j3'))];
+    if (V === 'notes') list = [mk(byId('j1')), mk(byId('j2')), mk(J.NOTE2), mk(byId('j3'))];
+    if (V === 'slot' || V === 'slot-pen') list = [mk(byId('j1')), mk(byId('j2'))];
+    if (/^ask/.test(V)) list = [mk(byId('j1')), mk(J.ASK)];
+    if (V === 'notepage') list = [mk(byId('j2'))];
+    if (V === 'writing') { const f = list[2]; const cut = f.words.slice(0, 17); const last = cut[cut.length - 1]; cut[cut.length - 1] = Object.assign({}, last, { t: last.t.slice(0, 4) }); list[2] = Object.assign({}, f, { words: cut }); }
+    if (V === 'back') { const f = list[2]; const k = f.e.text.split(' ').findIndex(w => w === 'shelf.'); list[2] = Object.assign({}, f, { words: J.words(f.e.text, FS, f.e.id, { edited: { [k]: 'shelf.' } }) }); }
+
+    // ---- the page, top to bottom
+    let y = 14;
+    let slotBox = null;
+    if (V === 'slot' || V === 'slot-pen') {
+      const n = J.SLOT.lines.length, h = 34 + n * PITCH + 8, w = TW + 8;
+      const sl = J.SLOT.lines.map((t, i) => ({ y: 34 + i * PITCH, w: w - 20, cls: 'pj-ln' + (lined ? ' is-ruled' : ''), words: J.words(t, 21, 'slot' + i) }));
+      rows.push({ isSlot: true, x: TX - 6, y, w, h, name: J.SLOT.name, lines: sl });
+      slotBox = { y, h };
+      y += h + 16;
+    }
+    if (V === 'notepage') {
+      const e = list[0].e;
+      rows.push({ isBig: true, x: TX - 4, y: 18, w: TW + 4, words: J.words(e.note.title, 28, 'e3'), sub: J.dateText(J.TODAY) + ' · ' + e.note.when });
+      y = 100;
+    }
+    const lineY = {};
+    list.forEach((en, i) => {
+      if (V !== 'notepage' && (i > 0 || slotBox)) { rows.push({ isSep: true, x: 14, y: y + 8, w: TX + TW - 14 }); y += 22; }
+      if (en.e.note && V !== 'notepage') { rows.push({ isHead: true, x: TX - 4, y, w: TW + 4, words: J.words(en.e.note.title, 18, 'e3'), when: en.e.note.when, label: 'Note on ' + en.e.note.title + ': opens the event' }); y += 48; }
+      const lines = J.wrap(en.words, FS, TW - 8);
+      lineY[en.e.id] = { y0: y, n: lines.length, x: TX };
+      lines.forEach((ws, li) => {
+        if (li === 0) rows.push({ isTime: true, x: 12, y, t: en.e.time });
+        rows.push(ln(TX, y, TW, ws));
+        if (li === lines.length - 1) lineY[en.e.id].last = { y, ws };
+        y += PITCH;
+      });
+    });
+    const endY = y;
+    // an empty line to begin a new entry on (FR-008): after the last entry's separator
+    let newY = null;
+    if (V === 'pen') { rows.push({ isSep: true, x: 14, y: y + 8, w: TX + TW - 14 }); y += 22; newY = y; }
+    if (lined) for (let yy = y; yy + PITCH <= BH; yy += PITCH) rows.push(ln(TX, yy, TW, []));
+
+    // ---- the day's events in the margin (FR-012): the lighter shade, beside the entries, nothing moves
+    const marg = { on: V === 'events' };
+    if (marg.on) {
+      const evs = J.EVENTS.map((e, i) => ({ y: 4 + i * 72, when: e.when, label: e.t + ', ' + e.when + ': opens the event', words: PL.ink(e.t, { fs: 16, salt: e.id }) }));
+      Object.assign(marg, { x: MX, y: 76, w: W - MX - 10, h: 4 + evs.length * 72, evs });
+    }
+
+    // ---- the pen
+    const pen = { on: false };
+    if (V === 'pen') Object.assign(pen, { on: true, x: TX + 46, y: newY - 30 });
+    if (V === 'slot-pen') Object.assign(pen, { on: true, x: TX + 150, y: slotBox.y + 34 + 4 });
+    if (V === 'writing') { const L = lineY.j3.last, used = L.ws.reduce((a, w) => a + w.t.length * FS * 0.54 + FS * 0.4, 0); Object.assign(pen, { on: true, x: TX + Math.min(used, TW - 40) + 4, y: L.y - 8 }); }
+
+    // ---- text mode: the reading as a text field, the keyboard over the lower part (001 FR-012)
+    const tf = { on: false }, kbd = { on: V === 'text', h: 236, rows: Component.KEYS };
+    if (V === 'text') { const Y = lineY.j3; Object.assign(tf, { on: true, x: TX - 6, y: Y.y0 - 4, w: TW + 8, h: 112,
+      text: 'a long walk after dinner. the park smelled of rain. read two chapters and thought about the shell. need longer screws, will look tomorrow.' }); }
+
+    // ---- the controls (FR-003): a finger tap shows them over the page
+    const showCtl = V === 'controls' || V === 'events' || V === 'entries';
+    const kinds = ['Month', 'Week', 'Day', 'Journal'].map(t => ({ t, on: String(t === 'Journal'), cls: t === 'Journal' ? 'is-on' : '' }));
+    const bar = { on: showCtl, main: 'Thursday 11', sub: 'March · week 10', kinds };
+    const tools = { lined: lined ? 'is-on' : '', blank: lined ? '' : 'is-on', tog: 'pl-tog' + (V === 'events' ? ' is-on' : ''), listCls: 'pj-tool' + (V === 'entries' ? ' is-on' : ''), n: String(J.ENTRIES.length) };
+    const lst = { on: V === 'entries', items: V === 'entries' ? J.ENTRIES.map(e => ({ time: e.time, words: J.words(e.text.split(' ').slice(0, 6).join(' '), 18, e.id), k: e.note ? 'note · ' + e.note.title : '' })) : [] };
+
+    // ---- an entry's card (FR-039): a finger tap on an entry opens it beside the entry, like an event's card
+    const card = { on: /^card/.test(V) };
+    if (card.on) {
+      const id = V === 'card-note' ? 'j2' : 'j3', en = list.find(x => x.e.id === id).e, Y = lineY[id];
+      const CW = land ? 420 : 392, ch = V === 'card-confirm' ? 150 : 112;
+      const below = Y.y0 + Y.n * PITCH + 4, up = below + ch > BH - 8;
+      const fact = en.time + ' · ' + J.dateText(J.TODAY) + (en.note ? ' · note on ' + en.note.title : '');
+      const acts = V === 'card-confirm' ? [{ t: 'Keep', cls: 'pl-btn pj-big' }, { t: 'Delete entry', cls: 'pl-btn pj-big is-primary' }]
+        : [{ t: 'Delete entry', cls: 'pl-btn pj-big pj-left' }, { t: 'Type', cls: 'pl-btn pj-big' }, { t: 'Ask', cls: 'pl-btn pj-big is-primary' }];
+      Object.assign(card, { x: TX - 6, y: up ? Y.y0 - ch - 8 - (en.note ? 48 : 0) : below, w: CW, fact, acts,
+        q: V === 'card-confirm' ? 'Delete this entry?' : '', label: V === 'card-confirm' ? 'Delete this entry?' : 'The entry' });
+      marks.push({ cls: 'pl-mark', x: TX - 12, y: Y.y0 - 4, w: TW + 16, h: Y.n * PITCH + 8, t: 'a finger tap on the entry' });
+    }
+
+    // ---- the paper replies (FR-040 to FR-048): a note on the right, just below the asked entry
+    const note = { on: /^ask/.test(V) };
+    if (note.on) {
+      const Y = lineY[J.ASK.id], NW = Math.round((land ? 0.5 : 0.66) * W), R = J.RESULTS, n = V === 'ask-one' ? 1 : V === 'ask-more' ? 8 : 5;
+      const rows = R.slice(0, n).map(r => ({ kind: r.kind, date: J.dateText(r.d), t: r.t, xCls: 'x' + (r.done ? ' is-done' : ''), label: r.kind + ', ' + J.dateText(r.d) + ': ' + r.t }));
+      const foot = 'index up to ' + J.INDEX_NEWEST;
+      let L = { lead: '', rows: [], more: false, msg: '', small: '', acts: false, foot: '' };
+      if (/^ask(-one|-more)?$/.test(V)) Object.assign(L, { lead: n === 1 ? 'One thing is related:' : 'Related, closest first:', rows, more: V === 'ask-more', foot });
+      else if (V === 'ask-none') Object.assign(L, { msg: 'Nothing related found.', small: 'Something written since ' + J.INDEX_NEWEST + ' may not be in the index yet.', acts: true, foot });
+      else if (V === 'ask-empty') Object.assign(L, { msg: 'Nothing is in the index yet.', small: 'The planner hands its entries over once a day; something written today may be found tomorrow.', acts: true });
+      else if (V === 'ask-missing') Object.assign(L, { msg: 'The search service isn’t there.', small: 'Without it the paper can’t look by meaning.', acts: true });
+      // the note never covers the asked entry: below it, as many results as fit, then More (FR-041)
+      const cpl = Math.floor((NW - 40) / 8.2), top = Y.y0 + Y.n * PITCH + 6, room = BH - top - 14;
+      const rowH = r => 21 + 21 * Math.min(2, Math.ceil(r.t.length / cpl)) + 13;
+      const fixed = 22 + (L.lead ? 30 : 0) + (L.foot ? 33 : 0);
+      const msgH = L.msg ? 34 + Math.ceil(L.small.length / (cpl + 4)) * 20 + 12 + (L.acts ? 64 : 0) : 0;
+      let used = fixed + msgH + (L.more ? 44 : 0), fit = [];
+      for (const r of L.rows) { if (used + rowH(r) + (fit.length < L.rows.length - 1 && !L.more ? 44 : 0) > room) { L.more = true; used += 44; break; } fit.push(r); used += rowH(r); }
+      L.rows = fit;
+      const full = Math.min(used, room);
+      Object.assign(note, L, { y: top, w: NW, h: full });
+      marks.push({ cls: 'pl-refresh', x: W - NW - 18, y: top - 6, w: NW + 12, h: full + 12, t: 'one refresh, only the note' });
+    }
+
+    // ---- notes on the board's own states
+    if (V === 'page') marks.push({ cls: 'pl-mark is-below', x: 0, y: 0, w: W, h: 48, t: 'a finger tap here shows the controls' });
+    if (V === 'pen') marks.push({ cls: 'pl-mark', x: TX - 8, y: newY - 6, w: TW + 14, h: 90, t: 'pen down on the empty paper: a new entry' });
+    if (showCtl) {
+      marks.push({ cls: 'pl-mark is-below', x: 3, y: 3, w: W - 6, h: 60, t: 'redrawn: only the bar' });
+      marks.push({ cls: 'pl-refresh is-below', x: 3, y: BH - 75, w: W - 6, h: 72, t: 'only the tools' });
+    }
+    if (V === 'events') marks.push({ cls: 'pl-mark is-below', x: MX - 6, y: 72, w: W - MX - 4, h: 4 + J.EVENTS.length * 72 + 8, t: 'only the margin; no ink has moved' });
+    if (V === 'writing') { const Y = lineY.j3; marks.push({ cls: 'pl-mark', x: TX - 8, y: Y.y0 - 4, w: TW + 14, h: Y.n * PITCH + 8, t: 'nothing moves while the pen writes' }); }
+    if (V === 'settled') { const Y = lineY.j3; marks.push({ cls: 'pl-refresh', x: TX - 8, y: Y.y0 + (Y.n - 2) * PITCH - 4, w: TW + 14, h: 2 * PITCH + 8, t: 'after the pause: one refresh of the lines it gained' }); }
+    if (V === 'slot' || V === 'slot-pen') marks.push({ cls: 'pl-mark is-below', x: TX - 12, y: slotBox.y - 4, w: TW + 16, h: slotBox.h + 8, t: V === 'slot-pen' ? 'a pen stroke here keeps nothing' : 'read-only: only the day view changes it' });
+
+    const noteBar = V === 'notepage';
+    const m = { rows, marg, pen, tf, kbd, bar, tools, list: lst, card, note, marks, noteBar, noteSub: 'on dentist · ' + J.dateText(J.TODAY) };
+    return { theme: voice + '-eink', ic: J.IC, W, H, bezelCls: land ? 'pl-bezel is-land' : 'pl-bezel', m };
+  }
+}
+Component.KEYS = [['q', 'w', 'e', 'r', 't', 'z', 'u', 'i', 'o', 'p'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'], ['⇧', 'y', 'x', 'c', 'v', 'b', 'n', 'm', '⌫'], ['123', ',', 'space', '.', '⏎']]
+  .map(r => ({ keys: r.map(k => ({ t: k === 'space' ? '' : k, cls: k === 'space' ? 'k w' : 'k' })) }));
+</script>
+</body>
+</html>

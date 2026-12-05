@@ -47,7 +47,15 @@
 <sc-if value="{{ m.tf.on }}" hint-placeholder-val="{{ false }}"><div class="pj-tf" style="left:{{ m.tf.x }}px;top:{{ m.tf.y }}px;width:{{ m.tf.w }}px;height:{{ m.tf.h }}px">{{ m.tf.text }}<span class="caret"></span></div></sc-if>
 
 <sc-if value="{{ m.card.on }}" hint-placeholder-val="{{ false }}">
-<div class="pl-pop pl-card is-confirm pj-card" role="dialog" aria-label="{{ m.card.label }}" style="left:{{ m.card.x }}px;top:{{ m.card.y }}px;width:{{ m.card.w }}px"><sc-if value="{{ m.card.q }}" hint-placeholder-val="{{ false }}"><div class="pl-card-q">{{ m.card.q }}</div></sc-if><div class="pl-card-fact">{{ m.card.fact }}</div><div class="pl-card-acts"><sc-for list="{{ m.card.acts }}" as="ca" hint-placeholder-count="3"><a class="{{ ca.cls }}" href="#">{{ ca.t }}</a></sc-for></div></div>
+<div class="pl-pop pl-card is-confirm pj-card" role="dialog" aria-label="{{ m.card.label }}" style="left:{{ m.card.x }}px;top:{{ m.card.y }}px;width:{{ m.card.w }}px"><sc-if value="{{ m.card.q }}" hint-placeholder-val="{{ false }}"><div class="pl-card-q">{{ m.card.q }}</div></sc-if><sc-if value="{{ m.card.chips }}" hint-placeholder-val="{{ false }}"><div class="pl-card-fact pj-when"><sc-for list="{{ m.card.chips }}" as="ch" hint-placeholder-count="2"><a class="{{ ch.cls }}" href="#" aria-label="{{ ch.label }}"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ch.ic }}"></path></svg>{{ ch.t }}</a></sc-for><span class="pj-and">{{ m.card.rest }}</span></div></sc-if><sc-if value="{{ m.card.fact }}" hint-placeholder-val="{{ false }}"><div class="pl-card-fact">{{ m.card.fact }}</div></sc-if><div class="pl-card-acts"><sc-for list="{{ m.card.acts }}" as="ca" hint-placeholder-count="3"><a class="{{ ca.cls }}" href="#">{{ ca.t }}</a></sc-for></div></div>
+</sc-if>
+
+<sc-if value="{{ m.pick.on }}" hint-placeholder-val="{{ false }}">
+<div class="pl-pop pl-card is-confirm pj-card pj-pick" role="dialog" aria-label="{{ m.pick.label }}" style="left:{{ m.pick.x }}px;top:{{ m.pick.y }}px;width:{{ m.pick.w }}px">
+<sc-if value="{{ m.pick.isTime }}" hint-placeholder-val="{{ false }}"><div class="pl-card-q">{{ m.pick.q }}</div><div class="pl-evp-times pj-hm"><sc-for list="{{ m.pick.hm }}" as="hm" hint-placeholder-count="2"><span class="pl-evp-time"><span class="lbl">{{ hm.lbl }}</span><a class="pl-btn pj-big" href="#" aria-label="{{ hm.minusLabel }}">−</a><b>{{ hm.v }}</b><a class="pl-btn pj-big" href="#" aria-label="{{ hm.plusLabel }}">+</a></span></sc-for></div></sc-if>
+<sc-if value="{{ m.pick.isDate }}" hint-placeholder-val="{{ false }}"><div class="pl-card-q">{{ m.pick.q }}</div><div class="pl-mv"><div class="pl-ynav"><a href="#" aria-label="The month before"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg></a><b>March 2027</b><a href="#" aria-label="The month after"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></div><div class="pl-mv-g is-days"><sc-for list="{{ m.pick.heads }}" as="mh" hint-placeholder-count="7"><span class="h">{{ mh }}</span></sc-for><sc-for list="{{ m.pick.cells }}" as="mc" hint-placeholder-count="31"><a class="{{ mc.cls }}" href="#">{{ mc.t }}</a></sc-for></div></div></sc-if>
+<sc-if value="{{ m.pick.fact }}" hint-placeholder-val="{{ false }}"><div class="pl-card-fact">{{ m.pick.fact }}</div></sc-if><div class="pl-card-acts"><sc-for list="{{ m.pick.acts }}" as="pa" hint-placeholder-count="2"><a class="{{ pa.cls }}" href="#">{{ pa.t }}</a></sc-for></div>
+</div>
 </sc-if>
 
 <sc-if value="{{ m.note.on }}" hint-placeholder-val="{{ false }}">
@@ -97,7 +105,7 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "view": {"editor": "enum", "options": ["page", "blank", "pen", "controls", "events", "entries", "writing", "settled", "text", "back", "card", "card-confirm", "card-note", "ask", "ask-one", "ask-more", "ask-none", "ask-empty", "ask-missing", "slot", "slot-pen", "notes", "notepage"], "default": "page"}, "$preview": {"width": 760, "height": 1008}}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "view": {"editor": "enum", "options": ["page", "blank", "pen", "controls", "events", "entries", "writing", "settled", "text", "back", "card", "card-confirm", "card-note", "time", "date", "moved", "moved-day", "ask", "ask-one", "ask-more", "ask-none", "ask-empty", "ask-missing", "slot", "slot-pen", "notes", "notepage"], "default": "page"}, "$preview": {"width": 760, "height": 1008}}'>
 class Component extends DCLogic {
   state = {};
   renderVals() {
@@ -121,6 +129,10 @@ class Component extends DCLogic {
     if (V === 'slot' || V === 'slot-pen') list = [mk(byId('j1')), mk(byId('j2'))];
     if (/^ask/.test(V)) list = [mk(byId('j1')), mk(J.ASK)];
     if (V === 'notepage') list = [mk(byId('j2'))];
+    // an entry moved to 11:30 takes its place by time (FR-039a); moved to the next day it is that day's only entry
+    const MOVED = '11:30';
+    if (V === 'moved') list = [mk(byId('j1')), mk(Object.assign({}, byId('j3'), { time: MOVED })), mk(byId('j2'))];
+    if (V === 'moved-day') list = [mk(byId('j3'))];
     if (V === 'writing') { const f = list[2]; const cut = f.words.slice(0, 17); const last = cut[cut.length - 1]; cut[cut.length - 1] = Object.assign({}, last, { t: last.t.slice(0, 4) }); list[2] = Object.assign({}, f, { words: cut }); }
     if (V === 'back') { const f = list[2]; const k = f.e.text.split(' ').findIndex(w => w === 'shelf.'); list[2] = Object.assign({}, f, { words: J.words(f.e.text, FS, f.e.id, { edited: { [k]: 'shelf.' } }) }); }
 
@@ -179,23 +191,48 @@ class Component extends DCLogic {
     // ---- the controls (FR-003): a finger tap shows them over the page
     const showCtl = V === 'controls' || V === 'events' || V === 'entries';
     const kinds = ['Month', 'Week', 'Day', 'Journal'].map(t => ({ t, on: String(t === 'Journal'), cls: t === 'Journal' ? 'is-on' : '' }));
-    const bar = { on: showCtl, main: 'Thursday 11', sub: 'March · week 10', kinds };
-    const tools = { lined: lined ? 'is-on' : '', blank: lined ? '' : 'is-on', tog: 'pl-tog' + (V === 'events' ? ' is-on' : ''), listCls: 'pj-tool' + (V === 'entries' ? ' is-on' : ''), n: String(J.ENTRIES.length) };
+    const bar = { on: showCtl, main: V === 'moved-day' ? 'Friday 12' : 'Thursday 11', sub: 'March · week 10', kinds };
+    const tools = { lined: lined ? 'is-on' : '', blank: lined ? '' : 'is-on', tog: 'pl-tog' + (V === 'events' ? ' is-on' : ''), listCls: 'pj-tool' + (V === 'entries' ? ' is-on' : ''), n: String(V === 'moved-day' ? 1 : J.ENTRIES.length) };
     const lst = { on: V === 'entries', items: V === 'entries' ? J.ENTRIES.map(e => ({ time: e.time, words: J.words(e.text.split(' ').slice(0, 6).join(' '), 18, e.id), k: e.note ? 'note · ' + e.note.title : '' })) : [] };
 
     // ---- an entry's card (FR-039): a finger tap on an entry opens it beside the entry, like an event's card
-    const card = { on: /^card/.test(V) };
+    const card = { on: /^(card|time)/.test(V) }, pick = { on: V === 'time' || V === 'date' };
     if (card.on) {
       const id = V === 'card-note' ? 'j2' : 'j3', en = list.find(x => x.e.id === id).e, Y = lineY[id];
-      const CW = land ? 420 : 392, ch = V === 'card-confirm' ? 150 : 112;
+      const CW = land ? 420 : 392, confirm = V === 'card-confirm', ch = confirm ? 150 : 140;
       const below = Y.y0 + Y.n * PITCH + 4, up = below + ch > BH - 8;
-      const fact = en.time + ' · ' + J.dateText(J.TODAY) + (en.note ? ' · note on ' + en.note.title : '');
-      const acts = V === 'card-confirm' ? [{ t: 'Keep', cls: 'pl-btn pj-big' }, { t: 'Delete entry', cls: 'pl-btn pj-big is-primary' }]
+      const cy = up ? Y.y0 - ch - 8 - (en.note ? 48 : 0) : below;
+      // the time and the date are buttons that open the planner's pickers (FR-039a); a note's date is its event's day
+      const chips = confirm ? null : [{ t: en.time, ic: J.IC.clock, label: 'Time ' + en.time + ': opens the time picker', cls: 'pl-btn pj-big pj-chip' + (V === 'time' ? ' is-primary' : '') }]
+        .concat(en.note ? [] : [{ t: J.dateText(J.TODAY), ic: J.IC.calendar, label: 'Date ' + J.dateText(J.TODAY) + ': opens the date picker', cls: 'pl-btn pj-big pj-chip' + (V === 'date' ? ' is-primary' : '') }]);
+      const acts = confirm ? [{ t: 'Keep', cls: 'pl-btn pj-big' }, { t: 'Delete entry', cls: 'pl-btn pj-big is-primary' }]
         : [{ t: 'Delete entry', cls: 'pl-btn pj-big pj-left' }, { t: 'Type', cls: 'pl-btn pj-big' }, { t: 'Ask', cls: 'pl-btn pj-big is-primary' }];
-      Object.assign(card, { x: TX - 6, y: up ? Y.y0 - ch - 8 - (en.note ? 48 : 0) : below, w: CW, fact, acts,
-        q: V === 'card-confirm' ? 'Delete this entry?' : '', label: V === 'card-confirm' ? 'Delete this entry?' : 'The entry' });
+      Object.assign(card, { x: TX - 6, y: cy, w: CW, acts, chips, rest: en.note ? J.dateText(J.TODAY) + ' · note on ' + en.note.title : '',
+        fact: confirm ? en.time + ' · ' + J.dateText(J.TODAY) : '', q: confirm ? 'Delete this entry?' : '', label: confirm ? 'Delete this entry?' : 'The entry' });
       marks.push({ cls: 'pl-mark', x: TX - 12, y: Y.y0 - 4, w: TW + 16, h: Y.n * PITCH + 8, t: 'a finger tap on the entry' });
+      if (V === 'card') marks.push({ cls: 'pl-mark is-below', x: TX - 10, y: cy + 6, w: CW + 8, h: 62, t: 'time and date: a tap opens a picker' });
+      if (V === 'card-note') marks.push({ cls: 'pl-mark is-below', x: TX - 10, y: cy + 6, w: CW + 8, h: 62, t: 'a note’s time opens a picker; its date is its event’s' });
+      if (pick.on) {
+        const isT = true, ph = 252;
+        const pBelow = cy + ch + 8, pUp = pBelow + ph > BH - 8, py = pUp ? cy - ph - 8 : pBelow;
+        const cells = []; for (let d = 1; d <= 31; d++) cells.push({ t: String(d), cls: d === 11 ? 'is-cur' : '' });
+        Object.assign(pick, { x: land ? TX - 6 + CW + 14 : TX - 6, y: land ? cy : Math.max(8, py), w: CW, isTime: isT, isDate: !isT,
+          q: isT ? 'Begun at' : 'Move to another day', label: isT ? 'The time picker' : 'The date picker',
+          hm: [{ lbl: 'hour', v: '11', minusLabel: 'One hour earlier', plusLabel: 'One hour later' }, { lbl: 'min', v: '30', minusLabel: '5 minutes earlier', plusLabel: '5 minutes later' }],
+          heads: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], cells,
+          fact: isT ? 'Set moves the entry to 11:30 · ' + J.dateText(J.TODAY) : 'a tap on a day moves the entry there',
+          acts: isT ? [{ t: 'Cancel', cls: 'pl-btn pj-big pj-left' }, { t: 'Set', cls: 'pl-btn pj-big is-primary' }] : [{ t: 'Cancel', cls: 'pl-btn pj-big pj-left' }] });
+        marks.push({ cls: 'pl-refresh', x: (land ? TX - 6 + CW + 8 : TX - 12), y: (land ? cy : Math.max(8, py)) - 6, w: CW + 12, h: ph + 12, t: 'one refresh, only the picker' });
+      }
     }
+    // the month takes the card's place (it is too tall to sit beside it); the entry stays above it
+    if (V === 'date') { const Y = lineY.j3, CW = land ? 420 : 392, ph = 446, below = Y.y0 + Y.n * PITCH + 4, py = below + ph > BH - 8 ? Math.max(8, BH - 8 - ph) : below;
+      Object.assign(pick, { on: true, x: TX - 6, y: py, w: CW, isTime: false, isDate: true, q: 'Move to another day', label: 'The date picker', heads: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        cells: Array.from({ length: 31 }, (_, i) => ({ t: String(i + 1), cls: i + 1 === 11 ? 'is-cur' : '' })), fact: 'a tap on a day moves the entry there · 20:10', acts: [{ t: 'Cancel', cls: 'pl-btn pj-big pj-left' }] });
+      marks.push({ cls: 'pl-mark', x: TX - 12, y: Y.y0 - 4, w: TW + 16, h: Y.n * PITCH + 8, t: 'the entry' });
+      marks.push({ cls: 'pl-refresh', x: TX - 12, y: py - 6, w: CW + 12, h: ph + 12, t: 'one refresh, only the picker' }); }
+    if (V === 'moved') { const Y = lineY.j3; marks.push({ cls: 'pl-refresh', x: TX - 12, y: 6, w: TW + 16, h: Y.y0 + Y.n * PITCH - 6, t: 'moved by its time: one refresh of the entries it passes' }); }
+    if (V === 'moved-day') { const Y = lineY.j3; marks.push({ cls: 'pl-mark is-below', x: TX - 12, y: Y.y0 - 4, w: TW + 16, h: Y.n * PITCH + 8, t: 'Fri 12 Mar, when the person turns there: the entry as it was written' }); }
 
     // ---- the paper replies (FR-040 to FR-048): a note on the right, just below the asked entry
     const note = { on: /^ask/.test(V) };
@@ -224,7 +261,7 @@ class Component extends DCLogic {
     // ---- notes on the board's own states
     if (V === 'page') marks.push({ cls: 'pl-mark is-below', x: 0, y: 0, w: W, h: 48, t: 'a finger tap here shows the controls' });
     if (V === 'pen') marks.push({ cls: 'pl-mark', x: TX - 8, y: newY - 6, w: TW + 14, h: 90, t: 'pen down on the empty paper: a new entry' });
-    if (showCtl) {
+    if (showCtl && V !== 'moved-day') {
       marks.push({ cls: 'pl-mark is-below', x: 3, y: 3, w: W - 6, h: 60, t: 'redrawn: only the bar' });
       marks.push({ cls: 'pl-refresh is-below', x: 3, y: BH - 75, w: W - 6, h: 72, t: 'only the tools' });
     }
@@ -234,7 +271,7 @@ class Component extends DCLogic {
     if (V === 'slot' || V === 'slot-pen') marks.push({ cls: 'pl-mark is-below', x: TX - 12, y: slotBox.y - 4, w: TW + 16, h: slotBox.h + 8, t: V === 'slot-pen' ? 'a pen stroke here keeps nothing' : 'read-only: only the day view changes it' });
 
     const noteBar = V === 'notepage';
-    const m = { rows, marg, pen, tf, kbd, bar, tools, list: lst, card, note, marks, noteBar, noteSub: 'on dentist · ' + J.dateText(J.TODAY) };
+    const m = { rows, marg, pen, tf, kbd, bar, tools, list: lst, card, pick, note, marks, noteBar, noteSub: 'on dentist · ' + J.dateText(J.TODAY) };
     return { theme: voice + '-eink', ic: J.IC, W, H, bezelCls: land ? 'pl-bezel is-land' : 'pl-bezel', m };
   }
 }

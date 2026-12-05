@@ -15,6 +15,7 @@
   J.IC = {
     chevL: 'M15 5l-7 7 7 7', chevR: 'M9 5l7 7-7 7', plus: 'M12 5v14 M5 12h14', close: 'M6 6l12 12 M18 6L6 18',
     info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 11v6 M12 7.5h.01', search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M15.3 15.3L20 20',
+    clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2',
     calendar: 'M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5', edit: 'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4', trash: 'M5 7h14 M9 7V4h6v3 M7 7l1 13h8l1-13',
     home: 'M4 11l8-7 8 7v9h-5v-6h-6v6H4z', wifi: 'M2.5 9a14 14 0 0 1 19 0 M5.5 12.5a9.5 9.5 0 0 1 13 0 M8.5 16a5 5 0 0 1 7 0 M12 19.5h.01', battery: 'M3 8h16v8H3z M21 11v2 M5.5 10.5h9v3h-9z',
     entry: 'M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h5', event: 'M4 5h16v15H4z M8 3v4 M16 3v4 M8 11h5 M8 15h8', todo: 'M4 6h3v3H4z M10 7.5h10 M4 14h3v3H4z M10 15.5h10',

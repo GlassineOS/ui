@@ -132,3 +132,18 @@
 .pj-sn-acts { display: flex; justify-content: flex-end; padding: 8px 0 4px; }
 .pj-sn-acts .pl-btn { min-height: 48px; }
 .pj-sn-foot { margin-top: 4px; padding-top: 8px; border-top: 1px dotted var(--ink-soft); font: italic 400 13px/20px var(--v-text); color: var(--ink-soft); text-align: right; }
+
+/* the time and date on an entry's card are buttons (FR-039a); the pickers are the planner's own, at touch size */
+.pj-when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 400 14px/1.3 var(--font-mono); }
+.pj-chip { gap: 8px; font: 600 16px/1 var(--font-mono); }
+.pj-chip .pl-ico { width: 20px; height: 20px; }
+.pj-and { color: var(--ink-soft); }
+.pj-hm { justify-content: space-around; gap: 10px; padding: 4px 0 8px; }
+.pj-hm .pl-evp-time { gap: 8px; }
+.pj-hm .pl-evp-time .lbl { width: 34px; text-align: right; }
+.pj-hm .pl-evp-time .pl-btn { min-width: 56px; }
+.pj-hm .pl-evp-time b { min-width: 40px; font-size: 24px; }
+.pj-pick .pl-mv-g.is-days { grid-auto-rows: 46px; padding: 0 4px; }
+.pj-pick .pl-mv-g.is-days a { min-height: 46px; }
+.pj-pick .pl-ynav a { width: 48px; height: 48px; }
+.pj-pick .pl-ynav b { flex: 1; text-align: center; }

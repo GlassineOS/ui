@@ -96,8 +96,9 @@
 .pl-mm.is-large .pl-mm-d .pj-jm { width: 11px; height: 15px; top: 3px; right: 4px; }
 .pl-wk-day .d .pj-jm { margin-left: 2px; width: 9px; height: 13px; align-self: center; }
 
-/* ---------- The event's page: its notes, one line of ink and the time begun each, and Add note (FR-014) ---------- */
+/* ---------- The event's page: ONE Notes row: the typed notes, then the event's handwritten notes (one line of ink and the time begun each), and Add note (FR-014) ---------- */
 .pj-notes .v { gap: 0; }
+.pj-notes .pl-evp-line + .pj-note, .pj-notes .pl-evp-line + .pj-add { margin-top: 10px; }
 .pj-note { display: flex; align-items: flex-end; gap: 12px; min-height: 48px; padding: 0 2px 8px; color: var(--ink); text-decoration: none; border-bottom: 1.5px dotted var(--ink); overflow: hidden; }
 .pj-note .t { flex: none; width: 46px; padding-bottom: 2px; font: 500 12.5px/1 var(--font-mono); color: var(--ink-soft); }
 .pj-note .pl-ink { flex: 1; min-width: 0; align-items: flex-end; height: 34px; overflow: hidden; }

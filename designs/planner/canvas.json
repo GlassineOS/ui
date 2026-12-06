@@ -744,7 +744,7 @@
    "y": 1524,
    "w": 824,
    "h": 1467,
-   "title": "Journal · controls shown by a tap",
+   "title": "Journal · the header bar and the tools",
    "page": "journal",
    "is_interactive": false
   },
@@ -753,7 +753,7 @@
    "y": 1524,
    "w": 1080,
    "h": 1173,
-   "title": "Journal · controls shown by a tap, turned",
+   "title": "Journal · the header bar and the tools, turned",
    "page": "journal",
    "is_interactive": false
   },
@@ -898,6 +898,42 @@
    "w": 1080,
    "h": 1173,
    "title": "Journal · settings, turned",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.pages.dc.html": {
+   "x": 0,
+   "y": 12192,
+   "w": 824,
+   "h": 1444,
+   "title": "Journal · a long day is pages",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.row.dc.html": {
+   "x": 0,
+   "y": 13716,
+   "w": 824,
+   "h": 1444,
+   "title": "Journal · tap on empty paper, then Type",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.pages.landscape.dc.html": {
+   "x": 904,
+   "y": 12192,
+   "w": 1080,
+   "h": 1150,
+   "title": "Journal · a long day is pages, turned",
+   "page": "journal",
+   "is_interactive": false
+  },
+  "journal.row.landscape.dc.html": {
+   "x": 904,
+   "y": 13422,
+   "w": 1080,
+   "h": 1150,
+   "title": "Journal · tap on empty paper, then Type, turned",
    "page": "journal",
    "is_interactive": false
   }

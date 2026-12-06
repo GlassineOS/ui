@@ -79,12 +79,14 @@
 <sc-if value="{{ m.pen.on }}" hint-placeholder-val="{{ false }}"><svg class="pl-pen" viewBox="0 0 46 46" style="left:{{ m.pen.x }}px;top:{{ m.pen.y }}px;z-index:7"><path d="M3 43l5-14 26-26 9 9-26 26z M8 29l9 9 M30 7l9 9" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"></path></svg></sc-if>
 
 <sc-if value="{{ m.bar.on }}" hint-placeholder-val="{{ false }}">
-<nav class="pl-bar pj-bar" aria-label="Journal controls">
+<nav class="pl-bar pj-bar" aria-label="Header bar">
 <a class="pj-date" href="#" aria-label="The date: opens the date picker"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.calendar }}"></path></svg><div class="pl-title"><b>{{ m.bar.main }}</b><span>{{ m.bar.sub }}</span></div></a>
+<sc-if value="{{ m.bar.pages.on }}" hint-placeholder-val="{{ false }}"><div class="pj-pages" role="group" aria-label="Pages of this day"><a href="#" class="{{ m.bar.pages.prevCls }}" aria-label="The page before"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg></a><b>{{ m.bar.pages.label }}</b><a href="#" class="{{ m.bar.pages.nextCls }}" aria-label="The next page"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></div></sc-if>
 <div class="pl-seg" role="tablist"><sc-for list="{{ m.bar.kinds }}" as="k" hint-placeholder-count="4"><a class="{{ k.cls }}" href="#" role="tab" aria-selected="{{ k.on }}">{{ k.t }}</a></sc-for></div>
 <div class="pl-nav"><a href="#" aria-label="Previous day"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevL }}"></path></svg></a><a class="is-here" href="#">Today</a><a href="#" aria-label="Next day"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.chevR }}"></path></svg></a></div>
 <div class="pl-tools"><a class="pl-tool" href="#" aria-label="About this page"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.info }}"></path></svg></a></div>
-</nav>
+</nav></sc-if>
+<sc-if value="{{ m.tools.on }}" hint-placeholder-val="{{ false }}">
 <div class="pj-tools" aria-label="Journal tools">
 <span class="pj-tool is-seg" role="radiogroup" aria-label="Paper"><span class="{{ m.tools.lined }}" role="radio">Lined</span><span class="{{ m.tools.blank }}" role="radio">Blank</span></span>
 <a class="pj-tool" href="#"><svg class="pl-ico" viewBox="0 0 24 24"><path d="{{ ic.plus }}"></path></svg>New entry</a>
@@ -105,7 +107,7 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "view": {"editor": "enum", "options": ["page", "blank", "pen", "controls", "events", "entries", "writing", "settled", "text", "back", "card", "card-confirm", "card-note", "time", "date", "moved", "moved-day", "ask", "ask-one", "ask-more", "ask-none", "ask-empty", "ask-missing", "slot", "slot-pen", "notes", "notepage"], "default": "page"}, "$preview": {"width": 760, "height": 1008}}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "view": {"editor": "enum", "options": ["page", "blank", "pen", "controls", "events", "entries", "writing", "settled", "text", "back", "card", "card-confirm", "card-note", "time", "date", "moved", "moved-day", "ask", "ask-one", "ask-more", "ask-none", "ask-empty", "ask-missing", "slot", "slot-pen", "notes", "notepage", "pages", "pages-2", "pages-3", "row", "row-text"], "default": "page"}, "$preview": {"width": 760, "height": 1008}}'>
 class Component extends DCLogic {
   state = {};
   renderVals() {
@@ -133,16 +135,25 @@ class Component extends DCLogic {
     const MOVED = '11:30';
     if (V === 'moved') list = [mk(byId('j1')), mk(Object.assign({}, byId('j3'), { time: MOVED })), mk(byId('j2'))];
     if (V === 'moved-day') list = [mk(byId('j3'))];
+    // a long day: twelve entries, three pages (FR-009a); the notes cycle through the three texts and the second note
+    const PGS = /^pages/.test(V), PAGE = V === 'pages-2' ? 1 : V === 'pages-3' ? 2 : 0;
+    if (PGS) {
+      const T = ['07:48', '08:30', '09:40', '10:55', '12:10', '13:25', '14:55', '16:10', '17:30', '19:05', '20:10', '21:45'], src = [byId('j1'), byId('j2'), byId('j3'), J.NOTE2];
+      list = T.map((t, i) => { const b = src[i % 4]; return mk(Object.assign({}, b, { id: 'p' + i, time: t, note: i % 4 === 1 || i % 4 === 3 ? b.note : undefined })); });
+    }
     if (V === 'writing') { const f = list[2]; const cut = f.words.slice(0, 17); const last = cut[cut.length - 1]; cut[cut.length - 1] = Object.assign({}, last, { t: last.t.slice(0, 4) }); list[2] = Object.assign({}, f, { words: cut }); }
     if (V === 'back') { const f = list[2]; const k = f.e.text.split(' ').findIndex(w => w === 'shelf.'); list[2] = Object.assign({}, f, { words: J.words(f.e.text, FS, f.e.id, { edited: { [k]: 'shelf.' } }) }); }
 
     // ---- the page, top to bottom
-    let y = 14;
+    const BARH = 64, PH = BH - BARH;
+    let y = V === 'notepage' ? 14 : BARH + 8;
+    const units = []; // what a page never cuts: a line, a slot note (FR-009a)
     let slotBox = null;
     if (V === 'slot' || V === 'slot-pen') {
       const n = J.SLOT.lines.length, h = 34 + n * PITCH + 8, w = TW + 8;
       const sl = J.SLOT.lines.map((t, i) => ({ y: 34 + i * PITCH, w: w - 20, cls: 'pj-ln' + (lined ? ' is-ruled' : ''), words: J.words(t, 21, 'slot' + i) }));
       rows.push({ isSlot: true, x: TX - 6, y, w, h, name: J.SLOT.name, lines: sl });
+      units.push({ y, h });
       slotBox = { y, h };
       y += h + 16;
     }
@@ -154,6 +165,7 @@ class Component extends DCLogic {
     const lineY = {};
     list.forEach((en, i) => {
       if (V !== 'notepage' && (i > 0 || slotBox)) { rows.push({ isSep: true, x: 14, y: y + 8, w: TX + TW - 14 }); y += 22; }
+      const unitY = y;
       if (en.e.note && V !== 'notepage') { rows.push({ isHead: true, x: TX - 4, y, w: TW + 4, words: J.words(en.e.note.title, 18, 'e3'), when: en.e.note.when, label: 'Note on ' + en.e.note.title + ': opens the event' }); y += 48; }
       const lines = J.wrap(en.words, FS, TW - 8);
       lineY[en.e.id] = { y0: y, n: lines.length, x: TX };
@@ -161,14 +173,24 @@ class Component extends DCLogic {
         if (li === 0) rows.push({ isTime: true, x: 12, y, t: en.e.time });
         rows.push(ln(TX, y, TW, ws));
         if (li === lines.length - 1) lineY[en.e.id].last = { y, ws };
+        units.push(li === 0 ? { y: unitY, h: y + PITCH - unitY } : { y, h: PITCH });
         y += PITCH;
       });
     });
     const endY = y;
     // an empty line to begin a new entry on (FR-008): after the last entry's separator
     let newY = null;
-    if (V === 'pen') { rows.push({ isSep: true, x: 14, y: y + 8, w: TX + TW - 14 }); y += 22; newY = y; }
-    if (lined) for (let yy = y; yy + PITCH <= BH; yy += PITCH) rows.push(ln(TX, yy, TW, []));
+    if (V === 'pen' || V === 'pages-3' || V === 'row' || V === 'row-text') { rows.push({ isSep: true, x: 14, y: y + 8, w: TX + TW - 14 }); y += 22; newY = y; }
+    // the open paper after the last entry is a unit too (two lines), so it is never cut
+    units.push({ y, h: 2 * PITCH });
+    // pages (FR-009a): a page ends before the unit that would not fit whole; the fold never cuts a line
+    const pg = [BARH];
+    units.forEach(u => { const cur = pg[pg.length - 1]; if (u.y > cur && u.y + u.h > cur + PH) pg.push(u.y); });
+    const NPG = pg.length, pgEnd = pg[NPG - 1] + PH;
+    if (lined) for (let yy = y; yy + PITCH <= Math.max(BH, pgEnd); yy += PITCH) rows.push(ln(TX, yy, TW, []));
+    // the page shown: its rows, moved up so that the page starts under the header bar
+    const shift = pg[PAGE] - BARH, pgTo = PAGE + 1 < NPG ? pg[PAGE + 1] : 1e9;
+    const shown = NPG > 1 ? rows.filter(r => r.y >= pg[PAGE] && r.y < pgTo).map(r => Object.assign({}, r, { y: r.y - shift })) : rows;
 
     // ---- the day's events in the margin (FR-012): the lighter shade, beside the entries; the page narrows by the margin and the ink is rewrapped by its words (FR-007)
     const marg = { on: evShown };
@@ -181,18 +203,20 @@ class Component extends DCLogic {
     const pen = { on: false };
     if (V === 'pen') Object.assign(pen, { on: true, x: TX + 46, y: newY - 30 });
     if (V === 'slot-pen') Object.assign(pen, { on: true, x: TX + 150, y: slotBox.y + 34 + 4 });
+    if (V === 'pages-3') Object.assign(pen, { on: true, x: TX + 46, y: newY - shift + 2 });
     if (V === 'writing') { const L = lineY.j3.last, used = L.ws.reduce((a, w) => a + w.t.length * FS * 0.54 + FS * 0.4, 0); Object.assign(pen, { on: true, x: TX + Math.min(used, TW - 40) + 4, y: L.y - 8 }); }
 
     // ---- text mode: the reading as a text field, the keyboard over the lower part (001 FR-012)
-    const tf = { on: false }, kbd = { on: V === 'text', h: 236, rows: Component.KEYS };
+    const tf = { on: false }, kbd = { on: V === 'text' || V === 'row-text', h: 236, rows: Component.KEYS };
     if (V === 'text') { const Y = lineY.j3; Object.assign(tf, { on: true, x: TX - 6, y: Y.y0 - 4, w: TW + 8, h: 112,
       text: 'a long walk after dinner. the park smelled of rain. read two chapters and thought about the shell. need longer screws, will look tomorrow.' }); }
 
     // ---- the controls (FR-003): a finger tap shows them over the page
     const showCtl = V === 'controls' || V === 'events' || V === 'entries';
     const kinds = ['Month', 'Week', 'Day', 'Journal'].map(t => ({ t, on: String(t === 'Journal'), cls: t === 'Journal' ? 'is-on' : '' }));
-    const bar = { on: showCtl, main: V === 'moved-day' ? 'Friday 12' : 'Thursday 11', sub: 'March · week 10', kinds };
-    const tools = { lined: lined ? 'is-on' : '', blank: lined ? '' : 'is-on', tog: 'pl-tog' + (V === 'events' ? ' is-on' : ''), listCls: 'pj-tool' + (V === 'entries' ? ' is-on' : ''), n: String(V === 'moved-day' ? 1 : J.ENTRIES.length) };
+    const pagesOn = NPG > 1;
+    const bar = { on: V !== 'notepage', pages: { on: pagesOn, label: (PAGE + 1) + '/' + NPG, prevCls: PAGE === 0 ? 'is-off' : '', nextCls: PAGE + 1 === NPG ? 'is-off' : '' }, main: V === 'moved-day' ? 'Friday 12' : 'Thursday 11', sub: 'March · week 10', kinds };
+    const tools = { on: showCtl, lined: lined ? 'is-on' : '', blank: lined ? '' : 'is-on', tog: 'pl-tog' + (V === 'events' ? ' is-on' : ''), listCls: 'pj-tool' + (V === 'entries' ? ' is-on' : ''), n: String(V === 'moved-day' ? 1 : J.ENTRIES.length) };
     const lst = { on: V === 'entries', items: V === 'entries' ? J.ENTRIES.map(e => ({ time: e.time, words: J.words(e.text.split(' ').slice(0, 6).join(' '), 18, e.id), k: e.note ? 'note · ' + e.note.title : '' })) : [] };
 
     // ---- an entry's card (FR-039): a finger tap on an entry opens it beside the entry, like an event's card
@@ -234,6 +258,14 @@ class Component extends DCLogic {
     if (V === 'moved') { const Y = lineY.j3; marks.push({ cls: 'pl-refresh', x: TX - 12, y: 6, w: TW + 16, h: Y.y0 + Y.n * PITCH - 6, t: 'moved by its time: one refresh of the entries it passes' }); }
     if (V === 'moved-day') { const Y = lineY.j3; marks.push({ cls: 'pl-mark is-below', x: TX - 12, y: Y.y0 - 4, w: TW + 16, h: Y.n * PITCH + 8, t: 'Fri 12 Mar, when the person turns there: the entry as it was written' }); }
 
+    // ---- the row card (FR-039b): a finger tap on empty paper never types; it opens a card whose Type opens text mode
+    if (V === 'row') {
+      const CW = land ? 420 : 392, ry = newY + PITCH + 4;
+      Object.assign(card, { on: true, x: TX - 6, y: ry, w: CW, acts: [{ t: 'Type', cls: 'pl-btn pj-big is-primary' }], chips: null, rest: '', q: '', fact: 'Empty row · write with the pen, or type', label: 'The empty row' });
+      marks.push({ cls: 'pl-mark', x: TX - 8, y: newY - 6, w: TW + 14, h: PITCH + 8, t: 'a finger tap on empty paper' });
+      marks.push({ cls: 'pl-mark is-below', x: TX - 10, y: ry + 6, w: CW + 8, h: 80, t: 'no keyboard yet: Type opens text mode' });
+    }
+    if (V === 'row-text') Object.assign(tf, { on: true, x: TX - 6, y: newY - 4, w: TW + 8, h: 112, text: 'milk, screws, a stamp for the letter.' });
     // ---- the paper replies (FR-040 to FR-048): a note on the right, just below the asked entry
     const note = { on: /^ask/.test(V) };
     if (note.on) {
@@ -259,10 +291,13 @@ class Component extends DCLogic {
     }
 
     // ---- notes on the board's own states
-    if (V === 'page') marks.push({ cls: 'pl-mark is-below', x: 0, y: 0, w: W, h: 48, t: 'a finger tap here shows the controls' });
+    if (V === 'page') marks.push({ cls: 'pl-mark', x: 0, y: BH - 48, w: W, h: 48, t: 'a finger tap on the foot edge shows the tools' });
+    if (V === 'pages') marks.push({ cls: 'pl-mark is-below', x: 3, y: 3, w: W - 6, h: 60, t: 'always there: the page marks turn the page, so does a swipe' });
+    if (V === 'pages-2') marks.push({ cls: 'pl-refresh', x: 3, y: BARH, w: W - 6, h: PH, t: 'a page turn: one refresh of the page; no line cut by the fold' });
+    if (V === 'pages-3') marks.push({ cls: 'pl-mark', x: TX - 8, y: newY - shift - 6, w: TW + 14, h: 90, t: 'written on the last row, then the pause: the row gained is on this page, which is shown' });
     if (V === 'pen') marks.push({ cls: 'pl-mark', x: TX - 8, y: newY - 6, w: TW + 14, h: 90, t: 'pen down on the empty paper: a new entry' });
     if (showCtl && V !== 'moved-day') {
-      marks.push({ cls: 'pl-mark is-below', x: 3, y: 3, w: W - 6, h: 60, t: 'redrawn: only the bar' });
+      marks.push({ cls: 'pl-mark is-below', x: 3, y: 3, w: W - 6, h: 60, t: 'the header bar: always shown, never redrawn for the tools' });
       marks.push({ cls: 'pl-refresh is-below', x: 3, y: BH - 75, w: W - 6, h: 72, t: 'only the tools' });
     }
     if (V === 'events') marks.push({ cls: 'pl-mark is-below', x: MX - 6, y: 72, w: W - MX - 4, h: 4 + J.EVENTS.length * 72 + 8, t: 'margin in; ink rewrapped' });
@@ -271,7 +306,7 @@ class Component extends DCLogic {
     if (V === 'slot' || V === 'slot-pen') marks.push({ cls: 'pl-mark is-below', x: TX - 12, y: slotBox.y - 4, w: TW + 16, h: slotBox.h + 8, t: V === 'slot-pen' ? 'a pen stroke here keeps nothing' : 'read-only: only the day view changes it' });
 
     const noteBar = V === 'notepage';
-    const m = { rows, marg, pen, tf, kbd, bar, tools, list: lst, card, pick, note, marks, noteBar, noteSub: 'on dentist · ' + J.dateText(J.TODAY) };
+    const m = { rows: shown, marg, pen, tf, kbd, bar, tools, list: lst, card, pick, note, marks, noteBar, noteSub: 'on dentist · ' + J.dateText(J.TODAY) };
     return { theme: voice + '-eink', ic: J.IC, W, H, bezelCls: land ? 'pl-bezel is-land' : 'pl-bezel', m };
   }
 }

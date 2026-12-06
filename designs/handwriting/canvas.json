@@ -19,6 +19,10 @@
    "name": "Autograph"
   },
   {
+   "id": "alphabet",
+   "name": "The alphabet"
+  },
+  {
    "id": "best",
    "name": "Write it your best, Which one is nicer?"
   },
@@ -1005,6 +1009,78 @@
    "title": "Which one did you write? · no pair set, turned",
    "page": "best",
    "is_interactive": true
+  },
+  "font.along.dc.html": {
+   "x": 24224,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Autograph · write along",
+   "page": "font",
+   "is_interactive": true
+  },
+  "font.along.landscape.dc.html": {
+   "x": 25128,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Autograph · write along, turned",
+   "page": "font",
+   "is_interactive": true
+  },
+  "alphabet.lower.dc.html": {
+   "x": 14950,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "The alphabet · lowercase",
+   "page": "alphabet",
+   "is_interactive": true
+  },
+  "alphabet.german.dc.html": {
+   "x": 15854,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "The alphabet · German letters, one open",
+   "page": "alphabet",
+   "is_interactive": true
+  },
+  "alphabet.punct.dc.html": {
+   "x": 16758,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "The alphabet · punctuation",
+   "page": "alphabet",
+   "is_interactive": true
+  },
+  "alphabet.more.dc.html": {
+   "x": 17662,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "The alphabet · more letters",
+   "page": "alphabet",
+   "is_interactive": true
+  },
+  "alphabet.landscape.dc.html": {
+   "x": 18566,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "The alphabet · turned",
+   "page": "alphabet",
+   "is_interactive": true
+  },
+  "alphabet.german.landscape.dc.html": {
+   "x": 19704,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "The alphabet · German letter open, turned",
+   "page": "alphabet",
+   "is_interactive": true
   }
  },
  "notes": {
@@ -1106,6 +1182,15 @@
    "y": -300,
    "w": 240,
    "maxW": 3000
+  },
+  "title_alphabet": {
+   "kind": "title1",
+   "page": "alphabet",
+   "text": "The alphabet · every character Autograph can draw, in groups; a character opens inside it",
+   "x": 14950,
+   "y": -300,
+   "w": 240,
+   "maxW": 5892
   }
  },
  "order": [
@@ -1214,6 +1299,14 @@
   "guest.german.dc.html",
   "Handwriting.dc.html",
   "Paper.dc.html",
-  "ThemeBar.dc.html"
+  "ThemeBar.dc.html",
+  "font.along.dc.html",
+  "font.along.landscape.dc.html",
+  "alphabet.lower.dc.html",
+  "alphabet.german.dc.html",
+  "alphabet.punct.dc.html",
+  "alphabet.more.dc.html",
+  "alphabet.landscape.dc.html",
+  "alphabet.german.landscape.dc.html"
  ]
 }

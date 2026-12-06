@@ -46,14 +46,19 @@
 .pj-ev .pl-w { color: var(--ink-soft); }
 .pj-ev .pl-ink { align-items: flex-end; flex-wrap: wrap; row-gap: 2px; }
 
-/* ---------- The controls: shown by a finger tap, over the page ---------- */
-.pj-bar { position: absolute; left: 0; right: 0; top: 0; z-index: 5; height: 64px; }
+/* ---------- The header bar: always shown, over the page's top; the tools: shown by a finger tap at the foot ---------- */
+.pj-bar { gap: 6px; padding-left: 12px; position: absolute; left: 0; right: 0; top: 0; z-index: 5; height: 64px; }
 .pj-bar .pl-seg { height: 48px; }
-.pj-bar .pl-seg a { min-width: 54px; padding: 0 8px; }
-.pj-bar .pl-nav a { height: 48px; min-width: 48px; }
+.pj-bar .pl-seg a { min-width: 46px; padding: 0 6px; }
+.pj-bar .pl-nav a { height: 48px; min-width: 44px; }
 .pj-bar .pl-tool { width: 48px; height: 48px; }
 .pj-bar .pl-nav .is-here { opacity: 1; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; }
-.pj-date { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.pj-pages { flex: none; display: flex; align-items: center; gap: 0; font: 600 14px/1 var(--font-mono); }
+.pj-pages a { width: 34px; height: 48px; display: inline-flex; align-items: center; justify-content: center; color: inherit; border-radius: var(--v-ui-radius); }
+.pj-pages a.is-off { opacity: .35; }
+.pj-pages .pl-ico { width: 20px; height: 20px; }
+.pj-pages b { min-width: 30px; text-align: center; font-weight: 600; }
+.pj-date { flex: 1; min-width: 96px; min-height: 48px; display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
 .pj-date .pl-ico { width: 20px; height: 20px; flex: none; }
 .pj-date .pl-title { flex: 1; }
 .pj-tools { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; height: 72px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--paper); border-top: 1.5px solid var(--ink); }

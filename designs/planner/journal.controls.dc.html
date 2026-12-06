@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Journal · controls shown by a tap</title>
+<title>Journal · the header bar and the tools</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -14,14 +14,14 @@
 <div data-spec-id="journal.controls" style="width:824px;height:1467px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
 <div style="display:flex;flex-direction:column;gap:6px">
 <span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">journal.controls</span>
-<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">Journal · controls shown by a tap</h1>
-<p style="margin:0;max-width:756px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">A finger tap on the page’s top edge shows the controls over the page: the bar (the date, which opens the date picker; Month, Week, Day and Journal; previous day, Today, next day; the (i)) and a strip of tools (paper: Lined or Blank; New entry; Events, which puts the day’s events in the margin; the day’s entries). They hide by themselves after a short time, when the pen goes down on the page, or on a tap outside them, in one refresh of the two areas they covered; the ink and its place have not moved: the controls lie over the page and take no room from it. Events: the day’s events in time order in a margin that is reserved only while they are shown, in the lighter shade; the page narrows by that margin and the ink is rewrapped by its words, and a tap on an event opens its card; they are gone when the person writes again and the page has its full width back. The entries list: a line of each entry’s ink and its time begun, a tap goes to it. Every control is 48 px high.</p>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">Journal · the header bar and the tools</h1>
+<p style="margin:0;max-width:756px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">The header bar (the date, which opens the date picker; Month, Week, Day and Journal; previous day, Today, next day; the (i)) is always shown, with these tools or without. A finger tap on the page’s foot edge shows a strip of tools over the page (paper: Lined or Blank; New entry; Events, which puts the day’s events in the margin; the day’s entries). They hide by themselves after a short time, when the pen goes down on the page, or on a tap outside them, in one refresh of the area they covered; the ink and its place have not moved: the tools lie over the page and take no room from it, and the header bar is never among what goes. Events: the day’s events in time order in a margin that is reserved only while they are shown, in the lighter shade; the page narrows by that margin and the ink is rewrapped by its words, and a tap on an event opens its card; they are gone when the person writes again and the page has its full width back. The entries list: a line of each entry’s ink and its time begun, a tap goes to it. Every control is 48 px high.</p>
 </div>
 <dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
 <dc-import name="Journal" voice="{{ voice }}" orient="portrait" view="{{ view }}" hint-size="760px,1008px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["controls", "events", "entries"], "default": "controls"}, "$preview": {"width": 824, "height": 1467}, "$states": [{"id": "controls", "name": "Controls shown", "props": {"step": "controls"}}, {"id": "events", "name": "Show the day’s events in the margin", "props": {"step": "events"}, "from": [{"state": "controls", "label": "Events"}]}, {"id": "entries", "name": "The day’s entries listed", "props": {"step": "entries"}, "from": [{"state": "controls", "label": "the entries button"}]}]}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["controls", "events", "entries"], "default": "controls"}, "$preview": {"width": 824, "height": 1467}, "$states": [{"id": "controls", "name": "Tools shown", "props": {"step": "controls"}}, {"id": "events", "name": "Show the day’s events in the margin", "props": {"step": "events"}, "from": [{"state": "controls", "label": "Events"}]}, {"id": "entries", "name": "The day’s entries listed", "props": {"step": "entries"}, "from": [{"state": "controls", "label": "the entries button"}]}]}'>
 class Component extends DCLogic {
   state = {};
   renderVals() {

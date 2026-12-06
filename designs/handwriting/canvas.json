@@ -28,7 +28,7 @@
   },
   {
    "id": "char",
-   "name": "A character, inside the alphabet"
+   "name": "A character"
   },
   {
    "id": "neat",
@@ -920,8 +920,98 @@
    "page": "guest",
    "is_interactive": true
   },
-  "font.along.dc.html": {
+  "best.spot.dc.html": {
+   "x": 4754,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · a word",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-char.dc.html": {
+   "x": 5658,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · a character",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-sentence.dc.html": {
+   "x": 6562,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · a sentence",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-result.dc.html": {
+   "x": 7466,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · the result of a round",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-none.dc.html": {
+   "x": 8370,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · no pair set",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-unused.dc.html": {
    "x": 9274,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · sets found but not used",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot.landscape.dc.html": {
+   "x": 10178,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Which one did you write? · turned",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-sentence.landscape.dc.html": {
+   "x": 11316,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Which one did you write? · a sentence, turned",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-result.landscape.dc.html": {
+   "x": 12454,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Which one did you write? · the result, turned",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-none.landscape.dc.html": {
+   "x": 13592,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Which one did you write? · no pair set, turned",
+   "page": "best",
+   "is_interactive": true
+  },
+  "font.along.dc.html": {
+   "x": 24224,
    "y": 0,
    "w": 824,
    "h": 1569,
@@ -930,7 +1020,7 @@
    "is_interactive": true
   },
   "font.along.landscape.dc.html": {
-   "x": 10178,
+   "x": 25128,
    "y": 0,
    "w": 1058,
    "h": 1266,
@@ -939,7 +1029,7 @@
    "is_interactive": true
   },
   "alphabet.lower.dc.html": {
-   "x": 0,
+   "x": 14950,
    "y": 0,
    "w": 824,
    "h": 1569,
@@ -948,7 +1038,7 @@
    "is_interactive": true
   },
   "alphabet.german.dc.html": {
-   "x": 904,
+   "x": 15854,
    "y": 0,
    "w": 824,
    "h": 1569,
@@ -957,7 +1047,7 @@
    "is_interactive": true
   },
   "alphabet.punct.dc.html": {
-   "x": 1808,
+   "x": 16758,
    "y": 0,
    "w": 824,
    "h": 1569,
@@ -966,7 +1056,7 @@
    "is_interactive": true
   },
   "alphabet.more.dc.html": {
-   "x": 2712,
+   "x": 17662,
    "y": 0,
    "w": 824,
    "h": 1569,
@@ -975,7 +1065,7 @@
    "is_interactive": true
   },
   "alphabet.landscape.dc.html": {
-   "x": 3616,
+   "x": 18566,
    "y": 0,
    "w": 1058,
    "h": 1266,
@@ -984,7 +1074,7 @@
    "is_interactive": true
   },
   "alphabet.german.landscape.dc.html": {
-   "x": 4754,
+   "x": 19704,
    "y": 0,
    "w": 1058,
    "h": 1266,
@@ -1024,11 +1114,11 @@
   "title_best": {
    "kind": "title1",
    "page": "best",
-   "text": "Write it your best, Which one is nicer? · rows below the font page",
+   "text": "Write it your best, Which one is nicer?, Which one did you write? · rows below the font page",
    "x": 0,
    "y": -300,
    "w": 240,
-   "maxW": 4754
+   "maxW": 14730
   },
   "title_font": {
    "kind": "title1",
@@ -1042,7 +1132,7 @@
   "title_char": {
    "kind": "title1",
    "page": "char",
-   "text": "A character · opens inside the alphabet: its versions, samples, more of it, which is nicer, one sample opened",
+   "text": "A character · its versions, samples, more of it, which is nicer, one sample opened",
    "x": 0,
    "y": -300,
    "w": 240,
@@ -1097,7 +1187,7 @@
    "kind": "title1",
    "page": "alphabet",
    "text": "The alphabet · every character Autograph can draw, in groups; a character opens inside it",
-   "x": 0,
+   "x": 14950,
    "y": -300,
    "w": 240,
    "maxW": 5892
@@ -1133,19 +1223,21 @@
   "font.landscape.dc.html",
   "font.style-calligraphy.dc.html",
   "font.style-brush.dc.html",
-  "font.along.dc.html",
-  "font.along.landscape.dc.html",
-  "alphabet.lower.dc.html",
-  "alphabet.german.dc.html",
-  "alphabet.punct.dc.html",
-  "alphabet.more.dc.html",
-  "alphabet.landscape.dc.html",
-  "alphabet.german.landscape.dc.html",
   "best.write.dc.html",
   "best.quick.dc.html",
   "best.careful.dc.html",
   "best.pick.dc.html",
   "best.pick.landscape.dc.html",
+  "best.spot.dc.html",
+  "best.spot-char.dc.html",
+  "best.spot-sentence.dc.html",
+  "best.spot-result.dc.html",
+  "best.spot-none.dc.html",
+  "best.spot-unused.dc.html",
+  "best.spot.landscape.dc.html",
+  "best.spot-sentence.landscape.dc.html",
+  "best.spot-result.landscape.dc.html",
+  "best.spot-none.landscape.dc.html",
   "char.versions.dc.html",
   "char.samples.dc.html",
   "char.write.dc.html",
@@ -1207,6 +1299,14 @@
   "guest.german.dc.html",
   "Handwriting.dc.html",
   "Paper.dc.html",
-  "ThemeBar.dc.html"
+  "ThemeBar.dc.html",
+  "font.along.dc.html",
+  "font.along.landscape.dc.html",
+  "alphabet.lower.dc.html",
+  "alphabet.german.dc.html",
+  "alphabet.punct.dc.html",
+  "alphabet.more.dc.html",
+  "alphabet.landscape.dc.html",
+  "alphabet.german.landscape.dc.html"
  ]
 }

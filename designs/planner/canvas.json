@@ -936,6 +936,60 @@
    "title": "Journal · tap on empty paper, then Edit, turned",
    "page": "journal",
    "is_interactive": false
+  },
+  "field.card.day.dc.html": {
+   "x": 5032,
+   "y": 0,
+   "w": 824,
+   "h": 1444,
+   "title": "Day · tap on a field, then Edit",
+   "page": "day",
+   "is_interactive": false
+  },
+  "field.card.day.landscape.dc.html": {
+   "x": 5936,
+   "y": 0,
+   "w": 1080,
+   "h": 1150,
+   "title": "Day · tap on a field, then Edit, turned",
+   "page": "day",
+   "is_interactive": false
+  },
+  "field.card.week.dc.html": {
+   "x": 3872,
+   "y": 0,
+   "w": 824,
+   "h": 1444,
+   "title": "Week · tap on a field, then Edit",
+   "page": "week",
+   "is_interactive": false
+  },
+  "field.card.week.landscape.dc.html": {
+   "x": 4776,
+   "y": 0,
+   "w": 1080,
+   "h": 1150,
+   "title": "Week · tap on a field, then Edit, turned",
+   "page": "week",
+   "is_interactive": false
+  },
+  "field.card.month.dc.html": {
+   "x": 2968,
+   "y": 0,
+   "w": 824,
+   "h": 1444,
+   "title": "Month · tap on a field, then Edit",
+   "page": "month",
+   "is_interactive": false
+  },
+  "field.card.month.landscape.dc.html": {
+   "x": 3872,
+   "y": 0,
+   "w": 1080,
+   "h": 1150,
+   "title": "Month · tap on a field, then Edit, turned",
+   "page": "month",
+   "is_interactive": false
   }
  },
  "notes": {
@@ -1164,6 +1218,12 @@
   "write.field.dc.html",
   "text.field.dc.html",
   "text.view.dc.html",
+  "field.card.day.dc.html",
+  "field.card.day.landscape.dc.html",
+  "field.card.week.dc.html",
+  "field.card.week.landscape.dc.html",
+  "field.card.month.dc.html",
+  "field.card.month.landscape.dc.html",
   "hidden.hint.dc.html",
   "hidden.list.dc.html",
   "hidden.move.dc.html",

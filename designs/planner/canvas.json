@@ -915,7 +915,7 @@
    "y": 13716,
    "w": 824,
    "h": 1444,
-   "title": "Journal · tap on empty paper, then Type",
+   "title": "Journal · tap on empty paper, then Edit",
    "page": "journal",
    "is_interactive": false
   },
@@ -933,7 +933,7 @@
    "y": 13422,
    "w": 1080,
    "h": 1150,
-   "title": "Journal · tap on empty paper, then Type, turned",
+   "title": "Journal · tap on empty paper, then Edit, turned",
    "page": "journal",
    "is_interactive": false
   }

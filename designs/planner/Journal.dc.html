@@ -230,7 +230,7 @@ class Component extends DCLogic {
       const chips = confirm ? null : [{ t: en.time, ic: J.IC.clock, label: 'Time ' + en.time + ': opens the time picker', cls: 'pl-btn pj-big pj-chip' + (V === 'time' ? ' is-primary' : '') }]
         .concat(en.note ? [] : [{ t: J.dateText(J.TODAY), ic: J.IC.calendar, label: 'Date ' + J.dateText(J.TODAY) + ': opens the date picker', cls: 'pl-btn pj-big pj-chip' + (V === 'date' ? ' is-primary' : '') }]);
       const acts = confirm ? [{ t: 'Keep', cls: 'pl-btn pj-big' }, { t: 'Delete entry', cls: 'pl-btn pj-big is-primary' }]
-        : [{ t: 'Delete entry', cls: 'pl-btn pj-big pj-left' }, { t: 'Type', cls: 'pl-btn pj-big' }, { t: 'Ask', cls: 'pl-btn pj-big is-primary' }];
+        : [{ t: 'Delete entry', cls: 'pl-btn pj-big pj-left' }, { t: 'Edit', cls: 'pl-btn pj-big' }, { t: 'Ask', cls: 'pl-btn pj-big is-primary' }];
       Object.assign(card, { x: TX - 6, y: cy, w: CW, acts, chips, rest: en.note ? J.dateText(J.TODAY) + ' · note on ' + en.note.title : '',
         fact: confirm ? en.time + ' · ' + J.dateText(J.TODAY) : '', q: confirm ? 'Delete this entry?' : '', label: confirm ? 'Delete this entry?' : 'The entry' });
       marks.push({ cls: 'pl-mark', x: TX - 12, y: Y.y0 - 4, w: TW + 16, h: Y.n * PITCH + 8, t: 'a finger tap on the entry' });
@@ -258,12 +258,12 @@ class Component extends DCLogic {
     if (V === 'moved') { const Y = lineY.j3; marks.push({ cls: 'pl-refresh', x: TX - 12, y: 6, w: TW + 16, h: Y.y0 + Y.n * PITCH - 6, t: 'moved by its time: one refresh of the entries it passes' }); }
     if (V === 'moved-day') { const Y = lineY.j3; marks.push({ cls: 'pl-mark is-below', x: TX - 12, y: Y.y0 - 4, w: TW + 16, h: Y.n * PITCH + 8, t: 'Fri 12 Mar, when the person turns there: the entry as it was written' }); }
 
-    // ---- the row card (FR-039b): a finger tap on empty paper never types; it opens a card whose Type opens text mode
+    // ---- the row card (FR-039b): a finger tap on empty paper never types; it opens a card whose Edit opens text mode
     if (V === 'row') {
       const CW = land ? 420 : 392, ry = newY + PITCH + 4;
-      Object.assign(card, { on: true, x: TX - 6, y: ry, w: CW, acts: [{ t: 'Type', cls: 'pl-btn pj-big is-primary' }], chips: null, rest: '', q: '', fact: 'Empty row · write with the pen, or type', label: 'The empty row' });
+      Object.assign(card, { on: true, x: TX - 6, y: ry, w: CW, acts: [{ t: 'Edit', cls: 'pl-btn pj-big is-primary' }], chips: null, rest: '', q: '', fact: 'Empty row · write with the pen, or type', label: 'The empty row' });
       marks.push({ cls: 'pl-mark', x: TX - 8, y: newY - 6, w: TW + 14, h: PITCH + 8, t: 'a finger tap on empty paper' });
-      marks.push({ cls: 'pl-mark is-below', x: TX - 10, y: ry + 6, w: CW + 8, h: 80, t: 'no keyboard yet: Type opens text mode' });
+      marks.push({ cls: 'pl-mark is-below', x: TX - 10, y: ry + 6, w: CW + 8, h: 80, t: 'no keyboard yet: Edit opens text mode' });
     }
     if (V === 'row-text') Object.assign(tf, { on: true, x: TX - 6, y: newY - 4, w: TW + 8, h: 112, text: 'milk, screws, a stamp for the letter.' });
     // ---- the paper replies (FR-040 to FR-048): a note on the right, just below the asked entry

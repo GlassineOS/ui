@@ -138,6 +138,35 @@
 <div style="display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0;font:{{ k.sub }};color:var(--il-ink-soft)">{{ pick.note }}</span><sc-for list="{{ pick.btns }}" as="b" hint-placeholder-count="2"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ b.on }}" style="height:48px;padding:0 18px;display:flex;align-items:center;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ b.bg }};color:{{ b.fg }};box-shadow:{{ b.sh }};white-space:nowrap">{{ b.label }}</div></sc-for></div>
 </div></sc-if>
 
+
+<sc-if value="{{ is.spot }}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:18px">
+<span style="font:{{ k.lead }};color:var(--il-ink-soft)">One is yours, one is the tablet’s imitation of your writing. Tap the one you wrote.</span>
+<div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px">
+<sc-for list="{{ spot.tiles }}" as="t" hint-placeholder-count="2"><div tabindex="0" role="button" aria-label="{{ t.label }}" onKeyDown="{{ ilKey }}" onClick="{{ t.on }}" style="position:relative;min-height:0;cursor:pointer;border-radius:{{ k.cardR }};background:var(--il-paper);box-shadow:{{ k.cardFlat }};overflow:hidden">
+<sc-if value="{{ spot.guide }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:24px;right:24px;top:60%;border-top:1.5px dashed var(--il-rule)"></div></sc-if>
+<span style="position:absolute;left:24px;right:24px;top:{{ spot.inkTop }};text-align:center;font:400 {{ spot.fs }}px/{{ spot.lh }} 'Kalam',cursive;color:var(--il-pen);white-space:{{ spot.ws }};transform:skewX({{ t.slant }}deg) rotate({{ t.rot }}deg)">{{ spot.word }}</span>
+</div></sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0;font:{{ k.sub }};color:var(--il-ink-soft)">{{ spot.note }}</span><sc-for list="{{ spot.btns }}" as="b" hint-placeholder-count="3"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ b.on }}" aria-disabled="{{ b.dis }}" style="height:48px;padding:0 18px;display:flex;align-items:center;cursor:{{ b.cur }};border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ b.bg }};color:{{ b.fg }};box-shadow:{{ b.sh }};white-space:nowrap">{{ b.label }}</div></sc-for></div>
+</div></sc-if>
+
+<sc-if value="{{ is.spotRes }}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:16px">
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:{{ k.sepStrong }};border-bottom:{{ k.sepStrong }}"><sc-for list="{{ spotR.stats }}" as="st" hint-placeholder-count="3"><div style="padding:16px 14px 14px;display:flex;flex-direction:column;gap:6px;border-left:{{ st.bl }}"><span style="font:{{ k.num }}">{{ st.n }}</span><span style="font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">{{ st.label }}</span></div></sc-for></div>
+<div style="display:grid;grid-template-columns:{{ spotR.rowCols }};column-gap:24px;border-top:{{ k.sep }}"><sc-for list="{{ spotR.rows }}" as="r" hint-placeholder-count="3"><div style="min-height:{{ spotR.rowH }};padding:8px 0;box-sizing:border-box;display:flex;flex-direction:{{ spotR.rowDir }};align-items:{{ spotR.rowAl }};justify-content:space-between;gap:4px 14px;border-bottom:{{ k.sep }}"><span style="min-width:0;font:{{ k.row }}">{{ r.label }}</span><span style="font:{{ k.sub }};color:var(--il-ink-soft)">{{ r.sub }}</span></div></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:{{ k.row }};text-wrap:pretty">{{ spotR.all }}</span><span style="font:{{ k.sub }};color:var(--il-ink-soft)">{{ spotR.set }}</span></div>
+<div role="status" style="display:flex;align-items:flex-start;gap:14px;padding:12px 16px;border-radius:{{ k.cardR }};background:var(--il-sheet)"><span style="font:400 22px/1 'Material Symbols Outlined'">info</span><span style="font:{{ k.sub }};text-wrap:pretty">{{ spotR.meaning }}</span></div>
+<span style="flex:1"></span>
+<div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap"><span style="flex:1 1 100%;font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">{{ spotR.foot }}</span><sc-for list="{{ spotR.btns }}" as="b" hint-placeholder-count="3"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ b.on }}" style="height:48px;padding:0 18px;display:flex;align-items:center;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ b.bg }};color:{{ b.fg }};box-shadow:{{ b.sh }};white-space:nowrap">{{ b.label }}</div></sc-for></div>
+</div></sc-if>
+
+<sc-if value="{{ is.spotNone }}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:16px">
+<div role="status" style="display:flex;align-items:flex-start;gap:16px;padding:18px 20px;border-radius:{{ k.cardR }};box-shadow:{{ k.noteSh }}"><span style="font:400 30px/1 'Material Symbols Outlined'">folder</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px"><span style="font:{{ k.packF }};font-variant:{{ k.packVar }};letter-spacing:{{ k.packLs }}">{{ spotN.title }}</span><span style="font:{{ k.row }};font-weight:400;text-wrap:pretty">{{ spotN.text }}</span></div></div>
+<sc-if value="{{ spotN.unused }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;border-top:{{ k.sep }}"><sc-for list="{{ spotN.sets }}" as="r" hint-placeholder-count="3"><div style="min-height:56px;padding:8px 0;box-sizing:border-box;display:flex;align-items:center;gap:14px;border-bottom:{{ k.sep }}"><span style="width:26px;flex:none;font:400 22px/1 'Material Symbols Outlined'">info</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font:{{ k.row }}">{{ r.label }}</span><span style="font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">{{ r.sub }}</span></div></div></sc-for></div></sc-if>
+<div style="display:flex;gap:14px;padding:12px 16px;border-radius:{{ k.cardR }};background:var(--il-sheet)"><span style="font:400 24px/1 'Material Symbols Outlined'">info</span><span style="font:{{ k.sub }};text-wrap:pretty">{{ spotN.how }}</span></div>
+<span style="flex:1"></span>
+<div style="display:flex;align-items:center;justify-content:flex-end;gap:10px"><sc-for list="{{ spotN.btns }}" as="b" hint-placeholder-count="1"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ b.on }}" style="height:48px;padding:0 18px;display:flex;align-items:center;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ b.bg }};color:{{ b.fg }};box-shadow:{{ b.sh }};white-space:nowrap">{{ b.label }}</div></sc-for></div>
+</div></sc-if>
+
 <sc-if value="{{ is.earlier }}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:14px">
 <div style="display:grid;grid-template-columns:repeat({{ er.cols }},minmax(0,1fr));gap:12px">
 <sc-for list="{{ er.items }}" as="it" hint-placeholder-count="9"><div tabindex="0" role="checkbox" aria-checked="{{ it.sel }}" aria-label="{{ it.ink }}" onKeyDown="{{ ilKey }}" onClick="{{ it.on }}" style="position:relative;height:104px;box-sizing:border-box;padding:1.5px;display:flex;flex-direction:column;cursor:pointer;border-radius:{{ k.cardR }};box-shadow:{{ it.sh }};overflow:hidden">
@@ -235,7 +264,7 @@
 <sc-if value="{{ fp.port }}" hint-placeholder-val="{{ true }}"><div style="min-height:64px;padding:6px 0;box-sizing:border-box;display:flex;align-items:center;gap:14px;border-top:{{ k.sep }};border-bottom:{{ k.sep }}"><span style="width:56px;flex:none;font:{{ k.lbl }};font-variant:{{ k.lblVar }};text-transform:{{ k.lblCase }};letter-spacing:{{ k.lblLs }};color:{{ k.lblC }}">Name</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font:{{ k.row }};font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fp.name }}</span><span style="font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty"><span style="color:var(--il-ink)">{{ fp.inst }}.</span> {{ fp.instSub }}</span></div><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ fp.rename }}" style="height:48px;padding:0 18px;display:flex;align-items:center;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ k.btnBg }};box-shadow:{{ k.btnSh }};white-space:nowrap">Export</div></div></sc-if>
 </div>
 </div>
-<div style="flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><sc-for list="{{ fp.parts }}" as="r" hint-placeholder-count="3"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ r.on }}" style="min-height:50px;padding:4px 10px 4px 14px;box-sizing:border-box;display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:{{ k.cardR }};background:var(--il-sheet)"><span style="flex:none;font:400 22px/1 'Material Symbols Outlined'">{{ r.icon }}</span><span style="flex:1;min-width:0;font:{{ k.row }};text-wrap:balance">{{ r.label }}</span><span style="flex:none;font:400 22px/1 'Material Symbols Outlined'">chevron_right</span></div></sc-for></div>
+<div style="flex:none;display:grid;grid-template-columns:repeat({{ fp.partCols }},minmax(0,1fr));gap:10px"><sc-for list="{{ fp.parts }}" as="r" hint-placeholder-count="4"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ r.on }}" style="min-height:50px;padding:4px 10px 4px 14px;box-sizing:border-box;display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:{{ k.cardR }};background:var(--il-sheet)"><span style="flex:none;font:400 22px/1 'Material Symbols Outlined'">{{ r.icon }}</span><span style="flex:1;min-width:0;font:{{ k.row }};text-wrap:balance">{{ r.label }}</span><span style="flex:none;font:400 22px/1 'Material Symbols Outlined'">chevron_right</span></div></sc-for></div>
 <div style="flex:none;display:flex;align-items:center;gap:10px"><sc-if value="{{ fp.land }}" hint-placeholder-val="{{ false }}"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ fp.writeMissing }}" style="height:48px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ k.btnBg }};box-shadow:{{ k.btnSh }};white-space:nowrap"><span style="font:400 22px/1 'Material Symbols Outlined'">edit</span>Write these now</div></sc-if><sc-if value="{{ fp.nibFoot }}" hint-placeholder-val="{{ false }}"><span style="flex:1"></span><div role="group" aria-label="{{ fp.nibAria }}" style="flex:none;display:flex;align-items:center;gap:8px"><span style="font:{{ k.sub }};color:var(--il-ink-soft);white-space:nowrap">Nib angle</span><div tabindex="0" role="button" aria-label="Smaller angle" onKeyDown="{{ ilKey }}" onClick="{{ fp.nibLess }}" style="width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:{{ k.btnR }};background:{{ k.btnBg }};box-shadow:{{ k.btnSh }}"><span style="font:400 22px/1 'Material Symbols Outlined'">remove</span></div><span style="min-width:40px;text-align:center;font:{{ k.row }};font-weight:600">{{ fp.nibT }}</span><div tabindex="0" role="button" aria-label="Larger angle" onKeyDown="{{ ilKey }}" onClick="{{ fp.nibMore }}" style="width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:{{ k.btnR }};background:{{ k.btnBg }};box-shadow:{{ k.btnSh }}"><span style="font:400 22px/1 'Material Symbols Outlined'">add</span></div></div></sc-if><span style="flex:1"></span><sc-for list="{{ fp.btns }}" as="b" hint-placeholder-count="2"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ b.on }}" aria-disabled="{{ b.dis }}" style="height:48px;padding:0 20px;display:flex;align-items:center;cursor:{{ b.cur }};border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ b.bg }};color:{{ b.fg }};box-shadow:{{ b.sh }};white-space:nowrap">{{ b.label }}</div></sc-for></div>
 
 <sc-if value="{{ fp.renaming }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:{{ bodyPad }};box-sizing:border-box;background:var(--il-paper)">
@@ -429,7 +458,7 @@ class Component extends DCLogic {
   state = { screen: null, donating: null, licence: null, tried: 0, inkN: 0, clear: 0, picked: null, out: [] };
 
   componentDidUpdate(prev) {
-    if (prev.screen !== this.props.screen) this.setState({ screen: null, licence: null, fstate: null, sheet: undefined, seg: null, wi: null, wInk: null, outS: null, outV: null, open: undefined, vList: undefined, redo: undefined, asking: undefined, delS: null, redone: false, fav: undefined, chosen: null, renaming: false, relearnCh: null, fstyle: null, nib: null, nibAt: null, orig: null, strength: null, nClear: 0, guest: null, gname: null, gflow: null, adult: false, savedFirst: false });
+    if (prev.screen !== this.props.screen) this.setState({ screen: null, licence: null, fstate: null, sheet: undefined, seg: null, wi: null, wInk: null, outS: null, outV: null, open: undefined, vList: undefined, redo: undefined, asking: undefined, delS: null, redone: false, fav: undefined, chosen: null, renaming: false, relearnCh: null, fstyle: null, nib: null, nibAt: null, orig: null, strength: null, nClear: 0, guest: null, gname: null, gflow: null, adult: false, savedFirst: false, sn: null });
   }
 
   // The voices, as the shell's first-run setup draws them (EinkSetup), plus what this app adds.
@@ -487,7 +516,7 @@ class Component extends DCLogic {
   screens() {
     return ['w-welcome', 'w-try', 'w-try-done', 'w-private', 'w-learning', 'w-share', 'w-licence', 'w-ready',
       'write', 'write-ink', 'write-kept', 'write-check', 'write-sentence', 'write-sets', 'write-language', 'write-de', 'samples', 'sample', 'sample-delete', 'coverage',
-      'learn-few', 'learn-waiting', 'learn-running', 'learn-better', 'learn-kept', 'best-write', 'best-quick', 'best-careful', 'best-pick',
+      'learn-few', 'learn-waiting', 'learn-running', 'learn-better', 'learn-kept', 'best-write', 'best-quick', 'best-careful', 'best-pick', 'best-spot', 'best-spot-char', 'best-spot-sentence', 'best-spot-result', 'best-spot-none', 'best-spot-unused',
       'best-font-none', 'best-font-learning', 'best-font', 'best-font-installed', 'best-font-outdated', 'best-font-rename', 'best-font-relearn', 'best-font-style-calligraphy', 'best-font-style-brush', 'best-char', 'best-char-samples', 'best-char-write', 'best-char-pick', 'best-char-missing', 'best-char-sample', 'best-char-redo', 'best-char-delete', 'best-char-version-samples', 'best-neat', 'best-neat-original', 'best-neat-unlearned',
       'donate-off', 'donate-licence', 'donate-earlier', 'donate-on', 'donate-saved',
       'others', 'others-empty', 'others-add', 'others-rename', 'others-taken', 'others-remove', 'others-remove-plain', 'others-done', 'others-done-kept',
@@ -514,7 +543,7 @@ class Component extends DCLogic {
     const gname = s.gname || 'Guest writer';
     const tab = s.gflow === 'tab';
     const go = (id, g = G) => () => u({ screen: id, guest: g, licence: screen.endsWith('licence') ? s.licence : null, picked: null, out: [],
-      fstate: null, sheet: undefined, seg: null, wi: null, wInk: null, outS: null, outV: null, open: undefined, vList: undefined, redo: undefined, asking: undefined, delS: null, redone: false, fav: undefined, chosen: null, renaming: false, renamed: false, relearnCh: null, fstyle: null, nib: null, nibAt: null, orig: null, strength: null, nClear: 0, adult: false, savedFirst: false });
+      fstate: null, sheet: undefined, seg: null, wi: null, wInk: null, outS: null, outV: null, open: undefined, vList: undefined, redo: undefined, asking: undefined, delS: null, redone: false, fav: undefined, chosen: null, renaming: false, renamed: false, relearnCh: null, fstyle: null, nib: null, nibAt: null, orig: null, strength: null, nClear: 0, adult: false, savedFirst: false, sn: null });
     const wizard = screen.startsWith('w-');
     const btn = (label, on, kind) => {
       const dis = !on;
@@ -571,6 +600,9 @@ class Component extends DCLogic {
       coverage: ['How much of each character', 'The number is how many of your samples have it. Shaded ones could use more; a dot marks the ones it often reads wrong.'],
       learn: ['How it’s learning', ''],
       'best-pick': ['Which one is nicer?', ''],
+      'best-spot': ['Which one did you write?', ''],
+      'best-spot-result': ['Your round', ''],
+      'best-spot-none': ['Which one did you write?', ''],
       'best-font': ['Your handwriting as a font', 'A character is in it once it has 3 good samples. Tap any key to see how you write it.'],
       'best-neat': ['Neaten my writing', 'Write anything below, in a hurry if you like. When you pause, it shows neater, in your own hand. Nothing you write here is kept.'],
       'donate-off': ['Help the reader for everyone', 'The handwriting reader is open source. It learns from handwriting people choose to contribute. Contributing is off unless you turn it on.'],
@@ -589,14 +621,14 @@ class Component extends DCLogic {
     const OHEAD = { others: ['Someone else writes', 'Let family or friends write here too. Each writer gets samples and a contribution of their own, kept apart from yours.'] };
     if (G) Object.assign(APP_HEAD, GHEAD);
     if (othersList) Object.assign(APP_HEAD, { [raw]: OHEAD.others });
-    const headKey = othersList ? raw : screen.startsWith('learn') ? 'learn' : screen.startsWith('best-font') || screen.startsWith('best-char') ? 'best-font' : screen.startsWith('best-neat') ? 'best-neat' : screen === 'donate-saved' ? 'donate-on' : screen;
+    const headKey = othersList ? raw : screen.startsWith('learn') ? 'learn' : screen.startsWith('best-font') || screen.startsWith('best-char') ? 'best-font' : screen.startsWith('best-neat') ? 'best-neat' : screen === 'best-spot-char' || screen === 'best-spot-sentence' ? 'best-spot' : screen === 'best-spot-unused' ? 'best-spot-none' : screen === 'donate-saved' ? 'donate-on' : screen;
     let pg = { show: false };
     if (wizard && G && GPAGES[screen]) pg = { show: true, eyebrow: k.eyebrow(gsi + 1, GNAMES[GSTEPS[gsi]], 3), title: GPAGES[screen][0], lead: GPAGES[screen][1], font: land ? k.displayS : k.display };
     else if (wizard && PAGES[screen] && PAGES[screen][0]) pg = { show: true, eyebrow: k.eyebrow(si + 1, NAMES[STEPS[si]]), title: PAGES[screen][0], lead: PAGES[screen][1], font: land ? k.displayS : k.display };
     else if (!wizard && APP_HEAD[headKey]) pg = { show: true, eyebrow: '', title: APP_HEAD[headKey][0], lead: APP_HEAD[headKey][1], font: k.displayS };
     if (screen === 'sample' || screen === 'sample-delete' || (land && (screen === 'donate-on' || screen === 'donate-saved' || screen.startsWith('learn') || headKey === 'best-font'))) pg = { show: false };
     pg.hasLead = !!pg.lead && screen !== 'donate-saved' && !(G && land && screen === 'w-ghello') && !(G && screen === 'donate-on') && !(land && !wizard && screen !== 'write-sets') && headKey !== 'best-font';
-    if (pg.show && !pg.eyebrow) pg.eyebrow = { 'best-pick': 'Autograph', 'best-neat': 'Autograph', 'write-sets': 'Write', 'write-language': 'Write', learn: 'Learn', 'donate-off': 'Contribute', 'donate-on': 'Contribute', 'donate-licence': 'Contribute', 'donate-earlier': 'Contribute' }[headKey] || '';
+    if (pg.show && !pg.eyebrow) pg.eyebrow = { 'best-pick': 'Autograph', 'best-spot': 'Autograph', 'best-spot-result': 'Autograph', 'best-spot-none': 'Autograph', 'best-neat': 'Autograph', 'write-sets': 'Write', 'write-language': 'Write', learn: 'Learn', 'donate-off': 'Contribute', 'donate-on': 'Contribute', 'donate-licence': 'Contribute', 'donate-earlier': 'Contribute' }[headKey] || '';
     if (pg.show && othersList) pg.eyebrow = 'Other writers';
     pg.hasEyebrow = !!pg.eyebrow;
     // Samples and Coverage sit beneath Learn; a guest's samples beneath their Contribute tab
@@ -721,6 +753,28 @@ class Component extends DCLogic {
       tiles: [{ slant: -12, rot: 2, label: 'This one (left)' }, { slant: 0, rot: 0, label: 'This one (right)' }].map((t, i) => ({ ...t, chosen: chosen === i,
         sh: chosen === i ? k.cardOnSh : k.cardFlat, on: () => u({ picked: i }) })),
       btns: [btn('Both fine', () => u({ picked: null })), btn('Skip', () => u({ picked: null }))] };
+
+    // ---- Which one did you write? (handwriting spec 009): two inks of one text, no feedback, a result at the end
+    const SPOT = { 'best-spot': ['quiet', 'word'], 'best-spot-char': ['g', 'character'], 'best-spot-sentence': ['pack my box with five dozen jugs', 'sentence'] };
+    const spotNo = s.sn ?? 3, spotOf = SPOT[screen] || SPOT['best-spot'], spotSent = spotOf[1] === 'sentence';
+    const spotNext = () => spotNo >= 12 ? u({ screen: 'best-spot-result', sn: null }) : u({ sn: spotNo + 1 });
+    const spotFs = spotSent ? (land ? 44 : 34) : spotOf[1] === 'character' ? (land ? 150 : 170) : (land ? 96 : 74);
+    const spot = { word: spotOf[0], fs: spotFs, guide: !spotSent, ws: spotSent ? 'normal' : 'nowrap', lh: spotSent ? '1.55' : '1',
+      inkTop: spotSent ? '28%' : 'calc(60% - ' + Math.round(spotFs * 0.75) + 'px)', note: spotNo + ' of 12',
+      tiles: [{ slant: -9, rot: 1, label: 'Left' }, { slant: -3, rot: -1, label: 'Right' }].map(t => ({ ...t, on: spotNext })),
+      btns: [btn('Undo', spotNo > 1 ? () => u({ sn: spotNo - 1 }) : null), btn('Stop', go('best-spot-result')), btn('Can’t tell', spotNext)] };
+    const spotR = { rowCols: land ? 'repeat(3,minmax(0,1fr))' : 'minmax(0,1fr)', rowH: land ? '64px' : '52px', rowDir: land ? 'column' : 'row', rowAl: land ? 'flex-start' : 'center', stats: [['7 of 11', 'you picked your own'], ['4 of 11', 'you picked the imitation'], ['1', 'you couldn’t tell']].map(([n, label], i) => ({ n, label, bl: i ? k.sepStrong : 'none' })),
+      rows: [['Characters', '3 of 4 own · 1 couldn’t tell'], ['Words', '2 of 4 own'], ['Sentences', '2 of 3 own']].map(([label, sub]) => ({ label, sub })),
+      all: 'All rounds with this set: your own one in 31 of 60 (52 %). Only first answers to a pair count; 2 repeats are kept apart.',
+      set: 'Pair set “Garden pairs”, made 29 November, generator version 2',
+      meaning: 'About half means the imitation can’t be told from your own hand; nearly all means it can. Twelve pairs are only a hint; many rounds are a measure. Nothing here teaches the tablet anything.',
+      foot: 'Nothing leaves the tablet unless you export the counts.',
+      btns: [btn('Erase these answers', () => {}), btn('Export the counts', () => {}), btn('New round', go('best-spot'), 'pri')] };
+    const spotN = { unused: screen === 'best-spot-unused', title: 'No pair set on this tablet',
+      text: 'A pair set is a folder of pairs: each pair is one text written twice, once by you and once as the tablet’s imitation of your hand. It is made on a computer, from your own writing, and copied onto this tablet. Without one there is nothing to show here.',
+      how: 'Put the folder in the samples app’s place for pair sets. It is looked for again each time you open this page. Nothing in it leaves the tablet.',
+      sets: [['Autumn pairs', 'Not used: made for a newer version of this app'], ['Test pairs', 'Not used: it doesn’t say which of your samples were held back'], ['Short pairs', 'Not used: only 4 pairs, at least 6 are needed']].map(([label, sub]) => ({ label, sub })),
+      btns: [btn('Back', go('best-font-installed'))] };
 
     // ---- Samples
     const SM = [['quiet', 'Today, 14:02', 1], ['o’clock', 'Today, 14:02', 1], ['jump', 'Today, 14:01', 1], ['7:30', 'Today, 14:01', 1], ['Q', 'Today, 14:01', 1], ['Monday', 'Today, 14:00', 1],
@@ -917,7 +971,8 @@ class Component extends DCLogic {
       instSub: stale ? 'It takes your new letters while the tablet charges, or now with Update.'
         : nib !== nibAt ? 'Update puts the new nib angle in it.'
         : 'Apps list it as Autograph, in all three styles. Only you have it; Export gives you a copy under a name of your own.',
-      parts: [['draw', 'Write it your best', 'best-write'], ['compare', 'Which one is nicer?', 'best-pick'], ['edit_note', 'Neaten my writing', 'best-neat']]
+      partCols: land ? 4 : 2,
+      parts: [['draw', 'Write it your best', 'best-write'], ['compare', 'Which one is nicer?', 'best-pick'], ['help', 'Which one did you write?', 'best-spot'], ['edit_note', 'Neaten my writing', 'best-neat']]
         .map(([icon, label, to]) => ({ icon, label, on: go(to) })),
       btns: [btn('Update', stale || nib !== nibAt ? () => u({ fstate: 'installed', nibAt: nib }) : null, 'pri')]
     };
@@ -1152,14 +1207,14 @@ class Component extends DCLogic {
     const LABEL = { 'w-welcome': '1 Welcome', 'w-try': '2 Try one', 'w-try-done': '2 Tried', 'w-private': '3 Your samples', 'w-learning': '4 Learning', 'w-share': '5 Contributing', 'w-licence': '5 Licence', 'w-ready': 'Ready',
       write: 'Write', 'write-ink': 'Ink', 'write-kept': 'Kept', 'write-check': 'Check failed', 'write-sentence': 'Sentence', 'write-sets': 'Sets', 'write-language': 'Language', 'write-de': 'German',
       samples: 'Samples', sample: 'Sample', 'sample-delete': 'Delete?', coverage: 'Coverage',
-      'learn-few': 'Too few', 'learn-waiting': 'Waiting', 'learn-running': 'Learning', 'learn-better': 'Better', 'learn-kept': 'Not better', 'best-write': 'Your best', 'best-quick': 'Quick', 'best-careful': 'Careful', 'best-pick': 'Which one?',
+      'learn-few': 'Too few', 'learn-waiting': 'Waiting', 'learn-running': 'Learning', 'learn-better': 'Better', 'learn-kept': 'Not better', 'best-write': 'Your best', 'best-quick': 'Quick', 'best-careful': 'Careful', 'best-pick': 'Which one?', 'best-spot': 'Spot · word', 'best-spot-char': 'Spot · character', 'best-spot-sentence': 'Spot · sentence', 'best-spot-result': 'Spot · result', 'best-spot-none': 'Spot · no set', 'best-spot-unused': 'Spot · set not used',
       'best-font-none': 'Font · nothing written', 'best-font-learning': 'Font · learning', 'best-font': 'Font', 'best-font-installed': 'Font · up to date', 'best-font-outdated': 'Font · out of date', 'best-font-rename': 'Font · export', 'best-font-relearn': 'Font · relearning', 'best-font-style-calligraphy': 'Font · calligraphy', 'best-font-style-brush': 'Font · brush',
       'best-char': 'Character', 'best-char-samples': 'Its samples', 'best-char-write': 'Write more', 'best-char-pick': 'Compare', 'best-char-missing': 'Not covered', 'best-char-sample': 'A sample', 'best-char-redo': 'Write it again', 'best-char-delete': 'Delete?', 'best-char-version-samples': 'A version’s samples', 'best-neat': 'Neaten', 'best-neat-original': 'Original', 'best-neat-unlearned': 'Neaten · not learned',
       'donate-off': 'Contribute off', 'donate-licence': 'Licence', 'donate-earlier': 'Earlier samples', 'donate-on': 'Contribute on', 'donate-saved': 'Saved',
       others: 'Writers', 'others-empty': 'No writers', 'others-add': 'Add', 'others-rename': 'Rename', 'others-taken': 'Name taken', 'others-remove': 'Remove?', 'others-remove-plain': 'Remove? · nothing unsaved', 'others-done': 'After Finish', 'others-done-kept': 'After Finish · not contributing',
       'guest-hello': '1 Hello', 'guest-try': '2 Try one', 'guest-share': '3 Contribute?', 'guest-age': '3 18 or older', 'guest-licence': '3 Licence', 'guest-write': 'Write', 'guest-sets': 'Sets', 'guest-write-de': 'Write · German', 'guest-samples': 'Your samples', 'guest-contribute-off': 'Contribute off', 'guest-contribute': 'Contribute on' };
     // the screens of this part, and one chip to jump to each other part
-    const AREAS = [['First start', 'w-'], ['Write', 'write'], ['Autograph', 'best-font', 'best-write', 'best-quick', 'best-careful', 'best-pick'],
+    const AREAS = [['First start', 'w-'], ['Write', 'write'], ['Autograph', 'best-font', 'best-write', 'best-quick', 'best-careful', 'best-pick', 'best-spot'],
       ['A character and neatening', 'best-char', 'best-neat'], ['Learn', 'learn', 'sample', 'coverage'], ['Contribute', 'donate'], ['Other writers', 'others'], ['A guest’s session', 'guest-']];
     const areaOf = id => AREAS.findIndex(([, ...ps]) => ps.some(x => id.startsWith(x)));
     const here = areaOf(raw);
@@ -1167,7 +1222,7 @@ class Component extends DCLogic {
       ...AREAS.map(([name], i) => i === here ? null : { label: '→ ' + name, on: go(all.find(id => areaOf(id) === i), false), bg: '#ffffff', fg: '#111111' }).filter(Boolean)];
 
     const W = land ? 936 : 702, H = land ? 702 : 936;
-    const is = { earlier: screen === 'donate-earlier', pick: screen === 'best-pick', wWelcome: screen === 'w-welcome', wTry: screen === 'w-try' || screen === 'w-try-done', wList: !!LISTS[screen], share: screen === 'w-share', licence: screen === 'w-licence' || screen === 'donate-licence',
+    const is = { earlier: screen === 'donate-earlier', pick: screen === 'best-pick', spot: screen.startsWith('best-spot') && !['best-spot-result', 'best-spot-none', 'best-spot-unused'].includes(screen), spotRes: screen === 'best-spot-result', spotNone: screen === 'best-spot-none' || screen === 'best-spot-unused', wWelcome: screen === 'w-welcome', wTry: screen === 'w-try' || screen === 'w-try-done', wList: !!LISTS[screen], share: screen === 'w-share', licence: screen === 'w-licence' || screen === 'donate-licence',
       pickLicence: screen === 'donate-licence', ready: screen === 'w-ready', write: isW, sets: screen === 'write-sets' || langPage, samples: screen === 'samples', sample: screen === 'sample' || screen === 'sample-delete',
       font: fontScr, sheet: fontScr && sheetCh != null, neat: neatScr,
       coverage: screen === 'coverage', learn: screen.startsWith('learn'), donate: screen === 'donate-off' || screen === 'donate-on' || screen === 'donate-saved',
@@ -1177,7 +1232,7 @@ class Component extends DCLogic {
       ilv: this.ilVars(voice, 'eink', '1'), k, voice, yes: true, W, H, frameW: W + 58, bezel: land ? '29px 44px 29px 28px' : '28px 29px 44px',
       bodyPad: wizard ? (land ? '16px 32px 12px' : '24px 32px 18px') : (land ? '18px 24px 18px' : '20px 28px 20px'),
       isWiz: wizard, isApp: !wizard, showTabs: !wizard && !othersList, wiz: { steps: wizSteps }, tabs, hdr, bar, pg, is, foot, chips, done, setsNote, ow, nm, rm, ga,
-      wel, tryP, wl, share, lic, ready, wr, sets, sm, sd, cov, ln, dn, pick, er, fp, sh, nt };
+      wel, tryP, wl, share, lic, ready, wr, sets, sm, sd, cov, ln, dn, pick, spot, spotR, spotN, er, fp, sh, nt };
   }
 
   ilVars(voice, scheme, pen) {

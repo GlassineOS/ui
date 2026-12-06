@@ -915,6 +915,96 @@
    "title": "A guest · writing German",
    "page": "guest",
    "is_interactive": true
+  },
+  "best.spot.dc.html": {
+   "x": 4754,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · a word",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-char.dc.html": {
+   "x": 5658,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · a character",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-sentence.dc.html": {
+   "x": 6562,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · a sentence",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-result.dc.html": {
+   "x": 7466,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · the result of a round",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-none.dc.html": {
+   "x": 8370,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · no pair set",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-unused.dc.html": {
+   "x": 9274,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Which one did you write? · sets found but not used",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot.landscape.dc.html": {
+   "x": 10178,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Which one did you write? · turned",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-sentence.landscape.dc.html": {
+   "x": 11316,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Which one did you write? · a sentence, turned",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-result.landscape.dc.html": {
+   "x": 12454,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Which one did you write? · the result, turned",
+   "page": "best",
+   "is_interactive": true
+  },
+  "best.spot-none.landscape.dc.html": {
+   "x": 13592,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Which one did you write? · no pair set, turned",
+   "page": "best",
+   "is_interactive": true
   }
  },
  "notes": {
@@ -948,11 +1038,11 @@
   "title_best": {
    "kind": "title1",
    "page": "best",
-   "text": "Write it your best, Which one is nicer? · rows below the font page",
+   "text": "Write it your best, Which one is nicer?, Which one did you write? · rows below the font page",
    "x": 0,
    "y": -300,
    "w": 240,
-   "maxW": 4754
+   "maxW": 14730
   },
   "title_font": {
    "kind": "title1",
@@ -1053,6 +1143,16 @@
   "best.careful.dc.html",
   "best.pick.dc.html",
   "best.pick.landscape.dc.html",
+  "best.spot.dc.html",
+  "best.spot-char.dc.html",
+  "best.spot-sentence.dc.html",
+  "best.spot-result.dc.html",
+  "best.spot-none.dc.html",
+  "best.spot-unused.dc.html",
+  "best.spot.landscape.dc.html",
+  "best.spot-sentence.landscape.dc.html",
+  "best.spot-result.landscape.dc.html",
+  "best.spot-none.landscape.dc.html",
   "char.versions.dc.html",
   "char.samples.dc.html",
   "char.write.dc.html",

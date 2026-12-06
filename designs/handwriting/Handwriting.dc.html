@@ -230,8 +230,12 @@
 <sc-if value="{{ fp.land }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:10px;padding:10px 0;border-top:{{ k.sep }};border-bottom:{{ k.sep }}"><div style="display:flex;align-items:baseline;gap:12px"><span style="flex:none;font:{{ k.lbl }};font-variant:{{ k.lblVar }};text-transform:{{ k.lblCase }};letter-spacing:{{ k.lblLs }};color:{{ k.lblC }}">Name</span><span style="flex:1;min-width:0;font:{{ k.row }};font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fp.name }}</span></div><span style="font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty"><span style="color:var(--il-ink)">{{ fp.inst }}.</span> {{ fp.instSub }}</span><div style="display:flex"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ fp.rename }}" style="height:48px;padding:0 18px;display:flex;align-items:center;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ k.btnBg }};box-shadow:{{ k.btnSh }};white-space:nowrap">Export</div></div></div></sc-if>
 </div>
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
-<div style="display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font:{{ k.lbl }};font-variant:{{ k.lblVar }};text-transform:{{ k.lblCase }};letter-spacing:{{ k.lblLs }};color:{{ k.lblC }}">{{ fp.countLbl }}</span><span style="font:{{ k.sub }};color:var(--il-ink-soft)">{{ fp.missT }}</span></div><sc-if value="{{ fp.stHead }}" hint-placeholder-val="{{ false }}"><div style="flex:none;width:320px;display:flex"><div role="tablist" aria-label="Style" style="flex:1;min-width:0;height:48px;display:flex;align-items:stretch;gap:{{ k.tabGap }}"><sc-for list="{{ fp.styles }}" as="sg" hint-placeholder-count="3"><div tabindex="0" role="tab" aria-selected="{{ sg.sel }}" onKeyDown="{{ ilKey }}" onClick="{{ sg.on }}" style="flex:1;min-width:0;padding:0 6px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:{{ k.segR }};font:{{ k.row }};font-weight:{{ sg.fw }};background:{{ sg.bg }};color:{{ sg.fg }};box-shadow:{{ sg.sh }};white-space:nowrap">{{ sg.label }}</div></sc-for></div></div></sc-if><sc-if value="{{ fp.port }}" hint-placeholder-val="{{ true }}"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ fp.writeMissing }}" style="height:48px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ k.btnBg }};box-shadow:{{ k.btnSh }};white-space:nowrap"><span style="font:400 22px/1 'Material Symbols Outlined'">edit</span>Write these now</div></sc-if></div>
-<div style="display:grid;grid-template-columns:repeat({{ fp.cols }},minmax(0,1fr));gap:5px"><sc-for list="{{ fp.keys }}" as="c" hint-placeholder-count="62"><div tabindex="0" role="button" aria-label="{{ c.aria }}" onKeyDown="{{ ilKey }}" onClick="{{ c.on }}" style="height:{{ fp.keyH }}px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border-radius:{{ k.cellR }};background:{{ c.bg }};box-shadow:{{ c.sh }}"><span style="font:{{ k.cellF }};line-height:1;color:{{ c.fg }}">{{ c.ch }}</span><sc-if value="{{ c.hasN }}" hint-placeholder-val="{{ false }}"><span style="font:500 11px/1 'IBM Plex Mono',monospace;color:var(--il-ink)">{{ c.n }}</span></sc-if></div></sc-for></div>
+<sc-if value="{{ fp.stHead }}" hint-placeholder-val="{{ false }}"><div role="tablist" aria-label="Style" style="flex:none;height:48px;display:flex;align-items:stretch;gap:{{ k.tabGap }}"><sc-for list="{{ fp.styles }}" as="sg" hint-placeholder-count="3"><div tabindex="0" role="tab" aria-selected="{{ sg.sel }}" onKeyDown="{{ ilKey }}" onClick="{{ sg.on }}" style="flex:1;min-width:0;padding:0 6px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:{{ k.segR }};font:{{ k.row }};font-weight:{{ sg.fw }};background:{{ sg.bg }};color:{{ sg.fg }};box-shadow:{{ sg.sh }};white-space:nowrap">{{ sg.label }}</div></sc-for></div></sc-if>
+<div style="flex:{{ fp.alongFlex }};min-height:0;display:flex;flex-direction:column;gap:8px">
+<div style="flex:none;display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font:{{ k.lbl }};font-variant:{{ k.lblVar }};text-transform:{{ k.lblCase }};letter-spacing:{{ k.lblLs }};color:{{ k.lblC }}">Write along</span><span style="font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">{{ fp.alongSub }}</span></div><div tabindex="0" role="button" aria-disabled="{{ fp.alongBtn.dis }}" onKeyDown="{{ ilKey }}" onClick="{{ fp.alongBtn.on }}" style="height:48px;padding:0 18px;display:flex;align-items:center;cursor:{{ fp.alongBtn.cur }};border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ fp.alongBtn.bg }};color:{{ fp.alongBtn.fg }};box-shadow:{{ fp.alongBtn.sh }};white-space:nowrap">Clear</div></div>
+<div role="textbox" aria-label="Write along" style="flex:1;min-height:{{ fp.alongH }}px"><dc-import name="Paper" voice="{{ voice }}" ink="{{ fp.alongInk }}" line="{{ fp.alongLine }}" size="{{ fp.alongSize }}" height="{{ fp.alongH }}" hint="{{ fp.alongHint }}" live="{{ yes }}" clear="{{ fp.alongClear }}" on-ink="{{ fp.alongOnInk }}" style="width:100%;height:100%" hint-size="100%,92px"></dc-import></div>
+</div>
+<div style="flex:none;display:flex;align-items:center;gap:10px"><div tabindex="0" role="button" aria-label="Alphabet, {{ fp.alphaSub }}" onKeyDown="{{ ilKey }}" onClick="{{ fp.openAlpha }}" style="flex:1;min-width:0;min-height:68px;padding:8px 10px 8px 16px;box-sizing:border-box;display:flex;align-items:center;gap:14px;cursor:pointer;border-radius:{{ k.cardR }};background:var(--il-sheet)"><span style="flex:none;font:400 24px/1 'Material Symbols Outlined'">translate</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font:{{ k.row }};font-weight:600">{{ fp.alphaT }}</span><span style="font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">{{ fp.alphaSub }}</span></div><span style="flex:none;font:400 22px/1 'Material Symbols Outlined'">chevron_right</span></div><sc-if value="{{ fp.port }}" hint-placeholder-val="{{ true }}"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ fp.writeMissing }}" style="flex:none;height:68px;padding:0 16px 0 14px;display:flex;align-items:center;gap:8px;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ k.btnBg }};box-shadow:{{ k.btnSh }};white-space:nowrap"><span style="font:400 22px/1 'Material Symbols Outlined'">edit</span>Write these now</div></sc-if></div>
 <sc-if value="{{ fp.port }}" hint-placeholder-val="{{ true }}"><div style="min-height:64px;padding:6px 0;box-sizing:border-box;display:flex;align-items:center;gap:14px;border-top:{{ k.sep }};border-bottom:{{ k.sep }}"><span style="width:56px;flex:none;font:{{ k.lbl }};font-variant:{{ k.lblVar }};text-transform:{{ k.lblCase }};letter-spacing:{{ k.lblLs }};color:{{ k.lblC }}">Name</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font:{{ k.row }};font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fp.name }}</span><span style="font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty"><span style="color:var(--il-ink)">{{ fp.inst }}.</span> {{ fp.instSub }}</span></div><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ fp.rename }}" style="height:48px;padding:0 18px;display:flex;align-items:center;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ k.btnBg }};box-shadow:{{ k.btnSh }};white-space:nowrap">Export</div></div></sc-if>
 </div>
 </div>
@@ -249,7 +253,18 @@
 </div></sc-if>
 </div></sc-if>
 
-<sc-if value="{{ is.sheet }}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="{{ sh.title }}" style="position:absolute;left:{{ sh.side }};right:{{ sh.side }};top:{{ sh.top }};bottom:0;display:flex;flex-direction:column;gap:14px;padding:{{ sh.pad }};box-sizing:border-box;border-radius:{{ sh.r }};background:var(--il-paper);box-shadow:{{ k.dialogSh }}">
+<sc-if value="{{ is.alpha }}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;width:{{ al.w }};display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{ al.hasTop }}" hint-placeholder-val="{{ true }}"><div style="flex:none;display:flex;align-items:center;gap:12px"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ al.back }}" style="height:48px;padding:0 18px 0 12px;display:flex;align-items:center;gap:6px;cursor:pointer;border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ k.btnBg }};box-shadow:{{ k.btnSh }};white-space:nowrap"><span style="font:400 22px/1 'Material Symbols Outlined'">arrow_back</span>Autograph</div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font:{{ k.row }};font-weight:600">Alphabet</span><span style="font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">{{ al.sub }}</span></div></div></sc-if>
+<div role="tablist" aria-label="Group" style="flex:none;display:flex;flex-wrap:wrap;gap:{{ k.tabGap }}"><sc-for list="{{ al.chips }}" as="sg" hint-placeholder-count="7"><div tabindex="0" role="tab" aria-selected="{{ sg.sel }}" onKeyDown="{{ ilKey }}" onClick="{{ sg.on }}" style="flex:1 1 auto;min-width:0;height:48px;padding:0 8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:{{ k.segR }};font:{{ k.sub }};font-weight:{{ sg.fw }};background:{{ sg.bg }};color:{{ sg.fg }};box-shadow:{{ sg.sh }};white-space:nowrap">{{ sg.label }}</div></sc-for></div>
+<sc-if value="{{ al.hasNote }}" hint-placeholder-val="{{ false }}"><span style="flex:none;font:{{ k.sub }};color:var(--il-ink-soft)">{{ al.note }}</span></sc-if>
+<sc-if value="{{ al.hasHead }}" hint-placeholder-val="{{ true }}"><div style="flex:none;display:flex;align-items:center;gap:12px;min-height:44px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font:{{ k.lbl }};font-variant:{{ k.lblVar }};text-transform:{{ k.lblCase }};letter-spacing:{{ k.lblLs }};color:{{ k.lblC }}">{{ al.gLbl }}</span><span style="font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">{{ al.gSub }}</span></div></div></sc-if>
+<div style="flex:none;display:grid;grid-template-columns:repeat({{ al.cols }},minmax(0,1fr));gap:5px"><sc-for list="{{ al.keys }}" as="c" hint-placeholder-count="26"><div tabindex="0" role="button" aria-label="{{ c.aria }}" onKeyDown="{{ ilKey }}" onClick="{{ c.on }}" style="height:{{ al.keyH }}px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border-radius:{{ k.cellR }};background:{{ c.bg }};box-shadow:{{ c.sh }}"><span style="font:{{ k.cellF }};line-height:1;color:{{ c.fg }}">{{ c.ch }}</span><sc-if value="{{ c.hasN }}" hint-placeholder-val="{{ false }}"><span style="font:500 11px/1 'IBM Plex Mono',monospace;color:var(--il-ink)">{{ c.n }}</span></sc-if></div></sc-for></div>
+<sc-if value="{{ al.pager }}" hint-placeholder-val="{{ false }}"><div style="flex:none;display:flex;align-items:center;gap:10px"><span style="flex:1;font:{{ k.sub }};color:var(--il-ink-soft)">{{ al.pLbl }}</span><div tabindex="0" role="button" aria-disabled="{{ al.pPrev.dis }}" onKeyDown="{{ ilKey }}" onClick="{{ al.pPrev.on }}" style="height:48px;padding:0 18px;display:flex;align-items:center;cursor:{{ al.pPrev.cur }};border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ al.pPrev.bg }};color:{{ al.pPrev.fg }};box-shadow:{{ al.pPrev.sh }}">Previous</div><div tabindex="0" role="button" aria-disabled="{{ al.pNext.dis }}" onKeyDown="{{ ilKey }}" onClick="{{ al.pNext.on }}" style="height:48px;padding:0 18px;display:flex;align-items:center;cursor:{{ al.pNext.cur }};border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ al.pNext.bg }};color:{{ al.pNext.fg }};box-shadow:{{ al.pNext.sh }}">Next</div></div></sc-if>
+<span style="flex:1"></span>
+<div style="flex:none;display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0;font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">Plain keys are in your hand; shaded ones have a sample or two, outlined ones none. Tap a key to see how you write it.</span><div tabindex="0" role="button" aria-disabled="{{ al.write.dis }}" onKeyDown="{{ ilKey }}" onClick="{{ al.write.on }}" style="flex:none;height:48px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;cursor:{{ al.write.cur }};border-radius:{{ k.btnR }};font:{{ k.btnF }};background:{{ al.write.bg }};color:{{ al.write.fg }};box-shadow:{{ al.write.sh }};white-space:nowrap"><span style="font:400 22px/1 'Material Symbols Outlined'">edit</span>Write these now</div></div>
+</div></sc-if>
+
+<sc-if value="{{ is.sheet }}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="{{ sh.title }}" style="position:absolute;left:{{ sh.left }};right:{{ sh.side }};top:{{ sh.top }};bottom:{{ sh.bottom }};display:flex;flex-direction:column;gap:14px;padding:{{ sh.pad }};box-sizing:border-box;border-radius:{{ sh.r }};background:var(--il-paper);box-shadow:{{ k.dialogSh }}">
 <div style="flex:none;display:flex;align-items:center;gap:16px">
 <div style="width:{{ sh.chW }}px;height:{{ sh.chW }}px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:{{ k.rowR }};background:var(--il-sheet);font:{{ sh.chF }};line-height:1">{{ sh.ch }}</div>
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font:{{ k.row }};font-weight:600">{{ sh.title }}</span><span style="font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">{{ sh.sub }}</span></div>
@@ -424,12 +439,12 @@
 <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ chips }}" as="tb" hint-placeholder-count="12"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ tb.on }}" style="font:500 11.5px 'IBM Plex Mono';padding:7px 11px;border-radius:6px;border:1px solid rgba(0,0,0,.2);cursor:pointer;background:{{ tb.bg }};color:{{ tb.fg }}">{{ tb.label }}</div></sc-for></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1080}, "theme": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "scheme": {"editor": "enum", "options": ["paper", "night", "eink"], "default": "eink"}, "pen": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "screen": {"editor": "enum", "options": ["w-welcome", "w-try", "w-try-done", "w-private", "w-learning", "w-share", "w-licence", "w-ready", "write", "write-ink", "write-kept", "write-check", "write-sentence", "write-sets", "write-language", "write-de", "samples", "sample", "sample-delete", "coverage", "learn-few", "learn-waiting", "learn-running", "learn-better", "learn-kept", "best-write", "best-quick", "best-careful", "best-pick", "best-font-none", "best-font-learning", "best-font", "best-font-installed", "best-font-outdated", "best-font-rename", "best-font-relearn", "best-font-style-calligraphy", "best-font-style-brush", "best-char", "best-char-samples", "best-char-write", "best-char-pick", "best-char-missing", "best-char-sample", "best-char-redo", "best-char-delete", "best-char-version-samples", "best-neat", "best-neat-original", "best-neat-unlearned", "donate-off", "donate-licence", "donate-earlier", "donate-on", "donate-saved", "others", "others-empty", "others-add", "others-rename", "others-taken", "others-remove", "others-remove-plain", "others-done", "others-done-kept", "guest-hello", "guest-try", "guest-share", "guest-age", "guest-licence", "guest-write", "guest-sets", "guest-write-de", "guest-samples", "guest-contribute-off", "guest-contribute"], "default": "w-welcome"}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1080}, "theme": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "scheme": {"editor": "enum", "options": ["paper", "night", "eink"], "default": "eink"}, "pen": {"editor": "enum", "options": ["1", "2", "3"], "default": "1"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "screen": {"editor": "enum", "options": ["w-welcome", "w-try", "w-try-done", "w-private", "w-learning", "w-share", "w-licence", "w-ready", "write", "write-ink", "write-kept", "write-check", "write-sentence", "write-sets", "write-language", "write-de", "samples", "sample", "sample-delete", "coverage", "learn-few", "learn-waiting", "learn-running", "learn-better", "learn-kept", "best-write", "best-quick", "best-careful", "best-pick", "best-font-none", "best-font-learning", "best-font", "best-font-installed", "best-font-outdated", "best-font-rename", "best-font-relearn", "best-font-style-calligraphy", "best-font-style-brush", "best-font-along", "best-alpha", "best-alpha-german", "best-alpha-punct", "best-alpha-more", "best-char", "best-char-samples", "best-char-write", "best-char-pick", "best-char-missing", "best-char-sample", "best-char-redo", "best-char-delete", "best-char-version-samples", "best-neat", "best-neat-original", "best-neat-unlearned", "donate-off", "donate-licence", "donate-earlier", "donate-on", "donate-saved", "others", "others-empty", "others-add", "others-rename", "others-taken", "others-remove", "others-remove-plain", "others-done", "others-done-kept", "guest-hello", "guest-try", "guest-share", "guest-age", "guest-licence", "guest-write", "guest-sets", "guest-write-de", "guest-samples", "guest-contribute-off", "guest-contribute"], "default": "w-welcome"}}'>
 class Component extends DCLogic {
   state = { screen: null, donating: null, licence: null, tried: 0, inkN: 0, clear: 0, picked: null, out: [] };
 
   componentDidUpdate(prev) {
-    if (prev.screen !== this.props.screen) this.setState({ screen: null, licence: null, fstate: null, sheet: undefined, seg: null, wi: null, wInk: null, outS: null, outV: null, open: undefined, vList: undefined, redo: undefined, asking: undefined, delS: null, redone: false, fav: undefined, chosen: null, renaming: false, relearnCh: null, fstyle: null, nib: null, nibAt: null, orig: null, strength: null, nClear: 0, guest: null, gname: null, gflow: null, adult: false, savedFirst: false });
+    if (prev.screen !== this.props.screen) this.setState({ screen: null, licence: null, fstate: null, sheet: undefined, seg: null, wi: null, wInk: null, outS: null, outV: null, open: undefined, vList: undefined, redo: undefined, asking: undefined, delS: null, redone: false, fav: undefined, chosen: null, renaming: false, relearnCh: null, along: undefined, alongN: 0, apage: 0, agroup: undefined, fstyle: null, nib: null, nibAt: null, orig: null, strength: null, nClear: 0, guest: null, gname: null, gflow: null, adult: false, savedFirst: false });
   }
 
   // The voices, as the shell's first-run setup draws them (EinkSetup), plus what this app adds.
@@ -488,7 +503,7 @@ class Component extends DCLogic {
     return ['w-welcome', 'w-try', 'w-try-done', 'w-private', 'w-learning', 'w-share', 'w-licence', 'w-ready',
       'write', 'write-ink', 'write-kept', 'write-check', 'write-sentence', 'write-sets', 'write-language', 'write-de', 'samples', 'sample', 'sample-delete', 'coverage',
       'learn-few', 'learn-waiting', 'learn-running', 'learn-better', 'learn-kept', 'best-write', 'best-quick', 'best-careful', 'best-pick',
-      'best-font-none', 'best-font-learning', 'best-font', 'best-font-installed', 'best-font-outdated', 'best-font-rename', 'best-font-relearn', 'best-font-style-calligraphy', 'best-font-style-brush', 'best-char', 'best-char-samples', 'best-char-write', 'best-char-pick', 'best-char-missing', 'best-char-sample', 'best-char-redo', 'best-char-delete', 'best-char-version-samples', 'best-neat', 'best-neat-original', 'best-neat-unlearned',
+      'best-font-none', 'best-font-learning', 'best-font', 'best-font-installed', 'best-font-outdated', 'best-font-rename', 'best-font-relearn', 'best-font-style-calligraphy', 'best-font-style-brush', 'best-font-along', 'best-alpha', 'best-alpha-german', 'best-alpha-punct', 'best-alpha-more', 'best-char', 'best-char-samples', 'best-char-write', 'best-char-pick', 'best-char-missing', 'best-char-sample', 'best-char-redo', 'best-char-delete', 'best-char-version-samples', 'best-neat', 'best-neat-original', 'best-neat-unlearned',
       'donate-off', 'donate-licence', 'donate-earlier', 'donate-on', 'donate-saved',
       'others', 'others-empty', 'others-add', 'others-rename', 'others-taken', 'others-remove', 'others-remove-plain', 'others-done', 'others-done-kept',
       'guest-hello', 'guest-try', 'guest-share', 'guest-age', 'guest-licence', 'guest-write', 'guest-sets', 'guest-write-de', 'guest-samples', 'guest-contribute-off', 'guest-contribute'];
@@ -514,7 +529,7 @@ class Component extends DCLogic {
     const gname = s.gname || 'Guest writer';
     const tab = s.gflow === 'tab';
     const go = (id, g = G) => () => u({ screen: id, guest: g, licence: screen.endsWith('licence') ? s.licence : null, picked: null, out: [],
-      fstate: null, sheet: undefined, seg: null, wi: null, wInk: null, outS: null, outV: null, open: undefined, vList: undefined, redo: undefined, asking: undefined, delS: null, redone: false, fav: undefined, chosen: null, renaming: false, renamed: false, relearnCh: null, fstyle: null, nib: null, nibAt: null, orig: null, strength: null, nClear: 0, adult: false, savedFirst: false });
+      fstate: null, sheet: undefined, seg: null, wi: null, wInk: null, outS: null, outV: null, open: undefined, vList: undefined, redo: undefined, asking: undefined, delS: null, redone: false, fav: undefined, chosen: null, renaming: false, renamed: false, relearnCh: null, along: undefined, alongN: 0, apage: 0, agroup: undefined, fstyle: null, nib: null, nibAt: null, orig: null, strength: null, nClear: 0, adult: false, savedFirst: false });
     const wizard = screen.startsWith('w-');
     const btn = (label, on, kind) => {
       const dis = !on;
@@ -595,6 +610,7 @@ class Component extends DCLogic {
     else if (wizard && PAGES[screen] && PAGES[screen][0]) pg = { show: true, eyebrow: k.eyebrow(si + 1, NAMES[STEPS[si]]), title: PAGES[screen][0], lead: PAGES[screen][1], font: land ? k.displayS : k.display };
     else if (!wizard && APP_HEAD[headKey]) pg = { show: true, eyebrow: '', title: APP_HEAD[headKey][0], lead: APP_HEAD[headKey][1], font: k.displayS };
     if (screen === 'sample' || screen === 'sample-delete' || (land && (screen === 'donate-on' || screen === 'donate-saved' || screen.startsWith('learn') || headKey === 'best-font'))) pg = { show: false };
+    if (screen.startsWith('best-alpha') || screen.startsWith('best-char')) pg = { show: false };
     pg.hasLead = !!pg.lead && screen !== 'donate-saved' && !(G && land && screen === 'w-ghello') && !(G && screen === 'donate-on') && !(land && !wizard && screen !== 'write-sets') && headKey !== 'best-font';
     if (pg.show && !pg.eyebrow) pg.eyebrow = { 'best-pick': 'Autograph', 'best-neat': 'Autograph', 'write-sets': 'Write', 'write-language': 'Write', learn: 'Learn', 'donate-off': 'Contribute', 'donate-on': 'Contribute', 'donate-licence': 'Contribute', 'donate-earlier': 'Contribute' }[headKey] || '';
     if (pg.show && othersList) pg.eyebrow = 'Other writers';
@@ -806,26 +822,38 @@ class Component extends DCLogic {
     // nothing written it is the base alone, and it rebuilds itself while the tablet charges (FR-011),
     // so there is no Install or Remove, only Update to rebuild it at once. All ink here is
     // made up for the boards (Kalam, or the paths below), never anyone's writing.
-    const fontScr = screen.startsWith('best-font') || screen.startsWith('best-char');
+    const alphaScr = screen.startsWith('best-alpha') || screen.startsWith('best-char');
+    const fontScr = screen.startsWith('best-font') || alphaScr;
     const FSTATE = { 'best-font-none': 'none', 'best-font-learning': 'learning', 'best-font': 'current', 'best-font-installed': 'installed',
       'best-font-outdated': 'outdated', 'best-font-rename': 'installed', 'best-font-relearn': 'relearn', 'best-font-style-calligraphy': 'installed', 'best-font-style-brush': 'installed' };
     const fstate = s.fstate ?? (FSTATE[screen] || 'installed');
-    const MIN = 3, FCH = [...'abcdefghijklmnopqrstuvwxyz', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ...'0123456789'];
+    const MIN = 3;
+    // The alphabet (spec 003 FR-048): every character Autograph can draw, in groups. "More letters" is the
+    // base's other letters (Latin-1 and Latin Extended-A), a long group that has its own count.
+    const GRP = [['lower', 'Lowercase', [...'abcdefghijklmnopqrstuvwxyz']], ['upper', 'Capitals', [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']],
+      ['german', 'German letters', [...'äöüÄÖÜß']], ['digits', 'Digits', [...'0123456789']],
+      ['punct', 'Punctuation', [...'.,:;!?\'"„“”‚‘’«»()[]{}-–—…/\\_¿¡']], ['symbols', 'Symbols', [...'@#$%&*+=<>~^`|§°€']],
+      ['accents', 'More letters', [...'ÀÁÂÃÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕØÙÚÛÝÞàáâãåæçèéêëìíîïðñòóôõøùúûýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĹĺĻļĽľĿŀŁłŃńŅņŇňŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽž']]];
+    const SHORT = { lower: 'Lowercase', upper: 'Capitals', german: 'German', digits: 'Digits', punct: 'Punctuation', symbols: 'Symbols', accents: 'More' };
+    const ALLCH = GRP.flatMap(g => g[2]), FCH = GRP.filter(g => g[0] !== 'accents').flatMap(g => g[2]);
     const FN = { t: 24, q: 2, x: 1, z: 0, A: 6, B: 4, C: 3, D: 5, E: 7, F: 2, G: 1, H: 4, I: 9, J: 0, K: 1, L: 3, M: 5, N: 3, O: 4, P: 3,
-      Q: 1, R: 3, S: 4, T: 8, U: 2, V: 0, W: 3, X: 0, Y: 1, Z: 0, '0': 5, '1': 8, '2': 4, '3': 3, '4': 3, '5': 4, '6': 3, '7': 2, '8': 1, '9': 3 };
+      Q: 1, R: 3, S: 4, T: 8, U: 2, V: 0, W: 3, X: 0, Y: 1, Z: 0, '0': 5, '1': 8, '2': 4, '3': 3, '4': 3, '5': 4, '6': 3, '7': 2, '8': 1, '9': 3,
+      'ä': 5, 'ö': 4, 'ü': 1, 'ß': 3, '.': 12, ',': 9, '!': 4, '?': 3, '-': 6, '’': 2, '(': 1, ')': 1, ':': 3, ';': 1, '@': 3, '&': 1, 'é': 3, 'ñ': 1, 'à': 1 };
     'abcdefghijklmnopqrsuvwy'.split('').forEach((c, i) => { if (FN[c] == null) FN[c] = 4 + ((i * 7) % 13); });
-    if (fstate === 'none') FCH.forEach(c => { FN[c] = 0; });
+    if (fstate === 'none') ALLCH.forEach(c => { FN[c] = 0; });
     const covered = c => (FN[c] || 0) >= MIN;
     const have = FCH.filter(covered).length, miss = FCH.length - have;
     const installed = true;
     const stale = ['outdated', 'relearn'].includes(fstate);
     const showHand = ['none', 'current', 'installed', 'outdated', 'relearn'].includes(fstate);
-    const sheetDefault = screen === 'best-char-missing' ? 'Q' : screen.startsWith('best-char') ? 't' : null;
+    const sheetDefault = screen === 'best-char-missing' ? 'Q' : screen === 'best-alpha-german' ? 'ü' : screen.startsWith('best-char') ? 't' : null;
     const sheetCh = s.sheet !== undefined ? s.sheet : sheetDefault;
     const relearning = fstate === 'relearn' || (fstate === 'current' && !!s.relearnCh);
     const model = fstate !== 'none' && fstate !== 'learning';
     const pct = fstate === 'learning' ? 60 : relearning ? 40 : 0;
-    const SENT = 'The quick brown fox jumps over the lazy dog.';
+    const CANNED = 'Grüße aus Köln';
+    const along = s.along !== undefined ? s.along : s.alongN > 0 || screen === 'best-font-along' ? CANNED : '';
+    const SENT = along || 'The quick brown fox jumps over the lazy dog.';
     const fontName = 'Autograph';
     // The three styles (FR-034) differ only in how wide the ink is along each stroke, so the
     // boards keep each covered letter where Kalam sets it and draw ink over it along its centre
@@ -884,7 +912,13 @@ class Component extends DCLogic {
       land, port: !land, dir: land ? 'row' : 'column', gap: land ? '22px' : '10px', leftW: land ? '270px' : 'auto', prevH: land ? '190px' : 'auto',
       note: relearning ? 'Learning ' + (s.relearnCh || 't') + ' again… ' + pct + '%' : { current: 'Plain letters are the base’s still', installed: 'Plain letters are the base’s still', none: 'Plain letters are the base’s still', learning: 'Learning your letters… ' + pct + '%', outdated: 'You wrote more since', relearn: 'Learning ' + (s.relearnCh || 't') + ' again… ' + pct + '%' }[fstate] || '',
       hasBar: fstate === 'learning' || relearning, pct: String(pct), bar: Array.from({ length: 10 }, (_, i) => ({ bg: i < pct / 10 ? 'var(--il-ink)' : 'var(--il-paper)' })),
-      hasHand: showHand, sentence: SENT, fs: land ? 27 : 31,
+      hasHand: showHand, sentence: SENT,
+      // the write-along field (spec 003 FR-047): the preview shows what is written in it
+      alongInk: along, alongHint: along || s.alongN > 0 ? '' : 'Write something here with the pen', alongClear: String(s.aclear || 0), alongOnInk: n => u({ alongN: n }),
+      alongSub: along ? 'The preview shows what you wrote, in Autograph.' : 'Write anything: the preview shows it in Autograph.',
+      alongBtn: btn('Clear', along || s.alongN > 0 ? () => u({ along: '', alongN: 0, aclear: (s.aclear || 0) + 1 }) : null),
+      alongH: land ? 120 : 92, alongLine: land ? 80 : 64, alongSize: land ? 44 : 38, alongFlex: land ? '1' : 'none',
+      alphaT: 'Alphabet · ' + have + ' of ' + FCH.length + ' in your hand', alphaSub: miss ? 'Letters, German letters, digits and marks · ' + miss + ' still the base’s' : 'Every one is in your hand.', openAlpha: go('best-alpha'), fs: land ? 27 : 31,
       stCard: showHand && !land, hdrAlign: showHand && !land ? 'center' : 'baseline', stHead: showHand && land, nibFoot: showHand && fstyle === 'calligraphy',
       // in portrait the styles take the head row's middle, so an action there moves into it
       actHead: showHand && !land && fstate === 'outdated', noteHead: !(showHand && !land && fstate === 'outdated'), actLine: 'You wrote more since. Update letters, or it does this on its own while the tablet charges.',
@@ -903,13 +937,7 @@ class Component extends DCLogic {
       actRow: fstate === 'outdated' && land,
       act: btn('Update letters', () => u({ fstate: 'relearn', relearnCh: 'your letters' })),
       actNote: 'Or it does this on its own while the tablet charges.',
-      countLbl: 'Letters · ' + have + ' of ' + FCH.length + (fstate === 'none' || fstate === 'learning' ? ' with enough samples' : ' in your hand'),
-      cols: land ? 12 : 13, keyH: land ? 40 : 43,
-      keys: FCH.map(c => { const n = FN[c] || 0, ok = n >= MIN;
-        return { ch: c, hasN: !ok, n: n + '/' + MIN, aria: c + (ok ? ', in your hand' : ', ' + n + ' of ' + MIN + ' samples'), fg: ink,
-          bg: ok ? 'var(--il-paper)' : n ? 'var(--il-highlight)' : 'transparent', sh: ok ? 'inset 0 0 0 1px var(--il-rule)' : 'inset 0 0 0 1.5px var(--il-ink-soft)',
-          on: () => u({ sheet: c, seg: null, wi: null, outS: null, outV: null, open: null, vList: null, redo: false, asking: false, delS: null, redone: false, fav: null, chosen: null }) }; }),
-      missT: !miss ? 'Every one is in your hand.' : (land ? 'In your hand; ' : '') + miss + ' still the base’s' + (land ? '' : '; shaded ones have a sample or two'), writeMissing: go('best-char-missing'),
+      writeMissing: go('best-char-missing'),
       // Export: a copy of the three styles under a name of the person's own (FR-012)
       name: fontName, exportName: 'Garden letters', rename: () => u({ renaming: true }), renaming: screen === 'best-font-rename' || !!s.renaming,
       renameDone: () => u({ renaming: false, screen: screen === 'best-font-rename' ? 'best-font-installed' : screen }), kbH: land ? '260px' : '330px',
@@ -922,6 +950,32 @@ class Component extends DCLogic {
       btns: [btn('Update', stale || nib !== nibAt ? () => u({ fstate: 'installed', nibAt: nib }) : null, 'pri')]
     };
 
+    // ---- the alphabet: one group at a time, its keys; a tapped key opens the character's page in a panel inside this screen
+    const sheetGroup = sheetCh != null ? (GRP.find(g => g[2].includes(sheetCh)) || GRP[0])[0] : null;
+    const agroup = s.agroup ?? (sheetGroup || ({ 'best-alpha-punct': 'punct', 'best-alpha-more': 'accents' }[screen] || 'lower'));
+    const grp = GRP.find(g => g[0] === agroup) || GRP[0];
+    const aCols = land ? 7 : 13, aKh = land ? 46 : 43, aPer = agroup === 'accents' ? (land ? 35 : 52) : 1000;
+    const aPages = Math.ceil(grp[2].length / aPer), aPage = Math.min(s.apage ?? 0, aPages - 1);
+    const gHave = g => g[2].filter(covered).length;
+    const keyOf = c => { const n = FN[c] || 0, ok = n >= MIN, open = c === sheetCh;
+      return { ch: c, hasN: !ok, n: n + '/' + MIN, aria: c + (open ? ', open' : ok ? ', in your hand' : ', ' + n + ' of ' + MIN + ' samples'), fg: open ? k.segOn.fg : ink,
+        bg: open ? k.segOn.bg : ok ? 'var(--il-paper)' : n ? 'var(--il-highlight)' : 'transparent', sh: open ? k.segOn.sh : ok ? 'inset 0 0 0 1px var(--il-rule)' : 'inset 0 0 0 1.5px var(--il-ink-soft)',
+        on: () => u({ sheet: c, seg: null, wi: null, outS: null, outV: null, open: null, vList: null, redo: false, asking: false, delS: null, redone: false, fav: null, chosen: null }) }; };
+    const aRows = Math.ceil(Math.min(grp[2].length, aPer) / aCols);
+    const al = {
+      land, w: land ? '340px' : 'auto', back: go('best-font-installed'), cols: aCols, keyH: aKh,
+      sub: have + ' of ' + FCH.length + ' in your hand' + (FCH.length - have ? ' · ' + (FCH.length - have) + ' still the base’s' : ''),
+      note: relearning ? 'Learning ' + (s.relearnCh || 't') + ' again… ' + pct + '%' : '', hasNote: relearning,
+      chips: GRP.map(([id]) => { const on = id === agroup; return { label: SHORT[id], sel: String(on), on: () => u({ agroup: id, apage: 0 }), fw: on ? '600' : '400', ...(on ? k.segOn : { bg: 'transparent', fg: ink, sh: 'inset 0 0 0 1px var(--il-rule)' }) }; }),
+      gLbl: grp[1], gSub: gHave(grp) + ' of ' + grp[2].length + ' in your hand' + (agroup === 'german' ? ' · ä ö ü ß and their capitals' : agroup === 'accents' ? ' · the base’s letters of other languages' : ''),
+      keys: grp[2].slice(aPage * aPer, (aPage + 1) * aPer).map(keyOf),
+      pager: aPages > 1, pLbl: 'Page ' + (aPage + 1) + ' of ' + aPages,
+      pPrev: btn('Previous', aPage > 0 ? () => u({ apage: aPage - 1 }) : null), pNext: btn('Next', aPage < aPages - 1 ? () => u({ apage: aPage + 1 }) : null),
+      // the panel: under the keys (turned: beside them), the screen's head and the group's keys stay above it
+      hasHead: land || sheetCh == null, hasTop: land || sheetCh == null, panelTop: land ? '18px' : (20 + 48 + 12 + (sheetCh == null ? 60 + 62 : 0) + aRows * (aKh + 5) + 8) + 'px', panelLeft: land ? '388px' : '10px',
+      write: btn('Write these now', FCH.filter(c => !covered(c)).length ? go('best-char-missing') : null)
+    };
+
     // ---- the character sheet, opened by tapping a key
     const segOff = { bg: 'transparent', fg: ink, sh: 'inset 0 0 0 1px var(--il-rule)' };
     const chip = (label, on, onClick, dis) => dis ? { label, sel: 'false', dis: 'true', on: null, cur: 'default', fw: '400', bg: 'transparent', fg: 'var(--il-dim)', sh: 'inset 0 0 0 1px var(--il-dim)' }
@@ -929,7 +983,8 @@ class Component extends DCLogic {
     const chCov = sheetCh != null && covered(sheetCh);
     const shown = chCov && model;
     const sseg = s.seg ?? ({ 'best-char-samples': 'samples', 'best-char-sample': 'samples', 'best-char-redo': 'samples', 'best-char-delete': 'samples', 'best-char-version-samples': 'versions', 'best-char-write': 'write', 'best-char-pick': 'pick' }[screen] || (shown ? 'versions' : chCov ? 'samples' : 'write'));
-    const kindOf = c => /[a-z]/.test(c) ? 'Small ' + c : /[A-Z]/.test(c) ? 'Capital ' + c : 'The digit ' + c;
+    const MARKS = { '.': 'full stop', ',': 'comma', ':': 'colon', ';': 'semicolon', '!': 'exclamation mark', '?': 'question mark', '-': 'hyphen', '–': 'en dash', '—': 'em dash', '…': 'ellipsis', '(': 'opening bracket', ')': 'closing bracket', '@': 'at sign', '&': 'ampersand', '€': 'euro sign', '§': 'section sign', '°': 'degree sign', '’': 'apostrophe', '„': 'low quotation mark', '“': 'opening quotation mark', '”': 'closing quotation mark' };
+    const kindOf = c => c === 'ß' ? 'The sharp s ß' : /[0-9]/.test(c) ? 'The digit ' + c : /\p{Ll}/u.test(c) ? 'Small ' + c : /\p{Lu}/u.test(c) ? 'Capital ' + c : 'The ' + (MARKS[c] || 'mark') + ' ' + c;
     // three ways of writing a small t, drawn as made-up pen paths (viewBox 120 x 150, baseline at 120)
     const TV = [
       { id: 'A', n: 13, how: 'Stem with a foot, then the bar', d: 'M58 30 C57 58 56 92 58 108 C60 121 72 124 84 113 M34 66 C50 64 68 63 86 64' },
@@ -973,7 +1028,7 @@ class Component extends DCLogic {
         on: () => u({ open: i, redo: false, asking: false, redone: false }) }; };
     const samples = SS.map((x, i) => [x, i]).filter(([, i]) => !delS.includes(i)).map(([x, i]) => tile(x, i));
     const nAllS = (isT ? 24 : FN[sheetCh] || 0) - delS.length, nBad = isT ? 2 - delS.filter(i => ALL[i] && ALL[i][4]).length : 0, nOut = outS.length, lastOut = outS.length ? ALL[outS[outS.length - 1]] : null;
-    const PROMPTS = isT ? ['t', 'that', 't', 'after'] : sheetCh === 'Q' ? ['Q', 'Quiet', 'Q'] : [sheetCh || '', sheetCh || '', sheetCh || ''];
+    const PROMPTS = isT ? ['t', 'that', 't', 'after'] : sheetCh === 'Q' ? ['Q', 'Quiet', 'Q'] : sheetCh === 'ü' ? ['ü', 'Bücher', 'müde'] : [sheetCh || '', sheetCh || '', sheetCh || ''];
     const wi = s.wi ?? (screen === 'best-char-write' ? 1 : 0);
     const wInk = s.wInk ?? (screen === 'best-char-write' ? PROMPTS[wi] : '');
     const nCh = sheetCh ? FN[sheetCh] || 0 : 0;
@@ -987,8 +1042,8 @@ class Component extends DCLogic {
     const sh = {
       ch: sheetCh || '', title: sheetCh ? kindOf(sheetCh) : '', chW: land ? 56 : 64, chF: (land ? "400 40px " : "400 46px ") + "'Kalam',cursive",
       sub: !sheetCh ? '' : chCov && !model ? 'Enough samples · its versions come once your letters are learned' : chCov ? 'In your font · ' + nAllS + ' samples · ' + VER.length + ' ways you write it' : 'Not in your font yet · ' + nCh + ' of ' + MIN + ' samples',
-      close: () => u({ sheet: null, open: null, vList: null, redo: false, asking: false, redone: false, fstate: chCov && model && fstate !== 'current' ? 'relearn' : fstate, relearnCh: chCov && model ? sheetCh : null, screen: screen.startsWith('best-char') ? 'best-font-relearn' : screen }),
-      top: land ? '0' : '10px', side: land ? '0' : '10px', r: land ? '0' : k.cardR, pad: land ? '14px 24px 14px' : '18px 22px 16px',
+      close: () => u({ sheet: null, open: null, vList: null, redo: false, asking: false, redone: false, fstate: chCov && model && fstate !== 'current' ? 'relearn' : fstate, relearnCh: chCov && model ? sheetCh : null, screen }),
+      top: drill && !land ? '10px' : al.panelTop, side: land ? '24px' : '10px', left: al.panelLeft, bottom: land ? '0' : '0', r: k.cardR, pad: land ? '14px 20px 14px' : '16px 20px 14px',
       segs: [['versions', 'Versions'], ['samples', 'Samples'], ['write', 'Write more'], ['pick', 'Compare']].map(([id, label]) =>
         chip(label, sseg === id, () => u({ seg: id }), !shown && (id === 'versions' || id === 'pick'))),
       isNeed: !chCov && sheetCh != null,
@@ -996,7 +1051,7 @@ class Component extends DCLogic {
         : { ink: '', empty: 'to write', aria: 'Still to write', bg: 'transparent', border: '1.5px dashed var(--il-ink-soft)' }).map((x, i) => ({ ...x, empty: x.empty ? String(i + 1) : '' })),
       needT: (MIN - nCh) + ' more, and ' + (sheetCh || '') + ' is in your font',
       needSub: 'Write it with care, on its own or in a word. Until then, apps show the usual font’s ' + (sheetCh || '') + '.',
-      tabs: !drill, isVersions: shown && sseg === 'versions' && !drill, vCols: Math.max(2, VER.length), inkH: land ? 88 : 150, vBtnCols: land ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)', vNoteShow: !land, glyphFs: land ? 70 : 110, versions,
+      tabs: !drill, isVersions: shown && sseg === 'versions' && !drill, vCols: Math.max(2, VER.length), inkH: land ? 88 : 96, vBtnCols: land ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)', vNoteShow: false, glyphFs: land ? 70 : 72, versions,
       vNote: 'Autograph switches between the ways you write ' + (sheetCh || '') + ', each about as often as you do. A favourite is used more. Leaving one out doesn’t delete anything.',
       isSamples: sseg === 'samples' && !drill, sCols: land ? 6 : 4, tileH: land ? 84 : 96, samples,
       sCount: (nAllS - nBad - nOut) + ' of ' + nAllS + ' samples count towards ' + (sheetCh || '') + (nBad ? ' · ' + nBad + ' can’t be used' : '') + (nOut ? ' · ' + nOut + ' left out' : ''),
@@ -1154,13 +1209,13 @@ class Component extends DCLogic {
       samples: 'Samples', sample: 'Sample', 'sample-delete': 'Delete?', coverage: 'Coverage',
       'learn-few': 'Too few', 'learn-waiting': 'Waiting', 'learn-running': 'Learning', 'learn-better': 'Better', 'learn-kept': 'Not better', 'best-write': 'Your best', 'best-quick': 'Quick', 'best-careful': 'Careful', 'best-pick': 'Which one?',
       'best-font-none': 'Font · nothing written', 'best-font-learning': 'Font · learning', 'best-font': 'Font', 'best-font-installed': 'Font · up to date', 'best-font-outdated': 'Font · out of date', 'best-font-rename': 'Font · export', 'best-font-relearn': 'Font · relearning', 'best-font-style-calligraphy': 'Font · calligraphy', 'best-font-style-brush': 'Font · brush',
-      'best-char': 'Character', 'best-char-samples': 'Its samples', 'best-char-write': 'Write more', 'best-char-pick': 'Compare', 'best-char-missing': 'Not covered', 'best-char-sample': 'A sample', 'best-char-redo': 'Write it again', 'best-char-delete': 'Delete?', 'best-char-version-samples': 'A version’s samples', 'best-neat': 'Neaten', 'best-neat-original': 'Original', 'best-neat-unlearned': 'Neaten · not learned',
+      'best-font-along': 'Font · write along', 'best-alpha': 'Alphabet', 'best-alpha-german': 'Alphabet · German letters', 'best-alpha-punct': 'Alphabet · punctuation', 'best-alpha-more': 'Alphabet · more letters', 'best-char': 'Character', 'best-char-samples': 'Its samples', 'best-char-write': 'Write more', 'best-char-pick': 'Compare', 'best-char-missing': 'Not covered', 'best-char-sample': 'A sample', 'best-char-redo': 'Write it again', 'best-char-delete': 'Delete?', 'best-char-version-samples': 'A version’s samples', 'best-neat': 'Neaten', 'best-neat-original': 'Original', 'best-neat-unlearned': 'Neaten · not learned',
       'donate-off': 'Contribute off', 'donate-licence': 'Licence', 'donate-earlier': 'Earlier samples', 'donate-on': 'Contribute on', 'donate-saved': 'Saved',
       others: 'Writers', 'others-empty': 'No writers', 'others-add': 'Add', 'others-rename': 'Rename', 'others-taken': 'Name taken', 'others-remove': 'Remove?', 'others-remove-plain': 'Remove? · nothing unsaved', 'others-done': 'After Finish', 'others-done-kept': 'After Finish · not contributing',
       'guest-hello': '1 Hello', 'guest-try': '2 Try one', 'guest-share': '3 Contribute?', 'guest-age': '3 18 or older', 'guest-licence': '3 Licence', 'guest-write': 'Write', 'guest-sets': 'Sets', 'guest-write-de': 'Write · German', 'guest-samples': 'Your samples', 'guest-contribute-off': 'Contribute off', 'guest-contribute': 'Contribute on' };
     // the screens of this part, and one chip to jump to each other part
     const AREAS = [['First start', 'w-'], ['Write', 'write'], ['Autograph', 'best-font', 'best-write', 'best-quick', 'best-careful', 'best-pick'],
-      ['A character and neatening', 'best-char', 'best-neat'], ['Learn', 'learn', 'sample', 'coverage'], ['Contribute', 'donate'], ['Other writers', 'others'], ['A guest’s session', 'guest-']];
+      ['The alphabet, a character, neatening', 'best-alpha', 'best-char', 'best-neat'], ['Learn', 'learn', 'sample', 'coverage'], ['Contribute', 'donate'], ['Other writers', 'others'], ['A guest’s session', 'guest-']];
     const areaOf = id => AREAS.findIndex(([, ...ps]) => ps.some(x => id.startsWith(x)));
     const here = areaOf(raw);
     const chips = [...all.filter(id => areaOf(id) === here).map(id => ({ label: LABEL[id], on: go(id, false), bg: id === raw ? '#111111' : '#ffffff', fg: id === raw ? '#ffffff' : '#111111' })),
@@ -1169,7 +1224,7 @@ class Component extends DCLogic {
     const W = land ? 936 : 702, H = land ? 702 : 936;
     const is = { earlier: screen === 'donate-earlier', pick: screen === 'best-pick', wWelcome: screen === 'w-welcome', wTry: screen === 'w-try' || screen === 'w-try-done', wList: !!LISTS[screen], share: screen === 'w-share', licence: screen === 'w-licence' || screen === 'donate-licence',
       pickLicence: screen === 'donate-licence', ready: screen === 'w-ready', write: isW, sets: screen === 'write-sets' || langPage, samples: screen === 'samples', sample: screen === 'sample' || screen === 'sample-delete',
-      font: fontScr, sheet: fontScr && sheetCh != null, neat: neatScr,
+      font: fontScr && !alphaScr, alpha: alphaScr, sheet: alphaScr && sheetCh != null, neat: neatScr,
       coverage: screen === 'coverage', learn: screen.startsWith('learn'), donate: screen === 'donate-off' || screen === 'donate-on' || screen === 'donate-saved',
       others: othersList, gAge: G && screen === 'w-gage' };
 
@@ -1177,7 +1232,7 @@ class Component extends DCLogic {
       ilv: this.ilVars(voice, 'eink', '1'), k, voice, yes: true, W, H, frameW: W + 58, bezel: land ? '29px 44px 29px 28px' : '28px 29px 44px',
       bodyPad: wizard ? (land ? '16px 32px 12px' : '24px 32px 18px') : (land ? '18px 24px 18px' : '20px 28px 20px'),
       isWiz: wizard, isApp: !wizard, showTabs: !wizard && !othersList, wiz: { steps: wizSteps }, tabs, hdr, bar, pg, is, foot, chips, done, setsNote, ow, nm, rm, ga,
-      wel, tryP, wl, share, lic, ready, wr, sets, sm, sd, cov, ln, dn, pick, er, fp, sh, nt };
+      wel, tryP, wl, share, lic, ready, wr, sets, sm, sd, cov, ln, dn, pick, er, fp, al, sh, nt };
   }
 
   ilVars(voice, scheme, pen) {

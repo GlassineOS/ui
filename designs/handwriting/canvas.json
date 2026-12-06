@@ -19,12 +19,16 @@
    "name": "Autograph"
   },
   {
+   "id": "alphabet",
+   "name": "The alphabet"
+  },
+  {
    "id": "best",
    "name": "Write it your best, Which one is nicer?"
   },
   {
    "id": "char",
-   "name": "A character"
+   "name": "A character, inside the alphabet"
   },
   {
    "id": "neat",
@@ -915,6 +919,78 @@
    "title": "A guest · writing German",
    "page": "guest",
    "is_interactive": true
+  },
+  "font.along.dc.html": {
+   "x": 9274,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Autograph · write along",
+   "page": "font",
+   "is_interactive": true
+  },
+  "font.along.landscape.dc.html": {
+   "x": 10178,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Autograph · write along, turned",
+   "page": "font",
+   "is_interactive": true
+  },
+  "alphabet.lower.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "The alphabet · lowercase",
+   "page": "alphabet",
+   "is_interactive": true
+  },
+  "alphabet.german.dc.html": {
+   "x": 904,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "The alphabet · German letters, one open",
+   "page": "alphabet",
+   "is_interactive": true
+  },
+  "alphabet.punct.dc.html": {
+   "x": 1808,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "The alphabet · punctuation",
+   "page": "alphabet",
+   "is_interactive": true
+  },
+  "alphabet.more.dc.html": {
+   "x": 2712,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "The alphabet · more letters",
+   "page": "alphabet",
+   "is_interactive": true
+  },
+  "alphabet.landscape.dc.html": {
+   "x": 3616,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "The alphabet · turned",
+   "page": "alphabet",
+   "is_interactive": true
+  },
+  "alphabet.german.landscape.dc.html": {
+   "x": 4754,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "The alphabet · German letter open, turned",
+   "page": "alphabet",
+   "is_interactive": true
   }
  },
  "notes": {
@@ -966,7 +1042,7 @@
   "title_char": {
    "kind": "title1",
    "page": "char",
-   "text": "A character · its versions, samples, more of it, which is nicer, one sample opened",
+   "text": "A character · opens inside the alphabet: its versions, samples, more of it, which is nicer, one sample opened",
    "x": 0,
    "y": -300,
    "w": 240,
@@ -1016,6 +1092,15 @@
    "y": -300,
    "w": 240,
    "maxW": 3000
+  },
+  "title_alphabet": {
+   "kind": "title1",
+   "page": "alphabet",
+   "text": "The alphabet · every character Autograph can draw, in groups; a character opens inside it",
+   "x": 0,
+   "y": -300,
+   "w": 240,
+   "maxW": 5892
   }
  },
  "order": [
@@ -1048,6 +1133,14 @@
   "font.landscape.dc.html",
   "font.style-calligraphy.dc.html",
   "font.style-brush.dc.html",
+  "font.along.dc.html",
+  "font.along.landscape.dc.html",
+  "alphabet.lower.dc.html",
+  "alphabet.german.dc.html",
+  "alphabet.punct.dc.html",
+  "alphabet.more.dc.html",
+  "alphabet.landscape.dc.html",
+  "alphabet.german.landscape.dc.html",
   "best.write.dc.html",
   "best.quick.dc.html",
   "best.careful.dc.html",

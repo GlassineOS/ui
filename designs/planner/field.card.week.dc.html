@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Week · tap on a field, then Edit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-spec-id="field.card.week" style="width:824px;height:1444px;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:18px;background:#e6e6e6;color:#1b1b1b;font-family:'IBM Plex Sans',sans-serif">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font:500 13px/1.2 'IBM Plex Mono',monospace;color:#3d3d3d">field.card.week</span>
+<h1 style="margin:0;font:600 26px/1.2 'IBM Plex Sans',sans-serif;text-wrap:balance">Week · tap on a field, then Edit</h1>
+<p style="margin:0;max-width:756px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;color:#2b2b2b;text-wrap:pretty">A finger tap on a field never types. It opens a small card at the spot with the one thing a tap can do there, Edit, and nothing on the page has changed and no keyboard is up. Edit opens text mode for that field: the field as a text field on the system keyboard, with the bar above it (Neaten, Set in Autograph, Done). A tap outside the card, the pen put down or a page turn closes the card in one refresh of its area, and the pen writes as ever: the pen never opens a card. A tap on an event's title still opens the event's card. Text is typed only after tap, card, Edit. Shown on a field of the week’s to-do list.</p>
+</div>
+<dc-import name="ThemeBar" voice="{{ voice }}" on-pick="{{ pick }}" hint-size="100%,112px"></dc-import>
+<dc-import name="Planner" voice="{{ voice }}" orient="portrait" tmpl="week-columns" field="{{ field }}" hint-size="760px,1008px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"voice": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "step": {"editor": "enum", "options": ["card", "text"], "default": "card"}, "$preview": {"width": 824, "height": 1444}, "$states": [{"id": "card", "name": "A finger tap on a field: the card", "props": {"step": "card"}}, {"id": "text", "name": "Edit: the field as text", "props": {"step": "text"}, "from": [{"state": "card", "label": "Edit"}]}]}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    const M = {"card": {"field": "card"}, "text": {"field": "text"}};
+    const m = M[p.step] || M[Object.keys(M)[0]];
+    return { voice: s.voice ?? p.voice ?? 'white', pick: (k, v) => this.setState({ [k]: v }), field: m.field };
+  }
+}
+</script>
+</body>
+</html>

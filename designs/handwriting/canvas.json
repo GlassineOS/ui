@@ -27,6 +27,10 @@
    "name": "Write it your best, Which one is nicer?"
   },
   {
+   "id": "gen",
+   "name": "Generated lines"
+  },
+  {
    "id": "char",
    "name": "A character"
   },
@@ -1081,6 +1085,204 @@
    "title": "The alphabet · German letter open, turned",
    "page": "alphabet",
    "is_interactive": true
+  },
+  "gen.ready.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Generated lines · ready",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.run.dc.html": {
+   "x": 904,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Generated lines · a run by hand",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.wait.dc.html": {
+   "x": 1808,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Generated lines · waiting for the charger",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.off.dc.html": {
+   "x": 2712,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Generated lines · switched off",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.limit.dc.html": {
+   "x": 3616,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Generated lines · stopped at the time limit",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.limit-space.dc.html": {
+   "x": 4520,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Generated lines · stopped at the space limit",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.few.dc.html": {
+   "x": 5424,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Generated lines · write more prompts",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.none.dc.html": {
+   "x": 6328,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Generated lines · generator not installed",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.list.dc.html": {
+   "x": 7232,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Generated lines · the list",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.remove.dc.html": {
+   "x": 8136,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Generated lines · remove one",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.remove-all.dc.html": {
+   "x": 9040,
+   "y": 0,
+   "w": 824,
+   "h": 1569,
+   "title": "Generated lines · remove all",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.ready.landscape.dc.html": {
+   "x": 9944,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Generated lines · ready · turned",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.run.landscape.dc.html": {
+   "x": 11082,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Generated lines · a run by hand · turned",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.wait.landscape.dc.html": {
+   "x": 12220,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Generated lines · waiting for the charger · turned",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.off.landscape.dc.html": {
+   "x": 13358,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Generated lines · switched off · turned",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.limit.landscape.dc.html": {
+   "x": 14496,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Generated lines · stopped at the time limit · turned",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.limit-space.landscape.dc.html": {
+   "x": 15634,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Generated lines · stopped at the space limit · turned",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.few.landscape.dc.html": {
+   "x": 16772,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Generated lines · write more prompts · turned",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.none.landscape.dc.html": {
+   "x": 17910,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Generated lines · generator not installed · turned",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.list.landscape.dc.html": {
+   "x": 19048,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Generated lines · the list · turned",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.remove.landscape.dc.html": {
+   "x": 20186,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Generated lines · remove one · turned",
+   "page": "gen",
+   "is_interactive": true
+  },
+  "gen.remove-all.landscape.dc.html": {
+   "x": 21324,
+   "y": 0,
+   "w": 1058,
+   "h": 1266,
+   "title": "Generated lines · remove all · turned",
+   "page": "gen",
+   "is_interactive": true
   }
  },
  "notes": {
@@ -1191,6 +1393,15 @@
    "y": -300,
    "w": 240,
    "maxW": 5892
+  },
+  "title_gen": {
+   "kind": "title1",
+   "page": "gen",
+   "text": "Generated lines · the page on the Autograph tab, its states, the list and its removals",
+   "x": 0,
+   "y": -300,
+   "w": 240,
+   "maxW": 22462
   }
  },
  "order": [
@@ -1238,6 +1449,28 @@
   "best.spot-sentence.landscape.dc.html",
   "best.spot-result.landscape.dc.html",
   "best.spot-none.landscape.dc.html",
+  "gen.ready.dc.html",
+  "gen.run.dc.html",
+  "gen.wait.dc.html",
+  "gen.off.dc.html",
+  "gen.limit.dc.html",
+  "gen.limit-space.dc.html",
+  "gen.few.dc.html",
+  "gen.none.dc.html",
+  "gen.list.dc.html",
+  "gen.remove.dc.html",
+  "gen.remove-all.dc.html",
+  "gen.ready.landscape.dc.html",
+  "gen.run.landscape.dc.html",
+  "gen.wait.landscape.dc.html",
+  "gen.off.landscape.dc.html",
+  "gen.limit.landscape.dc.html",
+  "gen.limit-space.landscape.dc.html",
+  "gen.few.landscape.dc.html",
+  "gen.none.landscape.dc.html",
+  "gen.list.landscape.dc.html",
+  "gen.remove.landscape.dc.html",
+  "gen.remove-all.landscape.dc.html",
   "char.versions.dc.html",
   "char.samples.dc.html",
   "char.write.dc.html",

@@ -82,6 +82,7 @@ check-forms:
 	$(PYTHON) tools/gen-voices --check
 	$(PYTHON) tools/ladder --check
 	$(PYTHON) test/test_voices.py
+	$(PYTHON) test/test_rules.py
 	$(PYTHON) test/test_ladder.py
 	$(PYTHON) test/test_interleaf.py
 	$(PYTHON) test/test_reference.py

@@ -86,7 +86,7 @@ renders the boards changed and keeps the images as the `design-shots` artifact (
   renderer without a DOM), the preview server and the import tool (see "Boards"), and the
   reference checks without a browser: PNG, the comparison, the store and the report (see
   "References").
-- `test/sheet.sh`: the sample sheet (every box, rule, text style, motif and an icon in the four voices) drawn
+- `test/sheet.sh`: the sample sheet (every box, rule, text style, ornament and an icon in the four voices) drawn
   by the C library and by the Python module, compared cell by cell in every colour channel (one grey
   step = 255/15). The known differences are listed in `test/compare.py` with their cause (see "Where C
   and Python differ"), each bounded: a shape by how many pixels may differ, text by a mask (the
@@ -110,7 +110,7 @@ three schemes (Paper, Night, E-ink), with three pens. `interleaf/` holds it:
 | Path | What |
 |---|---|
 | `interleaf/tokens.json` | the tokens: `color` (the themes and a value per theme), `type` (families, type styles per voice), `spacing`, `radius`, `shadow` (a value per theme), `layout`, `stroke`; each with its `usage` |
-| `interleaf/motifs.json` | the drawings of the underlays and decorations in each voice (see "Motifs") |
+| `interleaf/motifs.json` | the drawings of the underlays and decorations, and which request each voice answers with which (see "Ornaments") |
 | `interleaf/README.md` | the guidelines: the three layers, themes, colour rules, accessibility targets, type, edges |
 | `interleaf/components/bundle.css` | the component styles (`.il-*`); they read the tokens' variables and the voice from the theme id's prefix |
 | `interleaf/fonts/` | the text fonts, vendored (woff2, `fonts.css`, each licence; see "Fonts") |
@@ -134,24 +134,38 @@ generated files together.
 A theme without a value of its own takes only its fallback's (`stationery-eink` and `scrapbook-eink` take `eink`'s),
 never the first theme's. Every colour token has a value in every theme. A shadow token needs a value
 only in the themes whose component styles read it: White reads `keycap`, Editorial `offset` and
-`passe-partout`, Stationery `card-stack` and `sheet-stack`, Scrapbook `cutout`. `tools/gen-interleaf` works this out from
+`passe-partout`, Stationery `card-stack` and `sheet-stack`, Scrapbook none. `tools/gen-interleaf` works this out from
 `bundle.css` (a rule under `[data-theme^="VOICE"]` or `[data-theme="THEME"]` replaces the same
 property of the same selector without it) and fails on a value that is missing.
 
-### Motifs
+### Ornaments
 
-`interleaf/motifs.json` (spec 005) has every voice's drawing of the same motifs: the pictures
-`flower`, `heart`, `star` and `sprig` (64 x 64), the `fastener` (120 x 44) and the `divider` (an
-`ornament`, 40 x 24, and the `line` tile, 24 x 24, stretched instead of repeated with `"repeat": false`).
-The canvas of a motif is the same in every voice. A drawing is a list of layers: path data (`d`: M, L, C
-and Z, absolute) filled, or with `stroke` drawn that wide, in a colour role. The roles are the tokens
-`decor-back`, `decor-fill`, `decor-fill-2`, `decor-line` (drawn in that order) and `decor-rule` (the
-divider). An underlay shows a picture's areas in the token `underlay` with its lines cut out; `underlay`
-on a layer changes that (`area`: a line it draws, `none`: an area it leaves out).
+A page asks for a use and a size, never for a picture (spec 005). `interleaf/motifs.json` has, per voice,
+the list of drawings that answer each request: `accent` (`small`, `medium`, `large`), `fastener`, `divider`
+and `underlay` (`corner`, `centre`, `pattern`). An empty list declines. A request's pick chooses from the
+list, modulo its length (at most 12). Adding a drawing to a list changes no page and no program.
 
-`make generate` makes the web form's masks (`--motif-NAME-ROLE`, `--motif-NAME-underlay`, chosen by the
-theme's voice and by `data-motif`), the C table and the Python data from it, and fails on a motif a voice
-lacks. `test/test_interleaf.py` measures every text colour of paper on the underlay's tone in every theme.
+A drawing has its `size` (a fastener 120 x 44, an underlay square, an accent any shape) and its layers: path
+data (`d`: M, L, C and Z, absolute) filled, or with `stroke` drawn that wide, in a colour role. The roles
+are the tokens `decor-back`, `decor-fill`, `decor-fill-2`, `decor-line` (drawn in that order) and
+`decor-rule` (the divider); `colours` gives a role of the drawing one of the hues `decor-rose`, `-sun`,
+`-leaf`, `-sky`, `-clay`, `-plum`, `-light`, or a divider the pen `accent-2` or `accent-3`. A divider is an
+`ornament` between a `start` and an `end`, each cut off at the column's end (`"repeat": false`:
+stretched). An underlay shows a drawing's areas in the token `underlay` with its lines cut out;
+`underlay` on a layer changes that (`area`: a line it draws, `none`: an area it leaves out).
+
+`make generate` makes the web form's rules (one per drawing, its selectors the requests it answers), the C
+table and the Python data from it, and fails on a request without a list, an unknown drawing and a
+drawing nothing shows. `test/test_interleaf.py` measures every text colour of paper on the underlay's
+tone in every theme.
+
+### The pencil
+
+Scrapbook's edges and rules are drawn by hand: `python/glassine_ui/_hand.py` (and the same in
+`src/glassine-ui-hand.c`) turns a box or a rule into a line that drifts, thickens and overlaps itself. The
+line comes from a seed made of the box's size and its place across, so it is the same each time it is
+drawn, and a list that scrolls keeps its lines. `tools/gen-interleaf` draws the web form's `--pencil-*`
+pictures with it; the component styles slice them with `border-image`.
 
 ### The ladder
 
@@ -356,7 +370,7 @@ is chosen by name; unknown names give White (in C and in Python). Each voice has
 
 Values are the design's CSS with every `var(--il-*)` resolved: colours `#rrggbb` (greys of the E-ink
 scheme), `box-shadow` lists (hard edges only: a blur fails the generator), borders (`1.5px solid
-#111111`, `dotted`, `dashed`, `double`; a rule can be `wavy`, a squiggle), font shorthands (`italic 500 22px/1.1 'EB Garamond',serif`)
+#111111`, `dotted`, `dashed`, `double`; a rule can be `wavy`, a squiggle; a rule, a border and an inset ring (`inset pencil 0 0 0 2px #111111`) can be `pencil`: drawn by hand), font shorthands (`italic 500 22px/1.1 'EB Garamond',serif`)
 with `*Var` (small-caps), `*Ls` (letter spacing, em) and `*Case`, radii in px or `50%`.
 
 The same key can mean different things in `shell`, `card` and `setup`: each is its own surface in the
@@ -385,17 +399,18 @@ Contract: C API, version 1 (`GLASSINE_UI_API` in `glassine-ui.h`). `#include <gl
 - Voices: `ui_voices[]`, `ui_nvoices`, `ui_voice_find(name)` (unknown names and NULL give White);
   `UI_RULE`, `UI_DIM`, `UI_PAPER`, `UI_HIGHLIGHT`.
 - Drawing (logical px; the caller's cairo matrix carries the device scale): `ui_draw_init()` once
-  (the first text or icon call does it if the caller didn't), then `ui_box`, `ui_box_bg`, `ui_fill_rect`, `ui_rrect`, `ui_stroke_rrect` (solid or dashed),
-  `ui_hline` (solid, dashed, dotted, wavy), `ui_text` (placed, aligned, elided), `ui_text_w` (measured),
+  (the first text or icon call does it if the caller didn't), then `ui_box`, `ui_box_bg`, `ui_fill_rect`, `ui_rrect`, `ui_stroke_rrect` (solid, dashed or drawn by hand),
+  `ui_hline` (solid, dashed, dotted, wavy, pencil), `ui_text` (placed, aligned, elided), `ui_text_w` (measured),
   `ui_text_wrap` (wrapped, at most n lines), `ui_icon` (an icon of glassine-mono, Adwaita, hicolor, the
   Flatpak exports or pixmaps at a pixel size; line art and `-symbolic` icons recoloured; rasterized once
   and cached), `ui_icon_material` (an icon named as the design names it, in Material Symbols, through
   the same map as the Python `ICONS`/`ISCALE`, generated into `src/glassine-ui-icons.c`), `ui_hatch`
   (parallel lines inside a rounded rect: the design's hatched outlines), `ui_font_with`, `ui_font_px`.
-- Underlays and decorations (spec 005, see "Motifs"), in the voice of the `UiGc`: `ui_decoration` (a picture
-  or the `fastener` in a box it fills), `ui_divider` (as wide as asked, `UI_DIVIDER_H` high) and
-  `ui_underlay` (a picture behind a surface's content: `UI_UNDERLAY_CORNER`, `_CENTRE`, `_REPEAT`; drawn
-  after the surface's background and before anything on it). An unknown motif answers 0.
+- Underlays and decorations (spec 005, see "Ornaments"), in the voice of the `UiGc`: `ui_decoration_size` and
+  `ui_decoration` (`UI_ACCENT_SMALL`, `_MEDIUM`, `_LARGE`, `UI_FASTENER`), `ui_divider` (as wide as asked,
+  `UI_DIVIDER_H` high) and `ui_underlay` (`UI_UNDERLAY_CORNER`, `_CENTRE`, `_PATTERN`; drawn after the
+  surface's background and before anything on it). Each takes a pick and answers 0 when the voice
+  declines: leave no room then.
 - The interface size (see "Interface size"): `ui_size_plausible`, `ui_density`, `ui_factor`,
   `ui_mm_per_px`, `ui_output_key`, the files (`ui_size_read`, `ui_size_write`, `ui_text_size_read`,
   `ui_text_size_write`, `ui_output_density_read`, `ui_output_scale_read`, `ui_output_scale_find`,

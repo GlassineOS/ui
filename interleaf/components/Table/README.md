@@ -7,5 +7,5 @@ Markdown tables, booktabs style: rules, never zebra stripes.
 - **White:** 1.5px `ink` under the head and at the foot, dotted `ink` between rows.
 - **Editorial:** hairline rules top and bottom of the head, `rule` between rows, a 3px double rule at the foot.
 - **Stationery:** a ledger: hairline `gold` above the head, a double `gold` rule beneath, `rule` between rows.
-- **Scrapbook:** the head in marker over a 2px `ink` rule, dotted `rule` between rows.
+- **Scrapbook:** the head in marker over a pencil line in `ink`, fainter ones in `rule` between rows.
 - Mark the cell that matters with `il-mark`, not with colour.

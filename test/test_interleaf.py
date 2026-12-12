@@ -245,18 +245,35 @@ same = sorted(os.listdir(web_fonts)) == sorted(os.listdir(fonts_dir)) and all(
 ok(same, "web/fonts/ is interleaf/fonts/")
 ok(".il-type-body {" in css and not re.search(r"^\.body ", css, re.M), "type styles: classes .il-type-NAME")
 
-# the motifs (spec 005): every voice draws every motif, on paths that all three forms can read
+# the ornaments (spec 005): every voice answers or declines every request with its own drawings, on
+# paths that all three forms can read
 motifs = json.load(open(os.path.join(ROOT, "interleaf", "motifs.json")))
 for voice in gen.WEB_VOICES:
-    ok(all("--motif-%s-%s: " % (n, r) in css for n in gen.PICTURES + ("fastener",) for r in gen.MOTIF_ROLES), voice + ": a mask per motif and role")
+    for use, kind in gen.REQUESTS:
+        got = gen.answers(motifs["voices"][voice], use, kind)
+        for i in range(max(1, len(got))):
+            sel = gen.request_selectors(voice, use, kind, i, len(got))
+            ok(all(x in css for x in sel), "%s: %s %s: %s" % (voice, use, kind or "", "drawing %d of %d" % (i + 1, len(got)) if got else "declined"))
+picks = lambda n: sorted(int(p) for i in range(n) for p in re.findall(r'data-pick="(\d+)"', gen.request_selectors("scrapbook", "accent", "small", i, n)[0]))
+ok(all(picks(n) == list(range(gen.PICKS)) for n in range(2, gen.PICKS + 1)), "web form: each pick has one drawing, however many there are")
 def with_motif(change):
     d = json.loads(json.dumps(motifs))
     change(d)
     return lambda: gen.load_motifs(d)
-ok(raises(with_motif(lambda d: d["voices"]["editorial"].pop("star")), "editorial: no star"), "motifs: a missing one is refused")
+V = lambda d, v: d["voices"][v]
+declined = json.loads(json.dumps(motifs))
+for k in gen.ACCENT_SIZES:
+    V(declined, "white")["accent"][k] = []
+del V(declined, "white")["drawings"]["star"]
+ok(gen.load_motifs(declined), "motifs: a voice may decline")
+ok(raises(with_motif(lambda d: V(d, "editorial").pop("divider")), "an empty one declines"), "motifs: a request without a list is refused")
+ok(raises(with_motif(lambda d: V(d, "editorial")["fastener"].append("star")), "no drawing star"), "motifs: an unknown drawing is refused")
+ok(raises(with_motif(lambda d: V(d, "editorial")["fastener"].append("rosette")), "rosette is 64x64"), "motifs: a fastener of another size is refused")
+ok(raises(with_motif(lambda d: V(d, "editorial")["divider"].append("rosette")), "rosette is not a divider"), "motifs: a picture is no divider")
+ok(raises(with_motif(lambda d: V(d, "white")["accent"].update(large=[])), "never shown: star"), "motifs: a drawing nothing shows is refused")
 ok(raises(with_motif(lambda d: d["voices"].pop("scrapbook")), "the voices are"), "motifs: a missing voice is refused")
-ok(raises(with_motif(lambda d: d["voices"]["white"]["heart"][0].update(role="pink")), "layers in the order"), "motifs: an unknown colour role is refused")
-ok(raises(with_motif(lambda d: d["voices"]["white"]["heart"][0].update(d="M 0 0 Q 1 1 2 2")), "path data"), "motifs: path data the C form can't read is refused")
+ok(raises(with_motif(lambda d: V(d, "white")["drawings"]["star"]["layers"][0].update(role="pink")), "layers in the order"), "motifs: an unknown colour role is refused")
+ok(raises(with_motif(lambda d: V(d, "white")["drawings"]["star"]["layers"][0].update(d="M 0 0 Q 1 1 2 2")), "path data"), "motifs: path data the C form can't read is refused")
 
 # the underlay (005 FR-012): every colour text on paper may have stays legible on its tone, which stays faint
 def lum(c):
@@ -279,7 +296,7 @@ for theme in tok.themes:
 bsrc = open(os.path.join(ROOT, "interleaf", "components", "bundle.css")).read()
 shadows = lambda web: sorted(n for n in gen.reads(tok, web, bsrc) if tok.by_name[n][0] == "shadow")
 ok(shadows("white-night") == ["keycap"] and shadows("editorial-eink") == ["offset", "passe-partout"]
-   and shadows("stationery-paper") == ["card-stack", "sheet-stack"] and shadows("scrapbook-paper") == ["cutout"],
+   and shadows("stationery-paper") == ["card-stack", "sheet-stack"] and shadows("scrapbook-paper") == [],
    "coverage: each voice's styles read its own shadows (a voice's rule replaces the shared one)")
 ok(gen.coverage(tok) is None, "coverage: the tokens have every value their themes read")
 def without(fam, name, theme):

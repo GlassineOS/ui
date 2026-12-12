@@ -35,12 +35,12 @@ PKGS = pangocairo librsvg-2.0 glib-2.0
 O = out
 LIB = $(O)/libglassine-ui.so.$(VERSION)
 SRC = src/glassine-ui-draw.c src/glassine-ui-voices.c src/glassine-ui-icons.c src/glassine-ui-size.c src/glassine-ui-content.c src/glassine-ui-path.c \
-    src/glassine-ui-flex.c src/glassine-ui-flex-draw.c src/glassine-ui-decor.c src/glassine-ui-motifs.c
+    src/glassine-ui-flex.c src/glassine-ui-flex-draw.c src/glassine-ui-decor.c src/glassine-ui-motifs.c src/glassine-ui-hand.c
 HDR = src/glassine-ui.h src/glassine-ui-scheme.h src/glassine-ui-flex.h
 
 all: $(LIB) $(O)/glassine-ui.pc
 
-$(LIB): $(SRC) $(HDR) src/glassine-ui-motifs.h
+$(LIB): $(SRC) $(HDR) src/glassine-ui-motifs.h src/glassine-ui-hand.h
 	@mkdir -p $(O)
 	$(CC) $(CFLAGS) $(UI_CFLAGS) -shared -Wl,-soname,libglassine-ui.so.$(SOMAJOR) -o $@ $(SRC) \
 	    $$(pkg-config --cflags --libs $(PKGS)) -lm

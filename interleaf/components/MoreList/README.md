@@ -9,7 +9,7 @@ lost: the count is the way to every hidden row.
   in words ("+3 more").
 - **Which rows give way:** done rows first, then the oldest open ones; the empty row stays.
 - **White:** square ticks with a 1.5px edge. **Editorial:** the same with 1px rules.
-  **Stationery:** round ticks with a 1px edge. **Scrapbook:** 2px ticks with uneven corners.
+  **Stationery:** round ticks with a 1px edge. **Scrapbook:** pencil ticks over pencil rules.
 - **E-ink:** a done row is told by the filled tick and the line through the ink, not by grey ink.
 - Do: say the number in the link; let the link open the whole list in one refresh.
 - Don't: shrink the rows to make them fit, or hide the empty row.

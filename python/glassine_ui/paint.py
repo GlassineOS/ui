@@ -8,7 +8,7 @@ values are exact recipes:
   rule(cr, x, y, w, border)                          a border-bottom line
   text(...)                                          a CSS font shorthand on Pango
   icon(...)                                          an icon-theme icon in one colour
-  decoration, divider, underlay                      the voice's motifs (specs/005-decorations)
+  decoration, divider, underlay                      the voice's ornaments (specs/005-decorations)
 Units are logical px (the caller scales cairo to the panel). Nothing animates or
 redraws by itself: each call draws once.
 
@@ -32,6 +32,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Pango, PangoCairo  # noqa: E402
 
 from . import size as _size  # noqa: E402
+from . import _hand  # noqa: E402
 from ._motifs import MOTIFS  # noqa: E402
 
 # ---- values ---------------------------------------------------------------------
@@ -75,7 +76,8 @@ _SPLIT = re.compile(r",(?![^(]*\))")
 
 
 def shadows(s):
-    """box-shadow list -> [(inset, x, y, spread, rgba)] in CSS order (first on top)"""
+    """box-shadow list -> [(inset, x, y, spread, rgba)] in CSS order (first on top); inset is 2 for
+    "inset pencil 0 0 0 2px #111", a ring drawn round the box by hand"""
     out = []
     for part in _SPLIT.split(s or ""):
         part = part.strip()
@@ -84,6 +86,8 @@ def shadows(s):
         inset = part.startswith("inset")
         if inset:
             part = part[5:].strip()
+            if part.startswith("pencil"):
+                inset, part = 2, part[6:].strip()
         m = re.match(r"(.*?)\s*((?:#|rgba?\().*)$", part)
         nums, col = (m.group(1), m.group(2)) if m else (part, "#000")
         n = [px(v) for v in nums.split()]
@@ -101,7 +105,7 @@ def border(s):
     for p in re.split(r"\s+(?![^(]*\))", s):
         if p.endswith("px") or re.match(r"^[\d.]+$", p):
             w = px(p)
-        elif p in ("solid", "dashed", "dotted", "double", "wavy"):
+        elif p in ("solid", "dashed", "dotted", "double", "wavy", "pencil"):
             style = p
         else:
             col = p
@@ -253,13 +257,18 @@ def box(cr, x, y, w, h, radius="0", bg=None, shadow=None, bd=None):
         cr.save()
         rrect(cr, x, y, w, h, r)
         cr.clip()
-        for _, dx, dy, sp, col in reversed(ins):
+        for how, dx, dy, sp, col in reversed(ins):
+            if how == 2:
+                continue
             cr.set_source_rgba(*col)
             cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
             rrect(cr, x - 50, y - 50, w + 100, h + 100, 0)
             rrect(cr, x + dx + sp, y + dy + sp, w - 2 * sp, h - 2 * sp, _grow(r, -sp))
             cr.fill()
         cr.restore()
+        for how, _, _, sp, col in reversed(ins):
+            if how == 2:
+                _pencil(cr, col, _hand.outline(x, y, w, h, r, sp, _hand.seed(x, w, h)))
     b = border(bd) if isinstance(bd, str) else bd
     if b and b[2]:
         bw, style, col = b
@@ -267,7 +276,9 @@ def box(cr, x, y, w, h, radius="0", bg=None, shadow=None, bd=None):
         cr.set_source_rgba(*col)
         if n:
             bw = _slen(n, bw)
-        if style == "double":
+        if style == "pencil":
+            _pencil(cr, col, _hand.outline(x, y, w, h, r, bw, _hand.seed(x, w, h)))
+        elif style == "double":
             t = _slen(n, bw / 3) if n else max(1.0, round(bw / 3))
             for inset in (0, bw - t):
                 cr.set_line_width(t)
@@ -279,6 +290,21 @@ def box(cr, x, y, w, h, radius="0", bg=None, shadow=None, bd=None):
             rrect(cr, x + bw / 2, y + bw / 2, w - bw, h - bw, _grow(r, -bw / 2))
             cr.stroke()
         cr.restore()
+
+
+def _pencil(cr, col, polys):
+    """lines drawn by hand (_hand), in one colour"""
+    cr.save()
+    cr.set_source_rgba(*col)
+    cr.set_fill_rule(cairo.FILL_RULE_WINDING)
+    cr.new_path()
+    for p in polys:
+        cr.move_to(*p[0])
+        for q in p[1:]:
+            cr.line_to(*q)
+        cr.close_path()
+    cr.fill()
+    cr.restore()
 
 
 def _dash(cr, style, w):
@@ -294,7 +320,8 @@ def _dash(cr, style, w):
 
 def rule(cr, x, y, w, bd):
     """a border-bottom whose lower edge is at y (the element's bottom). "wavy" is a squiggle
-    around the rule's middle, 1.25 x its thickness to each side (ui_hline in C). The
+    drawn by hand around the rule's middle, up to 3.5 x its thickness to each side, "pencil" a
+    line drawn without a ruler (ui_hline in C). The
     caller's line width, cap and dash stay."""
     b = border(bd) if isinstance(bd, str) else bd
     if not b or not b[2]:
@@ -316,19 +343,10 @@ def rule(cr, x, y, w, bd):
         cr.rectangle(x, y - bw, w, bw)
         cr.fill()
         return
-    if style == "wavy":
-        k = 2 * max(1, math.floor(w / (6 * bw) + 0.5))
-        half, a, m = w / k, 1.25 * bw * 4 / 3, y - bw / 2
-        cr.save()
-        cr.set_line_width(bw)
-        _dash(cr, "solid", bw)
-        cr.set_line_join(cairo.LINE_JOIN_ROUND)
-        cr.move_to(x, m)
-        for i in range(k):                            # half waves, each a cubic close to a sine's
-            x0, dy = x + i * half, a if i % 2 else -a
-            cr.curve_to(x0 + 0.3642 * half, m + dy, x0 + 0.6358 * half, m + dy, x0 + half, m)
-        cr.stroke()
-        cr.restore()
+    if style in ("wavy", "pencil"):
+        draw = _hand.squiggle if style == "wavy" else _hand.line
+        if w > 0:
+            _pencil(cr, col, draw(x, y - bw / 2, w, bw, _hand.seed(x, w, bw)))
         return
     cr.save()
     cr.set_line_width(bw)
@@ -352,10 +370,16 @@ def fill(cr, x, y, w, h, col):
 
 # ---- underlays and decorations (specs/005-decorations; glassine-ui-decor.c in C) --------
 
-FASTENER = (120, 44)            # the fastener's size: half of it above a card's top edge
+# A program says what it wants the ornament for and how big; the voice answers with one of its own
+# drawings, or with none, where its style is better without: the calls return False then, and the
+# program leaves no room. pick chooses among the voice's drawings (any whole number, taken modulo
+# how many there are): give neighbours different picks; for a surprise pick at random once and
+# keep the number, so that drawing again draws the same. No program can count on a certain picture.
+USES = {"accent-small": 40, "accent-medium": 64, "accent-large": 112, "fastener": 44}   # how high each is
 DIVIDER_H = 24
-PICTURES = ("flower", "heart", "star", "sprig")
-_ROLE = ("decor-back", "decor-fill", "decor-fill-2", "decor-line", "decor-rule")
+PLACES = ("corner", "centre", "pattern")
+_ROLE = ("decor-back", "decor-fill", "decor-fill-2", "decor-line", "decor-rule",
+         "decor-rose", "decor-sun", "decor-leaf", "decor-sky", "decor-clay", "decor-plum", "decor-light")
 
 
 def _layer(cr, stroke, p):
@@ -398,48 +422,83 @@ def _motif(cr, v, m, x, y, sx, sy):
     cr.restore()
 
 
-def decoration(cr, v, motif, x, y, w, h):
-    """a motif of the voice v (glassine_ui.voices.voice) as large as fits x, y, w, h, in the
-    middle: one of PICTURES (square; 40, 64 or 112 px) or "fastener" (FASTENER). It takes that
-    room, and no text goes on it. An unknown motif is a KeyError."""
-    if motif not in PICTURES + ("fastener",):
-        raise KeyError(motif)
-    m = MOTIFS[v["name"]][motif]
-    if w <= 0 or h <= 0:
-        return
-    s = min(w / m[0], h / m[1])
-    _motif(cr, v, m, x + (w - s * m[0]) / 2, y + (h - s * m[1]) / 2, s, s)
+def _answer(v, ask, pick):
+    """the index of the voice's drawing for a request, or None"""
+    got = MOTIFS[v["name"]][0][ask]
+    return got[int(pick) % len(got)] if got else None
 
 
-def divider(cr, v, x, y, w):
-    """the voice's divider: an ornament in the middle of a line, w wide and DIVIDER_H high"""
+def decoration_size(v, use, pick=0):
+    """(width, height) of the room the voice v's decoration takes, (0, 0) when it declines. use is one
+    of USES: an accent stands beside words or fills an empty place, a fastener holds a card, half
+    of it above the card's top edge. An unknown use is a KeyError."""
+    h, i = USES[use], _answer(v, use, pick)
+    if i is None:
+        return 0, 0
+    m = MOTIFS[v["name"]][1][i]
+    return h * m[0] / m[1], h
+
+
+def decoration(cr, v, use, x, y, pick=0):
+    """the voice v's decoration for use with its top left at x, y, in the room decoration_size says.
+    No text goes on it. False when the voice declines."""
+    h, i = USES[use], _answer(v, use, pick)
+    if i is None:
+        return False
+    m = MOTIFS[v["name"]][1][i]
+    _motif(cr, v, m, x, y, h / m[1], h / m[1])
+    return True
+
+
+def _side(cr, v, m, x, y, w, leftwards):
+    """one side of a divider: the line from the ornament to the end of the column, cut off there; an
+    unbroken rule is stretched over it"""
+    cr.save()
+    cr.rectangle(x, y, w, m[1])
+    cr.clip()
+    if not m[2]:
+        _motif(cr, v, m, x, y, w / m[0], 1)
+    else:
+        at = 0
+        while at < w:
+            _motif(cr, v, m, x + w - at - m[0] if leftwards else x + at, y, 1, 1)
+            at += m[0]
+    cr.restore()
+
+
+def divider(cr, v, x, y, w, pick=0):
+    """a break between two parts: an ornament in a line, w wide and DIVIDER_H high. False when the voice
+    declines."""
+    i = _answer(v, "divider", pick)
+    if i is None:
+        return False
+    start, o, end = MOTIFS[v["name"]][1][i:i + 3]
     if w <= 0:
-        return
-    o, ln = MOTIFS[v["name"]]["divider-ornament"], MOTIFS[v["name"]]["divider-line"]
+        return True
     side = (w - o[0]) / 2 - 8
     if side > 0:
-        n = max(1, math.floor(side / ln[0] + 0.5)) if ln[2] else 1
-        tw = side / n
-        for i in range(n):
-            _motif(cr, v, ln, x + i * tw, y, tw / ln[0], 1)
-            _motif(cr, v, ln, x + w - side + i * tw, y, tw / ln[0], 1)
+        _side(cr, v, start, x, y, side, True)
+        _side(cr, v, end, x + w - side, y, side, False)
     _motif(cr, v, o, x + (w - o[0]) / 2, y, 1, 1)
+    return True
 
 
-def underlay(cr, v, motif, x, y, w, h, r=0, place="corner"):
-    """one of PICTURES in the one faint tone the voice's text stays legible on, over the
-    surface x, y, w, h with corners of radius r; place: "corner" (lower right), "centre" or
-    "repeat". It takes no room: draw it right after the surface's background (paper) and before
-    anything on it. An unknown motif is a KeyError, an unknown place a ValueError."""
-    if motif not in PICTURES:
-        raise KeyError(motif)
-    if place not in ("corner", "centre", "repeat"):
+def underlay(cr, v, place, x, y, w, h, r=0, pick=0):
+    """a drawing in the one faint tone the voice's text stays legible on, over the
+    surface x, y, w, h with corners of radius r; place is one of PLACES: "corner" (lower
+    right), "centre" or "pattern". It takes no room: draw it right after the surface's background
+    (paper) and before anything on it. False when the voice declines; an unknown place is a
+    ValueError."""
+    if place not in PLACES:
         raise ValueError("place: %r" % (place,))
-    m = MOTIFS[v["name"]][motif]
+    i = _answer(v, "underlay-" + place, pick)
+    if i is None:
+        return False
+    m = MOTIFS[v["name"]][1][i]
     x, y, w, h, r = x + 3, y + 3, w - 6, h - 6, max(0, r - 3)      # inside the surface's drawn edge
     if w <= 0 or h <= 0:
-        return
-    if place == "repeat":
+        return True
+    if place == "pattern":
         size = 56
         nx, ny = max(1, int(w // size)), max(1, int(h // size))
         dx = (w - size) / (nx - 1) if nx > 1 else 0
@@ -468,6 +527,7 @@ def underlay(cr, v, motif, x, y, w, h, r=0, place="corner"):
     cr.set_operator(cairo.OPERATOR_OVER)
     cr.paint()
     cr.restore()
+    return True
 
 
 # ---- text -------------------------------------------------------------------------

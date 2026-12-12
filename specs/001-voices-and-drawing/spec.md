@@ -94,7 +94,7 @@ Device-neutral. No device risk: nothing flashes or touches boot, recovery or use
 ## Out of scope
 
 - Home's own widgets and layout (`GlassineOS/home`).
-- The design of the voices (spec 002) and of their motifs (spec 005).
+- The design of the voices (spec 002) and of their ornaments (spec 005).
 
 ## Success criteria
 

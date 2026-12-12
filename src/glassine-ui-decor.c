@@ -3,7 +3,6 @@
  * interleaf/components/bundle.css) and glassine_ui.paint's.
  * SPDX-License-Identifier: GPL-2.0-or-later */
 #include <math.h>
-#include <string.h>
 
 #include "glassine-ui.h"
 #include "glassine-ui-motifs.h"
@@ -13,12 +12,12 @@ static void src(cairo_t *cr, ui_col c)
     cairo_set_source_rgba(cr, (c >> 16 & 255) / 255.0, (c >> 8 & 255) / 255.0, (c & 255) / 255.0, (c >> 24 & 255) / 255.0);
 }
 
-static const UiMotif *find(const UiGc *g, const char *name)
+/* the voice's answer to a request: one of its drawings by the pick, or NULL */
+static const UiMotif *find(const UiVoice *v, int ask, unsigned pick)
 {
-    const UiMotifs *s = g->t ? g->t->motifs : NULL;
-    for (int i = 0; s && name && i < s->n; i++)
-        if (!strcmp(s->m[i].name, name)) return &s->m[i];
-    return NULL;
+    const UiMotifs *s = v ? v->motifs : NULL;
+    if (!s || ask < 0 || ask >= UI_NASK || !s->ask[ask].n) return NULL;
+    return &s->m[s->ask[ask].i[pick % (unsigned)s->ask[ask].n]];
 }
 
 /* a layer filled or stroked with the context's source, in canvas units */
@@ -59,37 +58,57 @@ static void draw(UiGc *g, const UiMotif *m, double x, double y, double sx, doubl
     const ui_col col[] = { t->decorBack, t->decorFill, t->decorFill2, t->decorLine, t->decorRule };
     enter(g->cr, x, y, sx, sy);
     for (int i = 0; i < m->nlayer; i++) {
-        src(g->cr, col[m->layer[i].role]);
+        int c = m->layer[i].role;
+        src(g->cr, c >= UI_ROLE_HUE ? t->decorHue[c - UI_ROLE_HUE] : col[c]);
         layer(g->cr, &m->layer[i]);
     }
     cairo_restore(g->cr);
 }
 
-int ui_decoration(UiGc *g, const char *motif, double x, double y, double w, double h)
+int ui_decoration_size(const UiVoice *v, int use, unsigned pick, double *w, double *h)
 {
-    const UiMotif *m = find(g, motif);
-    if (!m || !strncmp(m->name, "divider", 7)) return 0;
-    if (!g->paint || w <= 0 || h <= 0) return 1;
-    double s = fmin(w / m->w, h / m->h);
-    draw(g, m, x + (w - s * m->w) / 2, y + (h - s * m->h) / 2, s, s);
+    static const double height[] = { 40, 64, 112, UI_FASTENER_H };
+    const UiMotif *m = use >= UI_ACCENT_SMALL && use <= UI_FASTENER ? find(v, UI_ASK_ACCENT + use, pick) : NULL;
+    if (w) *w = m ? height[use] * m->w / m->h : 0;
+    if (h) *h = m ? height[use] : 0;
+    return m != NULL;
+}
+
+int ui_decoration(UiGc *g, int use, unsigned pick, double x, double y)
+{
+    double w, h;
+    if (!ui_decoration_size(g->t, use, pick, &w, &h)) return 0;
+    const UiMotif *m = find(g->t, UI_ASK_ACCENT + use, pick);
+    if (g->paint) draw(g, m, x, y, h / m->h, h / m->h);
     return 1;
 }
 
-void ui_divider(UiGc *g, double x, double y, double w)
+/* one side of a divider: the line from the ornament to the end of the column, cut off there; an
+ * unbroken rule is stretched over it */
+static void side_line(UiGc *g, const UiMotif *m, double x, double y, double w, int leftwards)
 {
-    const UiMotif *o = find(g, "divider-ornament"), *l = find(g, "divider-line");
-    if (!o || !l || !g->paint || w <= 0) return;
-    const double gap = 8;
-    double side = (w - o->w) / 2 - gap;
+    cairo_save(g->cr);
+    cairo_rectangle(g->cr, x, y, w, m->h);
+    cairo_clip(g->cr);
+    if (!m->repeat)
+        draw(g, m, x, y, w / m->w, 1);
+    for (double at = 0; m->repeat && at < w; at += m->w)
+        draw(g, m, leftwards ? x + w - at - m->w : x + at, y, 1, 1);
+    cairo_restore(g->cr);
+}
+
+int ui_divider(UiGc *g, unsigned pick, double x, double y, double w)
+{
+    const UiMotif *m = find(g->t, UI_ASK_DIVIDER, pick);
+    if (!m) return 0;
+    if (!g->paint || w <= 0) return 1;
+    double side = (w - m[1].w) / 2 - 8;
     if (side > 0) {
-        int n = l->repeat ? (int)fmax(1, round(side / l->w)) : 1;
-        double tw = side / n;
-        for (int i = 0; i < n; i++) {
-            draw(g, l, x + i * tw, y, tw / l->w, 1);
-            draw(g, l, x + w - side + i * tw, y, tw / l->w, 1);
-        }
+        side_line(g, &m[0], x, y, side, 1);
+        side_line(g, &m[2], x + w - side, y, side, 0);
     }
-    draw(g, o, x + (w - o->w) / 2, y, 1, 1);
+    draw(g, &m[1], x + (w - m[1].w) / 2, y, 1, 1);
+    return 1;
 }
 
 static void under(cairo_t *cr, const UiMotif *m, double x, double y, double size, int how)
@@ -100,7 +119,7 @@ static void under(cairo_t *cr, const UiMotif *m, double x, double y, double size
     cairo_restore(cr);
 }
 
-/* where the pictures of a repeated underlay go along a side: as many as fit, the first and
+/* where the pictures of a pattern go along a side: as many as fit, the first and
  * the last at its ends, the space shared out between them */
 static int spread(double len, double size, double *step)
 {
@@ -109,10 +128,10 @@ static int spread(double len, double size, double *step)
     return n;
 }
 
-int ui_underlay(UiGc *g, const char *motif, double x, double y, double w, double h, double r, int place)
+int ui_underlay(UiGc *g, int place, unsigned pick, double x, double y, double w, double h, double r)
 {
-    const UiMotif *m = find(g, motif);
-    if (!m || m->w != m->h) return 0;       /* the pictures only */
+    const UiMotif *m = place >= UI_UNDERLAY_CORNER && place <= UI_UNDERLAY_PATTERN ? find(g->t, UI_ASK_UNDERLAY + place, pick) : NULL;
+    if (!m) return 0;
     const double in = 3;                    /* inside the surface's drawn edge */
     x += in, y += in, w -= 2 * in, h -= 2 * in, r = fmax(0, r - in);
     if (!g->paint || w <= 0 || h <= 0) return 1;
@@ -130,7 +149,7 @@ int ui_underlay(UiGc *g, const char *motif, double x, double y, double w, double
     for (int how = 1; how >= -1; how -= 2) {    /* the areas, then the lines cut out of them */
         src(cr, g->t->underlay);
         cairo_set_operator(cr, how > 0 ? CAIRO_OPERATOR_OVER : CAIRO_OPERATOR_DEST_OUT);
-        if (place == UI_UNDERLAY_REPEAT) {
+        if (place == UI_UNDERLAY_PATTERN) {
             const double size = 56;
             double dx, dy;
             int nx = spread(w, size, &dx), ny = spread(h, size, &dy);

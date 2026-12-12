@@ -85,12 +85,13 @@ ok(voices.voice("stationery")["title"] == "Stationery", "Python: voice by name")
 ok(voices.voice("nope")["name"] == "white" and voices.voice(None)["name"] == "white", "Python: unknown -> White")
 ok(voices.voice("editorial")["scheme"] == data["voices"]["editorial"]["scheme"], "Python: the data's values")
 
-# spec 005 FR-004: one drawing for C and Python, in every voice, and a wavy rule for both
+# spec 005 FR-004: one drawing for C and Python, in every voice, and a pencil rule for both
 from glassine_ui._motifs import MOTIFS  # noqa: E402
 
-ok(tuple(MOTIFS) == gen.ORDER and len({tuple((n, m[0], m[1]) for n, m in v.items()) for v in MOTIFS.values()}) == 1,
-   "motifs: the same names on the same canvases in every voice")
-ok(gen.c_voice("scrapbook", data["voices"]["scrapbook"])["sepDashed"] == 3, "a wavy rule: sepDashed 3")
+ok(tuple(MOTIFS) == gen.ORDER and len({tuple(asks) for asks, _ in MOTIFS.values()}) == 1
+   and all(0 <= i < len(rows) for asks, rows in MOTIFS.values() for got in asks.values() for i in got),
+   "ornaments: every voice answers or declines the same requests, with drawings it has")
+ok(gen.c_voice("scrapbook", data["voices"]["scrapbook"])["sepDashed"] == 4, "a pencil rule: sepDashed 4")
 
 # scenario 2: a designer changes the Stationery card edge
 tmp = tempfile.mkdtemp()

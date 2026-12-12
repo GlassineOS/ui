@@ -30,11 +30,11 @@ typedef uint32_t ui_col;
  * a pager at its end, nothing to clear), generated */
 #include "glassine-ui-scheme.h"
 
-typedef struct { float x, y, spread; ui_col c; int inset; } UiRing;
+typedef struct { float x, y, spread; ui_col c; int inset; } UiRing;   /* inset 2: a line round the box, drawn by hand */
 #define UI_NRING 8
 typedef struct {
     ui_col bg;
-    float bw; ui_col bc; int dashed;    /* border, inside the box */
+    float bw; ui_col bc; int dashed;    /* border, inside the box; dashed 2: drawn by hand */
     float r[4];                         /* tl tr br bl; UI_HALF = 50% */
     UiRing ring[UI_NRING]; int nring;   /* CSS order: the first is on top */
 } UiBox;
@@ -65,7 +65,7 @@ typedef struct {
     UiFont wsFont, titleFont, numFont;
     /* cards */
     UiBox card; int emboss;
-    float sepW; ui_col sepC; int sepDashed;  /* 1 dashed, 2 dotted, 3 wavy: ui_hline's */
+    float sepW; ui_col sepC; int sepDashed;  /* 1 dashed, 2 dotted, 3 wavy, 4 pencil: ui_hline's */
     float sepSoftW; ui_col sepSoftC;
     float headRuleW; ui_col headRuleC;
     UiFont nameFont, headFont, dateFont;
@@ -104,6 +104,9 @@ typedef struct {
      * decoration's layers, the divider's, and the voice's drawings (read by the calls) */
     ui_col underlay, decorBack, decorFill, decorFill2, decorLine, decorRule;
     const struct UiMotifs *motifs;
+    int headRuleDashed;                 /* headRule's, as sepDashed */
+    ui_col decorHue[7];                 /* rose, sun, leaf, sky, clay, plum, light: the hues of a drawing's areas */
+    int sepSoftDashed;                  /* sepSoft's, as sepDashed */
 } UiVoice;
 
 extern const UiVoice *const ui_voices[];   /* white, editorial, stationery, scrapbook */
@@ -128,10 +131,12 @@ void ui_box(UiGc *g, double x, double y, double w, double h, const UiBox *b);
 void ui_box_bg(UiGc *g, double x, double y, double w, double h, const UiBox *b, ui_col bg);
 void ui_fill_rect(UiGc *g, double x, double y, double w, double h, ui_col c);
 void ui_rrect(UiGc *g, double x, double y, double w, double h, double r, ui_col c);
+/* dashed: 0 solid, 1 dashes, 2 drawn by hand */
 void ui_stroke_rrect(UiGc *g, double x, double y, double w, double h, double r, double lw, ui_col c, int dashed);
 /* a rule lw thick with its top at y; dashed: 0 solid, 1 dashes (3:2), 2 dots (1:1),
- * 3 a squiggle (waves about 6 lw long, a whole number of them, 1.25 lw to each side of the
- * rule's middle: it reaches past the rule's own height).
+ * 3 a squiggle drawn by hand (it reaches up to 3.5 lw to each side of the rule's middle), 4 a
+ * line drawn without a ruler. What is drawn by hand is the same each time it is drawn at the
+ * same x in the same size.
  * lw <= 0 draws nothing. The calls leave the context's line width and dash as they were. */
 void ui_hline(UiGc *g, double x, double y, double w, double lw, ui_col c, int dashed);
 /* text with its top-left at x,y (align 0 left, 1 centre, 2 right: x is that
@@ -163,25 +168,30 @@ void ui_icon_path(cairo_t *cr, const char *d, double x, double y, double px, ui_
  * bottom left to top right (/); 45 gives \ . step is measured along the gradient. */
 void ui_hatch(UiGc *g, double x, double y, double w, double h, double r, double angle, double lw, double step, ui_col c);
 /* ---- underlays and decorations (specs/005-decorations) ---------------------------
- * The same motifs in every voice, each drawn the voice's way: the pictures "flower",
- * "heart", "star" and "sprig", and the "fastener" (a thumbtack, a ribbon, a paperclip, washi
- * tape). Both calls draw in g->t's voice and scheme and return 0 for a name there is none
- * of, in the layout pass too.
+ * A program says what it wants the ornament for and how big; the voice g->t answers with one of
+ * its own drawings, or with none, where its style is better without. The calls return 1 if there is
+ * an answer and 0 if the voice declines, in the layout pass too: leave no room then.
  *
- * A decoration takes the room it is drawn in, and no text goes on it: the motif as large as
- * fits x, y, w, h, in the middle. A picture is square (40, 64 or 112 px), the fastener
- * UI_FASTENER_W x UI_FASTENER_H: half of it above a card's top edge. */
-#define UI_FASTENER_W 120
+ * pick chooses among the voice's drawings (any number, taken modulo how many there are). Give
+ * neighbours different picks; for a surprise, pick at random once and keep the number, so that
+ * drawing again draws the same. What a pick shows is the voice's business: a program cannot
+ * count on a certain picture.
+ *
+ * A decoration takes room, and no text goes on it. The accents stand beside words or fill an
+ * empty place, 40, 64 or 112 px high; the fastener holds a card, half of it above the card's
+ * top edge. ui_decoration_size gives the room (0 x 0 when declined). */
+enum { UI_ACCENT_SMALL, UI_ACCENT_MEDIUM, UI_ACCENT_LARGE, UI_FASTENER };
 #define UI_FASTENER_H 44
-int ui_decoration(UiGc *g, const char *motif, double x, double y, double w, double h);
-/* the voice's divider: an ornament in the middle of a line, w wide and UI_DIVIDER_H high */
+int ui_decoration_size(const UiVoice *v, int use, unsigned pick, double *w, double *h);
+int ui_decoration(UiGc *g, int use, unsigned pick, double x, double y);
+/* a break between two parts: an ornament in a line, w wide and UI_DIVIDER_H high */
 #define UI_DIVIDER_H 24
-void ui_divider(UiGc *g, double x, double y, double w);
-/* an underlay takes no room: a picture in the one faint tone the voice's text stays legible
- * on, over the surface x, y, w, h with corners of radius r. Draw it right after the surface's
+int ui_divider(UiGc *g, unsigned pick, double x, double y, double w);
+/* an underlay takes no room: a drawing in the one faint tone the voice's text stays legible on,
+ * over the surface x, y, w, h with corners of radius r. Draw it right after the surface's
  * background and before anything on it; the surface is UI_PAPER. */
-enum { UI_UNDERLAY_CORNER, UI_UNDERLAY_CENTRE, UI_UNDERLAY_REPEAT };
-int ui_underlay(UiGc *g, const char *motif, double x, double y, double w, double h, double r, int place);
+enum { UI_UNDERLAY_CORNER, UI_UNDERLAY_CENTRE, UI_UNDERLAY_PATTERN };
+int ui_underlay(UiGc *g, int place, unsigned pick, double x, double y, double w, double h, double r);
 
 UiFont ui_font_with(const UiFont *f, int weight);
 UiFont ui_font_px(const UiFont *f, float px);

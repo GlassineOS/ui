@@ -52,10 +52,12 @@ scheme and pen, locally with one command and on a published page.
   - **White**, the instrument: a precise sans, keylines, dotted rules.
   - **Editorial**, the journal: a text serif, square corners, double rules.
   - **Stationery**, the desk: an old-style serif, leather, gold thread, laid paper.
-  - **Scrapbook**, the keepsake album: warm, rounded and hand-made. Round letters, headings in a felt marker,
-    highlighter swipes, squiggles for rules and underlines, edges cut by hand, kraft paper, washi tape and
-    stickers (spec 005).
-- **FR-005**: A voice changes how things are drawn and what they are called, never where they are.
+  - **Scrapbook**, the journal kept by hand, between a scrapbook and a bullet journal: dotted ivory paper,
+    round letters, headings in a felt marker, outlines and rules that a hand drew with a pencil (no two
+    alike, none straight), highlighter swipes, washi tape, kraft paper and stickers (spec 005). Its colours
+    are many and soft, on small things; the page itself stays quiet enough to read on for hours.
+- **FR-005**: A voice changes how things are drawn and what they are called, never where they are. Only the room a
+  decoration takes may differ, since the voice chooses the decoration (spec 005).
 
 **Forms**
 - **FR-010**: A web form of the system (variables for every theme, and the component styles) lets a page choose

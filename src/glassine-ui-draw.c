@@ -25,6 +25,7 @@
 #include <librsvg/rsvg.h>
 #include <pango/pangocairo.h>
 #include "glassine-ui.h"
+#include "glassine-ui-hand.h"
 
 static PangoContext *pctx;
 static GHashTable *icon_index;          /* name -> struct icon_file */
@@ -180,6 +181,15 @@ double ui_snap_x(cairo_t *cr, double x) { Snap n; return snap_of(cr, &n) ? snap_
 double ui_snap_y(cairo_t *cr, double y) { Snap n; return snap_of(cr, &n) ? snap_y(&n, y) : y; }
 double ui_snap_len(cairo_t *cr, double len) { Snap n; return snap_of(cr, &n) ? snap_len(&n, len) : len; }
 
+/* a line round the box, drawn by hand, lw thick inside its edge */
+static void pencil_box(cairo_t *cr, double x, double y, double w, double h, const float r4[4], double lw, ui_col c)
+{
+    double r[4];
+    for (int i = 0; i < 4; i++) r[i] = rad(r4[i], w, h);
+    src(cr, c);
+    ui_hand_outline(cr, x, y, w, h, r, lw, ui_hand_seed(x, w, h));
+}
+
 void ui_box_bg(UiGc *g, double x, double y, double w, double h, const UiBox *b, ui_col bg)
 {
     if (!g->paint || w <= 0 || h <= 0) return;
@@ -219,6 +229,10 @@ void ui_box_bg(UiGc *g, double x, double y, double w, double h, const UiBox *b, 
     for (int i = b->nring - 1; i >= 0; i--) {
         const UiRing *r = &b->ring[i];
         if (!r->inset || !r->c) continue;
+        if (r->inset == 2) {
+            pencil_box(cr, x, y, w, h, b->r, r->spread, r->c);
+            continue;
+        }
         cairo_save(cr);
         path_rr4(cr, x, y, w, h, b->r, 0);
         cairo_clip(cr);
@@ -230,7 +244,9 @@ void ui_box_bg(UiGc *g, double x, double y, double w, double h, const UiBox *b, 
         cairo_restore(cr);
     }
     if (b->bw > 0 && b->bc) {
-        if (b->dashed) {
+        if (b->dashed == 2) {
+            pencil_box(cr, x, y, w, h, b->r, b->bw, b->bc);
+        } else if (b->dashed) {
             cairo_save(cr);             /* the caller's line width and dash stay */
             path_rr4(cr, x + b->bw / 2, y + b->bw / 2, w - b->bw, h - b->bw, b->r, -b->bw / 2);
             double d[2] = { 3 * b->bw, 2 * b->bw };
@@ -284,6 +300,10 @@ void ui_stroke_rrect(UiGc *g, double x, double y, double w, double h, double r, 
         lw = snap_len(&n, lw);
     }
     float r4[4] = { r, r, r, r };
+    if (dashed == 2) {
+        pencil_box(g->cr, x, y, w, h, r4, lw, c);
+        return;
+    }
     cairo_save(g->cr);                  /* the caller's line width and dash stay */
     path_rr4(g->cr, x + lw / 2, y + lw / 2, w - lw, h - lw, r4, -lw / 2);
     double d[2] = { 3 * lw, 2 * lw };
@@ -294,7 +314,7 @@ void ui_stroke_rrect(UiGc *g, double x, double y, double w, double h, double r, 
     cairo_restore(g->cr);
 }
 
-/* dashed: 1 dashes (3:2), 2 dots (1:1, CSS "dotted" for thin rules), 3 a squiggle */
+/* dashed: 1 dashes (3:2), 2 dots (1:1, CSS "dotted" for thin rules), 3 a squiggle, 4 the pencil */
 void ui_hline(UiGc *g, double x, double y, double w, double lw, ui_col c, int dashed)
 {
     if (!g->paint || !c || lw <= 0) return;
@@ -309,23 +329,17 @@ void ui_hline(UiGc *g, double x, double y, double w, double lw, ui_col c, int da
         }
     }
     if (!dashed) { ui_fill_rect(g, x, y, w, lw, c); return; }
+    if (dashed >= 3) {                  /* drawn by hand */
+        src(g->cr, c);
+        (dashed == 3 ? ui_hand_squiggle : ui_hand_line)(g->cr, x, y + lw / 2, w, lw, ui_hand_seed(x, w, lw));
+        return;
+    }
     double d[2] = { dashed == 2 ? lw : 3 * lw, dashed == 2 ? lw : 2 * lw };
     cairo_save(g->cr);                  /* the caller's line width and dash stay */
     cairo_set_line_width(g->cr, lw);
     cairo_move_to(g->cr, x, y + lw / 2);
-    if (dashed == 3) {                  /* half waves, each a cubic close to a sine's */
-        int k = 2 * (int)fmax(1, round(w / (6 * lw)));
-        double half = w / k, a = 1.25 * lw * 4 / 3, m = y + lw / 2;
-        cairo_set_dash(g->cr, d, 0, 0);
-        cairo_set_line_join(g->cr, CAIRO_LINE_JOIN_ROUND);
-        for (int i = 0; i < k; i++) {
-            double x0 = x + i * half, dy = i % 2 ? a : -a;
-            cairo_curve_to(g->cr, x0 + 0.3642 * half, m + dy, x0 + 0.6358 * half, m + dy, x0 + half, m);
-        }
-    } else {
-        cairo_set_dash(g->cr, d, 2, 0);
-        cairo_line_to(g->cr, x + w, y + lw / 2);
-    }
+    cairo_set_dash(g->cr, d, 2, 0);
+    cairo_line_to(g->cr, x + w, y + lw / 2);
     src(g->cr, c);
     cairo_stroke(g->cr);
     cairo_restore(g->cr);

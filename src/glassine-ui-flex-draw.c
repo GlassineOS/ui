@@ -182,7 +182,9 @@ static void box(UiGc *g, double x, double y, double w, double h, double r, doubl
         lk_rect(g->cr, x, y, w, h, r);
         lk_fill(g->cr, bg);
     }
-    if (lw > 0)
+    if (lw > 0 && g->t && g->t->card.dashed == 2)       /* a voice that draws its edges by hand */
+        ui_stroke_rrect(g, x, y, w, h, r, lw, edge, 2);
+    else if (lw > 0)
         lk_stroke_box(g->cr, x, y, w, h, r, lw, edge);
 }
 

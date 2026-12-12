@@ -5,11 +5,11 @@ Interleaf is the shared design system of GlassineOS, a Linux distribution for e-
 ## The three layers
 
 1. **Structure** is fixed and shared by shell and docs: the 16-grey ladder (`grey-0` … `grey-15`), the 4px unit (`space-1`), a 68-character measure (`measure`), the token names, and the rule that meaning is never carried by colour alone.
-2. **Voice** is one of four design languages, chosen by the reader and shared with the shell's Appearance setting. It changes type, edges, rules, numbering and vocabulary, never layout.
+2. **Voice** is one of four design languages, chosen by the reader and shared with the shell's Appearance setting. It changes type, edges, rules, numbering, vocabulary and ornament, never layout (the room of a decoration apart: the voice chooses the decoration, or none).
    - **White** — the instrument. IBM Plex Sans, Plex Mono labels in caps, 1.5px ink keylines with a flat 3px `keycap` offset, dotted rules, circled hand-written section numbers.
    - **Editorial** — the journal. Source Serif 4, small-caps labels in `accent` (rubrication), square corners (`radius-none`), double rules, `passe-partout` frames, `§ 1` numerals, a red drop cap.
    - **Stationery** — the desk, the skeuomorphic voice. EB Garamond, small caps, a leather desk and header with gold-thread stitching, a laid-paper reading sheet with a gilt edge, a wax-seal dot on warnings, code on an index card. All of it in **flat** colours.
-   - **Scrapbook** — the album, warm and made by hand. Nunito, with headings, labels and notes in felt marker (Shantell Sans), 2px outlines whose corners never match, cards cut out of coloured card (`cutout`), highlighter swipes under headings, squiggles for rules and links, labels on washi tape, numerals on round stickers, a kraft header and footer with a scalloped edge.
+   - **Scrapbook** — the journal kept by hand, between a scrapbook and a bullet journal: ivory paper with a dot grid, Nunito, headings, labels and notes in felt marker (Shantell Sans), every outline and rule drawn with a pencil, highlighter swipes under headings, squiggles, labels on washi tape, numerals on round stickers, a kraft header and footer with a hand-cut edge. Its colours are a box of soft markers that take turns, on a quiet page.
 3. **Pen** is the colour layer: each voice owns three options that belong to it, plus a highlighter. The theme picks option 1 (`accent`, `highlight`); swap in `accent-2`/`highlight-2` or `accent-3`/`highlight-3` when the reader picks another.
 
 | Voice | `accent` (house) | `accent-2` | `accent-3` | `pen` |
@@ -17,7 +17,7 @@ Interleaf is the shared design system of GlassineOS, a Linux distribution for e-
 | White | Cobalt + marigold | Signal + apricot | Graphite (no colour) | = accent |
 | Editorial | Rubric red + blush | Blue pencil | Green ink | = accent |
 | Stationery | Oxblood leather | Bottle-green leather | Navy leather | blue-black fountain ink |
-| Scrapbook | Raspberry + butter | Leaf + peach | Violet + mint | = accent |
+| Scrapbook | Berry + ochre | Forest + sage | Denim + pale blue | = accent |
 
 ## Themes
 
@@ -34,9 +34,9 @@ A theme is voice × scheme: `white-paper`, `white-night`, `editorial-paper`, `ed
 - `highlight` sits only *behind* `ink` text (link underlay in White, search hits, current nav item, `hl_lines`). Never as text colour.
 - Text on an `accent` fill is `on-accent`, never literal white.
 - In Stationery, `accent` is leather: a surface, not text. Gold text on paper is `gold`. `gilt` is decorative gold for leather and edges only.
-- Every colour is flat. No gradients: each must map to exactly one grey on a 16-level panel. The laid-paper and index-card lines are the only patterns, and they switch off on e-ink.
+- Every colour is flat. No gradients: each must map to exactly one grey on a 16-level panel. The laid paper, the index-card lines and Scrapbook's dot grid are the only patterns, and they switch off on e-ink.
 - Scrapbook's kraft card (`kraft`: header, footer, desk, drawer) holds `ink`, `ink-soft` and `pen`, as paper does.
-- A label on washi tape is `ink` on `highlight`; on the danger tape `on-accent` on `pen`.
+- Scrapbook's markers are the tokens `decor-rose`, `-sun`, `-leaf`, `-sky`, `-clay` and `-plum`, all of one softness. They take turns on headings, numerals and stickers, and tell the admonitions' tapes apart. Text on them is `decor-line`; on the danger tape `on-accent` on `pen`. They are for small things: the page itself stays `paper`.
 - Admonition types are told apart by shape: note = soft outline, warning = heavy outline + label, danger = heaviest outline (or double / wax ring), tip = dashed. Colour adds to that, never replaces it.
 - **Every colour pair is chosen by the surface it sits on.** On paper and sheet use `ink`, `ink-soft`, `pen`, `gold`. On Stationery leather use `on-accent`, `on-accent-soft`, `gilt`, and never `ink-soft` or `pen`. On a cream control use `ink` set by its own token.
 - **Never pair a fixed colour with a themed one.** A fixed text colour over a theme-aware background (or the reverse) breaks in the theme nobody checked. Background and text come from tokens that change together.
@@ -56,26 +56,27 @@ Set text in the voice's styles: White `display`, `section`, `body`, `label`, `no
 ## Space, edges, layout
 
 - Space in steps of `space-1` (4px): `space-2` within groups, `space-6` between blocks, `space-8` above an h2, `space-16` between nav and content. The side gutter is never less than `space-4`.
-- Corners: White `radius-ui` (controls) and `radius-card`; Editorial `radius-none`; Stationery `radius-paper` and `radius-chip`; Scrapbook four different ones on every box, as if cut by hand.
-- Edges: White `keycap` under a 1.5px ink outline; Editorial `passe-partout` frames and a hard `offset`; Stationery `sheet-stack` and `card-stack`; Scrapbook `cutout` under a 2px outline.
+- Corners: White `radius-ui` (controls) and `radius-card`; Editorial `radius-none`; Stationery `radius-paper` and `radius-chip`; Scrapbook as the pencil goes round them, no two alike.
+- Edges: White `keycap` under a 1.5px ink outline; Editorial `passe-partout` frames and a hard `offset`; Stationery `sheet-stack` and `card-stack`; Scrapbook a pencil line that drifts off the edge by up to 3px, gone over twice; no shadow. A page's own surface takes the voice's edge with `.il-card`.
 - Layout comes from Material for MkDocs and is not changed. A voice's own ornaments take no layout space below 1200px: margin notes (`note-column`) drop inline under their paragraph, numerals sit on the heading line, Stationery's sheet padding falls to `space-4` on phones.
 - No motion in the frame. One hover per element (links thicken their underline). Touch targets are at least 44px.
 
 ## Underlays and decorations
 
-Two ways to put a picture on a page, in every voice. Both draw the same motifs (`flower`, `heart`, `star`, `sprig`, and for decorations a fastener and a divider) the voice's way: White constructs them, Editorial engraves them, Stationery presses, gilds and seals them, Scrapbook cuts out stickers.
+Two ways to put ornament on a page. The page **asks**: what for, and how big. The voice **answers** with one of its own drawings, or with none. White constructs its few and declines small accents, Editorial engraves, Stationery presses, gilds and seals, Scrapbook has a whole sheet of stickers and four rolls of tape.
 
 | | Underlay | Decoration |
 |---|---|---|
 | What | a watermark in the paper | a thing laid on the page |
 | Room | none: it lies behind the content | its own: the layout makes room for it |
 | Text | goes on top, and stays at 4.5:1 | never on it, never under it |
-| Colour | the one tone `underlay` | `decor-back`, `decor-fill`, `decor-fill-2`, `decor-line`, `decor-rule` |
-| Where | on a `paper` surface: corner, centre or all over | alone, beside text, on a card's top edge, between two parts |
+| Colour | the one tone `underlay` | `decor-back`, `decor-line`, `decor-rule`, and `decor-fill`, `decor-fill-2` or the hues a drawing names |
+| Ask for | `corner`, `centre` or `pattern`, on a `paper` surface | `accent` (small, medium, large), `fastener` on a card's top edge, `divider` between two parts |
 
 - Neither carries meaning, takes a tap, moves or is announced. Take it away and nothing is lost.
 - Never strengthen an underlay (another colour, an opacity, two on top of each other): its tone is what keeps the text legible.
-- The canvas of a motif is the same in every voice, so switching the voice moves nothing.
+- Never count on a certain picture, or on there being one: a page reads well with every answer.
+- A pick (a number) chooses among a voice's drawings. Neighbours get different ones by themselves; for a surprise, pick at random once and keep the number.
 - Spend them on quiet pages: a title, an empty state, a first page, a thank-you. Not in lists, tables, forms or warnings.
 
 ## Accessibility

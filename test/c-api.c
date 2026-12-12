@@ -48,31 +48,54 @@ int main(int argc, char **argv)
     double h = 0, w = ui_text_w(&g, &v->nameFont, "Sample", &h);
     OK(w > 10 && h > 10, "text measured");
     UiGc lay = { cr, 0, v };
-    /* spec 005: the same motifs in every voice, an unknown one refused, nothing in the layout pass */
+    /* spec 005: every voice answers or declines every request; a declined one takes no room, and
+     * the size says so before anything is drawn */
     for (int i = 0; i < ui_nvoices; i++) {
-        cairo_surface_t *ms = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 120, 120);
+        cairo_surface_t *ms = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 200, 120);
         cairo_t *mc = cairo_create(ms);
-        static const char *const names[] = { "flower", "heart", "star", "sprig" };
         UiGc m = { mc, 1, ui_voices[i] };
-        int good = ui_decoration(&m, "fastener", 0, 0, UI_FASTENER_W, UI_FASTENER_H) && !ui_underlay(&m, "fastener", 0, 0, 90, 90, 4, 0);
-        for (int k = 0; k < 4; k++)
-            good &= ui_decoration(&m, names[k], 0, 0, 40, 40) && ui_underlay(&m, names[k], 0, 0, 90, 90, 4, UI_UNDERLAY_REPEAT);
-        good &= !ui_decoration(&m, "divider-line", 0, 0, 40, 40) && !ui_decoration(&m, "nope", 0, 0, 40, 40) && !ui_decoration(&m, NULL, 0, 0, 40, 40);
-        ui_divider(&m, 0, 0, 10);
-        ui_underlay(&m, "star", 0, 0, 4, 4, 9, UI_UNDERLAY_CORNER);
+        int good = 1, inked;
+        for (int use = UI_ACCENT_SMALL; use <= UI_FASTENER; use++) {
+            for (unsigned pick = 0; pick < 14; pick++) {
+                double mw = -1, mh = -1;
+                cairo_set_operator(mc, CAIRO_OPERATOR_CLEAR);
+                cairo_paint(mc);
+                cairo_set_operator(mc, CAIRO_OPERATOR_OVER);
+                int has = ui_decoration_size(m.t, use, pick, &mw, &mh);
+                good &= has == ui_decoration(&m, use, pick, 0, 0) && has == (mw > 0) && has == (mh > 0);
+                inked = 0;
+                cairo_surface_flush(ms);
+                for (int k = 0; k < 120 * cairo_image_surface_get_stride(ms); k++) inked |= cairo_image_surface_get_data(ms)[k];
+                good &= has == !!inked;
+            }
+        }
+        for (unsigned pick = 0; pick < 4; pick++) {
+            ui_divider(&m, pick, 0, 0, 10);
+            ui_divider(&m, pick, 0, 0, 190);
+            for (int at = UI_UNDERLAY_CORNER; at <= UI_UNDERLAY_PATTERN; at++)
+                ui_underlay(&m, at, pick, 0, 0, 90, 90, 4), ui_underlay(&m, at, pick, 0, 0, 4, 4, 9);
+        }
+        good &= !ui_decoration(&m, -1, 0, 0, 0) && !ui_decoration(&m, 9, 0, 0, 0) && !ui_underlay(&m, 7, 0, 0, 0, 9, 9, 0);
         OK(good && cairo_status(mc) == CAIRO_STATUS_SUCCESS, ui_voices[i]->name);
         cairo_destroy(mc);
         cairo_surface_destroy(ms);
     }
+    OK(!ui_decoration_size(ui_voice_find("white"), UI_ACCENT_SMALL, 0, NULL, NULL), "White declines a small accent");
     {
         cairo_surface_t *e = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 64, 64);
         cairo_t *ec = cairo_create(e);
-        UiGc m = { ec, 0, v };
-        int any = 0, r = ui_decoration(&m, "star", 0, 0, 64, 64) && ui_underlay(&m, "star", 0, 0, 64, 64, 0, 0);
-        ui_divider(&m, 0, 0, 64);
+        UiGc m = { ec, 0, ui_voice_find("scrapbook") };
+        int any = 0, r = ui_decoration(&m, UI_ACCENT_MEDIUM, 1, 0, 0) && ui_underlay(&m, UI_UNDERLAY_CORNER, 1, 0, 0, 64, 64, 0) &&
+                         ui_divider(&m, 0, 0, 0, 64);
         cairo_surface_flush(e);
         for (int i = 0; i < 64 * cairo_image_surface_get_stride(e); i++) any |= cairo_image_surface_get_data(e)[i];
-        OK(r && !any, "motifs: the layout pass draws nothing and knows the names");
+        OK(r && !any, "the layout pass gets the answer and draws nothing");
+        /* what is drawn by hand is the same each time, degenerate sizes draw nothing bad */
+        m.paint = 1;
+        float bad[] = { 0, 0.5, 3, 5 };
+        for (int i = 0; i < 4; i++)
+            ui_stroke_rrect(&m, 4, 4, bad[i], bad[i], 4, 2, UI_RGB(0x111111), 2), ui_hline(&m, 4, 4, bad[i], 2, UI_RGB(0x111111), 3), ui_hline(&m, 4, 4, bad[i], 2, UI_RGB(0x111111), 4);
+        OK(cairo_status(ec) == CAIRO_STATUS_SUCCESS, "pencil lines of no size");
         cairo_destroy(ec);
         cairo_surface_destroy(e);
     }

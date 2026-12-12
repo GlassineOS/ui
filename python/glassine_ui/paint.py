@@ -32,7 +32,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Pango, PangoCairo  # noqa: E402
 
 from . import size as _size  # noqa: E402
-from . import _hand  # noqa: E402
+from . import _pencil  # noqa: E402
 from ._motifs import MOTIFS  # noqa: E402
 
 # ---- values ---------------------------------------------------------------------
@@ -268,7 +268,8 @@ def box(cr, x, y, w, h, radius="0", bg=None, shadow=None, bd=None):
         cr.restore()
         for how, _, _, sp, col in reversed(ins):
             if how == 2:
-                _pencil(cr, col, _hand.outline(x, y, w, h, r, sp, _hand.seed(x, w, h)))
+                cr.set_source_rgba(*col)
+                _pencil.outline(cr, x, y, w, h, r, sp)
     b = border(bd) if isinstance(bd, str) else bd
     if b and b[2]:
         bw, style, col = b
@@ -277,7 +278,7 @@ def box(cr, x, y, w, h, radius="0", bg=None, shadow=None, bd=None):
         if n:
             bw = _slen(n, bw)
         if style == "pencil":
-            _pencil(cr, col, _hand.outline(x, y, w, h, r, bw, _hand.seed(x, w, h)))
+            _pencil.outline(cr, x, y, w, h, r, bw)
         elif style == "double":
             t = _slen(n, bw / 3) if n else max(1.0, round(bw / 3))
             for inset in (0, bw - t):
@@ -290,21 +291,6 @@ def box(cr, x, y, w, h, radius="0", bg=None, shadow=None, bd=None):
             rrect(cr, x + bw / 2, y + bw / 2, w - bw, h - bw, _grow(r, -bw / 2))
             cr.stroke()
         cr.restore()
-
-
-def _pencil(cr, col, polys):
-    """lines drawn by hand (_hand), in one colour"""
-    cr.save()
-    cr.set_source_rgba(*col)
-    cr.set_fill_rule(cairo.FILL_RULE_WINDING)
-    cr.new_path()
-    for p in polys:
-        cr.move_to(*p[0])
-        for q in p[1:]:
-            cr.line_to(*q)
-        cr.close_path()
-    cr.fill()
-    cr.restore()
 
 
 def _dash(cr, style, w):
@@ -344,9 +330,9 @@ def rule(cr, x, y, w, bd):
         cr.fill()
         return
     if style in ("wavy", "pencil"):
-        draw = _hand.squiggle if style == "wavy" else _hand.line
+        draw = _pencil.squiggle if style == "wavy" else _pencil.line
         if w > 0:
-            _pencil(cr, col, draw(x, y - bw / 2, w, bw, _hand.seed(x, w, bw)))
+            draw(cr, x, y - bw / 2, w, bw)
         return
     cr.save()
     cr.set_line_width(bw)

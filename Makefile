@@ -18,7 +18,7 @@
 #   make reference       the browsable Interleaf reference (tools/gen-reference) in out/reference/
 #   make site            the reference and the design boards (tools/boards export) in out/reference/
 #   make serve-reference build it and serve it on http://127.0.0.1:8000/ (REFERENCE_HOST, REFERENCE_PORT)
-VERSION = 1.7.0
+VERSION = 1.8.0
 SOMAJOR = 1
 PREFIX ?= /usr/local
 LIBDIR ?= $(PREFIX)/lib
@@ -35,12 +35,12 @@ PKGS = pangocairo librsvg-2.0 glib-2.0
 O = out
 LIB = $(O)/libglassine-ui.so.$(VERSION)
 SRC = src/glassine-ui-draw.c src/glassine-ui-voices.c src/glassine-ui-icons.c src/glassine-ui-size.c src/glassine-ui-content.c src/glassine-ui-path.c \
-    src/glassine-ui-flex.c src/glassine-ui-flex-draw.c
+    src/glassine-ui-flex.c src/glassine-ui-flex-draw.c src/glassine-ui-decor.c src/glassine-ui-motifs.c
 HDR = src/glassine-ui.h src/glassine-ui-scheme.h src/glassine-ui-flex.h
 
 all: $(LIB) $(O)/glassine-ui.pc
 
-$(LIB): $(SRC) $(HDR)
+$(LIB): $(SRC) $(HDR) src/glassine-ui-motifs.h
 	@mkdir -p $(O)
 	$(CC) $(CFLAGS) $(UI_CFLAGS) -shared -Wl,-soname,libglassine-ui.so.$(SOMAJOR) -o $@ $(SRC) \
 	    $$(pkg-config --cflags --libs $(PKGS)) -lm
@@ -151,7 +151,7 @@ boards-references:
 boards-references-update:
 	tools/boards references boards/samples --update $(if $(BOARDS_INTERLEAF),--interleaf $(BOARDS_INTERLEAF))
 
-# the contrast check (spec 002 FR-020): every component in all 27 combinations, desktop and phone
+# the contrast check (spec 002 FR-020): every component in all 36 combinations, desktop and phone
 # width, hover, focus, current and open states, against WCAG 2.2 AA (needs Chromium: tools/in-alpine).
 # Known open failures are listed in test/contrast/open.json, the least cases per page in
 # test/contrast/coverage.json. contrast-test: the check's self-test, and the known failures of the

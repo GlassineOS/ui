@@ -7,4 +7,5 @@ Material admonitions (`!!! warning "Title"`) restyled per voice; the type is car
 - **White:** the label is a `highlight` sticker overlapping the top edge, tilted −2°, in Plex Mono caps; `keycap` beneath.
 - **Editorial:** a `passe-partout` double frame; the label is a small-caps line in `accent` above a hairline.
 - **Stationery:** a `card-stack` card on `paper`; the label in `gold` small caps with a 26px flat `wax` dot for warning and danger; the title in italic.
+- **Scrapbook:** a `cutout` card; the label in marker on a strip of washi tape torn at both ends (`highlight`; danger `pen` under `on-accent`; note `rule`).
 - Don't: use an icon or colour as the only difference between types.

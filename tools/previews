@@ -3,7 +3,7 @@
 // tools/previews: Interleaf's component previews against their references (spec 002 FR-022, FR-023).
 //   previews [--update] [--component NAME]... [--width desktop|phone]... [--combination THEME-PEN]...
 //            [--refs DIR] [--out DIR] [--json FILE|-] [--jobs N] [--timeout MS] [--chromium PATH]
-// Every component's preview.html in the 27 combinations (web/combinations.json) at desktop and phone
+// Every component's preview.html in the 36 combinations (web/combinations.json) at desktop and phone
 // width, compared with test/references/components/; --update writes the references instead.
 'use strict';
 const fs = require('fs');

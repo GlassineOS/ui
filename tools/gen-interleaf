@@ -9,13 +9,14 @@ Generated (do not edit by hand):
     voices/voices.json       the "type" section of each voice (its body size) and
                              the "scheme" section of each voice (002 FR-002): White and
                              Editorial from the theme "eink", Stationery from
-                             "stationery-eink"; every other section is kept as it is
+                             "stationery-eink", Scrapbook from "scrapbook-eink"; every other section is kept as it is
     web/tokens.css           the CSS custom properties of every theme and the pen
-                             selection (002 FR-010)
+                             selection (002 FR-010), and the motifs of every voice as
+                             masks (interleaf/motifs.json, spec 005)
     web/bundle.css           the component styles (interleaf/components/bundle.css), its
                              font import pointed at web/fonts/
     web/fonts/               a copy of interleaf/fonts/ (the vendored fonts, tools/fetch-fonts)
-    web/combinations.json    the 27 voice x scheme x pen combinations and the attributes
+    web/combinations.json    the 36 voice x scheme x pen combinations and the attributes
                              that select each
 
 Then run tools/gen-voices: it reads voices/voices.json.
@@ -33,6 +34,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOKENS = os.path.join(ROOT, "interleaf", "tokens.json")
+MOTIFS = os.path.join(ROOT, "interleaf", "motifs.json")
 BUNDLE = os.path.join(ROOT, "interleaf", "components", "bundle.css")
 FONTS = os.path.join(ROOT, "interleaf", "fonts")
 # the component styles load the fonts relative to themselves: interleaf/components/ reaches
@@ -42,20 +44,21 @@ WEB_FONT_IMPORT = '@import url("fonts/fonts.css");'
 VOICES = os.path.join(ROOT, "voices", "voices.json")
 
 # a theme without its own value of a token takes this theme's
-FALLBACK = {"stationery-eink": "eink"}
+FALLBACK = {"stationery-eink": "eink", "scrapbook-eink": "eink"}
 # the families of single CSS values, in the order tokens.css declares them
 PLAIN = ("spacing", "radius", "layout", "stroke")
 # the E-ink theme each voice's scheme comes from (002 FR-002)
-VOICE_THEME = {"white": "eink", "editorial": "eink", "stationery": "stationery-eink"}
+VOICE_THEME = {"white": "eink", "editorial": "eink", "stationery": "stationery-eink",
+               "scrapbook": "scrapbook-eink"}
 # the keys of a voice's scheme (spec 001's voice data): colour and shadow tokens, and "theme"
-SCHEME_COLOURS = ("accent", "dim", "focus", "focus-on-cream", "focus-on-leather", "gilt", "gold", "highlight",
-                  "ink", "ink-soft", "leather-dark", "on-accent", "on-accent-soft", "paper", "pen", "rule",
-                  "shade", "sheet", "wax")
-SCHEME_SHADOWS = ("card-stack", "keycap", "offset", "passe-partout")
+SCHEME_COLOURS = ("accent", "decor-back", "decor-fill", "decor-fill-2", "decor-line", "decor-rule", "dim", "focus", "focus-on-cream", "focus-on-leather", "gilt", "gold", "highlight",
+                  "ink", "ink-soft", "kraft", "leather-dark", "on-accent", "on-accent-soft", "paper", "pen", "rule",
+                  "shade", "sheet", "underlay", "wax")
+SCHEME_SHADOWS = ("card-stack", "cutout", "keycap", "offset", "passe-partout")
 # the web form's combinations (002 FR-010): voice x scheme -> the data-theme id. The tokens'
 # "eink" theme is shared by White and Editorial; the component styles read the voice from
 # the id's prefix, so the web form gives it a name per voice ("eink" itself stays White's).
-WEB_VOICES = ("white", "editorial", "stationery")
+WEB_VOICES = ("white", "editorial", "stationery", "scrapbook")
 WEB_SCHEMES = ("paper", "night", "eink")
 WEB_THEME = {("white", "eink"): "white-eink", ("editorial", "eink"): "editorial-eink"}
 WEB_ALIASES = {"eink": ("white-eink", "editorial-eink")}
@@ -196,7 +199,7 @@ def tokens_css(tok):
            " * Interleaf's web form (spec 002): load it before bundle.css. The theme (voice x scheme)",
            " * is chosen by %s, the pen by %s=\"1|2|3\" on the same element (an ancestor's pen" % (THEME_ATTR, PEN_ATTR),
            " * is not inherited: each %s element has pen 1 unless it carries its own); without" % THEME_ATTR,
-           " * them the first theme and pen 1. combinations.json lists all 27.",
+           " * them the first theme and pen 1. combinations.json lists all 36.",
            " * SPDX-License-Identifier: GPL-2.0-or-later */"]
     names = themed(tok)
     for theme in tok.themes:
@@ -234,7 +237,131 @@ def tokens_css(tok):
             if "opticalSize" in s:
                 decl.append("font-variation-settings: 'opsz' %s" % s["opticalSize"])
             out.append(".%s%s { %s; }" % (TYPE_CLASS, s["name"], "; ".join(decl)))
+    out += motif_css(load_motifs())
     return "\n".join(out) + "\n"
+
+
+# ---- the motifs (spec 005) ----------------------------------------------------------------
+# interleaf/motifs.json has each voice's drawing of each motif as layers in a colour role. The
+# web form gets one mask per motif and role (the component styles paint it in the role's token,
+# so the scheme and the pen apply by themselves) and one for the underlay: the areas with the
+# lines cut out of them.
+
+PICTURES = ("flower", "heart", "star", "sprig")     # 005 FR-001
+MOTIF_PARTS = {"fastener": None, "divider": ("ornament", "line")}
+MOTIF_ROLES = ("back", "fill", "fill-2", "line")
+PATH_OP = re.compile(r"([MLCZ])([^MLCZ]*)")
+PATH_NUM = re.compile(r"-?(?:\d+\.?\d*|\.\d+)")
+PATH_N = {"M": 2, "L": 2, "C": 6, "Z": 0}
+
+
+def path_ops(d):
+    """path data (M, L, C, Z, absolute) -> [(op, [numbers])]"""
+    ops = []
+    if PATH_OP.sub("", d).strip():
+        raise ValueError("path data: only M, L, C and Z: %r" % d[:40])
+    for op, rest in PATH_OP.findall(d):
+        n = [float(x) for x in rest.split() if PATH_NUM.fullmatch(x)]
+        if len(n) != PATH_N[op] or len(rest.split()) != len(n) or (not ops and op != "M"):
+            raise ValueError("path data: %s%s" % (op, rest))
+        ops.append((op, n))
+    return ops
+
+
+def motif_items(canvas):
+    """(name, part or None, its canvas) of every drawing"""
+    for name in PICTURES + tuple(MOTIF_PARTS):
+        if name not in canvas:
+            raise ValueError("motifs: no canvas for %s" % name)
+        for part in MOTIF_PARTS.get(name) or (None,):
+            yield name, part, canvas[name][part] if part else canvas[name]
+
+
+def load_motifs(data=None):
+    """interleaf/motifs.json, checked: every voice draws every motif (005 FR-001), in known roles"""
+    if data is None:
+        with open(MOTIFS) as fh:
+            data = json.load(fh)
+    if set(data["voices"]) != set(WEB_VOICES):
+        raise ValueError("motifs: the voices are %s, not %s" % (", ".join(data["voices"]), ", ".join(WEB_VOICES)))
+    known = set(PICTURES) | set(MOTIF_PARTS)
+    for voice, motifs in data["voices"].items():
+        if set(motifs) != known:
+            raise ValueError("motifs: %s: %s" % (voice, ", ".join(
+                ["no " + n for n in sorted(known - set(motifs))] + ["unknown " + n for n in sorted(set(motifs) - known)])))
+        for name, part, _ in motif_items(data["canvas"]):
+            layers = motifs[name][part] if part else motifs[name]
+            roles = ("rule",) if name == "divider" else MOTIF_ROLES
+            at = [roles.index(la["role"]) if la["role"] in roles else -1 for la in layers]
+            if not layers or -1 in at or at != sorted(at):
+                raise ValueError("motifs: %s %s: layers in the order %s" % (voice, name, ", ".join(roles)))
+            if name in PICTURES and not {"fill", "fill-2"} & {la["role"] for la in layers}:
+                raise ValueError("motifs: %s %s: no area for the underlay" % (voice, name))
+            for la in layers:
+                path_ops(la["d"])
+    return data
+
+
+def svg_paths(layers, colour):
+    """layers as SVG paths in one colour; the lines of one width share a path"""
+    fills = "".join("<path d='%s'/>" % la["d"] for la in layers if "stroke" not in la)
+    widths = {}
+    for la in layers:
+        if "stroke" in la:
+            widths.setdefault(la["stroke"], []).append(la["d"])
+    lines = "".join("<path stroke-width='%g' d='%s'/>" % (w, " ".join(ds)) for w, ds in widths.items())
+    return ("<g fill='%s'>%s</g>" % (colour, fills) if fills else "") + (
+        "<g fill='none' stroke='%s' stroke-linecap='round' stroke-linejoin='round'>%s</g>" % (colour, lines) if lines else "")
+
+
+def svg_url(size, body, stretch=False):
+    svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 %g %g'%s>%s</svg>" % (
+        size[0], size[1], " preserveAspectRatio='none'" if stretch else "", body)
+    return 'url("data:image/svg+xml,%s")' % svg.replace("<", "%3c").replace(">", "%3e").replace("#", "%23")
+
+
+def underlay_layers(layers):
+    """(drawn, cut out of them): what an underlay shows of a picture: its areas, and the lines that
+    stand free of them (a stem, marked "underlay": "area"), without the lines drawn on them"""
+    def drawn(la):
+        how = la.get("underlay")
+        return how == "area" or (la["role"] in ("fill", "fill-2") and how != "none")
+    return [la for la in layers if drawn(la)], [la for la in layers if la["role"] == "line" and not drawn(la)]
+
+
+def motif_css(data):
+    out = ["/* the motifs (interleaf/motifs.json): a mask per drawing and colour role, per voice */"]
+    for voice in WEB_VOICES:
+        sel = '[%s^="%s"]' % (THEME_ATTR, voice)
+        out.append((":root, [%s]" % THEME_ATTR if voice == WEB_VOICES[0] else sel) + " {")
+        for name, part, size in motif_items(data["canvas"]):
+            layers = data["voices"][voice][name]
+            if part:
+                # an unbroken rule is stretched: tiles of a fraction of a pixel would show their seams
+                stretch = part == "line" and not layers.get("repeat", True)
+                out.append("  --motif-%s-%s: %s;" % (name, part, svg_url(size, svg_paths(layers[part], "black"), stretch)))
+                if part == "line":
+                    out.append("  --motif-divider-tile: %s;" % ("100% 100%" if stretch else "%gpx %gpx" % tuple(size)))
+                continue
+            for role in MOTIF_ROLES:
+                got = [la for la in layers if la["role"] == role]
+                # a role the voice doesn't use: an empty picture, which masks everything away
+                out.append("  --motif-%s-%s: %s;" % (name, role, svg_url(size, svg_paths(got, "black")) if got else
+                                                      "var(--motif-none)"))
+            if name in PICTURES:
+                areas, lines = underlay_layers(layers)
+                body = ("<mask id='m'>%s%s</mask><rect width='%g' height='%g' mask='url(#m)'/>"
+                        % (svg_paths(areas, "white"), svg_paths(lines, "black"), size[0], size[1]))
+                out.append("  --motif-%s-underlay: %s;" % (name, svg_url(size, body)))
+        out.append("}")
+    out.append(":root { --motif-none: %s; }" % svg_url((1, 1), ""))
+    for name, part, size in motif_items(data["canvas"]):
+        if not part:
+            decl = ["--motif-%s: var(--motif-%s-%s)" % (r, name, r) for r in MOTIF_ROLES]
+            if name in PICTURES:
+                decl.append("--motif-underlay: var(--motif-%s-underlay)" % name)
+            out.append('[data-motif="%s"] { %s; }' % (name, "; ".join(decl)))
+    return out
 
 
 def bundle_css(tok):

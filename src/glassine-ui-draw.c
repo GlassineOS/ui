@@ -294,7 +294,7 @@ void ui_stroke_rrect(UiGc *g, double x, double y, double w, double h, double r, 
     cairo_restore(g->cr);
 }
 
-/* dashed: 1 dashes (3:2), 2 dots (1:1, CSS "dotted" for thin rules) */
+/* dashed: 1 dashes (3:2), 2 dots (1:1, CSS "dotted" for thin rules), 3 a squiggle */
 void ui_hline(UiGc *g, double x, double y, double w, double lw, ui_col c, int dashed)
 {
     if (!g->paint || !c || lw <= 0) return;
@@ -311,10 +311,21 @@ void ui_hline(UiGc *g, double x, double y, double w, double lw, ui_col c, int da
     if (!dashed) { ui_fill_rect(g, x, y, w, lw, c); return; }
     double d[2] = { dashed == 2 ? lw : 3 * lw, dashed == 2 ? lw : 2 * lw };
     cairo_save(g->cr);                  /* the caller's line width and dash stay */
-    cairo_set_dash(g->cr, d, 2, 0);
     cairo_set_line_width(g->cr, lw);
     cairo_move_to(g->cr, x, y + lw / 2);
-    cairo_line_to(g->cr, x + w, y + lw / 2);
+    if (dashed == 3) {                  /* half waves, each a cubic close to a sine's */
+        int k = 2 * (int)fmax(1, round(w / (6 * lw)));
+        double half = w / k, a = 1.25 * lw * 4 / 3, m = y + lw / 2;
+        cairo_set_dash(g->cr, d, 0, 0);
+        cairo_set_line_join(g->cr, CAIRO_LINE_JOIN_ROUND);
+        for (int i = 0; i < k; i++) {
+            double x0 = x + i * half, dy = i % 2 ? a : -a;
+            cairo_curve_to(g->cr, x0 + 0.3642 * half, m + dy, x0 + 0.6358 * half, m + dy, x0 + half, m);
+        }
+    } else {
+        cairo_set_dash(g->cr, d, 2, 0);
+        cairo_line_to(g->cr, x + w, y + lw / 2);
+    }
     src(g->cr, c);
     cairo_stroke(g->cr);
     cairo_restore(g->cr);

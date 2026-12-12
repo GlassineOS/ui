@@ -66,7 +66,7 @@ def refused(key, value):
 # the text sizes of the interface size: the body from "type", the row label and the secondary
 # text the smaller of the settings card's and the setup's
 sizes = {n: gen.c_voice(n, v) for n, v in data["voices"].items()}
-ok([(sizes[n]["bodyPx"], sizes[n]["rowPx"], sizes[n]["subPx"]) for n in gen.ORDER] == [(17, 16, 13.5), (18.5, 17.5, 14.5), (20, 19, 16)],
+ok([(sizes[n]["bodyPx"], sizes[n]["rowPx"], sizes[n]["subPx"]) for n in gen.ORDER] == [(17, 16, 13.5), (18.5, 17.5, 14.5), (20, 19, 16), (18, 17, 14)],
    "the C table's bodyPx, rowPx, subPx")
 ok(data["voices"]["stationery"]["card"]["row"].startswith("400 19.5px") and data["voices"]["stationery"]["setup"]["row"].startswith("400 19px"),
    "Stationery's row label: the setup's 19 px, the smaller of the two")
@@ -80,15 +80,22 @@ ok(refused("cardSh", ", ".join(["0 0 0 1px #111111"] * 9)), "a box: a ninth ring
 
 from glassine_ui import voices  # noqa: E402
 
-ok(voices.NAMES == ("white", "editorial", "stationery"), "Python: NAMES")
+ok(voices.NAMES == ("white", "editorial", "stationery", "scrapbook"), "Python: NAMES")
 ok(voices.voice("stationery")["title"] == "Stationery", "Python: voice by name")
 ok(voices.voice("nope")["name"] == "white" and voices.voice(None)["name"] == "white", "Python: unknown -> White")
 ok(voices.voice("editorial")["scheme"] == data["voices"]["editorial"]["scheme"], "Python: the data's values")
 
+# spec 005 FR-004: one drawing for C and Python, in every voice, and a wavy rule for both
+from glassine_ui._motifs import MOTIFS  # noqa: E402
+
+ok(tuple(MOTIFS) == gen.ORDER and len({tuple((n, m[0], m[1]) for n, m in v.items()) for v in MOTIFS.values()}) == 1,
+   "motifs: the same names on the same canvases in every voice")
+ok(gen.c_voice("scrapbook", data["voices"]["scrapbook"])["sepDashed"] == 3, "a wavy rule: sepDashed 3")
+
 # scenario 2: a designer changes the Stationery card edge
 tmp = tempfile.mkdtemp()
 try:
-    for d in ("tools", "voices", "src", "python"):
+    for d in ("tools", "voices", "src", "python", "interleaf"):
         shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d))
     gv = [sys.executable, os.path.join(tmp, "tools", "gen-voices")]
     ok(subprocess.run(gv + ["--check"]).returncode == 0, "generated forms are current")
@@ -134,7 +141,7 @@ try:
     ok("@define-color glassine_btn transparent;" in g3 and "base.css" in g3, "gen-apps: the GTK 3 theme (editorial)")
     ta = open(os.path.join(rf, "usr", "bin", "glassine-theme-apply")).read()
     wv = open(os.path.join(rf, "usr", "bin", "glassine-wvkbd")).read()
-    ok("old)" not in ta and '    stationery) font="EB Garamond 11" ;;\n    # <<< gen-apps\nesac' in ta,
+    ok("old)" not in ta and '    stationery) font="EB Garamond 11" ;;\n    scrapbook) font="Nunito 11" ;;\n    # <<< gen-apps\nesac' in ta,
        "gen-apps: the theme-apply fonts between the markers, the rest kept")
     ok('            *) set -- --fn "IBM Plex Sans Medium 16" -R 6' in wv and "editorial) set -- " in wv,
        "gen-apps: the keyboard looks, White as the fallback")

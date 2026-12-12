@@ -22,9 +22,9 @@ int main(int argc, char **argv)
 {
     const char *tmp = argc > 1 ? argv[1] : ".";
     OK(GLASSINE_UI_API == 1, "C API 1");
-    OK(ui_nvoices == 3, "three voices");
+    OK(ui_nvoices == 4, "four voices");
     OK(!strcmp(ui_voices[0]->name, "white") && !strcmp(ui_voices[1]->name, "editorial") &&
-       !strcmp(ui_voices[2]->name, "stationery"), "in order");
+       !strcmp(ui_voices[2]->name, "stationery") && !strcmp(ui_voices[3]->name, "scrapbook"), "in order");
     OK(ui_voice_find("stationery") == ui_voices[2], "by name");
     OK(ui_voice_find("nope") == ui_voices[0] && ui_voice_find(NULL) == ui_voices[0], "unknown -> White");
     OK(!strcmp(ui_voice_find("editorial")->title, "Editorial"), "title");
@@ -48,6 +48,34 @@ int main(int argc, char **argv)
     double h = 0, w = ui_text_w(&g, &v->nameFont, "Sample", &h);
     OK(w > 10 && h > 10, "text measured");
     UiGc lay = { cr, 0, v };
+    /* spec 005: the same motifs in every voice, an unknown one refused, nothing in the layout pass */
+    for (int i = 0; i < ui_nvoices; i++) {
+        cairo_surface_t *ms = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 120, 120);
+        cairo_t *mc = cairo_create(ms);
+        static const char *const names[] = { "flower", "heart", "star", "sprig" };
+        UiGc m = { mc, 1, ui_voices[i] };
+        int good = ui_decoration(&m, "fastener", 0, 0, UI_FASTENER_W, UI_FASTENER_H) && !ui_underlay(&m, "fastener", 0, 0, 90, 90, 4, 0);
+        for (int k = 0; k < 4; k++)
+            good &= ui_decoration(&m, names[k], 0, 0, 40, 40) && ui_underlay(&m, names[k], 0, 0, 90, 90, 4, UI_UNDERLAY_REPEAT);
+        good &= !ui_decoration(&m, "divider-line", 0, 0, 40, 40) && !ui_decoration(&m, "nope", 0, 0, 40, 40) && !ui_decoration(&m, NULL, 0, 0, 40, 40);
+        ui_divider(&m, 0, 0, 10);
+        ui_underlay(&m, "star", 0, 0, 4, 4, 9, UI_UNDERLAY_CORNER);
+        OK(good && cairo_status(mc) == CAIRO_STATUS_SUCCESS, ui_voices[i]->name);
+        cairo_destroy(mc);
+        cairo_surface_destroy(ms);
+    }
+    {
+        cairo_surface_t *e = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 64, 64);
+        cairo_t *ec = cairo_create(e);
+        UiGc m = { ec, 0, v };
+        int any = 0, r = ui_decoration(&m, "star", 0, 0, 64, 64) && ui_underlay(&m, "star", 0, 0, 64, 64, 0, 0);
+        ui_divider(&m, 0, 0, 64);
+        cairo_surface_flush(e);
+        for (int i = 0; i < 64 * cairo_image_surface_get_stride(e); i++) any |= cairo_image_surface_get_data(e)[i];
+        OK(r && !any, "motifs: the layout pass draws nothing and knows the names");
+        cairo_destroy(ec);
+        cairo_surface_destroy(e);
+    }
     OK(ui_text(&lay, &v->nameFont, "Sample", 0, 0, 0, 0, v->ink, NULL) == w, "layout pass measures the same");
     /* a zero-width border (several voice borders are 0), dashed: nothing drawn,
      * and the context still draws */

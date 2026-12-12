@@ -59,6 +59,51 @@
    "width": 1280,
    "height": 494
   },
+  "Admonition/desktop/scrapbook-eink-1": {
+   "file": "7fe5c0145cac949a.png",
+   "width": 1280,
+   "height": 444
+  },
+  "Admonition/desktop/scrapbook-eink-2": {
+   "file": "7fe5c0145cac949a.png",
+   "width": 1280,
+   "height": 444
+  },
+  "Admonition/desktop/scrapbook-eink-3": {
+   "file": "7fe5c0145cac949a.png",
+   "width": 1280,
+   "height": 444
+  },
+  "Admonition/desktop/scrapbook-night-1": {
+   "file": "de641d21aa18f061.png",
+   "width": 1280,
+   "height": 444
+  },
+  "Admonition/desktop/scrapbook-night-2": {
+   "file": "c2b20fe47c7d3dfd.png",
+   "width": 1280,
+   "height": 444
+  },
+  "Admonition/desktop/scrapbook-night-3": {
+   "file": "f685d9b322bf0c5b.png",
+   "width": 1280,
+   "height": 444
+  },
+  "Admonition/desktop/scrapbook-paper-1": {
+   "file": "ee14f006b0af33d4.png",
+   "width": 1280,
+   "height": 444
+  },
+  "Admonition/desktop/scrapbook-paper-2": {
+   "file": "103c8bdd0b07869c.png",
+   "width": 1280,
+   "height": 444
+  },
+  "Admonition/desktop/scrapbook-paper-3": {
+   "file": "89494fe66017369d.png",
+   "width": 1280,
+   "height": 444
+  },
   "Admonition/desktop/stationery-eink-1": {
    "file": "d9d258676e663ac2.png",
    "width": 1280,
@@ -193,6 +238,51 @@
    "file": "b60f99437038ea3c.png",
    "width": 390,
    "height": 965
+  },
+  "Admonition/phone/scrapbook-eink-1": {
+   "file": "c6def6781fbe2a87.png",
+   "width": 390,
+   "height": 866
+  },
+  "Admonition/phone/scrapbook-eink-2": {
+   "file": "c6def6781fbe2a87.png",
+   "width": 390,
+   "height": 866
+  },
+  "Admonition/phone/scrapbook-eink-3": {
+   "file": "c6def6781fbe2a87.png",
+   "width": 390,
+   "height": 866
+  },
+  "Admonition/phone/scrapbook-night-1": {
+   "file": "51df9abaee8d560c.png",
+   "width": 390,
+   "height": 866
+  },
+  "Admonition/phone/scrapbook-night-2": {
+   "file": "a53bf3bd689b0679.png",
+   "width": 390,
+   "height": 866
+  },
+  "Admonition/phone/scrapbook-night-3": {
+   "file": "17da293dcc6cf2be.png",
+   "width": 390,
+   "height": 866
+  },
+  "Admonition/phone/scrapbook-paper-1": {
+   "file": "53965c887dfe12fe.png",
+   "width": 390,
+   "height": 866
+  },
+  "Admonition/phone/scrapbook-paper-2": {
+   "file": "051fb5eb2b2a1b3e.png",
+   "width": 390,
+   "height": 866
+  },
+  "Admonition/phone/scrapbook-paper-3": {
+   "file": "c6b39b2d39ad1e98.png",
+   "width": 390,
+   "height": 866
   },
   "Admonition/phone/stationery-eink-1": {
    "file": "06ae8b0f776e18c9.png",
@@ -329,6 +419,51 @@
    "width": 1280,
    "height": 347
   },
+  "Agenda/desktop/scrapbook-eink-1": {
+   "file": "533561a3c029f3a1.png",
+   "width": 1280,
+   "height": 348
+  },
+  "Agenda/desktop/scrapbook-eink-2": {
+   "file": "533561a3c029f3a1.png",
+   "width": 1280,
+   "height": 348
+  },
+  "Agenda/desktop/scrapbook-eink-3": {
+   "file": "533561a3c029f3a1.png",
+   "width": 1280,
+   "height": 348
+  },
+  "Agenda/desktop/scrapbook-night-1": {
+   "file": "cff490df7f562ab0.png",
+   "width": 1280,
+   "height": 348
+  },
+  "Agenda/desktop/scrapbook-night-2": {
+   "file": "ac24f25156dbf284.png",
+   "width": 1280,
+   "height": 348
+  },
+  "Agenda/desktop/scrapbook-night-3": {
+   "file": "58660937c4f0e878.png",
+   "width": 1280,
+   "height": 348
+  },
+  "Agenda/desktop/scrapbook-paper-1": {
+   "file": "caa9bf7de5bae7ed.png",
+   "width": 1280,
+   "height": 348
+  },
+  "Agenda/desktop/scrapbook-paper-2": {
+   "file": "4c72ed227f05c477.png",
+   "width": 1280,
+   "height": 348
+  },
+  "Agenda/desktop/scrapbook-paper-3": {
+   "file": "049b2f0531477d18.png",
+   "width": 1280,
+   "height": 348
+  },
   "Agenda/desktop/stationery-eink-1": {
    "file": "48dd96233cdfc123.png",
    "width": 1280,
@@ -464,6 +599,51 @@
    "width": 390,
    "height": 347
   },
+  "Agenda/phone/scrapbook-eink-1": {
+   "file": "c3d6d810f682731b.png",
+   "width": 390,
+   "height": 348
+  },
+  "Agenda/phone/scrapbook-eink-2": {
+   "file": "c3d6d810f682731b.png",
+   "width": 390,
+   "height": 348
+  },
+  "Agenda/phone/scrapbook-eink-3": {
+   "file": "c3d6d810f682731b.png",
+   "width": 390,
+   "height": 348
+  },
+  "Agenda/phone/scrapbook-night-1": {
+   "file": "2fadd3fd2936e643.png",
+   "width": 390,
+   "height": 348
+  },
+  "Agenda/phone/scrapbook-night-2": {
+   "file": "ff36fdc1cd1c5080.png",
+   "width": 390,
+   "height": 348
+  },
+  "Agenda/phone/scrapbook-night-3": {
+   "file": "552d0a0ce1edce1a.png",
+   "width": 390,
+   "height": 348
+  },
+  "Agenda/phone/scrapbook-paper-1": {
+   "file": "5c582064f53b23ea.png",
+   "width": 390,
+   "height": 348
+  },
+  "Agenda/phone/scrapbook-paper-2": {
+   "file": "a8982a435e09fa7e.png",
+   "width": 390,
+   "height": 348
+  },
+  "Agenda/phone/scrapbook-paper-3": {
+   "file": "465f988c57104526.png",
+   "width": 390,
+   "height": 348
+  },
   "Agenda/phone/stationery-eink-1": {
    "file": "68180a23362a4668.png",
    "width": 390,
@@ -596,6 +776,51 @@
   },
   "Button/desktop/editorial-paper-3": {
    "file": "d7831373e8598c67.png",
+   "width": 1280,
+   "height": 152
+  },
+  "Button/desktop/scrapbook-eink-1": {
+   "file": "21df33dea1cc226b.png",
+   "width": 1280,
+   "height": 152
+  },
+  "Button/desktop/scrapbook-eink-2": {
+   "file": "21df33dea1cc226b.png",
+   "width": 1280,
+   "height": 152
+  },
+  "Button/desktop/scrapbook-eink-3": {
+   "file": "21df33dea1cc226b.png",
+   "width": 1280,
+   "height": 152
+  },
+  "Button/desktop/scrapbook-night-1": {
+   "file": "6ef6e0d3e77c9e55.png",
+   "width": 1280,
+   "height": 152
+  },
+  "Button/desktop/scrapbook-night-2": {
+   "file": "ee1d1dfc242b5483.png",
+   "width": 1280,
+   "height": 152
+  },
+  "Button/desktop/scrapbook-night-3": {
+   "file": "6d4cdc8207233fe7.png",
+   "width": 1280,
+   "height": 152
+  },
+  "Button/desktop/scrapbook-paper-1": {
+   "file": "59beb36cda82b48e.png",
+   "width": 1280,
+   "height": 152
+  },
+  "Button/desktop/scrapbook-paper-2": {
+   "file": "e9fa20f813ebaa7e.png",
+   "width": 1280,
+   "height": 152
+  },
+  "Button/desktop/scrapbook-paper-3": {
+   "file": "767b9e853a548b76.png",
    "width": 1280,
    "height": 152
   },
@@ -734,6 +959,51 @@
    "width": 390,
    "height": 208
   },
+  "Button/phone/scrapbook-eink-1": {
+   "file": "058e791427f25793.png",
+   "width": 390,
+   "height": 152
+  },
+  "Button/phone/scrapbook-eink-2": {
+   "file": "058e791427f25793.png",
+   "width": 390,
+   "height": 152
+  },
+  "Button/phone/scrapbook-eink-3": {
+   "file": "058e791427f25793.png",
+   "width": 390,
+   "height": 152
+  },
+  "Button/phone/scrapbook-night-1": {
+   "file": "71795679af1e814b.png",
+   "width": 390,
+   "height": 152
+  },
+  "Button/phone/scrapbook-night-2": {
+   "file": "cda14c054a631a7d.png",
+   "width": 390,
+   "height": 152
+  },
+  "Button/phone/scrapbook-night-3": {
+   "file": "783094cb3df23978.png",
+   "width": 390,
+   "height": 152
+  },
+  "Button/phone/scrapbook-paper-1": {
+   "file": "73846259908df8f2.png",
+   "width": 390,
+   "height": 152
+  },
+  "Button/phone/scrapbook-paper-2": {
+   "file": "9e9a281ca2aa64cb.png",
+   "width": 390,
+   "height": 152
+  },
+  "Button/phone/scrapbook-paper-3": {
+   "file": "aa14bd26e7de98e0.png",
+   "width": 390,
+   "height": 152
+  },
   "Button/phone/stationery-eink-1": {
    "file": "275e2f6804947bab.png",
    "width": 390,
@@ -866,6 +1136,51 @@
   },
   "Chip/desktop/editorial-paper-3": {
    "file": "55a3199c255d93f3.png",
+   "width": 1280,
+   "height": 82
+  },
+  "Chip/desktop/scrapbook-eink-1": {
+   "file": "d38ee0ce95389b2c.png",
+   "width": 1280,
+   "height": 82
+  },
+  "Chip/desktop/scrapbook-eink-2": {
+   "file": "d38ee0ce95389b2c.png",
+   "width": 1280,
+   "height": 82
+  },
+  "Chip/desktop/scrapbook-eink-3": {
+   "file": "d38ee0ce95389b2c.png",
+   "width": 1280,
+   "height": 82
+  },
+  "Chip/desktop/scrapbook-night-1": {
+   "file": "2430f5d6523a215c.png",
+   "width": 1280,
+   "height": 82
+  },
+  "Chip/desktop/scrapbook-night-2": {
+   "file": "617e2817a6dbeabc.png",
+   "width": 1280,
+   "height": 82
+  },
+  "Chip/desktop/scrapbook-night-3": {
+   "file": "3ee32abe9bc9ec3b.png",
+   "width": 1280,
+   "height": 82
+  },
+  "Chip/desktop/scrapbook-paper-1": {
+   "file": "60662ec7ddaf35e5.png",
+   "width": 1280,
+   "height": 82
+  },
+  "Chip/desktop/scrapbook-paper-2": {
+   "file": "adaaa0bac7886feb.png",
+   "width": 1280,
+   "height": 82
+  },
+  "Chip/desktop/scrapbook-paper-3": {
+   "file": "340956f1efab3e4b.png",
    "width": 1280,
    "height": 82
   },
@@ -1004,6 +1319,51 @@
    "width": 390,
    "height": 196
   },
+  "Chip/phone/scrapbook-eink-1": {
+   "file": "fd6d4e7d8778d2eb.png",
+   "width": 390,
+   "height": 158
+  },
+  "Chip/phone/scrapbook-eink-2": {
+   "file": "fd6d4e7d8778d2eb.png",
+   "width": 390,
+   "height": 158
+  },
+  "Chip/phone/scrapbook-eink-3": {
+   "file": "fd6d4e7d8778d2eb.png",
+   "width": 390,
+   "height": 158
+  },
+  "Chip/phone/scrapbook-night-1": {
+   "file": "b024c8c5fdf07ee3.png",
+   "width": 390,
+   "height": 158
+  },
+  "Chip/phone/scrapbook-night-2": {
+   "file": "4fba230b9f13bbf6.png",
+   "width": 390,
+   "height": 158
+  },
+  "Chip/phone/scrapbook-night-3": {
+   "file": "363ad9c99d671939.png",
+   "width": 390,
+   "height": 158
+  },
+  "Chip/phone/scrapbook-paper-1": {
+   "file": "14f763c41773e4ec.png",
+   "width": 390,
+   "height": 158
+  },
+  "Chip/phone/scrapbook-paper-2": {
+   "file": "b8ca39f02175009b.png",
+   "width": 390,
+   "height": 158
+  },
+  "Chip/phone/scrapbook-paper-3": {
+   "file": "7efddcd49597515b.png",
+   "width": 390,
+   "height": 158
+  },
   "Chip/phone/stationery-eink-1": {
    "file": "b27f3b1e5240a1c6.png",
    "width": 390,
@@ -1136,6 +1496,51 @@
   },
   "CodeBlock/desktop/editorial-paper-3": {
    "file": "9c6ddbdee6fff0bd.png",
+   "width": 1280,
+   "height": 235
+  },
+  "CodeBlock/desktop/scrapbook-eink-1": {
+   "file": "9aa82306ecaffd9d.png",
+   "width": 1280,
+   "height": 235
+  },
+  "CodeBlock/desktop/scrapbook-eink-2": {
+   "file": "9aa82306ecaffd9d.png",
+   "width": 1280,
+   "height": 235
+  },
+  "CodeBlock/desktop/scrapbook-eink-3": {
+   "file": "9aa82306ecaffd9d.png",
+   "width": 1280,
+   "height": 235
+  },
+  "CodeBlock/desktop/scrapbook-night-1": {
+   "file": "bc2f75be0fe7db35.png",
+   "width": 1280,
+   "height": 235
+  },
+  "CodeBlock/desktop/scrapbook-night-2": {
+   "file": "dff24026b1466847.png",
+   "width": 1280,
+   "height": 235
+  },
+  "CodeBlock/desktop/scrapbook-night-3": {
+   "file": "441606d816aea2b7.png",
+   "width": 1280,
+   "height": 235
+  },
+  "CodeBlock/desktop/scrapbook-paper-1": {
+   "file": "e5bbb9dd39c4cff5.png",
+   "width": 1280,
+   "height": 235
+  },
+  "CodeBlock/desktop/scrapbook-paper-2": {
+   "file": "2afce8ff3628bfdc.png",
+   "width": 1280,
+   "height": 235
+  },
+  "CodeBlock/desktop/scrapbook-paper-3": {
+   "file": "4eba2c6af6466dbf.png",
    "width": 1280,
    "height": 235
   },
@@ -1274,6 +1679,51 @@
    "width": 390,
    "height": 235
   },
+  "CodeBlock/phone/scrapbook-eink-1": {
+   "file": "5ec4364b2e73460d.png",
+   "width": 390,
+   "height": 235
+  },
+  "CodeBlock/phone/scrapbook-eink-2": {
+   "file": "5ec4364b2e73460d.png",
+   "width": 390,
+   "height": 235
+  },
+  "CodeBlock/phone/scrapbook-eink-3": {
+   "file": "5ec4364b2e73460d.png",
+   "width": 390,
+   "height": 235
+  },
+  "CodeBlock/phone/scrapbook-night-1": {
+   "file": "a600fe7628ef3bb6.png",
+   "width": 390,
+   "height": 235
+  },
+  "CodeBlock/phone/scrapbook-night-2": {
+   "file": "9b841fd79d0e3eee.png",
+   "width": 390,
+   "height": 235
+  },
+  "CodeBlock/phone/scrapbook-night-3": {
+   "file": "5e94249eae2858c0.png",
+   "width": 390,
+   "height": 235
+  },
+  "CodeBlock/phone/scrapbook-paper-1": {
+   "file": "b7f349e1eda40c87.png",
+   "width": 390,
+   "height": 235
+  },
+  "CodeBlock/phone/scrapbook-paper-2": {
+   "file": "0d221dc63865b77a.png",
+   "width": 390,
+   "height": 235
+  },
+  "CodeBlock/phone/scrapbook-paper-3": {
+   "file": "10603e68e3179787.png",
+   "width": 390,
+   "height": 235
+  },
   "CodeBlock/phone/stationery-eink-1": {
    "file": "c86bee5e47da6997.png",
    "width": 390,
@@ -1408,6 +1858,51 @@
    "file": "c7f6e2d86695094f.png",
    "width": 1280,
    "height": 366
+  },
+  "CogMenu/desktop/scrapbook-eink-1": {
+   "file": "9cbaa2589f834479.png",
+   "width": 1280,
+   "height": 348
+  },
+  "CogMenu/desktop/scrapbook-eink-2": {
+   "file": "9cbaa2589f834479.png",
+   "width": 1280,
+   "height": 348
+  },
+  "CogMenu/desktop/scrapbook-eink-3": {
+   "file": "9cbaa2589f834479.png",
+   "width": 1280,
+   "height": 348
+  },
+  "CogMenu/desktop/scrapbook-night-1": {
+   "file": "517685fdf0dfd515.png",
+   "width": 1280,
+   "height": 348
+  },
+  "CogMenu/desktop/scrapbook-night-2": {
+   "file": "517685fdf0dfd515.png",
+   "width": 1280,
+   "height": 348
+  },
+  "CogMenu/desktop/scrapbook-night-3": {
+   "file": "517685fdf0dfd515.png",
+   "width": 1280,
+   "height": 348
+  },
+  "CogMenu/desktop/scrapbook-paper-1": {
+   "file": "28c8fd8071960d40.png",
+   "width": 1280,
+   "height": 348
+  },
+  "CogMenu/desktop/scrapbook-paper-2": {
+   "file": "28c8fd8071960d40.png",
+   "width": 1280,
+   "height": 348
+  },
+  "CogMenu/desktop/scrapbook-paper-3": {
+   "file": "28c8fd8071960d40.png",
+   "width": 1280,
+   "height": 348
   },
   "CogMenu/desktop/stationery-eink-1": {
    "file": "d000898fd5c9ffb6.png",
@@ -1544,6 +2039,51 @@
    "width": 390,
    "height": 412
   },
+  "CogMenu/phone/scrapbook-eink-1": {
+   "file": "0c384e8682d7e81c.png",
+   "width": 390,
+   "height": 416
+  },
+  "CogMenu/phone/scrapbook-eink-2": {
+   "file": "0c384e8682d7e81c.png",
+   "width": 390,
+   "height": 416
+  },
+  "CogMenu/phone/scrapbook-eink-3": {
+   "file": "0c384e8682d7e81c.png",
+   "width": 390,
+   "height": 416
+  },
+  "CogMenu/phone/scrapbook-night-1": {
+   "file": "8e663fe52d85363f.png",
+   "width": 390,
+   "height": 416
+  },
+  "CogMenu/phone/scrapbook-night-2": {
+   "file": "8e663fe52d85363f.png",
+   "width": 390,
+   "height": 416
+  },
+  "CogMenu/phone/scrapbook-night-3": {
+   "file": "8e663fe52d85363f.png",
+   "width": 390,
+   "height": 416
+  },
+  "CogMenu/phone/scrapbook-paper-1": {
+   "file": "c25906a6b23728ce.png",
+   "width": 390,
+   "height": 416
+  },
+  "CogMenu/phone/scrapbook-paper-2": {
+   "file": "c25906a6b23728ce.png",
+   "width": 390,
+   "height": 416
+  },
+  "CogMenu/phone/scrapbook-paper-3": {
+   "file": "c25906a6b23728ce.png",
+   "width": 390,
+   "height": 416
+  },
   "CogMenu/phone/stationery-eink-1": {
    "file": "79620e9bd92ce17b.png",
    "width": 390,
@@ -1676,6 +2216,51 @@
   },
   "Cover/desktop/editorial-paper-3": {
    "file": "958b30e22e17a8ee.png",
+   "width": 1280,
+   "height": 288
+  },
+  "Cover/desktop/scrapbook-eink-1": {
+   "file": "fa5a31811eb71424.png",
+   "width": 1280,
+   "height": 288
+  },
+  "Cover/desktop/scrapbook-eink-2": {
+   "file": "fa5a31811eb71424.png",
+   "width": 1280,
+   "height": 288
+  },
+  "Cover/desktop/scrapbook-eink-3": {
+   "file": "fa5a31811eb71424.png",
+   "width": 1280,
+   "height": 288
+  },
+  "Cover/desktop/scrapbook-night-1": {
+   "file": "9d84b3302a9ee431.png",
+   "width": 1280,
+   "height": 288
+  },
+  "Cover/desktop/scrapbook-night-2": {
+   "file": "7d8cd6f60461e89f.png",
+   "width": 1280,
+   "height": 288
+  },
+  "Cover/desktop/scrapbook-night-3": {
+   "file": "233a1cd90df08a70.png",
+   "width": 1280,
+   "height": 288
+  },
+  "Cover/desktop/scrapbook-paper-1": {
+   "file": "09a3b95ab4463b83.png",
+   "width": 1280,
+   "height": 288
+  },
+  "Cover/desktop/scrapbook-paper-2": {
+   "file": "17d29607454df768.png",
+   "width": 1280,
+   "height": 288
+  },
+  "Cover/desktop/scrapbook-paper-3": {
+   "file": "15b41ec57704974a.png",
    "width": 1280,
    "height": 288
   },
@@ -1814,6 +2399,51 @@
    "width": 390,
    "height": 288
   },
+  "Cover/phone/scrapbook-eink-1": {
+   "file": "b24cbf9bc27c18fd.png",
+   "width": 390,
+   "height": 288
+  },
+  "Cover/phone/scrapbook-eink-2": {
+   "file": "b24cbf9bc27c18fd.png",
+   "width": 390,
+   "height": 288
+  },
+  "Cover/phone/scrapbook-eink-3": {
+   "file": "b24cbf9bc27c18fd.png",
+   "width": 390,
+   "height": 288
+  },
+  "Cover/phone/scrapbook-night-1": {
+   "file": "5a1849a42276a5f0.png",
+   "width": 390,
+   "height": 288
+  },
+  "Cover/phone/scrapbook-night-2": {
+   "file": "5a1849a42276a5f0.png",
+   "width": 390,
+   "height": 288
+  },
+  "Cover/phone/scrapbook-night-3": {
+   "file": "5a1849a42276a5f0.png",
+   "width": 390,
+   "height": 288
+  },
+  "Cover/phone/scrapbook-paper-1": {
+   "file": "bb380132f722f1b3.png",
+   "width": 390,
+   "height": 288
+  },
+  "Cover/phone/scrapbook-paper-2": {
+   "file": "bb380132f722f1b3.png",
+   "width": 390,
+   "height": 288
+  },
+  "Cover/phone/scrapbook-paper-3": {
+   "file": "bb380132f722f1b3.png",
+   "width": 390,
+   "height": 288
+  },
   "Cover/phone/stationery-eink-1": {
    "file": "904d409ef65b29d4.png",
    "width": 390,
@@ -1904,6 +2534,366 @@
    "width": 390,
    "height": 288
   },
+  "Decoration/desktop/editorial-eink-1": {
+   "file": "b7737f7acfb98339.png",
+   "width": 1280,
+   "height": 438
+  },
+  "Decoration/desktop/editorial-eink-2": {
+   "file": "b7737f7acfb98339.png",
+   "width": 1280,
+   "height": 438
+  },
+  "Decoration/desktop/editorial-eink-3": {
+   "file": "b7737f7acfb98339.png",
+   "width": 1280,
+   "height": 438
+  },
+  "Decoration/desktop/editorial-night-1": {
+   "file": "bf18804e3524c37c.png",
+   "width": 1280,
+   "height": 438
+  },
+  "Decoration/desktop/editorial-night-2": {
+   "file": "5aba62a2dfc4e912.png",
+   "width": 1280,
+   "height": 438
+  },
+  "Decoration/desktop/editorial-night-3": {
+   "file": "41214f1bf88f7a7a.png",
+   "width": 1280,
+   "height": 438
+  },
+  "Decoration/desktop/editorial-paper-1": {
+   "file": "c7c0c7e611fae41a.png",
+   "width": 1280,
+   "height": 438
+  },
+  "Decoration/desktop/editorial-paper-2": {
+   "file": "2ee837e860bdd015.png",
+   "width": 1280,
+   "height": 438
+  },
+  "Decoration/desktop/editorial-paper-3": {
+   "file": "4778bfdf17c03405.png",
+   "width": 1280,
+   "height": 438
+  },
+  "Decoration/desktop/scrapbook-eink-1": {
+   "file": "5f1f549437050fa3.png",
+   "width": 1280,
+   "height": 435
+  },
+  "Decoration/desktop/scrapbook-eink-2": {
+   "file": "5f1f549437050fa3.png",
+   "width": 1280,
+   "height": 435
+  },
+  "Decoration/desktop/scrapbook-eink-3": {
+   "file": "5f1f549437050fa3.png",
+   "width": 1280,
+   "height": 435
+  },
+  "Decoration/desktop/scrapbook-night-1": {
+   "file": "4235337dd479e983.png",
+   "width": 1280,
+   "height": 435
+  },
+  "Decoration/desktop/scrapbook-night-2": {
+   "file": "a820e4be7bb21a55.png",
+   "width": 1280,
+   "height": 435
+  },
+  "Decoration/desktop/scrapbook-night-3": {
+   "file": "a3eff0d738b5b757.png",
+   "width": 1280,
+   "height": 435
+  },
+  "Decoration/desktop/scrapbook-paper-1": {
+   "file": "774b68597e0cea2d.png",
+   "width": 1280,
+   "height": 435
+  },
+  "Decoration/desktop/scrapbook-paper-2": {
+   "file": "9055da5d0ad076aa.png",
+   "width": 1280,
+   "height": 435
+  },
+  "Decoration/desktop/scrapbook-paper-3": {
+   "file": "81814b2f4b319587.png",
+   "width": 1280,
+   "height": 435
+  },
+  "Decoration/desktop/stationery-eink-1": {
+   "file": "16ad195a5373d263.png",
+   "width": 1280,
+   "height": 412
+  },
+  "Decoration/desktop/stationery-eink-2": {
+   "file": "16ad195a5373d263.png",
+   "width": 1280,
+   "height": 412
+  },
+  "Decoration/desktop/stationery-eink-3": {
+   "file": "16ad195a5373d263.png",
+   "width": 1280,
+   "height": 412
+  },
+  "Decoration/desktop/stationery-night-1": {
+   "file": "e8a3ab6db840efc6.png",
+   "width": 1280,
+   "height": 412
+  },
+  "Decoration/desktop/stationery-night-2": {
+   "file": "e8a3ab6db840efc6.png",
+   "width": 1280,
+   "height": 412
+  },
+  "Decoration/desktop/stationery-night-3": {
+   "file": "e8a3ab6db840efc6.png",
+   "width": 1280,
+   "height": 412
+  },
+  "Decoration/desktop/stationery-paper-1": {
+   "file": "96c6859f8f15a801.png",
+   "width": 1280,
+   "height": 412
+  },
+  "Decoration/desktop/stationery-paper-2": {
+   "file": "96c6859f8f15a801.png",
+   "width": 1280,
+   "height": 412
+  },
+  "Decoration/desktop/stationery-paper-3": {
+   "file": "96c6859f8f15a801.png",
+   "width": 1280,
+   "height": 412
+  },
+  "Decoration/desktop/white-eink-1": {
+   "file": "378cbbea9217783a.png",
+   "width": 1280,
+   "height": 399
+  },
+  "Decoration/desktop/white-eink-2": {
+   "file": "378cbbea9217783a.png",
+   "width": 1280,
+   "height": 399
+  },
+  "Decoration/desktop/white-eink-3": {
+   "file": "378cbbea9217783a.png",
+   "width": 1280,
+   "height": 399
+  },
+  "Decoration/desktop/white-night-1": {
+   "file": "fdf6aa01fc0f3b6c.png",
+   "width": 1280,
+   "height": 399
+  },
+  "Decoration/desktop/white-night-2": {
+   "file": "fdf6aa01fc0f3b6c.png",
+   "width": 1280,
+   "height": 399
+  },
+  "Decoration/desktop/white-night-3": {
+   "file": "fdf6aa01fc0f3b6c.png",
+   "width": 1280,
+   "height": 399
+  },
+  "Decoration/desktop/white-paper-1": {
+   "file": "6225128eb0bee232.png",
+   "width": 1280,
+   "height": 399
+  },
+  "Decoration/desktop/white-paper-2": {
+   "file": "6225128eb0bee232.png",
+   "width": 1280,
+   "height": 399
+  },
+  "Decoration/desktop/white-paper-3": {
+   "file": "6225128eb0bee232.png",
+   "width": 1280,
+   "height": 399
+  },
+  "Decoration/phone/editorial-eink-1": {
+   "file": "ab2f6c0c8b03e626.png",
+   "width": 390,
+   "height": 984
+  },
+  "Decoration/phone/editorial-eink-2": {
+   "file": "ab2f6c0c8b03e626.png",
+   "width": 390,
+   "height": 984
+  },
+  "Decoration/phone/editorial-eink-3": {
+   "file": "ab2f6c0c8b03e626.png",
+   "width": 390,
+   "height": 984
+  },
+  "Decoration/phone/editorial-night-1": {
+   "file": "b27ef4937f87921b.png",
+   "width": 390,
+   "height": 984
+  },
+  "Decoration/phone/editorial-night-2": {
+   "file": "3ce409c419e2eba8.png",
+   "width": 390,
+   "height": 984
+  },
+  "Decoration/phone/editorial-night-3": {
+   "file": "ddb391bae52953e6.png",
+   "width": 390,
+   "height": 984
+  },
+  "Decoration/phone/editorial-paper-1": {
+   "file": "77d4f74bfe5c06ea.png",
+   "width": 390,
+   "height": 984
+  },
+  "Decoration/phone/editorial-paper-2": {
+   "file": "c21777db5bfe5c2e.png",
+   "width": 390,
+   "height": 984
+  },
+  "Decoration/phone/editorial-paper-3": {
+   "file": "5a332286df32a486.png",
+   "width": 390,
+   "height": 984
+  },
+  "Decoration/phone/scrapbook-eink-1": {
+   "file": "fa510a6c04870ebf.png",
+   "width": 390,
+   "height": 977
+  },
+  "Decoration/phone/scrapbook-eink-2": {
+   "file": "fa510a6c04870ebf.png",
+   "width": 390,
+   "height": 977
+  },
+  "Decoration/phone/scrapbook-eink-3": {
+   "file": "fa510a6c04870ebf.png",
+   "width": 390,
+   "height": 977
+  },
+  "Decoration/phone/scrapbook-night-1": {
+   "file": "17128279d644407e.png",
+   "width": 390,
+   "height": 977
+  },
+  "Decoration/phone/scrapbook-night-2": {
+   "file": "0ec214e12d336b55.png",
+   "width": 390,
+   "height": 977
+  },
+  "Decoration/phone/scrapbook-night-3": {
+   "file": "99500540fcf4dab9.png",
+   "width": 390,
+   "height": 977
+  },
+  "Decoration/phone/scrapbook-paper-1": {
+   "file": "ca3cf8ea340432aa.png",
+   "width": 390,
+   "height": 977
+  },
+  "Decoration/phone/scrapbook-paper-2": {
+   "file": "e62db473f6ea0dd8.png",
+   "width": 390,
+   "height": 977
+  },
+  "Decoration/phone/scrapbook-paper-3": {
+   "file": "1e0c05a84b79a29f.png",
+   "width": 390,
+   "height": 977
+  },
+  "Decoration/phone/stationery-eink-1": {
+   "file": "ba06b8eeb822c666.png",
+   "width": 390,
+   "height": 965
+  },
+  "Decoration/phone/stationery-eink-2": {
+   "file": "ba06b8eeb822c666.png",
+   "width": 390,
+   "height": 965
+  },
+  "Decoration/phone/stationery-eink-3": {
+   "file": "ba06b8eeb822c666.png",
+   "width": 390,
+   "height": 965
+  },
+  "Decoration/phone/stationery-night-1": {
+   "file": "293af70b6b49d9a3.png",
+   "width": 390,
+   "height": 965
+  },
+  "Decoration/phone/stationery-night-2": {
+   "file": "293af70b6b49d9a3.png",
+   "width": 390,
+   "height": 965
+  },
+  "Decoration/phone/stationery-night-3": {
+   "file": "293af70b6b49d9a3.png",
+   "width": 390,
+   "height": 965
+  },
+  "Decoration/phone/stationery-paper-1": {
+   "file": "96399bbe75434cbc.png",
+   "width": 390,
+   "height": 965
+  },
+  "Decoration/phone/stationery-paper-2": {
+   "file": "96399bbe75434cbc.png",
+   "width": 390,
+   "height": 965
+  },
+  "Decoration/phone/stationery-paper-3": {
+   "file": "96399bbe75434cbc.png",
+   "width": 390,
+   "height": 965
+  },
+  "Decoration/phone/white-eink-1": {
+   "file": "bed30914f313ba47.png",
+   "width": 390,
+   "height": 932
+  },
+  "Decoration/phone/white-eink-2": {
+   "file": "bed30914f313ba47.png",
+   "width": 390,
+   "height": 932
+  },
+  "Decoration/phone/white-eink-3": {
+   "file": "bed30914f313ba47.png",
+   "width": 390,
+   "height": 932
+  },
+  "Decoration/phone/white-night-1": {
+   "file": "b5bd78b106dafd7f.png",
+   "width": 390,
+   "height": 932
+  },
+  "Decoration/phone/white-night-2": {
+   "file": "b5bd78b106dafd7f.png",
+   "width": 390,
+   "height": 932
+  },
+  "Decoration/phone/white-night-3": {
+   "file": "b5bd78b106dafd7f.png",
+   "width": 390,
+   "height": 932
+  },
+  "Decoration/phone/white-paper-1": {
+   "file": "6bbcda99383449d9.png",
+   "width": 390,
+   "height": 932
+  },
+  "Decoration/phone/white-paper-2": {
+   "file": "6bbcda99383449d9.png",
+   "width": 390,
+   "height": 932
+  },
+  "Decoration/phone/white-paper-3": {
+   "file": "6bbcda99383449d9.png",
+   "width": 390,
+   "height": 932
+  },
   "Details/desktop/editorial-eink-1": {
    "file": "e3a8611f64cb5b4a.png",
    "width": 1280,
@@ -1948,6 +2938,51 @@
    "file": "74e9569e1b201f29.png",
    "width": 1280,
    "height": 237
+  },
+  "Details/desktop/scrapbook-eink-1": {
+   "file": "89416c7cf63b40b4.png",
+   "width": 1280,
+   "height": 207
+  },
+  "Details/desktop/scrapbook-eink-2": {
+   "file": "89416c7cf63b40b4.png",
+   "width": 1280,
+   "height": 207
+  },
+  "Details/desktop/scrapbook-eink-3": {
+   "file": "89416c7cf63b40b4.png",
+   "width": 1280,
+   "height": 207
+  },
+  "Details/desktop/scrapbook-night-1": {
+   "file": "9ff78e5a016d57d9.png",
+   "width": 1280,
+   "height": 207
+  },
+  "Details/desktop/scrapbook-night-2": {
+   "file": "9ff78e5a016d57d9.png",
+   "width": 1280,
+   "height": 207
+  },
+  "Details/desktop/scrapbook-night-3": {
+   "file": "9ff78e5a016d57d9.png",
+   "width": 1280,
+   "height": 207
+  },
+  "Details/desktop/scrapbook-paper-1": {
+   "file": "ec307903a0c8fa43.png",
+   "width": 1280,
+   "height": 207
+  },
+  "Details/desktop/scrapbook-paper-2": {
+   "file": "ec307903a0c8fa43.png",
+   "width": 1280,
+   "height": 207
+  },
+  "Details/desktop/scrapbook-paper-3": {
+   "file": "ec307903a0c8fa43.png",
+   "width": 1280,
+   "height": 207
   },
   "Details/desktop/stationery-eink-1": {
    "file": "50c70bf89d419ae2.png",
@@ -2084,6 +3119,51 @@
    "width": 390,
    "height": 267
   },
+  "Details/phone/scrapbook-eink-1": {
+   "file": "da7bdfc5e1d564b5.png",
+   "width": 390,
+   "height": 277
+  },
+  "Details/phone/scrapbook-eink-2": {
+   "file": "da7bdfc5e1d564b5.png",
+   "width": 390,
+   "height": 277
+  },
+  "Details/phone/scrapbook-eink-3": {
+   "file": "da7bdfc5e1d564b5.png",
+   "width": 390,
+   "height": 277
+  },
+  "Details/phone/scrapbook-night-1": {
+   "file": "9b76d60ceb165d39.png",
+   "width": 390,
+   "height": 277
+  },
+  "Details/phone/scrapbook-night-2": {
+   "file": "9b76d60ceb165d39.png",
+   "width": 390,
+   "height": 277
+  },
+  "Details/phone/scrapbook-night-3": {
+   "file": "9b76d60ceb165d39.png",
+   "width": 390,
+   "height": 277
+  },
+  "Details/phone/scrapbook-paper-1": {
+   "file": "cec15f0be08c3c30.png",
+   "width": 390,
+   "height": 277
+  },
+  "Details/phone/scrapbook-paper-2": {
+   "file": "cec15f0be08c3c30.png",
+   "width": 390,
+   "height": 277
+  },
+  "Details/phone/scrapbook-paper-3": {
+   "file": "cec15f0be08c3c30.png",
+   "width": 390,
+   "height": 277
+  },
   "Details/phone/stationery-eink-1": {
    "file": "87a780eebeb2bfb8.png",
    "width": 390,
@@ -2216,6 +3296,51 @@
   },
   "Dialog/desktop/editorial-paper-3": {
    "file": "358ebe219426de38.png",
+   "width": 1280,
+   "height": 420
+  },
+  "Dialog/desktop/scrapbook-eink-1": {
+   "file": "b3782bded9e85db5.png",
+   "width": 1280,
+   "height": 420
+  },
+  "Dialog/desktop/scrapbook-eink-2": {
+   "file": "b3782bded9e85db5.png",
+   "width": 1280,
+   "height": 420
+  },
+  "Dialog/desktop/scrapbook-eink-3": {
+   "file": "b3782bded9e85db5.png",
+   "width": 1280,
+   "height": 420
+  },
+  "Dialog/desktop/scrapbook-night-1": {
+   "file": "1bf0b1c06f77a290.png",
+   "width": 1280,
+   "height": 420
+  },
+  "Dialog/desktop/scrapbook-night-2": {
+   "file": "dcf3fc6f708aa8dd.png",
+   "width": 1280,
+   "height": 420
+  },
+  "Dialog/desktop/scrapbook-night-3": {
+   "file": "39a8da6cae5da770.png",
+   "width": 1280,
+   "height": 420
+  },
+  "Dialog/desktop/scrapbook-paper-1": {
+   "file": "3a81003e134e64f4.png",
+   "width": 1280,
+   "height": 420
+  },
+  "Dialog/desktop/scrapbook-paper-2": {
+   "file": "23c3ca93e9ba7ff3.png",
+   "width": 1280,
+   "height": 420
+  },
+  "Dialog/desktop/scrapbook-paper-3": {
+   "file": "658e99d6835ef33b.png",
    "width": 1280,
    "height": 420
   },
@@ -2354,6 +3479,51 @@
    "width": 390,
    "height": 445
   },
+  "Dialog/phone/scrapbook-eink-1": {
+   "file": "445453d4861899e0.png",
+   "width": 390,
+   "height": 473
+  },
+  "Dialog/phone/scrapbook-eink-2": {
+   "file": "445453d4861899e0.png",
+   "width": 390,
+   "height": 473
+  },
+  "Dialog/phone/scrapbook-eink-3": {
+   "file": "445453d4861899e0.png",
+   "width": 390,
+   "height": 473
+  },
+  "Dialog/phone/scrapbook-night-1": {
+   "file": "e2c6a32bcd74fce7.png",
+   "width": 390,
+   "height": 473
+  },
+  "Dialog/phone/scrapbook-night-2": {
+   "file": "c12148c928c123e9.png",
+   "width": 390,
+   "height": 473
+  },
+  "Dialog/phone/scrapbook-night-3": {
+   "file": "31e872af70642618.png",
+   "width": 390,
+   "height": 473
+  },
+  "Dialog/phone/scrapbook-paper-1": {
+   "file": "31413b471bd04c04.png",
+   "width": 390,
+   "height": 473
+  },
+  "Dialog/phone/scrapbook-paper-2": {
+   "file": "9ab58612791a3524.png",
+   "width": 390,
+   "height": 473
+  },
+  "Dialog/phone/scrapbook-paper-3": {
+   "file": "7d88f4de5c043517.png",
+   "width": 390,
+   "height": 473
+  },
   "Dialog/phone/stationery-eink-1": {
    "file": "4b477aacd4bf02ea.png",
    "width": 390,
@@ -2488,6 +3658,51 @@
    "file": "512973927e4ca2f3.png",
    "width": 1280,
    "height": 67
+  },
+  "Footer/desktop/scrapbook-eink-1": {
+   "file": "d942e1c899f18347.png",
+   "width": 1280,
+   "height": 64
+  },
+  "Footer/desktop/scrapbook-eink-2": {
+   "file": "d942e1c899f18347.png",
+   "width": 1280,
+   "height": 64
+  },
+  "Footer/desktop/scrapbook-eink-3": {
+   "file": "d942e1c899f18347.png",
+   "width": 1280,
+   "height": 64
+  },
+  "Footer/desktop/scrapbook-night-1": {
+   "file": "21e0d132791cb816.png",
+   "width": 1280,
+   "height": 64
+  },
+  "Footer/desktop/scrapbook-night-2": {
+   "file": "21e0d132791cb816.png",
+   "width": 1280,
+   "height": 64
+  },
+  "Footer/desktop/scrapbook-night-3": {
+   "file": "21e0d132791cb816.png",
+   "width": 1280,
+   "height": 64
+  },
+  "Footer/desktop/scrapbook-paper-1": {
+   "file": "7b81abdedd377dd1.png",
+   "width": 1280,
+   "height": 64
+  },
+  "Footer/desktop/scrapbook-paper-2": {
+   "file": "7b81abdedd377dd1.png",
+   "width": 1280,
+   "height": 64
+  },
+  "Footer/desktop/scrapbook-paper-3": {
+   "file": "7b81abdedd377dd1.png",
+   "width": 1280,
+   "height": 64
   },
   "Footer/desktop/stationery-eink-1": {
    "file": "54fef2d9a9face42.png",
@@ -2624,6 +3839,51 @@
    "width": 390,
    "height": 127
   },
+  "Footer/phone/scrapbook-eink-1": {
+   "file": "2bb2773e30ecdba1.png",
+   "width": 390,
+   "height": 125
+  },
+  "Footer/phone/scrapbook-eink-2": {
+   "file": "2bb2773e30ecdba1.png",
+   "width": 390,
+   "height": 125
+  },
+  "Footer/phone/scrapbook-eink-3": {
+   "file": "2bb2773e30ecdba1.png",
+   "width": 390,
+   "height": 125
+  },
+  "Footer/phone/scrapbook-night-1": {
+   "file": "43f407e55cca6bb9.png",
+   "width": 390,
+   "height": 125
+  },
+  "Footer/phone/scrapbook-night-2": {
+   "file": "43f407e55cca6bb9.png",
+   "width": 390,
+   "height": 125
+  },
+  "Footer/phone/scrapbook-night-3": {
+   "file": "43f407e55cca6bb9.png",
+   "width": 390,
+   "height": 125
+  },
+  "Footer/phone/scrapbook-paper-1": {
+   "file": "894f7dbaab78f4e7.png",
+   "width": 390,
+   "height": 125
+  },
+  "Footer/phone/scrapbook-paper-2": {
+   "file": "894f7dbaab78f4e7.png",
+   "width": 390,
+   "height": 125
+  },
+  "Footer/phone/scrapbook-paper-3": {
+   "file": "894f7dbaab78f4e7.png",
+   "width": 390,
+   "height": 125
+  },
   "Footer/phone/stationery-eink-1": {
    "file": "d91599bb90b84adc.png",
    "width": 390,
@@ -2758,6 +4018,51 @@
    "file": "586a824bfbd627ee.png",
    "width": 1280,
    "height": 79
+  },
+  "Header/desktop/scrapbook-eink-1": {
+   "file": "29af5cdce26fb452.png",
+   "width": 1280,
+   "height": 76
+  },
+  "Header/desktop/scrapbook-eink-2": {
+   "file": "29af5cdce26fb452.png",
+   "width": 1280,
+   "height": 76
+  },
+  "Header/desktop/scrapbook-eink-3": {
+   "file": "29af5cdce26fb452.png",
+   "width": 1280,
+   "height": 76
+  },
+  "Header/desktop/scrapbook-night-1": {
+   "file": "45e648253580294e.png",
+   "width": 1280,
+   "height": 76
+  },
+  "Header/desktop/scrapbook-night-2": {
+   "file": "61cf4ce591fcfb73.png",
+   "width": 1280,
+   "height": 76
+  },
+  "Header/desktop/scrapbook-night-3": {
+   "file": "58f38c87799afba3.png",
+   "width": 1280,
+   "height": 76
+  },
+  "Header/desktop/scrapbook-paper-1": {
+   "file": "23fb8d4802bc5a3f.png",
+   "width": 1280,
+   "height": 76
+  },
+  "Header/desktop/scrapbook-paper-2": {
+   "file": "bdcf95f055930c0f.png",
+   "width": 1280,
+   "height": 76
+  },
+  "Header/desktop/scrapbook-paper-3": {
+   "file": "125d7612b0478c7a.png",
+   "width": 1280,
+   "height": 76
   },
   "Header/desktop/stationery-eink-1": {
    "file": "ab293926776af9e7.png",
@@ -2894,6 +4199,51 @@
    "width": 390,
    "height": 184
   },
+  "Header/phone/scrapbook-eink-1": {
+   "file": "b043e271fc1814ea.png",
+   "width": 390,
+   "height": 181
+  },
+  "Header/phone/scrapbook-eink-2": {
+   "file": "b043e271fc1814ea.png",
+   "width": 390,
+   "height": 181
+  },
+  "Header/phone/scrapbook-eink-3": {
+   "file": "b043e271fc1814ea.png",
+   "width": 390,
+   "height": 181
+  },
+  "Header/phone/scrapbook-night-1": {
+   "file": "36e04f835c2434eb.png",
+   "width": 390,
+   "height": 181
+  },
+  "Header/phone/scrapbook-night-2": {
+   "file": "364af64a234c1349.png",
+   "width": 390,
+   "height": 181
+  },
+  "Header/phone/scrapbook-night-3": {
+   "file": "fc7525587101ade1.png",
+   "width": 390,
+   "height": 181
+  },
+  "Header/phone/scrapbook-paper-1": {
+   "file": "1398a2078f7484d0.png",
+   "width": 390,
+   "height": 181
+  },
+  "Header/phone/scrapbook-paper-2": {
+   "file": "8e1bcc48a558e332.png",
+   "width": 390,
+   "height": 181
+  },
+  "Header/phone/scrapbook-paper-3": {
+   "file": "1900e209641f066a.png",
+   "width": 390,
+   "height": 181
+  },
   "Header/phone/stationery-eink-1": {
    "file": "3092f433ccee90b3.png",
    "width": 390,
@@ -3026,6 +4376,51 @@
   },
   "InkField/desktop/editorial-paper-3": {
    "file": "dd1e53a40b670e5d.png",
+   "width": 1280,
+   "height": 165
+  },
+  "InkField/desktop/scrapbook-eink-1": {
+   "file": "a87da071b2a18d03.png",
+   "width": 1280,
+   "height": 165
+  },
+  "InkField/desktop/scrapbook-eink-2": {
+   "file": "a87da071b2a18d03.png",
+   "width": 1280,
+   "height": 165
+  },
+  "InkField/desktop/scrapbook-eink-3": {
+   "file": "a87da071b2a18d03.png",
+   "width": 1280,
+   "height": 165
+  },
+  "InkField/desktop/scrapbook-night-1": {
+   "file": "b7df1c609de55252.png",
+   "width": 1280,
+   "height": 165
+  },
+  "InkField/desktop/scrapbook-night-2": {
+   "file": "250522be7c5738c3.png",
+   "width": 1280,
+   "height": 165
+  },
+  "InkField/desktop/scrapbook-night-3": {
+   "file": "c1910ab9cde54d02.png",
+   "width": 1280,
+   "height": 165
+  },
+  "InkField/desktop/scrapbook-paper-1": {
+   "file": "65d276759dee8e5f.png",
+   "width": 1280,
+   "height": 165
+  },
+  "InkField/desktop/scrapbook-paper-2": {
+   "file": "b55943d6956671a4.png",
+   "width": 1280,
+   "height": 165
+  },
+  "InkField/desktop/scrapbook-paper-3": {
+   "file": "3174ab8cbef6e339.png",
    "width": 1280,
    "height": 165
   },
@@ -3164,6 +4559,51 @@
    "width": 390,
    "height": 243
   },
+  "InkField/phone/scrapbook-eink-1": {
+   "file": "3076cc9afb18caa5.png",
+   "width": 390,
+   "height": 264
+  },
+  "InkField/phone/scrapbook-eink-2": {
+   "file": "3076cc9afb18caa5.png",
+   "width": 390,
+   "height": 264
+  },
+  "InkField/phone/scrapbook-eink-3": {
+   "file": "3076cc9afb18caa5.png",
+   "width": 390,
+   "height": 264
+  },
+  "InkField/phone/scrapbook-night-1": {
+   "file": "258516d59fbfd159.png",
+   "width": 390,
+   "height": 264
+  },
+  "InkField/phone/scrapbook-night-2": {
+   "file": "a6a8e1884d152196.png",
+   "width": 390,
+   "height": 264
+  },
+  "InkField/phone/scrapbook-night-3": {
+   "file": "803ab2874f2382ee.png",
+   "width": 390,
+   "height": 264
+  },
+  "InkField/phone/scrapbook-paper-1": {
+   "file": "1b2d4381092a3903.png",
+   "width": 390,
+   "height": 264
+  },
+  "InkField/phone/scrapbook-paper-2": {
+   "file": "bd12af501e8aeda2.png",
+   "width": 390,
+   "height": 264
+  },
+  "InkField/phone/scrapbook-paper-3": {
+   "file": "49b61aa34e85b2f6.png",
+   "width": 390,
+   "height": 264
+  },
   "InkField/phone/stationery-eink-1": {
    "file": "200234e1500b00d9.png",
    "width": 390,
@@ -3298,6 +4738,51 @@
    "file": "5c61bf8c0bf41163.png",
    "width": 1280,
    "height": 137
+  },
+  "Link/desktop/scrapbook-eink-1": {
+   "file": "da604a1362be5e04.png",
+   "width": 1280,
+   "height": 106
+  },
+  "Link/desktop/scrapbook-eink-2": {
+   "file": "da604a1362be5e04.png",
+   "width": 1280,
+   "height": 106
+  },
+  "Link/desktop/scrapbook-eink-3": {
+   "file": "da604a1362be5e04.png",
+   "width": 1280,
+   "height": 106
+  },
+  "Link/desktop/scrapbook-night-1": {
+   "file": "751ba60b42326b2d.png",
+   "width": 1280,
+   "height": 106
+  },
+  "Link/desktop/scrapbook-night-2": {
+   "file": "81d6dbf8354f5678.png",
+   "width": 1280,
+   "height": 106
+  },
+  "Link/desktop/scrapbook-night-3": {
+   "file": "a103bcfc681b57e9.png",
+   "width": 1280,
+   "height": 106
+  },
+  "Link/desktop/scrapbook-paper-1": {
+   "file": "7bc0dcd77f81e3d2.png",
+   "width": 1280,
+   "height": 106
+  },
+  "Link/desktop/scrapbook-paper-2": {
+   "file": "b3745fe4b1b2b501.png",
+   "width": 1280,
+   "height": 106
+  },
+  "Link/desktop/scrapbook-paper-3": {
+   "file": "847d0d3b87c16851.png",
+   "width": 1280,
+   "height": 106
   },
   "Link/desktop/stationery-eink-1": {
    "file": "4af2100c4d8baaa3.png",
@@ -3434,6 +4919,51 @@
    "width": 390,
    "height": 196
   },
+  "Link/phone/scrapbook-eink-1": {
+   "file": "2199473b708d76a7.png",
+   "width": 390,
+   "height": 194
+  },
+  "Link/phone/scrapbook-eink-2": {
+   "file": "2199473b708d76a7.png",
+   "width": 390,
+   "height": 194
+  },
+  "Link/phone/scrapbook-eink-3": {
+   "file": "2199473b708d76a7.png",
+   "width": 390,
+   "height": 194
+  },
+  "Link/phone/scrapbook-night-1": {
+   "file": "1cdd1374aabae045.png",
+   "width": 390,
+   "height": 194
+  },
+  "Link/phone/scrapbook-night-2": {
+   "file": "fdc98cef85705936.png",
+   "width": 390,
+   "height": 194
+  },
+  "Link/phone/scrapbook-night-3": {
+   "file": "345ae6d58dd3c46e.png",
+   "width": 390,
+   "height": 194
+  },
+  "Link/phone/scrapbook-paper-1": {
+   "file": "8d8f4c9aba66307b.png",
+   "width": 390,
+   "height": 194
+  },
+  "Link/phone/scrapbook-paper-2": {
+   "file": "24ce78b388f55771.png",
+   "width": 390,
+   "height": 194
+  },
+  "Link/phone/scrapbook-paper-3": {
+   "file": "9e7ed7d4210d3b67.png",
+   "width": 390,
+   "height": 194
+  },
   "Link/phone/stationery-eink-1": {
    "file": "03d69ff1ea7652f4.png",
    "width": 390,
@@ -3568,6 +5098,51 @@
    "file": "4349c5ae971cadd3.png",
    "width": 1280,
    "height": 137
+  },
+  "MarginNote/desktop/scrapbook-eink-1": {
+   "file": "eb34ee6321d8fca2.png",
+   "width": 1280,
+   "height": 106
+  },
+  "MarginNote/desktop/scrapbook-eink-2": {
+   "file": "eb34ee6321d8fca2.png",
+   "width": 1280,
+   "height": 106
+  },
+  "MarginNote/desktop/scrapbook-eink-3": {
+   "file": "eb34ee6321d8fca2.png",
+   "width": 1280,
+   "height": 106
+  },
+  "MarginNote/desktop/scrapbook-night-1": {
+   "file": "ef69d6a3ff1f6ec0.png",
+   "width": 1280,
+   "height": 106
+  },
+  "MarginNote/desktop/scrapbook-night-2": {
+   "file": "94f760d70e20a919.png",
+   "width": 1280,
+   "height": 106
+  },
+  "MarginNote/desktop/scrapbook-night-3": {
+   "file": "084999dae7ff6787.png",
+   "width": 1280,
+   "height": 106
+  },
+  "MarginNote/desktop/scrapbook-paper-1": {
+   "file": "953dd231a9223b0d.png",
+   "width": 1280,
+   "height": 106
+  },
+  "MarginNote/desktop/scrapbook-paper-2": {
+   "file": "9e7220453106ce83.png",
+   "width": 1280,
+   "height": 106
+  },
+  "MarginNote/desktop/scrapbook-paper-3": {
+   "file": "592ab6e7894e2275.png",
+   "width": 1280,
+   "height": 106
   },
   "MarginNote/desktop/stationery-eink-1": {
    "file": "e23970be1c31a017.png",
@@ -3704,6 +5279,51 @@
    "width": 390,
    "height": 229
   },
+  "MarginNote/phone/scrapbook-eink-1": {
+   "file": "1f3d56ba9c17c681.png",
+   "width": 390,
+   "height": 228
+  },
+  "MarginNote/phone/scrapbook-eink-2": {
+   "file": "1f3d56ba9c17c681.png",
+   "width": 390,
+   "height": 228
+  },
+  "MarginNote/phone/scrapbook-eink-3": {
+   "file": "1f3d56ba9c17c681.png",
+   "width": 390,
+   "height": 228
+  },
+  "MarginNote/phone/scrapbook-night-1": {
+   "file": "254d17c77a56cc02.png",
+   "width": 390,
+   "height": 228
+  },
+  "MarginNote/phone/scrapbook-night-2": {
+   "file": "9473a090cf92dab5.png",
+   "width": 390,
+   "height": 228
+  },
+  "MarginNote/phone/scrapbook-night-3": {
+   "file": "19efabe0d199014c.png",
+   "width": 390,
+   "height": 228
+  },
+  "MarginNote/phone/scrapbook-paper-1": {
+   "file": "b4f031c22cceb693.png",
+   "width": 390,
+   "height": 228
+  },
+  "MarginNote/phone/scrapbook-paper-2": {
+   "file": "03c2b5dbc42a7ae0.png",
+   "width": 390,
+   "height": 228
+  },
+  "MarginNote/phone/scrapbook-paper-3": {
+   "file": "482ef36e28e3c5ef.png",
+   "width": 390,
+   "height": 228
+  },
   "MarginNote/phone/stationery-eink-1": {
    "file": "1161941f8d450dd3.png",
    "width": 390,
@@ -3836,6 +5456,51 @@
   },
   "MiniMonth/desktop/editorial-paper-3": {
    "file": "7add4013f9c49c13.png",
+   "width": 1280,
+   "height": 230
+  },
+  "MiniMonth/desktop/scrapbook-eink-1": {
+   "file": "b5613de8c1988fc4.png",
+   "width": 1280,
+   "height": 230
+  },
+  "MiniMonth/desktop/scrapbook-eink-2": {
+   "file": "b5613de8c1988fc4.png",
+   "width": 1280,
+   "height": 230
+  },
+  "MiniMonth/desktop/scrapbook-eink-3": {
+   "file": "b5613de8c1988fc4.png",
+   "width": 1280,
+   "height": 230
+  },
+  "MiniMonth/desktop/scrapbook-night-1": {
+   "file": "146cb0ebd408afdc.png",
+   "width": 1280,
+   "height": 230
+  },
+  "MiniMonth/desktop/scrapbook-night-2": {
+   "file": "68e4e0faa003812f.png",
+   "width": 1280,
+   "height": 230
+  },
+  "MiniMonth/desktop/scrapbook-night-3": {
+   "file": "e4a0f376de69ae32.png",
+   "width": 1280,
+   "height": 230
+  },
+  "MiniMonth/desktop/scrapbook-paper-1": {
+   "file": "de82e32c1ed95467.png",
+   "width": 1280,
+   "height": 230
+  },
+  "MiniMonth/desktop/scrapbook-paper-2": {
+   "file": "854cc7ed6be0db11.png",
+   "width": 1280,
+   "height": 230
+  },
+  "MiniMonth/desktop/scrapbook-paper-3": {
+   "file": "d1effb5130c2ff10.png",
    "width": 1280,
    "height": 230
   },
@@ -3974,6 +5639,51 @@
    "width": 390,
    "height": 230
   },
+  "MiniMonth/phone/scrapbook-eink-1": {
+   "file": "0123bd21686f11dc.png",
+   "width": 390,
+   "height": 230
+  },
+  "MiniMonth/phone/scrapbook-eink-2": {
+   "file": "0123bd21686f11dc.png",
+   "width": 390,
+   "height": 230
+  },
+  "MiniMonth/phone/scrapbook-eink-3": {
+   "file": "0123bd21686f11dc.png",
+   "width": 390,
+   "height": 230
+  },
+  "MiniMonth/phone/scrapbook-night-1": {
+   "file": "fb26b933a07f8e2e.png",
+   "width": 390,
+   "height": 230
+  },
+  "MiniMonth/phone/scrapbook-night-2": {
+   "file": "44b6f19a1f23e806.png",
+   "width": 390,
+   "height": 230
+  },
+  "MiniMonth/phone/scrapbook-night-3": {
+   "file": "5757e9c13b40b7d1.png",
+   "width": 390,
+   "height": 230
+  },
+  "MiniMonth/phone/scrapbook-paper-1": {
+   "file": "3e58f50ea2d4b071.png",
+   "width": 390,
+   "height": 230
+  },
+  "MiniMonth/phone/scrapbook-paper-2": {
+   "file": "0ee9cc2fc6532259.png",
+   "width": 390,
+   "height": 230
+  },
+  "MiniMonth/phone/scrapbook-paper-3": {
+   "file": "d4a2e70d9eb62ba4.png",
+   "width": 390,
+   "height": 230
+  },
   "MiniMonth/phone/stationery-eink-1": {
    "file": "e93262035ae699fd.png",
    "width": 390,
@@ -4108,6 +5818,51 @@
    "file": "68ed2b965335b31b.png",
    "width": 1280,
    "height": 195
+  },
+  "MoreList/desktop/scrapbook-eink-1": {
+   "file": "89790ddbf87a4c69.png",
+   "width": 1280,
+   "height": 197
+  },
+  "MoreList/desktop/scrapbook-eink-2": {
+   "file": "89790ddbf87a4c69.png",
+   "width": 1280,
+   "height": 197
+  },
+  "MoreList/desktop/scrapbook-eink-3": {
+   "file": "89790ddbf87a4c69.png",
+   "width": 1280,
+   "height": 197
+  },
+  "MoreList/desktop/scrapbook-night-1": {
+   "file": "4c9e05fcb5e638bd.png",
+   "width": 1280,
+   "height": 197
+  },
+  "MoreList/desktop/scrapbook-night-2": {
+   "file": "dc970ed6d360bad6.png",
+   "width": 1280,
+   "height": 197
+  },
+  "MoreList/desktop/scrapbook-night-3": {
+   "file": "0151c0dccb14553f.png",
+   "width": 1280,
+   "height": 197
+  },
+  "MoreList/desktop/scrapbook-paper-1": {
+   "file": "27f3ad5978450f1b.png",
+   "width": 1280,
+   "height": 197
+  },
+  "MoreList/desktop/scrapbook-paper-2": {
+   "file": "f7563000724c36a1.png",
+   "width": 1280,
+   "height": 197
+  },
+  "MoreList/desktop/scrapbook-paper-3": {
+   "file": "6d64ab2e65f254b4.png",
+   "width": 1280,
+   "height": 197
   },
   "MoreList/desktop/stationery-eink-1": {
    "file": "8cc6ccb4ecf58356.png",
@@ -4244,6 +5999,51 @@
    "width": 390,
    "height": 195
   },
+  "MoreList/phone/scrapbook-eink-1": {
+   "file": "21b94aa7691b5c0d.png",
+   "width": 390,
+   "height": 197
+  },
+  "MoreList/phone/scrapbook-eink-2": {
+   "file": "21b94aa7691b5c0d.png",
+   "width": 390,
+   "height": 197
+  },
+  "MoreList/phone/scrapbook-eink-3": {
+   "file": "21b94aa7691b5c0d.png",
+   "width": 390,
+   "height": 197
+  },
+  "MoreList/phone/scrapbook-night-1": {
+   "file": "1d5a008492b26035.png",
+   "width": 390,
+   "height": 197
+  },
+  "MoreList/phone/scrapbook-night-2": {
+   "file": "a94f6129caa9b309.png",
+   "width": 390,
+   "height": 197
+  },
+  "MoreList/phone/scrapbook-night-3": {
+   "file": "b78624d3639bc7a0.png",
+   "width": 390,
+   "height": 197
+  },
+  "MoreList/phone/scrapbook-paper-1": {
+   "file": "f75a85f6bdecf87b.png",
+   "width": 390,
+   "height": 197
+  },
+  "MoreList/phone/scrapbook-paper-2": {
+   "file": "43309db77341221d.png",
+   "width": 390,
+   "height": 197
+  },
+  "MoreList/phone/scrapbook-paper-3": {
+   "file": "58323d62f014edfe.png",
+   "width": 390,
+   "height": 197
+  },
   "MoreList/phone/stationery-eink-1": {
    "file": "3a0552853edf6544.png",
    "width": 390,
@@ -4378,6 +6178,51 @@
    "file": "38d11226e596c6ee.png",
    "width": 1280,
    "height": 305
+  },
+  "Navigation/desktop/scrapbook-eink-1": {
+   "file": "64961f86d36b0ef4.png",
+   "width": 1280,
+   "height": 299
+  },
+  "Navigation/desktop/scrapbook-eink-2": {
+   "file": "64961f86d36b0ef4.png",
+   "width": 1280,
+   "height": 299
+  },
+  "Navigation/desktop/scrapbook-eink-3": {
+   "file": "64961f86d36b0ef4.png",
+   "width": 1280,
+   "height": 299
+  },
+  "Navigation/desktop/scrapbook-night-1": {
+   "file": "2cc581f2731c601c.png",
+   "width": 1280,
+   "height": 299
+  },
+  "Navigation/desktop/scrapbook-night-2": {
+   "file": "491dd5df7414d9b7.png",
+   "width": 1280,
+   "height": 299
+  },
+  "Navigation/desktop/scrapbook-night-3": {
+   "file": "2366d1c15542c831.png",
+   "width": 1280,
+   "height": 299
+  },
+  "Navigation/desktop/scrapbook-paper-1": {
+   "file": "e618068dcbd3a00c.png",
+   "width": 1280,
+   "height": 299
+  },
+  "Navigation/desktop/scrapbook-paper-2": {
+   "file": "15ca586b04501480.png",
+   "width": 1280,
+   "height": 299
+  },
+  "Navigation/desktop/scrapbook-paper-3": {
+   "file": "41b4b93d0b1ac498.png",
+   "width": 1280,
+   "height": 299
   },
   "Navigation/desktop/stationery-eink-1": {
    "file": "5856932a98d19ab0.png",
@@ -4514,6 +6359,51 @@
    "width": 390,
    "height": 552
   },
+  "Navigation/phone/scrapbook-eink-1": {
+   "file": "cfe903b23ba5e83f.png",
+   "width": 390,
+   "height": 540
+  },
+  "Navigation/phone/scrapbook-eink-2": {
+   "file": "cfe903b23ba5e83f.png",
+   "width": 390,
+   "height": 540
+  },
+  "Navigation/phone/scrapbook-eink-3": {
+   "file": "cfe903b23ba5e83f.png",
+   "width": 390,
+   "height": 540
+  },
+  "Navigation/phone/scrapbook-night-1": {
+   "file": "2d2cb34131ec20f3.png",
+   "width": 390,
+   "height": 540
+  },
+  "Navigation/phone/scrapbook-night-2": {
+   "file": "d071e1f33785a79e.png",
+   "width": 390,
+   "height": 540
+  },
+  "Navigation/phone/scrapbook-night-3": {
+   "file": "33d66a33f0c9d927.png",
+   "width": 390,
+   "height": 540
+  },
+  "Navigation/phone/scrapbook-paper-1": {
+   "file": "af9cc8168bd99002.png",
+   "width": 390,
+   "height": 540
+  },
+  "Navigation/phone/scrapbook-paper-2": {
+   "file": "51f8ee00d0559e7b.png",
+   "width": 390,
+   "height": 540
+  },
+  "Navigation/phone/scrapbook-paper-3": {
+   "file": "de0570ddfcb3badd.png",
+   "width": 390,
+   "height": 540
+  },
   "Navigation/phone/stationery-eink-1": {
    "file": "8dccd7051f316d48.png",
    "width": 390,
@@ -4648,6 +6538,51 @@
    "file": "e0f4592667fe4499.png",
    "width": 1280,
    "height": 134
+  },
+  "Pagination/desktop/scrapbook-eink-1": {
+   "file": "84978a1a94730dac.png",
+   "width": 1280,
+   "height": 131
+  },
+  "Pagination/desktop/scrapbook-eink-2": {
+   "file": "84978a1a94730dac.png",
+   "width": 1280,
+   "height": 131
+  },
+  "Pagination/desktop/scrapbook-eink-3": {
+   "file": "84978a1a94730dac.png",
+   "width": 1280,
+   "height": 131
+  },
+  "Pagination/desktop/scrapbook-night-1": {
+   "file": "9209aec646c15296.png",
+   "width": 1280,
+   "height": 131
+  },
+  "Pagination/desktop/scrapbook-night-2": {
+   "file": "3efed1ede79d59d4.png",
+   "width": 1280,
+   "height": 131
+  },
+  "Pagination/desktop/scrapbook-night-3": {
+   "file": "ca0f2afd750a4532.png",
+   "width": 1280,
+   "height": 131
+  },
+  "Pagination/desktop/scrapbook-paper-1": {
+   "file": "4e07d0e6a368f44e.png",
+   "width": 1280,
+   "height": 131
+  },
+  "Pagination/desktop/scrapbook-paper-2": {
+   "file": "ed2799bd71f041c1.png",
+   "width": 1280,
+   "height": 131
+  },
+  "Pagination/desktop/scrapbook-paper-3": {
+   "file": "181745447fe9c2a9.png",
+   "width": 1280,
+   "height": 131
   },
   "Pagination/desktop/stationery-eink-1": {
    "file": "4aadeb8b83fd4a09.png",
@@ -4784,6 +6719,51 @@
    "width": 390,
    "height": 236
   },
+  "Pagination/phone/scrapbook-eink-1": {
+   "file": "66a74dcfa77db7cf.png",
+   "width": 390,
+   "height": 229
+  },
+  "Pagination/phone/scrapbook-eink-2": {
+   "file": "66a74dcfa77db7cf.png",
+   "width": 390,
+   "height": 229
+  },
+  "Pagination/phone/scrapbook-eink-3": {
+   "file": "66a74dcfa77db7cf.png",
+   "width": 390,
+   "height": 229
+  },
+  "Pagination/phone/scrapbook-night-1": {
+   "file": "a7c06fba9dd626db.png",
+   "width": 390,
+   "height": 229
+  },
+  "Pagination/phone/scrapbook-night-2": {
+   "file": "c7e0a985a09db52e.png",
+   "width": 390,
+   "height": 229
+  },
+  "Pagination/phone/scrapbook-night-3": {
+   "file": "ec6e3ee6db79c30a.png",
+   "width": 390,
+   "height": 229
+  },
+  "Pagination/phone/scrapbook-paper-1": {
+   "file": "5c1248a1f40189c8.png",
+   "width": 390,
+   "height": 229
+  },
+  "Pagination/phone/scrapbook-paper-2": {
+   "file": "c2db2f87f430c772.png",
+   "width": 390,
+   "height": 229
+  },
+  "Pagination/phone/scrapbook-paper-3": {
+   "file": "7cc4779c81927ffc.png",
+   "width": 390,
+   "height": 229
+  },
   "Pagination/phone/stationery-eink-1": {
    "file": "94cd67a576d6ea7e.png",
    "width": 390,
@@ -4918,6 +6898,51 @@
    "file": "f1c6084303bb3db9.png",
    "width": 1280,
    "height": 301
+  },
+  "Popover/desktop/scrapbook-eink-1": {
+   "file": "7ee27bdbd746db0e.png",
+   "width": 1280,
+   "height": 302
+  },
+  "Popover/desktop/scrapbook-eink-2": {
+   "file": "7ee27bdbd746db0e.png",
+   "width": 1280,
+   "height": 302
+  },
+  "Popover/desktop/scrapbook-eink-3": {
+   "file": "7ee27bdbd746db0e.png",
+   "width": 1280,
+   "height": 302
+  },
+  "Popover/desktop/scrapbook-night-1": {
+   "file": "4e0796e443d53925.png",
+   "width": 1280,
+   "height": 302
+  },
+  "Popover/desktop/scrapbook-night-2": {
+   "file": "4e0796e443d53925.png",
+   "width": 1280,
+   "height": 302
+  },
+  "Popover/desktop/scrapbook-night-3": {
+   "file": "4e0796e443d53925.png",
+   "width": 1280,
+   "height": 302
+  },
+  "Popover/desktop/scrapbook-paper-1": {
+   "file": "0894ffce6fccd9f8.png",
+   "width": 1280,
+   "height": 302
+  },
+  "Popover/desktop/scrapbook-paper-2": {
+   "file": "0894ffce6fccd9f8.png",
+   "width": 1280,
+   "height": 302
+  },
+  "Popover/desktop/scrapbook-paper-3": {
+   "file": "0894ffce6fccd9f8.png",
+   "width": 1280,
+   "height": 302
   },
   "Popover/desktop/stationery-eink-1": {
    "file": "ef2eedb017f189c8.png",
@@ -5054,6 +7079,51 @@
    "width": 390,
    "height": 327
   },
+  "Popover/phone/scrapbook-eink-1": {
+   "file": "a07fdc672e7c00b5.png",
+   "width": 390,
+   "height": 302
+  },
+  "Popover/phone/scrapbook-eink-2": {
+   "file": "a07fdc672e7c00b5.png",
+   "width": 390,
+   "height": 302
+  },
+  "Popover/phone/scrapbook-eink-3": {
+   "file": "a07fdc672e7c00b5.png",
+   "width": 390,
+   "height": 302
+  },
+  "Popover/phone/scrapbook-night-1": {
+   "file": "f954993c4512ecae.png",
+   "width": 390,
+   "height": 302
+  },
+  "Popover/phone/scrapbook-night-2": {
+   "file": "f954993c4512ecae.png",
+   "width": 390,
+   "height": 302
+  },
+  "Popover/phone/scrapbook-night-3": {
+   "file": "f954993c4512ecae.png",
+   "width": 390,
+   "height": 302
+  },
+  "Popover/phone/scrapbook-paper-1": {
+   "file": "9e09cc24be2dc823.png",
+   "width": 390,
+   "height": 302
+  },
+  "Popover/phone/scrapbook-paper-2": {
+   "file": "9e09cc24be2dc823.png",
+   "width": 390,
+   "height": 302
+  },
+  "Popover/phone/scrapbook-paper-3": {
+   "file": "9e09cc24be2dc823.png",
+   "width": 390,
+   "height": 302
+  },
   "Popover/phone/stationery-eink-1": {
    "file": "54a1b9d5705900c2.png",
    "width": 390,
@@ -5188,6 +7258,51 @@
    "file": "458d66986e4d90b7.png",
    "width": 1280,
    "height": 400
+  },
+  "SectionHeading/desktop/scrapbook-eink-1": {
+   "file": "b639cf51f95d32dc.png",
+   "width": 1280,
+   "height": 361
+  },
+  "SectionHeading/desktop/scrapbook-eink-2": {
+   "file": "b639cf51f95d32dc.png",
+   "width": 1280,
+   "height": 361
+  },
+  "SectionHeading/desktop/scrapbook-eink-3": {
+   "file": "b639cf51f95d32dc.png",
+   "width": 1280,
+   "height": 361
+  },
+  "SectionHeading/desktop/scrapbook-night-1": {
+   "file": "2eefc0f1871ddd6f.png",
+   "width": 1280,
+   "height": 361
+  },
+  "SectionHeading/desktop/scrapbook-night-2": {
+   "file": "d4f86d79b1397341.png",
+   "width": 1280,
+   "height": 361
+  },
+  "SectionHeading/desktop/scrapbook-night-3": {
+   "file": "4bf3c225026e8fe2.png",
+   "width": 1280,
+   "height": 361
+  },
+  "SectionHeading/desktop/scrapbook-paper-1": {
+   "file": "ab354978118b97c5.png",
+   "width": 1280,
+   "height": 361
+  },
+  "SectionHeading/desktop/scrapbook-paper-2": {
+   "file": "a2c62f90a754abf6.png",
+   "width": 1280,
+   "height": 361
+  },
+  "SectionHeading/desktop/scrapbook-paper-3": {
+   "file": "0135ad0b1c4e55a7.png",
+   "width": 1280,
+   "height": 361
   },
   "SectionHeading/desktop/stationery-eink-1": {
    "file": "c775f05cce39778a.png",
@@ -5324,6 +7439,51 @@
    "width": 390,
    "height": 582
   },
+  "SectionHeading/phone/scrapbook-eink-1": {
+   "file": "5d9462b278c0791d.png",
+   "width": 390,
+   "height": 561
+  },
+  "SectionHeading/phone/scrapbook-eink-2": {
+   "file": "5d9462b278c0791d.png",
+   "width": 390,
+   "height": 561
+  },
+  "SectionHeading/phone/scrapbook-eink-3": {
+   "file": "5d9462b278c0791d.png",
+   "width": 390,
+   "height": 561
+  },
+  "SectionHeading/phone/scrapbook-night-1": {
+   "file": "e6520878a219913c.png",
+   "width": 390,
+   "height": 561
+  },
+  "SectionHeading/phone/scrapbook-night-2": {
+   "file": "d205b4879d5de699.png",
+   "width": 390,
+   "height": 561
+  },
+  "SectionHeading/phone/scrapbook-night-3": {
+   "file": "94e04a16fff08746.png",
+   "width": 390,
+   "height": 561
+  },
+  "SectionHeading/phone/scrapbook-paper-1": {
+   "file": "402e33d561c3063f.png",
+   "width": 390,
+   "height": 561
+  },
+  "SectionHeading/phone/scrapbook-paper-2": {
+   "file": "6ad718cde299b82b.png",
+   "width": 390,
+   "height": 561
+  },
+  "SectionHeading/phone/scrapbook-paper-3": {
+   "file": "21328701dc8502ff.png",
+   "width": 390,
+   "height": 561
+  },
   "SectionHeading/phone/stationery-eink-1": {
    "file": "159beeda1f75d87d.png",
    "width": 390,
@@ -5458,6 +7618,51 @@
    "file": "dbf367471ef16882.png",
    "width": 1280,
    "height": 278
+  },
+  "Table/desktop/scrapbook-eink-1": {
+   "file": "41a39a7b1387fae8.png",
+   "width": 1280,
+   "height": 275
+  },
+  "Table/desktop/scrapbook-eink-2": {
+   "file": "41a39a7b1387fae8.png",
+   "width": 1280,
+   "height": 275
+  },
+  "Table/desktop/scrapbook-eink-3": {
+   "file": "41a39a7b1387fae8.png",
+   "width": 1280,
+   "height": 275
+  },
+  "Table/desktop/scrapbook-night-1": {
+   "file": "409bcf34794438a7.png",
+   "width": 1280,
+   "height": 275
+  },
+  "Table/desktop/scrapbook-night-2": {
+   "file": "8c0339b3c0bbabff.png",
+   "width": 1280,
+   "height": 275
+  },
+  "Table/desktop/scrapbook-night-3": {
+   "file": "96c28bfdd341c860.png",
+   "width": 1280,
+   "height": 275
+  },
+  "Table/desktop/scrapbook-paper-1": {
+   "file": "399e573ac27f5591.png",
+   "width": 1280,
+   "height": 275
+  },
+  "Table/desktop/scrapbook-paper-2": {
+   "file": "860856f48d44c59d.png",
+   "width": 1280,
+   "height": 275
+  },
+  "Table/desktop/scrapbook-paper-3": {
+   "file": "5362443316c0fa29.png",
+   "width": 1280,
+   "height": 275
   },
   "Table/desktop/stationery-eink-1": {
    "file": "1f235e60da83b25b.png",
@@ -5594,6 +7799,51 @@
    "width": 390,
    "height": 598
   },
+  "Table/phone/scrapbook-eink-1": {
+   "file": "f4bd1de5d4090351.png",
+   "width": 390,
+   "height": 490
+  },
+  "Table/phone/scrapbook-eink-2": {
+   "file": "f4bd1de5d4090351.png",
+   "width": 390,
+   "height": 490
+  },
+  "Table/phone/scrapbook-eink-3": {
+   "file": "f4bd1de5d4090351.png",
+   "width": 390,
+   "height": 490
+  },
+  "Table/phone/scrapbook-night-1": {
+   "file": "008e8d61bdf3e4d4.png",
+   "width": 390,
+   "height": 490
+  },
+  "Table/phone/scrapbook-night-2": {
+   "file": "e6539dcc436d8e9a.png",
+   "width": 390,
+   "height": 490
+  },
+  "Table/phone/scrapbook-night-3": {
+   "file": "11f40ff67ac3cbe1.png",
+   "width": 390,
+   "height": 490
+  },
+  "Table/phone/scrapbook-paper-1": {
+   "file": "e68714686ca44628.png",
+   "width": 390,
+   "height": 490
+  },
+  "Table/phone/scrapbook-paper-2": {
+   "file": "0aab7d32f1cb9196.png",
+   "width": 390,
+   "height": 490
+  },
+  "Table/phone/scrapbook-paper-3": {
+   "file": "062294e9b1e3ceb8.png",
+   "width": 390,
+   "height": 490
+  },
   "Table/phone/stationery-eink-1": {
    "file": "354e80ec849fed8a.png",
    "width": 390,
@@ -5684,6 +7934,366 @@
    "width": 390,
    "height": 439
   },
+  "Underlay/desktop/editorial-eink-1": {
+   "file": "a5665cb9d37fd307.png",
+   "width": 1280,
+   "height": 538
+  },
+  "Underlay/desktop/editorial-eink-2": {
+   "file": "a5665cb9d37fd307.png",
+   "width": 1280,
+   "height": 538
+  },
+  "Underlay/desktop/editorial-eink-3": {
+   "file": "a5665cb9d37fd307.png",
+   "width": 1280,
+   "height": 538
+  },
+  "Underlay/desktop/editorial-night-1": {
+   "file": "4c7b7ec4cd7f6a71.png",
+   "width": 1280,
+   "height": 538
+  },
+  "Underlay/desktop/editorial-night-2": {
+   "file": "3da05b7ede433798.png",
+   "width": 1280,
+   "height": 538
+  },
+  "Underlay/desktop/editorial-night-3": {
+   "file": "49ae35d953df8978.png",
+   "width": 1280,
+   "height": 538
+  },
+  "Underlay/desktop/editorial-paper-1": {
+   "file": "de424cd5935c4cd9.png",
+   "width": 1280,
+   "height": 538
+  },
+  "Underlay/desktop/editorial-paper-2": {
+   "file": "cedc333303657072.png",
+   "width": 1280,
+   "height": 538
+  },
+  "Underlay/desktop/editorial-paper-3": {
+   "file": "0702551892f24272.png",
+   "width": 1280,
+   "height": 538
+  },
+  "Underlay/desktop/scrapbook-eink-1": {
+   "file": "7509b0ff937d8930.png",
+   "width": 1280,
+   "height": 500
+  },
+  "Underlay/desktop/scrapbook-eink-2": {
+   "file": "7509b0ff937d8930.png",
+   "width": 1280,
+   "height": 500
+  },
+  "Underlay/desktop/scrapbook-eink-3": {
+   "file": "7509b0ff937d8930.png",
+   "width": 1280,
+   "height": 500
+  },
+  "Underlay/desktop/scrapbook-night-1": {
+   "file": "76996bd4741631ed.png",
+   "width": 1280,
+   "height": 500
+  },
+  "Underlay/desktop/scrapbook-night-2": {
+   "file": "ebbd83daf270db51.png",
+   "width": 1280,
+   "height": 500
+  },
+  "Underlay/desktop/scrapbook-night-3": {
+   "file": "6e1082a5aae1124f.png",
+   "width": 1280,
+   "height": 500
+  },
+  "Underlay/desktop/scrapbook-paper-1": {
+   "file": "10cb701dbd4b64b4.png",
+   "width": 1280,
+   "height": 500
+  },
+  "Underlay/desktop/scrapbook-paper-2": {
+   "file": "98c255123e85c52a.png",
+   "width": 1280,
+   "height": 500
+  },
+  "Underlay/desktop/scrapbook-paper-3": {
+   "file": "d29f3fcfe7273b22.png",
+   "width": 1280,
+   "height": 500
+  },
+  "Underlay/desktop/stationery-eink-1": {
+   "file": "44dcb191c933150b.png",
+   "width": 1280,
+   "height": 521
+  },
+  "Underlay/desktop/stationery-eink-2": {
+   "file": "44dcb191c933150b.png",
+   "width": 1280,
+   "height": 521
+  },
+  "Underlay/desktop/stationery-eink-3": {
+   "file": "44dcb191c933150b.png",
+   "width": 1280,
+   "height": 521
+  },
+  "Underlay/desktop/stationery-night-1": {
+   "file": "658adbf964441bfc.png",
+   "width": 1280,
+   "height": 521
+  },
+  "Underlay/desktop/stationery-night-2": {
+   "file": "658adbf964441bfc.png",
+   "width": 1280,
+   "height": 521
+  },
+  "Underlay/desktop/stationery-night-3": {
+   "file": "658adbf964441bfc.png",
+   "width": 1280,
+   "height": 521
+  },
+  "Underlay/desktop/stationery-paper-1": {
+   "file": "02cdabb8197c6356.png",
+   "width": 1280,
+   "height": 521
+  },
+  "Underlay/desktop/stationery-paper-2": {
+   "file": "02cdabb8197c6356.png",
+   "width": 1280,
+   "height": 521
+  },
+  "Underlay/desktop/stationery-paper-3": {
+   "file": "02cdabb8197c6356.png",
+   "width": 1280,
+   "height": 521
+  },
+  "Underlay/desktop/white-eink-1": {
+   "file": "363e7346aec0318c.png",
+   "width": 1280,
+   "height": 482
+  },
+  "Underlay/desktop/white-eink-2": {
+   "file": "363e7346aec0318c.png",
+   "width": 1280,
+   "height": 482
+  },
+  "Underlay/desktop/white-eink-3": {
+   "file": "363e7346aec0318c.png",
+   "width": 1280,
+   "height": 482
+  },
+  "Underlay/desktop/white-night-1": {
+   "file": "cd02dcc6902cbeb2.png",
+   "width": 1280,
+   "height": 482
+  },
+  "Underlay/desktop/white-night-2": {
+   "file": "4bee48ac2ab981be.png",
+   "width": 1280,
+   "height": 482
+  },
+  "Underlay/desktop/white-night-3": {
+   "file": "1622ed6956756d5c.png",
+   "width": 1280,
+   "height": 482
+  },
+  "Underlay/desktop/white-paper-1": {
+   "file": "3203e1fd7b06f038.png",
+   "width": 1280,
+   "height": 482
+  },
+  "Underlay/desktop/white-paper-2": {
+   "file": "3efcaca3640d3401.png",
+   "width": 1280,
+   "height": 482
+  },
+  "Underlay/desktop/white-paper-3": {
+   "file": "3255153b8277c115.png",
+   "width": 1280,
+   "height": 482
+  },
+  "Underlay/phone/editorial-eink-1": {
+   "file": "c0fba7d8401526b2.png",
+   "width": 390,
+   "height": 1124
+  },
+  "Underlay/phone/editorial-eink-2": {
+   "file": "c0fba7d8401526b2.png",
+   "width": 390,
+   "height": 1124
+  },
+  "Underlay/phone/editorial-eink-3": {
+   "file": "c0fba7d8401526b2.png",
+   "width": 390,
+   "height": 1124
+  },
+  "Underlay/phone/editorial-night-1": {
+   "file": "79bd1753cc216cf5.png",
+   "width": 390,
+   "height": 1124
+  },
+  "Underlay/phone/editorial-night-2": {
+   "file": "b01d1c5c0d7eb0b9.png",
+   "width": 390,
+   "height": 1124
+  },
+  "Underlay/phone/editorial-night-3": {
+   "file": "147c4da00e17d3c1.png",
+   "width": 390,
+   "height": 1124
+  },
+  "Underlay/phone/editorial-paper-1": {
+   "file": "db3b124553c6d9c0.png",
+   "width": 390,
+   "height": 1124
+  },
+  "Underlay/phone/editorial-paper-2": {
+   "file": "e0a474d8cc4c4ccf.png",
+   "width": 390,
+   "height": 1124
+  },
+  "Underlay/phone/editorial-paper-3": {
+   "file": "437c0917bb55089d.png",
+   "width": 390,
+   "height": 1124
+  },
+  "Underlay/phone/scrapbook-eink-1": {
+   "file": "bf1ee7fb706bb86b.png",
+   "width": 390,
+   "height": 1106
+  },
+  "Underlay/phone/scrapbook-eink-2": {
+   "file": "bf1ee7fb706bb86b.png",
+   "width": 390,
+   "height": 1106
+  },
+  "Underlay/phone/scrapbook-eink-3": {
+   "file": "bf1ee7fb706bb86b.png",
+   "width": 390,
+   "height": 1106
+  },
+  "Underlay/phone/scrapbook-night-1": {
+   "file": "e3e6a9336fe3838f.png",
+   "width": 390,
+   "height": 1106
+  },
+  "Underlay/phone/scrapbook-night-2": {
+   "file": "073cdffaf4c82e72.png",
+   "width": 390,
+   "height": 1106
+  },
+  "Underlay/phone/scrapbook-night-3": {
+   "file": "0ff9aeaca57f7ba4.png",
+   "width": 390,
+   "height": 1106
+  },
+  "Underlay/phone/scrapbook-paper-1": {
+   "file": "f285401b2df0a51a.png",
+   "width": 390,
+   "height": 1106
+  },
+  "Underlay/phone/scrapbook-paper-2": {
+   "file": "132a554cca6ff395.png",
+   "width": 390,
+   "height": 1106
+  },
+  "Underlay/phone/scrapbook-paper-3": {
+   "file": "422b4cb17b19c50e.png",
+   "width": 390,
+   "height": 1106
+  },
+  "Underlay/phone/stationery-eink-1": {
+   "file": "3c94cf6157e8acb0.png",
+   "width": 390,
+   "height": 1032
+  },
+  "Underlay/phone/stationery-eink-2": {
+   "file": "3c94cf6157e8acb0.png",
+   "width": 390,
+   "height": 1032
+  },
+  "Underlay/phone/stationery-eink-3": {
+   "file": "3c94cf6157e8acb0.png",
+   "width": 390,
+   "height": 1032
+  },
+  "Underlay/phone/stationery-night-1": {
+   "file": "acd20d8999b2298d.png",
+   "width": 390,
+   "height": 1032
+  },
+  "Underlay/phone/stationery-night-2": {
+   "file": "acd20d8999b2298d.png",
+   "width": 390,
+   "height": 1032
+  },
+  "Underlay/phone/stationery-night-3": {
+   "file": "acd20d8999b2298d.png",
+   "width": 390,
+   "height": 1032
+  },
+  "Underlay/phone/stationery-paper-1": {
+   "file": "752cdf030faf2132.png",
+   "width": 390,
+   "height": 1032
+  },
+  "Underlay/phone/stationery-paper-2": {
+   "file": "752cdf030faf2132.png",
+   "width": 390,
+   "height": 1032
+  },
+  "Underlay/phone/stationery-paper-3": {
+   "file": "752cdf030faf2132.png",
+   "width": 390,
+   "height": 1032
+  },
+  "Underlay/phone/white-eink-1": {
+   "file": "393191996b49f174.png",
+   "width": 390,
+   "height": 953
+  },
+  "Underlay/phone/white-eink-2": {
+   "file": "393191996b49f174.png",
+   "width": 390,
+   "height": 953
+  },
+  "Underlay/phone/white-eink-3": {
+   "file": "393191996b49f174.png",
+   "width": 390,
+   "height": 953
+  },
+  "Underlay/phone/white-night-1": {
+   "file": "12d3fc0448454087.png",
+   "width": 390,
+   "height": 953
+  },
+  "Underlay/phone/white-night-2": {
+   "file": "f43b63e42e598c4b.png",
+   "width": 390,
+   "height": 953
+  },
+  "Underlay/phone/white-night-3": {
+   "file": "b45b991d6d9dc4bf.png",
+   "width": 390,
+   "height": 953
+  },
+  "Underlay/phone/white-paper-1": {
+   "file": "adcf187ea78355df.png",
+   "width": 390,
+   "height": 953
+  },
+  "Underlay/phone/white-paper-2": {
+   "file": "a0a39df6e1d4342b.png",
+   "width": 390,
+   "height": 953
+  },
+  "Underlay/phone/white-paper-3": {
+   "file": "c610d0b7dfebb041.png",
+   "width": 390,
+   "height": 953
+  },
   "VerifiedStamp/desktop/editorial-eink-1": {
    "file": "1bb46a4023725b9a.png",
    "width": 1280,
@@ -5728,6 +8338,51 @@
    "file": "6edf22845ef8e081.png",
    "width": 1280,
    "height": 96
+  },
+  "VerifiedStamp/desktop/scrapbook-eink-1": {
+   "file": "2b5fbf53f95ef0f8.png",
+   "width": 1280,
+   "height": 97
+  },
+  "VerifiedStamp/desktop/scrapbook-eink-2": {
+   "file": "2b5fbf53f95ef0f8.png",
+   "width": 1280,
+   "height": 97
+  },
+  "VerifiedStamp/desktop/scrapbook-eink-3": {
+   "file": "2b5fbf53f95ef0f8.png",
+   "width": 1280,
+   "height": 97
+  },
+  "VerifiedStamp/desktop/scrapbook-night-1": {
+   "file": "c7bdff17a74ed143.png",
+   "width": 1280,
+   "height": 97
+  },
+  "VerifiedStamp/desktop/scrapbook-night-2": {
+   "file": "80f9fad2db41b4b3.png",
+   "width": 1280,
+   "height": 97
+  },
+  "VerifiedStamp/desktop/scrapbook-night-3": {
+   "file": "e6ac40e95cc19cdf.png",
+   "width": 1280,
+   "height": 97
+  },
+  "VerifiedStamp/desktop/scrapbook-paper-1": {
+   "file": "00071a32770fd335.png",
+   "width": 1280,
+   "height": 97
+  },
+  "VerifiedStamp/desktop/scrapbook-paper-2": {
+   "file": "edabb57819fa2759.png",
+   "width": 1280,
+   "height": 97
+  },
+  "VerifiedStamp/desktop/scrapbook-paper-3": {
+   "file": "719bdbe8b857b4a1.png",
+   "width": 1280,
+   "height": 97
   },
   "VerifiedStamp/desktop/stationery-eink-1": {
    "file": "05e9de657df5f02a.png",
@@ -5863,6 +8518,51 @@
    "file": "61355d65bb6c076c.png",
    "width": 390,
    "height": 183
+  },
+  "VerifiedStamp/phone/scrapbook-eink-1": {
+   "file": "ee617b1e7f4dfcbe.png",
+   "width": 390,
+   "height": 182
+  },
+  "VerifiedStamp/phone/scrapbook-eink-2": {
+   "file": "ee617b1e7f4dfcbe.png",
+   "width": 390,
+   "height": 182
+  },
+  "VerifiedStamp/phone/scrapbook-eink-3": {
+   "file": "ee617b1e7f4dfcbe.png",
+   "width": 390,
+   "height": 182
+  },
+  "VerifiedStamp/phone/scrapbook-night-1": {
+   "file": "5e13e4f4a6d0478a.png",
+   "width": 390,
+   "height": 182
+  },
+  "VerifiedStamp/phone/scrapbook-night-2": {
+   "file": "eb0db2e43beeccf7.png",
+   "width": 390,
+   "height": 182
+  },
+  "VerifiedStamp/phone/scrapbook-night-3": {
+   "file": "dfbe58673cd3fc90.png",
+   "width": 390,
+   "height": 182
+  },
+  "VerifiedStamp/phone/scrapbook-paper-1": {
+   "file": "bb4a46f7692c2f7b.png",
+   "width": 390,
+   "height": 182
+  },
+  "VerifiedStamp/phone/scrapbook-paper-2": {
+   "file": "d9f1c493de6753e9.png",
+   "width": 390,
+   "height": 182
+  },
+  "VerifiedStamp/phone/scrapbook-paper-3": {
+   "file": "8e170c33466dd336.png",
+   "width": 390,
+   "height": 182
   },
   "VerifiedStamp/phone/stationery-eink-1": {
    "file": "e81722b756c25e7b.png",

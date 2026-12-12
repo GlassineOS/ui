@@ -102,7 +102,7 @@ def text_ok(a, st, b, st2, x0, y0, diffs):
 
 def main(d):
     fails = 0
-    for v in ("white", "editorial", "stationery"):
+    for v in ("white", "editorial", "stationery", "scrapbook"):
         c = cairo.ImageSurface.create_from_png(os.path.join(d, "sheet-c-%s.png" % v))
         p = cairo.ImageSurface.create_from_png(os.path.join(d, "sheet-py-%s.png" % v))
         cn = open(os.path.join(d, "sheet-c-%s.txt" % v)).read().split()

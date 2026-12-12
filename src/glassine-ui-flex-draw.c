@@ -25,7 +25,8 @@ static UiFont fam(const char *family, int w, int it, float px)
 void ui_flex_look(const UiVoice *v, UiFlexLook *k)
 {
     memset(k, 0, sizeof *k);
-    int ed = v && !strcmp(v->name, "editorial"), st = v && !strcmp(v->name, "stationery");
+    int ed = v && !strcmp(v->name, "editorial"), st = v && !strcmp(v->name, "stationery"),
+        sb = v && !strcmp(v->name, "scrapbook");
     k->paper = RGB(0xffffff);
     k->ink = RGB(0x111111);
     k->soft = RGB(0x444444);
@@ -45,6 +46,13 @@ void ui_flex_look(const UiVoice *v, UiFlexLook *k)
         k->ui_r = 6;
         k->wg_r = 3;
         k->edge = 1;
+    } else if (sb) {
+        k->text = "Nunito";
+        k->btn = (UiFont){ "Shantell Sans", 600, 0, 14.5f, 0, 0.01f, UI_CASE_NONE };
+        k->head = (UiFont){ "Shantell Sans", 700, 0, 22, 0, 0, UI_CASE_NONE };
+        k->ui_r = 13;
+        k->wg_r = 18;
+        k->edge = 2;
     } else {
         k->text = "IBM Plex Sans";
         k->btn = (UiFont){ k->mono, 600, 0, 11.5f, 0, 0.08f, UI_CASE_UPPER };

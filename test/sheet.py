@@ -73,6 +73,14 @@ def main(name, out, cells, sc=2, mm=None, text=1):
         P.text(cr, "Sample 0123", s[f], x, y, s["ink"], caps=caps, ls=P.ls_em(s[ls]) if ls else 0.0)
     x, y = cell("icon")
     P.icon(cr, "go-next-symbolic", 20 / .86, x + 20, y + 20, s["ink"])
+    for m in P.PICTURES:
+        P.decoration(cr, v, m, *cell("decoration-" + m), 64, 64)
+    P.decoration(cr, v, "fastener", *cell("fastener"), *P.FASTENER)
+    P.divider(cr, v, *cell("divider"), 130)
+    for m, at in zip(P.PICTURES, ("corner", "centre", "repeat")):
+        P.underlay(cr, v, m, *cell("underlay-" + at), 130, 64, 10, at)
+    x, y = cell("wavy")
+    P.rule(cr, x, y + 22, 120, "2px wavy " + s["ink"])
     surf.write_to_png(out)
     with open(cells, "w") as fh:
         fh.write("".join(n + "\n" for n in names))

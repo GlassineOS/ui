@@ -7,7 +7,7 @@
 
 ## Context
 
-Interleaf is the design system of GlassineOS: three voices (White, Editorial, Stationery), each in several
+Interleaf is the design system of GlassineOS: four voices (White, Editorial, Stationery, Scrapbook), each in several
 schemes (Paper, Night, E-ink) and with three pens, plus components and the rules for using them. Everything
 that looks like GlassineOS builds on it: the programs that draw themselves (spec 001), the documentation site,
 the hub and the design boards (spec 003). Design work is done in pull requests, by people and by agents, so the
@@ -47,6 +47,16 @@ scheme and pen, locally with one command and on a published page.
 - **FR-003**: Token names and their meaning are a versioned contract. Removing or renaming a token, or changing
   what it means, is a breaking change.
 
+**Voices**
+- **FR-004**: Each voice has a character of its own, kept in every component:
+  - **White**, the instrument: a precise sans, keylines, dotted rules.
+  - **Editorial**, the journal: a text serif, square corners, double rules.
+  - **Stationery**, the desk: an old-style serif, leather, gold thread, laid paper.
+  - **Scrapbook**, the keepsake album: warm, rounded and hand-made. Round letters, headings in a felt marker,
+    highlighter swipes, squiggles for rules and underlines, edges cut by hand, kraft paper, washi tape and
+    stickers (spec 005).
+- **FR-005**: A voice changes how things are drawn and what they are called, never where they are.
+
 **Forms**
 - **FR-010**: A web form of the system (variables for every theme, and the component styles) lets a page choose
   voice, scheme and pen. The documentation site and the hub use it by a pinned version; the design boards, kept
@@ -54,7 +64,7 @@ scheme and pen, locally with one command and on a published page.
 - **FR-011**: Every form is generated from the tokens; a form that is out of date with them fails the checks.
 
 **Checks**
-- **FR-020**: A contrast check covers every voice × scheme × pen combination (27), at desktop and phone width,
+- **FR-020**: A contrast check covers every voice × scheme × pen combination (36), at desktop and phone width,
   every component, and the states the guidelines name: hover and focus in every pen, the current navigation
   item, opened details, text over patterns and highlighter bands (against the worst colour beneath), and text
   that the styles generate themselves. Targets are the guidelines' (WCAG 2.2 AA). In the E-ink schemes contrast
@@ -86,7 +96,7 @@ Device-neutral. No device risk: nothing flashes or touches boot, recovery or use
 
 ## Acceptance
 
-- Host: the checks regenerate every form and fail on a difference; the contrast check runs over all 27
+- Host: the checks regenerate every form and fail on a difference; the contrast check runs over all 36
   combinations and states; the previews are compared with their references. They run in CI.
 - Host: a set of known contrast failures (cream navigation on paper in the Stationery drawer, Night details
   summaries, focus rings on leather and on cream, the footer credit, Night code comments), each put into the

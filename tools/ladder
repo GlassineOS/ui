@@ -10,10 +10,10 @@
 
 What is checked:
     interleaf/tokens.json     every colour token and every shadow token in the E-ink themes
-                              (eink, stationery-eink), with aliases and the fallback followed
+                              (eink, stationery-eink, scrapbook-eink), with aliases and the fallback followed
     interleaf/components/     every declaration of bundle.css that applies in an E-ink theme
       bundle.css              of the web form (eink, white-eink, editorial-eink,
-                              stationery-eink), with var() followed through the tokens and the
+                              stationery-eink, scrapbook-eink), with var() followed through the tokens and the
                               voice's --v-* variables. "Applies" is gen-interleaf's cascade
                               (reads()): a rule under [data-theme^="VOICE"] or
                               [data-theme="THEME"] replaces the same property of the same
@@ -58,8 +58,8 @@ VOICES = os.path.join(ROOT, "voices", "voices.json")
 GAMMA = 1.8
 LADDER = tuple("#%02x%02x%02x" % (17 * k, 17 * k, 17 * k) for k in range(16))
 # the E-ink themes of the tokens, and the web form's theme ids that use them
-EINK_TOKEN_THEMES = ("eink", "stationery-eink")
-EINK_WEB_THEMES = ("eink", "white-eink", "editorial-eink", "stationery-eink")
+EINK_TOKEN_THEMES = ("eink", "stationery-eink", "scrapbook-eink")
+EINK_WEB_THEMES = ("eink", "white-eink", "editorial-eink", "stationery-eink", "scrapbook-eink")
 NOT_COLOURS = ("transparent", "currentcolor", "inherit", "none", "initial", "unset")
 # the on-screen keyboard's options that are not colours (apps.wvkbd)
 WVKBD_PLAIN = ("fn", "R", "gap", "stroke-width")
@@ -207,6 +207,9 @@ def colour_faults(s, css=False):
     return bad
 
 
+LENGTHS = re.compile(r"[\d.]+(?:px|em|rem|%)?(?:[\s/]+[\d.]+(?:px|em|rem|%)?)*")
+
+
 def style_faults(s, prop=None):
     """the gradients and blurs in a value (prop: its CSS property, when known)"""
     bad = ["gradient: " + m.group(0) for m in GRADIENT.finditer(s)]
@@ -214,7 +217,8 @@ def style_faults(s, prop=None):
     # any (vendor-prefixed) filter, backdrop-filter or *-shadow property
     if prop and prop.lower().endswith("filter") and s.strip() not in ("none", ""):
         bad.append("%s: %s" % (prop, s.strip()))
-    if prop is None or prop.lower().endswith("shadow") or prop.startswith("--"):
+    # lengths alone in a variable (--v-card-radius: 20px 15px 22px 13px) are radii or a padding: a shadow names its colour
+    if prop is None or prop.lower().endswith("shadow") or (prop.startswith("--") and not LENGTHS.fullmatch(s.strip())):
         bad += ["blur: " + p for p in shadow_blurs(s, need_colour=prop is None)]
     return bad
 

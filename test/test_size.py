@@ -354,13 +354,13 @@ def styles():
                 if m:
                     st[v].append(("%s.%s" % (sec, k), float(m.group(1))))
         ok(len(st[v]) > 8 + 18 + 8 + 14 - 1, v + ": the voice data's fonts are measured too")
-    ok(sum(len(g) for g in groups.values()) == 16 and set(groups) == {"White", "Editorial", "Stationery", "Code"}, "every Interleaf type style: 16 in 4 groups")
+    ok(sum(len(g) for g in groups.values()) == 21 and set(groups) == {"White", "Editorial", "Stationery", "Scrapbook", "Code"}, "every Interleaf type style: 21 in 5 groups")
     return st, sizes
 
 
 def growth(im, st, sizes):
     n = im.name
-    ok([sizes[v][0] for v in _voices.ORDER] == [17, 18.5, 20], "the body sizes: 17, 18.5, 20")
+    ok([sizes[v][0] for v in _voices.ORDER] == [17, 18.5, 20, 18], "the body sizes: 17, 18.5, 20, 18")
     for v in _voices.ORDER:
         body, row, sub = sizes[v]
         ok(im.voice(v) == (body, row, sub, body, row), "%s: %s: body %g, row %g, secondary %g, and the metrics of the voice" % (n, v, body, row, sub))

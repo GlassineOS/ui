@@ -90,6 +90,26 @@ int main(int argc, char **argv)
     double x, y;
     cell("icon", &x, &y);
     ui_icon(&g, "go-next-symbolic", 20, x + 20, y + 20, t->ink);
+    static const char *const pics[] = { "flower", "heart", "star", "sprig" };
+    for (int i = 0; i < 4; i++) {
+        char id[40];
+        snprintf(id, sizeof id, "decoration-%s", pics[i]);
+        cell(id, &x, &y);
+        ui_decoration(&g, pics[i], x, y, 64, 64);
+    }
+    cell("fastener", &x, &y);
+    ui_decoration(&g, "fastener", x, y, UI_FASTENER_W, UI_FASTENER_H);
+    cell("divider", &x, &y);
+    ui_divider(&g, x, y, 130);
+    static const char *const at[] = { "corner", "centre", "repeat" };
+    for (int i = 0; i < 3; i++) {
+        char id[40];
+        snprintf(id, sizeof id, "underlay-%s", at[i]);
+        cell(id, &x, &y);
+        ui_underlay(&g, pics[i], x, y, 130, 64, 10, i);
+    }
+    cell("wavy", &x, &y);
+    ui_hline(&g, x, y + 20, 120, 2, t->ink, 3);
     cairo_destroy(cr);
     cairo_surface_write_to_png(s, argv[2]);
     cairo_surface_destroy(s);

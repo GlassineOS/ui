@@ -14,7 +14,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VOICES = [['white', 'White'], ['editorial', 'Editorial'], ['stationery', 'Stationery']];
+  const VOICES = [['white', 'White'], ['editorial', 'Editorial'], ['stationery', 'Stationery'], ['scrapbook', 'Scrapbook']];
   const SCHEMES = [['paper', 'Paper'], ['night', 'Night'], ['eink', 'E-ink']];
   const PENS = [['1', 'Pen 1'], ['2', 'Pen 2'], ['3', 'Pen 3']];
   const AXES = ['voice', 'scheme', 'pen', 'state'];

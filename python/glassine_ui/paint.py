@@ -8,6 +8,7 @@ values are exact recipes:
   rule(cr, x, y, w, border)                          a border-bottom line
   text(...)                                          a CSS font shorthand on Pango
   icon(...)                                          an icon-theme icon in one colour
+  decoration, divider, underlay                      the voice's motifs (specs/005-decorations)
 Units are logical px (the caller scales cairo to the panel). Nothing animates or
 redraws by itself: each call draws once.
 
@@ -31,6 +32,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Pango, PangoCairo  # noqa: E402
 
 from . import size as _size  # noqa: E402
+from ._motifs import MOTIFS  # noqa: E402
 
 # ---- values ---------------------------------------------------------------------
 
@@ -99,7 +101,7 @@ def border(s):
     for p in re.split(r"\s+(?![^(]*\))", s):
         if p.endswith("px") or re.match(r"^[\d.]+$", p):
             w = px(p)
-        elif p in ("solid", "dashed", "dotted", "double"):
+        elif p in ("solid", "dashed", "dotted", "double", "wavy"):
             style = p
         else:
             col = p
@@ -291,7 +293,8 @@ def _dash(cr, style, w):
 
 
 def rule(cr, x, y, w, bd):
-    """a border-bottom whose lower edge is at y (the element's bottom). The
+    """a border-bottom whose lower edge is at y (the element's bottom). "wavy" is a squiggle
+    around the rule's middle, 1.25 x its thickness to each side (ui_hline in C). The
     caller's line width, cap and dash stay."""
     b = border(bd) if isinstance(bd, str) else bd
     if not b or not b[2]:
@@ -313,6 +316,20 @@ def rule(cr, x, y, w, bd):
         cr.rectangle(x, y - bw, w, bw)
         cr.fill()
         return
+    if style == "wavy":
+        k = 2 * max(1, math.floor(w / (6 * bw) + 0.5))
+        half, a, m = w / k, 1.25 * bw * 4 / 3, y - bw / 2
+        cr.save()
+        cr.set_line_width(bw)
+        _dash(cr, "solid", bw)
+        cr.set_line_join(cairo.LINE_JOIN_ROUND)
+        cr.move_to(x, m)
+        for i in range(k):                            # half waves, each a cubic close to a sine's
+            x0, dy = x + i * half, a if i % 2 else -a
+            cr.curve_to(x0 + 0.3642 * half, m + dy, x0 + 0.6358 * half, m + dy, x0 + half, m)
+        cr.stroke()
+        cr.restore()
+        return
     cr.save()
     cr.set_line_width(bw)
     _dash(cr, style, bw)
@@ -331,6 +348,126 @@ def fill(cr, x, y, w, h, col):
         cr.set_source_rgba(*c)
         cr.rectangle(x, y, w, h)
         cr.fill()
+
+
+# ---- underlays and decorations (specs/005-decorations; glassine-ui-decor.c in C) --------
+
+FASTENER = (120, 44)            # the fastener's size: half of it above a card's top edge
+DIVIDER_H = 24
+PICTURES = ("flower", "heart", "star", "sprig")
+_ROLE = ("decor-back", "decor-fill", "decor-fill-2", "decor-line", "decor-rule")
+
+
+def _layer(cr, stroke, p):
+    cr.new_path()
+    i = 0
+    while i < len(p):
+        op = p[i]
+        if op == 2:
+            cr.curve_to(*p[i + 1:i + 7])
+            i += 7
+        elif op == 3:
+            cr.close_path()
+            i += 1
+        else:
+            (cr.line_to if op else cr.move_to)(p[i + 1], p[i + 2])
+            i += 3
+    if stroke:
+        cr.set_line_width(stroke)
+        cr.stroke()
+    else:
+        cr.fill()
+
+
+def _enter(cr, x, y, sx, sy):
+    """canvas units at x, y, with the line state the layers need"""
+    cr.save()
+    cr.translate(x, y)
+    cr.scale(sx, sy)
+    cr.set_dash([])
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    cr.set_line_join(cairo.LINE_JOIN_ROUND)
+    cr.set_fill_rule(cairo.FILL_RULE_WINDING)
+
+
+def _motif(cr, v, m, x, y, sx, sy):
+    _enter(cr, x, y, sx, sy)
+    for role, stroke, _, p in m[3]:
+        cr.set_source_rgba(*color(v["scheme"][_ROLE[role]]))
+        _layer(cr, stroke, p)
+    cr.restore()
+
+
+def decoration(cr, v, motif, x, y, w, h):
+    """a motif of the voice v (glassine_ui.voices.voice) as large as fits x, y, w, h, in the
+    middle: one of PICTURES (square; 40, 64 or 112 px) or "fastener" (FASTENER). It takes that
+    room, and no text goes on it. An unknown motif is a KeyError."""
+    if motif not in PICTURES + ("fastener",):
+        raise KeyError(motif)
+    m = MOTIFS[v["name"]][motif]
+    if w <= 0 or h <= 0:
+        return
+    s = min(w / m[0], h / m[1])
+    _motif(cr, v, m, x + (w - s * m[0]) / 2, y + (h - s * m[1]) / 2, s, s)
+
+
+def divider(cr, v, x, y, w):
+    """the voice's divider: an ornament in the middle of a line, w wide and DIVIDER_H high"""
+    if w <= 0:
+        return
+    o, ln = MOTIFS[v["name"]]["divider-ornament"], MOTIFS[v["name"]]["divider-line"]
+    side = (w - o[0]) / 2 - 8
+    if side > 0:
+        n = max(1, math.floor(side / ln[0] + 0.5)) if ln[2] else 1
+        tw = side / n
+        for i in range(n):
+            _motif(cr, v, ln, x + i * tw, y, tw / ln[0], 1)
+            _motif(cr, v, ln, x + w - side + i * tw, y, tw / ln[0], 1)
+    _motif(cr, v, o, x + (w - o[0]) / 2, y, 1, 1)
+
+
+def underlay(cr, v, motif, x, y, w, h, r=0, place="corner"):
+    """one of PICTURES in the one faint tone the voice's text stays legible on, over the
+    surface x, y, w, h with corners of radius r; place: "corner" (lower right), "centre" or
+    "repeat". It takes no room: draw it right after the surface's background (paper) and before
+    anything on it. An unknown motif is a KeyError, an unknown place a ValueError."""
+    if motif not in PICTURES:
+        raise KeyError(motif)
+    if place not in ("corner", "centre", "repeat"):
+        raise ValueError("place: %r" % (place,))
+    m = MOTIFS[v["name"]][motif]
+    x, y, w, h, r = x + 3, y + 3, w - 6, h - 6, max(0, r - 3)      # inside the surface's drawn edge
+    if w <= 0 or h <= 0:
+        return
+    if place == "repeat":
+        size = 56
+        nx, ny = max(1, int(w // size)), max(1, int(h // size))
+        dx = (w - size) / (nx - 1) if nx > 1 else 0
+        dy = (h - size) / (ny - 1) if ny > 1 else 0
+        at = [(x + i * dx, y + j * dy) for j in range(ny) for i in range(nx)]
+    elif place == "centre":
+        size = min(0.8 * w, 340)
+        at = [(x + (w - size) / 2, y + (h - size) / 2)]
+    else:
+        size = min(0.62 * w, 300)
+        at = [(x + w + 28 - size, y + h + 36 - size)]
+    cr.save()
+    rrect(cr, x, y, w, h, r)
+    cr.clip()
+    cr.push_group()
+    cr.set_source_rgba(*color(v["scheme"]["underlay"]))
+    for how, op in ((1, cairo.OPERATOR_OVER), (-1, cairo.OPERATOR_DEST_OUT)):    # the areas, then the lines cut out
+        cr.set_operator(op)
+        for ax, ay in at:
+            _enter(cr, ax, ay, size / m[0], size / m[1])
+            for _, stroke, under, p in m[3]:
+                if under == how:
+                    _layer(cr, stroke, p)
+            cr.restore()
+    cr.pop_group_to_source()
+    cr.set_operator(cairo.OPERATOR_OVER)
+    cr.paint()
+    cr.restore()
 
 
 # ---- text -------------------------------------------------------------------------

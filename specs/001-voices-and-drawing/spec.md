@@ -3,13 +3,13 @@
 **Feature Branch**: `spec-ui-voices`
 **Created**: 2026-11-06
 **Status**: Draft
-**Input**: The "Glassine OS Shell" design canvas (its three voices: White, Editorial, Stationery) and the
+**Input**: The "Glassine OS Shell" design canvas (the voices White, Editorial and Stationery), the Scrapbook voice, and the
 shell, settings, setup and Home programs that draw them.
 
 ## Context
 
 Every GlassineOS screen that draws itself (the shell's bar and panels, Settings, the first-run setup, Home)
-uses the same three voices: fonts, greys, edges, radii, rules and the shapes built from them. Today the voices
+uses the same four voices: fonts, greys, edges, radii, rules and the shapes built from them. Today the voices
 exist three times (once hand-written for the shell, twice generated for Settings and setup), and setup draws
 with Settings' painting code, so neither can live without the other. This repository holds the voices once and
 the drawing built on them, for every program that draws.
@@ -37,7 +37,7 @@ all four.
 ## Requirements
 
 **Voices**
-- **FR-001**: The three voices (White, Editorial, Stationery) are defined once, as data, in this repository.
+- **FR-001**: The four voices (White, Editorial, Stationery, Scrapbook) are defined once, as data, in this repository.
   Every value comes from the design's E-ink scheme (the 16-grey ladder; hard edges only, no blur).
 - **FR-002**: The voice data covers what every current consumer uses: fonts (family, weight, size, line height,
   case, letter spacing), greys by role (paper, sheet, ink, soft ink, rule, shade, highlight, dim, accent and the
@@ -87,14 +87,14 @@ Device-neutral. No device risk: nothing flashes or touches boot, recovery or use
 ## Acceptance
 
 - Host: `make check` regenerates the voice forms and fails on a difference; builds the C library; renders a
-  sample sheet of every element in the three voices from C and from Python and compares them (FR-012).
+  sample sheet of every element in every voice from C and from Python and compares them (FR-012).
 - Host: the shell's, Settings' and setup's render tests pass against this repository (FR-021).
 - Hardware (supervised): the bar, Settings and setup on the device in each voice.
 
 ## Out of scope
 
 - Home's own widgets and layout (`GlassineOS/home`).
-- New voices or design changes.
+- The design of the voices (spec 002) and of their motifs (spec 005).
 
 ## Success criteria
 

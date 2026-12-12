@@ -1,7 +1,7 @@
 # GlassineOS/ui
 
-The look of GlassineOS in one place: the Interleaf design system, the three voices (White, Editorial,
-Stationery) as data, and the drawing code built on them, for every program that draws itself (the
+The look of GlassineOS in one place: the Interleaf design system, the four voices (White, Editorial,
+Stationery, Scrapbook) as data, and the drawing code built on them, for every program that draws itself (the
 shell's bar and panels, Settings, the first-run setup, Home).
 
 - **Interleaf:** `interleaf/`, the design system's only source: the tokens, the guidelines and the
@@ -68,10 +68,10 @@ renders the boards changed and keeps the images as the `design-shots` artifact (
 - `test/test_voices.py`: sections, the fallback to White, a changed value (and a changed scheme token)
   reaching every form, `tools/gen-apps` (into a temporary tree).
 - `test/test_interleaf.py`: aliases and theme fallbacks, the voices' scheme from the E-ink themes, a
-  changed token reaching the voices' scheme and the web form, the stale-form check, the 27
+  changed token reaching the voices' scheme and the web form, the stale-form check, the 36
   combinations and the variables the component styles read, the coverage check.
 - `test/test_reference.py`: the reference builds (twice, the same), every token, type style,
-  family and component appears, every preview loads the web form, the picker offers all 27
+  family and component appears, every preview loads the web form, the picker offers all 36
   combinations, every link and source resolves. No browser.
 - `test/test_size.py`: the interface size in Python (see "Interface size"): the factor, the files, the
   text size and the minimums, against `test/size-vectors.json`. python3 alone.
@@ -86,7 +86,7 @@ renders the boards changed and keeps the images as the `design-shots` artifact (
   renderer without a DOM), the preview server and the import tool (see "Boards"), and the
   reference checks without a browser: PNG, the comparison, the store and the report (see
   "References").
-- `test/sheet.sh`: the sample sheet (every box, rule, text style and an icon in the three voices) drawn
+- `test/sheet.sh`: the sample sheet (every box, rule, text style, motif and an icon in the four voices) drawn
   by the C library and by the Python module, compared cell by cell in every colour channel (one grey
   step = 255/15). The known differences are listed in `test/compare.py` with their cause (see "Where C
   and Python differ"), each bounded: a shape by how many pixels may differ, text by a mask (the
@@ -104,24 +104,26 @@ renders the boards changed and keeps the images as the `design-shots` artifact (
 
 Contract: Interleaf tokens, version 1 (`"version": 1` in `interleaf/tokens.json`).
 
-Interleaf is the design system of GlassineOS: three voices (White, Editorial, Stationery), each in
+Interleaf is the design system of GlassineOS: four voices (White, Editorial, Stationery, Scrapbook), each in
 three schemes (Paper, Night, E-ink), with three pens. `interleaf/` holds it:
 
 | Path | What |
 |---|---|
 | `interleaf/tokens.json` | the tokens: `color` (the themes and a value per theme), `type` (families, type styles per voice), `spacing`, `radius`, `shadow` (a value per theme), `layout`, `stroke`; each with its `usage` |
+| `interleaf/motifs.json` | the drawings of the underlays and decorations in each voice (see "Motifs") |
 | `interleaf/README.md` | the guidelines: the three layers, themes, colour rules, accessibility targets, type, edges |
 | `interleaf/components/bundle.css` | the component styles (`.il-*`); they read the tokens' variables and the voice from the theme id's prefix |
 | `interleaf/fonts/` | the text fonts, vendored (woff2, `fonts.css`, each licence; see "Fonts") |
 | `interleaf/components/NAME/` | a component's guidelines (`README.md`; `Cover` has none yet) and live preview (`preview.html`, its first line the card marker `@dsCard`: group, height, subtitle) |
 
 A theme is a voice and a scheme: `white-paper`, `white-night`, `editorial-paper`, `editorial-night`,
-`stationery-paper`, `stationery-night`, `eink` (White and Editorial) and `stationery-eink`. A token's
+`stationery-paper`, `stationery-night`, `scrapbook-paper`, `scrapbook-night`, `eink` (White and
+Editorial), `stationery-eink` and `scrapbook-eink`. A token's
 value is one value for every theme, or one per theme (which values a theme must have: below). A
 value `{name}` is an alias of another token in the same theme.
 
 The voices' scheme (`voices/voices.json`, section `scheme`) is generated from the E-ink themes:
-White and Editorial from `eink`, Stationery from `stationery-eink`, with every alias resolved and
+White and Editorial from `eink`, Stationery from `stationery-eink`, Scrapbook from `scrapbook-eink`, with every alias resolved and
 shadow lists joined by `,` alone. Its keys are fixed (`SCHEME_COLOURS`, `SCHEME_SHADOWS` in
 `tools/gen-interleaf`); a key without a value in the voice's E-ink theme (or `eink`, its fallback)
 is an error, never the Paper value.
@@ -129,12 +131,27 @@ is an error, never the Paper value.
 Changing a token: edit `interleaf/tokens.json`, run `make generate`, commit the tokens and the
 generated files together.
 
-A theme without a value of its own takes only its fallback's (`stationery-eink` takes `eink`'s),
+A theme without a value of its own takes only its fallback's (`stationery-eink` and `scrapbook-eink` take `eink`'s),
 never the first theme's. Every colour token has a value in every theme. A shadow token needs a value
 only in the themes whose component styles read it: White reads `keycap`, Editorial `offset` and
-`passe-partout`, Stationery `card-stack` and `sheet-stack`. `tools/gen-interleaf` works this out from
+`passe-partout`, Stationery `card-stack` and `sheet-stack`, Scrapbook `cutout`. `tools/gen-interleaf` works this out from
 `bundle.css` (a rule under `[data-theme^="VOICE"]` or `[data-theme="THEME"]` replaces the same
 property of the same selector without it) and fails on a value that is missing.
+
+### Motifs
+
+`interleaf/motifs.json` (spec 005) has every voice's drawing of the same motifs: the pictures
+`flower`, `heart`, `star` and `sprig` (64 x 64), the `fastener` (120 x 44) and the `divider` (an
+`ornament`, 40 x 24, and the `line` tile, 24 x 24, stretched instead of repeated with `"repeat": false`).
+The canvas of a motif is the same in every voice. A drawing is a list of layers: path data (`d`: M, L, C
+and Z, absolute) filled, or with `stroke` drawn that wide, in a colour role. The roles are the tokens
+`decor-back`, `decor-fill`, `decor-fill-2`, `decor-line` (drawn in that order) and `decor-rule` (the
+divider). An underlay shows a picture's areas in the token `underlay` with its lines cut out; `underlay`
+on a layer changes that (`area`: a line it draws, `none`: an area it leaves out).
+
+`make generate` makes the web form's masks (`--motif-NAME-ROLE`, `--motif-NAME-underlay`, chosen by the
+theme's voice and by `data-motif`), the C table and the Python data from it, and fails on a motif a voice
+lacks. `test/test_interleaf.py` measures every text colour of paper on the underlay's tone in every theme.
 
 ### The ladder
 
@@ -166,14 +183,14 @@ the hub, the design boards):
 |---|---|
 | `web/tokens.css` | the tokens as CSS custom properties: colours and shadows per theme, the pen selection, then spacing, radius, layout, stroke, the greys and the font families (`--font-plex`, ...) on `:root`, and a class per type style (`.il-type-display`, `.il-type-ed-body`, ...) |
 | `web/bundle.css` | the component styles, as `interleaf/components/bundle.css` |
-| `web/combinations.json` | the 27 combinations: `voice`, `scheme`, `pen` and the `attributes` that select each |
+| `web/combinations.json` | the 36 combinations: `voice`, `scheme`, `pen` and the `attributes` that select each |
 | `web/fonts/` | the fonts, as `interleaf/fonts/` (`fonts.css`, the woff2 files, their licences) |
 
 Load `tokens.css`, then `bundle.css`. Two attributes choose the look:
 
 - `data-theme`: the voice and scheme. Paper and Night are the tokens' theme ids
-  (`white-paper`, ..., `stationery-night`). E-ink is `white-eink`, `editorial-eink` and
-  `stationery-eink`: White and Editorial share the tokens' `eink` theme (`eink` itself is White), and
+  (`white-paper`, ..., `scrapbook-night`). E-ink is `white-eink`, `editorial-eink`,
+  `stationery-eink` and `scrapbook-eink`: White and Editorial share the tokens' `eink` theme (`eink` itself is White), and
   the component styles take the voice from the id's prefix.
 - `data-pen`: `1` (or no attribute: the house pen), `2` or `3`: `accent` and `highlight` become
   `accent-N` and `highlight-N`, and the tokens that alias them (`pen`, `wax`, `focus`, ...) follow.
@@ -201,14 +218,14 @@ nothing from another site. Serve `web/` as a whole.
 
 `interleaf/fonts/` holds the text fonts the component styles use, as woff2, each family with its
 licence (`OFL.txt`, SIL Open Font License 1.1): IBM Plex Sans and IBM Plex Mono (White), Source Serif
-4 (Editorial), EB Garamond (Stationery), Kalam (White's hand). `tools/fetch-fonts` writes them.
+4 (Editorial), EB Garamond (Stationery), Nunito and Shantell Sans (Scrapbook), Kalam (White's hand). `tools/fetch-fonts` writes them.
 
 - **IBM Plex** reserves the font name "Plex", and the OFL forbids that name on a modified version, so
   these files are IBM's web builds, byte for byte: `fonts/complete/woff2/` of the npm releases
   `@ibm/plex-sans` 1.1.0 and `@ibm/plex-mono` 2.5.0, with the licence from the same release, each
   checked by sha256. They are never cut or converted; `make check-forms` compares them with the
   release's checksums.
-- **The other three** have no reserved name. They come from a pinned google/fonts commit (checked by
+- **The others** have no reserved name. They come from a pinned google/fonts commit (checked by
   sha256), cut to what the styles use: the weights and styles (variable fonts to that weight range),
   the Latin letters with their extensions, punctuation, arrows and symbols, and every OpenType feature
   (small caps). `tools/fetch-fonts` refuses to cut a family whose licence reserves a name.
@@ -244,7 +261,7 @@ sub-path. `.github/workflows/reference.yml` builds it with the design boards (`m
 
 Spec 002 FR-020. `tools/contrast` (or `make contrast-check`, in Alpine: `tools/in-alpine make
 contrast-check`) renders every component preview of `interleaf/components/` with the web form, in
-all 27 combinations of `web/combinations.json`, at desktop (1280px) and phone (390px) width, in
+all 36 combinations of `web/combinations.json`, at desktop (1280px) and phone (390px) width, in
 headless Chromium, and measures it against the guidelines' targets (WCAG 2.2 AA):
 
 - **Text**, 4.5:1 (3:1 at 24px, or 18.66px at weight 700): every visible text node, and the text the
@@ -322,12 +339,12 @@ Known limits of the measure (follow-ups):
 
 Contract: voice data, version 1 (`"contract": 1` in the file).
 
-`voices/voices.json` has `voices.white`, `voices.editorial`, `voices.stationery`, in that order. A voice
+`voices/voices.json` has `voices.white`, `voices.editorial`, `voices.stationery`, `voices.scrapbook`, in that order. A voice
 is chosen by name; unknown names give White (in C and in Python). Each voice has:
 
 | Section | What |
 |---|---|
-| `title` | the name shown to people: White, Editorial, Stationery |
+| `title` | the name shown to people: White, Editorial, Stationery, Scrapbook |
 | `type` | generated from Interleaf's type styles: `body`, the size of the voice's running text (the `body` style of the type group called as the voice) |
 | `scheme` | generated from Interleaf's E-ink themes (see "Interleaf"): the 16-grey ladder by role (`paper`, `sheet`, `ink`, `ink-soft`, `rule`, `shade`, `highlight`, `dim`, `accent`, `on-accent`, ...), the Stationery extras (`leather-dark`, `gilt`, `gold`, `wax`), the focus colours and the named shadows (`offset`, `keycap`, `card-stack`, `passe-partout`) |
 | `shell` | the desktop shell's surfaces: bar, plates, cards, buttons, toggles, slider, trays, segments, power button, pads, folders, app tiles, tabs, rules, fonts, and the voice's own words (`qsTitle`, `oTitle`, ...) |
@@ -339,7 +356,7 @@ is chosen by name; unknown names give White (in C and in Python). Each voice has
 
 Values are the design's CSS with every `var(--il-*)` resolved: colours `#rrggbb` (greys of the E-ink
 scheme), `box-shadow` lists (hard edges only: a blur fails the generator), borders (`1.5px solid
-#111111`, `dotted`, `dashed`, `double`), font shorthands (`italic 500 22px/1.1 'EB Garamond',serif`)
+#111111`, `dotted`, `dashed`, `double`; a rule can be `wavy`, a squiggle), font shorthands (`italic 500 22px/1.1 'EB Garamond',serif`)
 with `*Var` (small-caps), `*Ls` (letter spacing, em) and `*Case`, radii in px or `50%`.
 
 The same key can mean different things in `shell`, `card` and `setup`: each is its own surface in the
@@ -369,12 +386,16 @@ Contract: C API, version 1 (`GLASSINE_UI_API` in `glassine-ui.h`). `#include <gl
   `UI_RULE`, `UI_DIM`, `UI_PAPER`, `UI_HIGHLIGHT`.
 - Drawing (logical px; the caller's cairo matrix carries the device scale): `ui_draw_init()` once
   (the first text or icon call does it if the caller didn't), then `ui_box`, `ui_box_bg`, `ui_fill_rect`, `ui_rrect`, `ui_stroke_rrect` (solid or dashed),
-  `ui_hline` (solid, dashed, dotted), `ui_text` (placed, aligned, elided), `ui_text_w` (measured),
+  `ui_hline` (solid, dashed, dotted, wavy), `ui_text` (placed, aligned, elided), `ui_text_w` (measured),
   `ui_text_wrap` (wrapped, at most n lines), `ui_icon` (an icon of glassine-mono, Adwaita, hicolor, the
   Flatpak exports or pixmaps at a pixel size; line art and `-symbolic` icons recoloured; rasterized once
   and cached), `ui_icon_material` (an icon named as the design names it, in Material Symbols, through
   the same map as the Python `ICONS`/`ISCALE`, generated into `src/glassine-ui-icons.c`), `ui_hatch`
   (parallel lines inside a rounded rect: the design's hatched outlines), `ui_font_with`, `ui_font_px`.
+- Underlays and decorations (spec 005, see "Motifs"), in the voice of the `UiGc`: `ui_decoration` (a picture
+  or the `fastener` in a box it fills), `ui_divider` (as wide as asked, `UI_DIVIDER_H` high) and
+  `ui_underlay` (a picture behind a surface's content: `UI_UNDERLAY_CORNER`, `_CENTRE`, `_REPEAT`; drawn
+  after the surface's background and before anything on it). An unknown motif answers 0.
 - The interface size (see "Interface size"): `ui_size_plausible`, `ui_density`, `ui_factor`,
   `ui_mm_per_px`, `ui_output_key`, the files (`ui_size_read`, `ui_size_write`, `ui_text_size_read`,
   `ui_text_size_write`, `ui_output_density_read`, `ui_output_scale_read`, `ui_output_scale_find`,
@@ -686,7 +707,7 @@ tools/in-alpine CMD...      # CMD in alpine:3.24 with the pinned Chromium and no
   `ds/interleaf/*` at any depth comes from Interleaf (default: this checkout's `interleaf/`;
   `--interleaf DIR` serves another copy as it is), never from a copy in the design folder. The tokens
   are served as `interleaf/tokens.json` has them: a board that reads a theme's value applies the
-  theme fallback itself (`stationery-eink` takes `eink`'s value where it has none). Saving a board,
+  theme fallback itself (`stationery-eink` and `scrapbook-eink` take `eink`'s value where they have none). Saving a board,
   the canvas or Interleaf reloads the page. `ds/web/*` at any depth is this checkout's web form
   (`web/`, see "Web form"), also never a copy in the design folder. Node only, no npm packages.
 - The preview serves only files below the design folder (and Interleaf, the web form, and its own pages): no names
@@ -922,7 +943,7 @@ this repository's sample boards, which guard the board renderer (003 FR-011):
 
 ```
 make references              # both, below; tools/in-alpine make references for the pinned Chromium
-make previews-check          # tools/previews: every component, 27 combinations, desktop and phone
+make previews-check          # tools/previews: every component, 36 combinations, desktop and phone
 make boards-references       # tools/boards references boards/samples
 make references-update       # write all of them (previews-update, boards-references-update)
 tools/previews [--update] [--component NAME]... [--width desktop|phone]... [--combination THEME-PEN]...
@@ -931,7 +952,7 @@ tools/previews [--update] [--component NAME]... [--width desktop|phone]... [--co
 
 - **Components:** each `interleaf/components/NAME/preview.html`, with the web form loaded as a page
   that uses it does (`web/tokens.css`, `web/bundle.css`, and through it `web/fonts/`) and the
-  combination's `data-theme` and `data-pen` on `<html>`, in all 27 combinations
+  combination's `data-theme` and `data-pen` on `<html>`, in all 36 combinations
   (`web/combinations.json`), at desktop width (1280px) and phone width (390px): 702 cases. A
   render is as tall as its content. References: `test/references/components/`.
 - **Boards:** every board of a design folder at its declared size (the canvas size, else its
@@ -953,8 +974,8 @@ tools/previews [--update] [--component NAME]... [--width desktop|phone]... [--co
   }
   ```
 
-  A combination is `"own"` (the board's own props), `"all"` (the 27), a name from the web form
-  (`VOICE-SCHEME-PEN`: `white-paper-1` … `stationery-eink-3`; it sets the board's `voice` or `theme`,
+  A combination is `"own"` (the board's own props), `"all"` (the 36), a name from the web form
+  (`VOICE-SCHEME-PEN`: `white-paper-1` … `scrapbook-eink-3`; it sets the board's `voice` or `theme`,
   `scheme` and `pen` props as the preview's picker does) or `{"name", "voice", "scheme", "pen",
   "props"}`. `fonts` names more vendored fonts (`@font-face` rules, URLs relative to that file), for
   families Interleaf does not ship (an icon font, for one).

@@ -456,8 +456,8 @@ static int dark(cairo_surface_t *sf, int x, int y)
 
 static void chrome(void)
 {
-    static const char *const names[] = { "white", "editorial", "stationery" };
-    for (int vi = 0; vi < 3; vi++) {
+    static const char *const names[] = { "white", "editorial", "stationery", "scrapbook" };
+    for (int vi = 0; vi < 4; vi++) {
         const UiVoice *v = ui_voice_find(names[vi]);
         UiFlexLook k;
         ui_flex_look(v, &k);

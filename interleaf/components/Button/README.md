@@ -5,7 +5,7 @@ An action on the page: `il-btn`, in its default, pressed and disabled states.
 - **Consumer provides:** a `button` with the class `il-btn` and a label that says what it does. A
   toggle carries `aria-pressed`.
 - **Default:** `paper` behind `ink`, at least 44px high, with the voice's control edge
-  (`v-ui-edge`: White a `keycap`, Editorial a hard `offset` and no fill, Stationery its paper edge).
+  (`v-ui-edge`: White a `keycap`, Editorial a hard `offset` and no fill, Stationery its paper edge, Scrapbook a `cutout` under a 2px outline).
 - **Pressed:** `aria-pressed="true"` fills it with `accent` behind `on-accent`.
 - **Disabled:** a button that can't be used now. Its label and icon are in `dim`, it has no fill
   and no edge (no keycap, no offset), and it is outlined with a 1.5px dashed `dim` line. So it

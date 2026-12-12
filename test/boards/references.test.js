@@ -264,7 +264,7 @@ test('a PNG no case names fails a plain check, --update removes it', async () =>
 
 test('combinations: own, all, by name, with props; mistakes are named', () => {
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'combinations.json'), 'utf8')).combinations;
-  assert.strictEqual(R.expandCombinations(['all'], all, 'x').length, 27);
+  assert.strictEqual(R.expandCombinations(['all'], all, 'x').length, 36);
   assert.deepStrictEqual(R.expandCombinations(['own', 'stationery-eink-2', { name: 'big', voice: 'white', props: { n: 3 } }], all, 'x'),
     [{ name: 'own' }, { name: 'stationery-eink-2', voice: 'stationery', scheme: 'eink', pen: 2 }, { name: 'big', voice: 'white', scheme: undefined, pen: undefined, props: { n: 3 } }]);
   assert.throws(() => R.expandCombinations(['white-eink-4'], all, 'B'), /B: no combination "white-eink-4"/);
@@ -281,7 +281,7 @@ test('fonts: Google Fonts stylesheets answered from the vendored faces', () => {
   assert.deepStrictEqual(googleFamilies('https://fonts.googleapis.com/css?family=EB+Garamond:400|Kalam'), ['EB Garamond', 'Kalam']);
   assert.strictEqual(googleFamilies('https://example.org/css2?family=Kalam'), null);
   const faces = R.vendoredFaces('http://127.0.0.1:1/', path.join(ROOT, 'interleaf'), ROOT, null);
-  assert.deepStrictEqual(Array.from(faces.keys()).sort(), ['EB Garamond', 'IBM Plex Mono', 'IBM Plex Sans', 'Kalam', 'Source Serif 4']);
+  assert.deepStrictEqual(Array.from(faces.keys()).sort(), ['EB Garamond', 'IBM Plex Mono', 'IBM Plex Sans', 'Kalam', 'Nunito', 'Shantell Sans', 'Source Serif 4']);
   assert.match(faces.get('Kalam')[0], /url\("http:\/\/127\.0\.0\.1:1\/_boards\/fonts\/kalam\/Kalam-Regular\.woff2"\)/);
   const f = fontFaces('/* x */ @font-face { font-family: \'Icons\'; src: url(i/icons.woff2) format("woff2"); }', 'http://h/d/fonts/');
   assert.match(f.get('Icons')[0], /url\("http:\/\/h\/d\/fonts\/i\/icons\.woff2"\)/);
@@ -296,7 +296,7 @@ test('previews: every component, the web form and the combination on the page', 
 
 test('the component references cover every case, from the pinned Chromium', () => {
   const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'references', 'components', 'index.json'), 'utf8'));
-  assert.strictEqual(Object.keys(idx.cases).length, components(ROOT).length * 27 * 2, 'a reference per component, combination and width (make references-update)');
+  assert.strictEqual(Object.keys(idx.cases).length, components(ROOT).length * 36 * 2, 'a reference per component, combination and width (make references-update)');
   assert.strictEqual(idx.chromium, fs.readFileSync(path.join(ROOT, 'tools', 'chromium.pin'), 'utf8').trim().replace(/-r\d+$/, ''));
   for (const c of Object.values(idx.cases)) assert.ok(fs.existsSync(path.join(ROOT, 'test', 'references', 'components', c.file)), c.file);
 });

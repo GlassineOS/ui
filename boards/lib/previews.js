@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Interleaf's component previews against their references (spec 002 FR-022, FR-023): every
-// component's preview.html, in each of the 27 combinations of the web form, at desktop and at
+// component's preview.html, in each of the 36 combinations of the web form, at desktop and at
 // phone width. The page loads the web form (web/tokens.css, web/bundle.css and with it
 // web/fonts/) as a consumer does, and nothing else.
 'use strict';

@@ -95,7 +95,7 @@ async function main() {
       const p = await page('matrix.html?board=States.dc.html&rows=state&cols=voice');
       try {
         await p.waitForSelector('.vw-cell').catch((e) => { throw new Error(e.message + ' ' + JSON.stringify(p.errs)); });
-        assert.strictEqual(await p.$$eval('.vw-cell', (c) => c.length), 12);
+        assert.strictEqual(await p.$$eval('.vw-cell', (c) => c.length), 16);
         assert.deepStrictEqual(await p.$$eval('.vw-grid__r', (c) => c.map((x) => x.textContent)), ['Off', 'On', 'Scanning', 'Connected']);
         await p.keyboard.press('ArrowRight');
         await p.keyboard.press('ArrowDown');
@@ -109,8 +109,8 @@ async function main() {
         const q = await page('matrix.html?board=Counter.dc.html&state=nope');
         try {
           await q.waitForSelector('.vw-cell').catch((e) => { throw new Error(e.message + ' ' + JSON.stringify(q.errs)); });
-          assert.strictEqual(await q.$$eval('.vw-cell', (c) => c.length), 9);
-          await until(() => q.$$eval('.vw-cell--bad', (c) => c.length === 9), 'every cell marked', 200);
+          assert.strictEqual(await q.$$eval('.vw-cell', (c) => c.length), 12);
+          await until(() => q.$$eval('.vw-cell--bad', (c) => c.length === 12), 'every cell marked', 200);
           assert.match(await q.$eval('.vw-cell .vw-err', (e) => e.title), /unknown state/);
         } finally { await q.close(); }
       } finally { if (!p.isClosed()) await p.close(); }
@@ -167,7 +167,7 @@ async function main() {
         await p.waitForSelector('.board iframe');
         await p.click('#render');
         await p.waitForSelector('.vw-picker');
-        assert.strictEqual(await p.$$eval('.vw-picker .vw-swatch .vw-swatch__img[data-theme]', (s) => s.length), 6);
+        assert.strictEqual(await p.$$eval('.vw-picker .vw-swatch .vw-swatch__img[data-theme]', (s) => s.length), 7);
         await p.click('.vw-picker button[data-key="voice"][data-value="stationery"]');
         await until(() => p.evaluate(() => /voice=stationery/.test(location.search)), 'the address');
         assert.strictEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('boards.render'))).voice, 'stationery');

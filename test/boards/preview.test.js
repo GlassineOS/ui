@@ -66,7 +66,7 @@ test('matrix: two different axes, state only with states, at clamped', () => {
   assert.deepStrictEqual(L.axesOf(plain), ['voice', 'scheme', 'pen']);
   assert.deepStrictEqual(L.axesOf(bt), ['voice', 'scheme', 'pen', 'state']);
   let m = L.matrix(plain, {});
-  assert.deepStrictEqual([m.rows, m.cols, m.cells.length, m.cells[0].length], ['voice', 'scheme', 3, 3]);
+  assert.deepStrictEqual([m.rows, m.cols, m.cells.length, m.cells[0].length], ['voice', 'scheme', 4, 3]);
   assert.deepStrictEqual(m.cells[2][1].render, { voice: 'stationery', scheme: 'night', pen: null });
   m = L.matrix(plain, { rows: 'state', cols: 'pen', render: { pen: '2', voice: 'white' } });
   assert.deepStrictEqual([m.rows, m.cols], ['voice', 'pen']);

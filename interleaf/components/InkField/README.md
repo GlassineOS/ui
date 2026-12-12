@@ -8,7 +8,7 @@ the other words keep their ink. In text mode the field is an ordinary text input
   set words marked `is-set`, the empty line (`il-inkfield__line is-empty`), and in text mode an
   `input` or `textarea` with class `il-inkfield__text` and a label.
 - **Never** shows the recognised text in ink mode: what the program reads stays behind the ink.
-- **White:** dotted `rule` lines. **Editorial / Stationery:** the same lines; the voice changes
+- **White:** dotted `rule` lines. **Editorial / Stationery / Scrapbook:** the same lines; the voice changes
   only the type of the text-mode field.
 - **E-ink:** writing refreshes only the ink's own box; the field does not lay out again while the
   pen is down or for a pause after it lifts.

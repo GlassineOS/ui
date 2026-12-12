@@ -149,12 +149,12 @@ test('review: the combinations of a changed board', () => {
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'combinations.json'), 'utf8')).combinations;
   const mk = (ids) => ({ states: ids.map((id) => ({ id: id, name: id, props: { s: id } })) });
   const c = R.boardCombos(all, mk(['on', 'off']), mk(['on', 'new']));
-  assert.strictEqual(c.combos.length, 9 * 2, 'every voice × scheme at pen 1, default and the state both sides have');
+  assert.strictEqual(c.combos.length, 12 * 2, 'every voice × scheme at pen 1, default and the state both sides have');
   assert.ok(c.combos.every((x) => x.pen === 1));
   assert.deepStrictEqual(c.missing, ['new', 'off']);
-  assert.ok(c.combos.slice(9).every((x) => x.state === 'on'));
-  assert.strictEqual(R.comboId(c.combos[9]), 'white-paper-1@on');
-  assert.strictEqual(R.boardCombos(all, {}, {}).combos.length, 9, 'no states');
+  assert.ok(c.combos.slice(12).every((x) => x.state === 'on'));
+  assert.strictEqual(R.comboId(c.combos[12]), 'white-paper-1@on');
+  assert.strictEqual(R.boardCombos(all, {}, {}).combos.length, 12, 'no states');
 });
 
 test('review: review.json of a proposal export, without difference images', async () => {

@@ -10,6 +10,8 @@ Generated (do not edit by hand):
     src/glassine-ui-scheme.h          the E-ink tokens every voice shares (UI_RULE, UI_DIM,
                                       UI_PAPER, UI_HIGHLIGHT)
     python/glassine_ui/_voices.py     the Python data (glassine_ui.voices)
+    src/glassine-ui-motifs.c          the motifs of every voice (interleaf/motifs.json, spec 005)
+    python/glassine_ui/_motifs.py     the same for Python (glassine_ui.paint)
     src/glassine-ui-icons.c           the design's (Material) icon names -> icon-theme names,
                                       from glassine_ui.paint's ICONS and ISCALE (ui_icon_material)
 
@@ -21,6 +23,8 @@ value (see README "Voices", "Where C and Python differ"). The section "apps"
 (GTK and the on-screen keyboard) is tools/gen-apps' input.
 """
 import ast
+import importlib.machinery
+import importlib.util
 import json
 import os
 import pprint
@@ -29,7 +33,17 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "voices", "voices.json")
-ORDER = ("white", "editorial", "stationery")
+ORDER = ("white", "editorial", "stationery", "scrapbook")
+
+
+def interleaf():
+    """tools/gen-interleaf as a module: it reads and checks interleaf/motifs.json"""
+    loader = importlib.machinery.SourceFileLoader("gen_interleaf", os.path.join(ROOT, "tools", "gen-interleaf"))
+    mod = importlib.util.module_from_spec(importlib.util.spec_from_loader("gen_interleaf", loader))
+    keep, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    loader.exec_module(mod)
+    sys.dont_write_bytecode = keep
+    return mod
 
 
 # ---- CSS values (the same reading as glassine_ui.paint) -----------------------------
@@ -79,12 +93,15 @@ def shadows(s):
         inset = part.startswith("inset")
         if inset:
             part = part[5:].strip()
+        pencil = inset and part.startswith("pencil")        # "inset pencil 0 0 0 2px #111111"
+        if pencil:
+            part = part[6:].strip()
         m = re.match(r"(.*?)\s*(#[0-9a-fA-F]{6})$", part)
         n = [px(v) for v in m.group(1).split()]
         n += [0] * (4 - len(n))
         if n[2]:
             raise ValueError("blur in a hard-edged voice: %r" % part)
-        out.append((n[0], n[1], n[3], color(m.group(2)), int(inset)))
+        out.append((n[0], n[1], n[3], color(m.group(2)), 2 if pencil else int(inset)))
     return out
 
 
@@ -97,7 +114,7 @@ def border(s):
     for p in s.split():
         if p.endswith("px") or re.fullmatch(r"[\d.]+", p):
             w = px(p)
-        elif p in ("solid", "dashed", "dotted", "double"):
+        elif p in ("solid", "dashed", "dotted", "double", "wavy", "pencil"):
             style = p
         else:
             c = color(p)
@@ -124,9 +141,12 @@ def font(s, var="normal", ls="0", case="none"):
 
 def box(bg=None, r="0", sh=None, bd=None):
     bw, style, bc = border(bd)
-    if style not in ("solid", "dashed"):
+    if style not in ("solid", "dashed", "pencil"):
         raise ValueError("box border: %r" % bd)
-    return dict(bg=color(bg), bw=bw, bc=bc, dashed=int(style == "dashed"), r=radii(r), rings=shadows(sh))
+    return dict(bg=color(bg), bw=bw, bc=bc, dashed={"solid": 0, "dashed": 1, "pencil": 2}[style], r=radii(r), rings=shadows(sh))
+
+
+RULE_STYLE = {"solid": 0, "dashed": 1, "dotted": 2, "wavy": 3, "pencil": 4}     # ui_hline's dashed
 
 
 # ---- the C voice ------------------------------------------------------------------------
@@ -157,11 +177,13 @@ def c_voice(name, v):
     f["card"] = box(s["cardBg"], s["cardR"], s["cardSh"], s["cardBorder"])
     f["emboss"] = int(s["emboss"] != "none")
     bw, st, bc = border(s["sep"])
-    f["sepW"], f["sepC"], f["sepDashed"] = bw, bc, {"solid": 0, "dashed": 1, "dotted": 2}[st]
+    f["sepW"], f["sepC"], f["sepDashed"] = bw, bc, RULE_STYLE[st]
     bw, st, bc = border(s["sepSoft"])
     f["sepSoftW"], f["sepSoftC"] = bw, bc
+    soft_style = RULE_STYLE[st]
     bw, st, bc = border(s["headRule"])
     f["headRuleW"], f["headRuleC"] = bw, bc
+    head_style = RULE_STYLE[st]
     f["nameFont"] = font(s["nameFont"])
     f["headFont"] = font(s["headFont"], s["headVar"], s["headLs"])
     f["dateFont"] = font(s["dateFont"])
@@ -229,6 +251,13 @@ def c_voice(name, v):
     f["bodyPx"] = px(v["type"]["body"])
     f["rowPx"] = min(font(v[sec]["row"])["px"] for sec in ("card", "setup"))
     f["subPx"] = min(font(v[sec]["sub"])["px"] for sec in ("card", "setup"))
+    # the underlays and decorations (spec 005): their tones, and the voice's drawings
+    for k, tok in (("underlay", "underlay"), ("decorBack", "decor-back"), ("decorFill", "decor-fill"),
+                   ("decorFill2", "decor-fill-2"), ("decorLine", "decor-line"), ("decorRule", "decor-rule")):
+        f[k] = color(v["scheme"][tok])
+    f["headRuleDashed"] = head_style
+    f["decorHue"] = [color(v["scheme"]["decor-" + h]) for h in interleaf().HUES]
+    f["sepSoftDashed"] = soft_style
     # the C values that are not the CSS value: "field.part": value
     for k, val in over.items():
         if k.startswith("_"):
@@ -294,7 +323,7 @@ def cbox(b):
     if b["bw"] or b["bc"]:
         parts.append(".bw = %s, .bc = %s" % (cnum(b["bw"]), ccol(b["bc"])))
     if b["dashed"]:
-        parts.append(".dashed = 1")
+        parts.append(".dashed = %d" % b["dashed"])
     if any(r != 0 for r in b["r"]):
         parts.append(".r = { %s }" % ", ".join(cnum(r) for r in b["r"]))
     if b["rings"]:
@@ -308,7 +337,8 @@ def c_table(data):
     out = ["/* GENERATED by tools/gen-voices from voices/voices.json: do not edit by hand.",
            " * SPDX-License-Identifier: GPL-2.0-or-later */",
            "#include <string.h>",
-           '#include "glassine-ui.h"', ""]
+           '#include "glassine-ui.h"',
+           '#include "glassine-ui-motifs.h"', ""]
     for name in ORDER:
         f = c_voice(name, data["voices"][name])
         out.append("static const UiVoice v_%s = {" % name)
@@ -316,6 +346,8 @@ def c_table(data):
             if k == "grooveRing":
                 out.append("    .grooveRing = %s, .ngrooveRing = %d," % (crings(val), len(val)) if val else
                            "    .ngrooveRing = 0,")
+            elif k == "decorHue":
+                out.append("    .decorHue = { %s }," % ", ".join(ccol(c) for c in val))
             elif val == "HALF":
                 out.append("    .%s = UI_HALF," % k)
             elif isinstance(val, str):
@@ -324,10 +356,11 @@ def c_table(data):
                 out.append("    .%s = %s," % (k, cfont(val)))
             elif isinstance(val, dict):
                 out.append("    .%s = %s," % (k, cbox(val)))
-            elif k.endswith(("Bg", "Fg", "C", "Color", "Bc")) or k in ("ink", "sub", "divDrag", "gripDrag", "gripLip"):
+            elif k.endswith(("Bg", "Fg", "C", "Color", "Bc")) or k in ("ink", "sub", "divDrag", "gripDrag", "gripLip", "underlay") or k.startswith("decor"):
                 out.append("    .%s = %s," % (k, ccol(val)))
             else:
                 out.append("    .%s = %s," % (k, cnum(val)))
+        out.append("    .motifs = &ui_motifs_%s," % name)
         out.append("};")
         out.append("")
     out += ["const UiVoice *const ui_voices[] = { %s };" % ", ".join("&v_" + n for n in ORDER),
@@ -415,11 +448,99 @@ def c_icons(data):
     return "\n".join(out)
 
 
+# ---- the motifs (spec 005) --------------------------------------------------------------
+
+OPS = {"M": 0, "L": 1, "C": 2, "Z": 3}
+ROLES = {"back": 0, "fill": 1, "fill-2": 2, "line": 3, "rule": 4}        # then the hues, from 5, in gen-interleaf's order
+
+
+def motif_layers(il, layers, colours):
+    """[(role or hue, stroke or 0, what an underlay does with it: 1 draws it, -1 cuts it out, 0 neither,
+    the path as numbers: an op of OPS and its coordinates, ...)]"""
+    areas, lines = il.underlay_layers(layers)
+    out = []
+    for la in layers:
+        nums = []
+        for op, n in il.path_ops(la["d"]):
+            nums += [OPS[op]] + n
+        hue = colours.get(la["role"])
+        out.append((5 + il.HUES.index(hue) if hue in il.HUES else ROLES[la["role"]], la.get("stroke", 0), 1 if la in areas else -1 if la in lines else 0, nums))
+    return out
+
+
+def motif_tables():
+    """[(voice, [(drawing, part or None, its size, repeated, the layers)], [(request, [the index of each
+    drawing that answers it])])]: a divider's three parts follow each other, its index is the first's"""
+    il = interleaf()
+    data, out = il.load_motifs(), []
+    for v in ORDER:
+        voice, rows, at = data["voices"][v], [], {}
+        for name, d in voice["drawings"].items():
+            at[name] = len(rows)
+            rows += [(name, part, p["size"], p.get("repeat", True), motif_layers(il, p["layers"], d.get("colours", {}))) for part, p in il.motif_parts(d)]
+        asks = [("-".join(x for x in (use, kind) if x), [at[n] for n in il.answers(voice, use, kind)]) for use, kind in il.REQUESTS]
+        out.append((v, rows, asks))
+    return out
+
+
+def c_motifs(_):
+    out = ["/* GENERATED by tools/gen-voices from interleaf/motifs.json: do not edit by hand.",
+           " * The drawings of the underlays and decorations (glassine-ui-motifs.h says how to read",
+           " * them), drawn by glassine-ui-decor.c.",
+           " * SPDX-License-Identifier: GPL-2.0-or-later */",
+           "#include <stddef.h>",
+           '#include "glassine-ui-motifs.h"', ""]
+    for voice, motifs, asks in motif_tables():
+        rows = []
+        for name, part, size, repeat, layers in motifs:
+            ident = "_".join(x for x in (voice, name.replace("-", "_"), part) if x)
+            for i, (_, _, _, nums) in enumerate(layers):
+                vals = [cnum(x) + ("f" if x != int(x) else "") for x in nums]
+                out.append("static const float p_%s_%d[] = {" % (ident, i))
+                out += ["    " + ", ".join(vals[k:k + 14]) + "," for k in range(0, len(vals), 14)]
+                out.append("};")
+            out.append("static const UiMotifLayer l_%s[] = {" % ident)
+            out += ["    { %d, %s, %d, p_%s_%d, %d }," % (role, cnum(sw), under, ident, i, len(nums))
+                    for i, (role, sw, under, nums) in enumerate(layers)]
+            out.append("};")
+            rows.append("    { %s, %s, %d, l_%s, %d }," % (cnum(size[0]), cnum(size[1]), int(repeat), ident, len(layers)))
+        out += ["static const UiMotif m_%s[] = {" % voice] + rows + ["};",
+                "const UiMotifs ui_motifs_%s = { m_%s, {" % (voice, voice)]
+        out += ["    { { %s }, %d },     /* %s */" % (", ".join(str(i) for i in got) or "0", len(got), ask) for ask, got in asks]
+        out += ["} };", ""]
+    return "\n".join(out)
+
+
+def py_motifs(_):
+    out = ['"""GENERATED by tools/gen-voices from interleaf/motifs.json: do not edit by hand.',
+           "The drawings of the underlays and decorations, drawn by glassine_ui.paint:",
+           "{voice: ({request: (the index of each drawing that answers it)}, [(width, height, repeated,",
+           "[(role, stroke or 0, underlay: 1 drawn, -1 cut out, path numbers: 0 move, 1 line, 2 curve,",
+           '3 close, each with its coordinates)])])}; a divider is three drawings: start, ornament, end"""',
+           "# SPDX-License-Identifier: GPL-2.0-or-later", "", "MOTIFS = {"]
+    for voice, motifs, asks in motif_tables():
+        out.append("    %r: ({" % voice)
+        out += ["        %r: %r," % (ask, tuple(got)) for ask, got in asks]
+        out.append("    }, [")
+        for name, part, size, repeat, layers in motifs:
+            out.append("        (%s, %s, %r, [     # %s" % (cnum(size[0]), cnum(size[1]), repeat, " ".join(x for x in (name, part) if x)))
+            for role, sw, under, nums in layers:
+                vals = [cnum(x) for x in nums]
+                out.append("            (%d, %s, %d, (" % (role, cnum(sw), under))
+                out += ["                " + ", ".join(vals[k:k + 14]) + "," for k in range(0, len(vals), 14)]
+                out.append("            )),")
+            out.append("        ]),")
+        out.append("    ]),")
+    return "\n".join(out + ["}", ""])
+
+
 OUTPUTS = {
     "src/glassine-ui-voices.c": c_table,
     "src/glassine-ui-scheme.h": c_scheme,
     "python/glassine_ui/_voices.py": py_module,
     "src/glassine-ui-icons.c": c_icons,
+    "src/glassine-ui-motifs.c": c_motifs,
+    "python/glassine_ui/_motifs.py": py_motifs,
 }
 
 

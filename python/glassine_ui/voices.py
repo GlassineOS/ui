@@ -1,10 +1,10 @@
 """The voices as data (contract: voice data v1, README "Voices").
 
-    NAMES                 ('white', 'editorial', 'stationery')
+    NAMES                 ('white', 'editorial', 'stationery', 'scrapbook')
     voice(name)           the voice called name; unknown names give White:
                           {'name', 'title', 'scheme', 'type', 'shell', 'c', 'card',
                            'setup', 'inline', 'apps'}
-    title(name)           'White' | 'Editorial' | 'Stationery'
+    title(name)           'White' | 'Editorial' | 'Stationery' | 'Scrapbook'
 
 Values are the design's CSS (colours '#rrggbb', box-shadow lists, borders,
 font shorthands, radii) with every var(--il-*) resolved; glassine_ui.paint draws

@@ -21,7 +21,7 @@ ${CC:-cc} -O2 -Wall -I"$R/src" -o "$T/sheet" "$R/test/sheet.c" -L"$R/out" -lglas
 export LD_LIBRARY_PATH="$R/out" PYTHONPATH="$R/python"
 "$PY" "$R/test/test_size.py" --cli "$T/size-cli" --out "$T"
 fails=0
-for v in white editorial stationery; do
+for v in white editorial stationery scrapbook; do
     "$T/sheet" $v "$D/c-$v-plain.png" "$D/cells.txt"
     "$T/sheet" $v "$D/c-$v-default.png" "$D/cells.txt" 2 0.22363859 1
     "$PY" "$R/test/sheet.py" $v "$D/py-$v-plain.png" "$D/cells.txt"

@@ -246,7 +246,7 @@ function textSummary(rep, title) {
 // DESIGN/references.json, all optional:
 //   {"references": "references",          the store, relative to the design folder
 //    "combinations": ["own"],             for every board: "own" (the board's own props),
-//                                         "all" (the 27), "VOICE-SCHEME-PEN", or
+//                                         "all" (the 36), "VOICE-SCHEME-PEN", or
 //                                         {"name", "voice", "scheme", "pen", "props"}
 //    "fonts": "fonts/fonts.css",          more vendored fonts (@font-face rules)
 //    "boards": {"FILE": {"combinations": [...], "sizes": [{"width", "height"}], "skip": true}}}

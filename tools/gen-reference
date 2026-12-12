@@ -377,6 +377,8 @@ body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
 :root[data-token-theme="white-paper"] [data-tt="white-paper"], :root[data-token-theme="white-night"] [data-tt="white-night"],
 :root[data-token-theme="editorial-paper"] [data-tt="editorial-paper"], :root[data-token-theme="editorial-night"] [data-tt="editorial-night"],
 :root[data-token-theme="stationery-paper"] [data-tt="stationery-paper"], :root[data-token-theme="stationery-night"] [data-tt="stationery-night"],
+:root[data-token-theme="scrapbook-paper"] [data-tt="scrapbook-paper"], :root[data-token-theme="scrapbook-night"] [data-tt="scrapbook-night"],
+:root[data-token-theme="scrapbook-eink"] [data-tt="scrapbook-eink"],
 :root[data-token-theme="eink"] [data-tt="eink"], :root[data-token-theme="stationery-eink"] [data-tt="stationery-eink"] { background: var(--sheet); }
 .ref-shadow-cell { padding: var(--space-5) var(--space-4) var(--space-4); background: var(--paper); color: var(--ink); }
 .ref-shadow-sample { width: 72px; height: 40px; margin: 0 auto var(--space-3); background: var(--paper); }

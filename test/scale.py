@@ -9,7 +9,8 @@
 - every box has its straight edges on whole device pixels: along the lines through its
   middle, across and down, every pixel is a grey of the 16-grey ladder (an edge between
   two pixels; an antialiased one would leave a grey between the steps). A line that
-  meets the box where it is round (a pill's ends) is left out;
+  meets the box where it is round (a pill's ends) is left out, and so is an edge drawn by
+  hand ("pencil");
 - the text of the sheet at a text size of 150 % has more ink than at 100 %.
 
 The check itself is checked: a border drawn with cairo alone at 1.6 is caught."""
@@ -102,6 +103,8 @@ def sheet(d, form, v, sc, names):
         elif n in BOXES:
             if n == "pad" and "dashed" in (shell.get("padBorder") or ""):
                 continue                    # a dashed border: its dashes end where the path's length puts them
+            if any("pencil" in (shell.get(k) or "") for k in (n + "Sh", n + "Border", {"tog": "btnSh", "folder": "cardBorder"}.get(n, ""))):
+                continue                    # drawn by hand: its edges leave the pixel grid on purpose
             w, h = BOXES[n]
             cx, cy = (i % COLS) * CW + 20, (i // COLS) * CH + 20
             my, mx = int((cy + h / 2) * s), int((cx + w / 2) * s)

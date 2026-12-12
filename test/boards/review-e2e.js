@@ -46,7 +46,7 @@ async function main() {
   ok(JSON.stringify(list) === JSON.stringify(['Card.dc.html:changed', 'Extra.dc.html:added', 'Form.dc.html:removed', 'Main.dc.html:changed']),
     'review.json: exactly the changed, added and removed boards: ' + list.join(' '));
   const idx = JSON.parse(fs.readFileSync(path.join(out, '_boards', 'diffs', 'index.json'), 'utf8'));
-  ok(rev.diffs === '_boards/diffs/' && idx.notComputed === 0 && idx.renders === 2 * 2 * 9, 'difference images: ' + idx.renders + ' renders in ' + (Date.now() - t0) + ' ms');
+  ok(rev.diffs === '_boards/diffs/' && idx.notComputed === 0 && idx.renders === 2 * 2 * 12, 'difference images: ' + idx.renders + ' renders in ' + (Date.now() - t0) + ' ms');
   let images = 0, coverOk = true;
   for (const [file, b] of Object.entries(idx.boards)) {
     for (const [id, c] of Object.entries(b.combos)) {

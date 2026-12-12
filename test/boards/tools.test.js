@@ -306,7 +306,7 @@ test('shot: sizes', () => {
 const CHOICES = S.validChoices(JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'combinations.json'), 'utf8')).combinations);
 
 test('shot: the choices come from the web form', () => {
-  assert.deepStrictEqual(CHOICES, { voice: ['white', 'editorial', 'stationery'], scheme: ['paper', 'night', 'eink'], pen: [1, 2, 3] });
+  assert.deepStrictEqual(CHOICES, { voice: ['white', 'editorial', 'stationery', 'scrapbook'], scheme: ['paper', 'night', 'eink'], pen: [1, 2, 3] });
 });
 
 test('shot: what the render uses, and what it names', () => {
@@ -318,7 +318,7 @@ test('shot: what the render uses, and what it names', () => {
   assert.deepStrictEqual([r.voice, r.scheme, r.pen, r.asked], ['stationery', 'eink', 3, { voice: 'stationery', scheme: 'eink', pen: 3 }]);
   // asked for on a board that has no such prop: named, not an error
   assert.deepStrictEqual(r.notApplied, ['scheme']);
-  assert.throws(() => S.resolveChoices({ voice: 'comic' }, {}, CHOICES), /unknown voice "comic": the voices are white, editorial, stationery/);
+  assert.throws(() => S.resolveChoices({ voice: 'comic' }, {}, CHOICES), /unknown voice "comic": the voices are white, editorial, stationery, scrapbook/);
   assert.throws(() => S.resolveChoices({ pen: '9' }, {}, CHOICES), /unknown pen "9": the pens are 1, 2, 3/);
   assert.throws(() => S.resolveChoices({ scheme: 'neon' }, {}, CHOICES), /unknown scheme "neon"/);
 });
@@ -356,7 +356,7 @@ test('shot: usage errors exit 2 before any browser, naming the fault', () => {
   const main = path.join(SAMPLES, 'Main.dc.html');
   let r = run(main, '--voice', 'comic');
   assert.strictEqual(r.status, 2, r.stderr);
-  assert.match(r.stderr, /unknown voice "comic": the voices are white, editorial, stationery/);
+  assert.match(r.stderr, /unknown voice "comic": the voices are white, editorial, stationery, scrapbook/);
   assert.strictEqual(r.stdout, '');
   r = run(main, '--size', 'big');
   assert.strictEqual(r.status, 2);

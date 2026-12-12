@@ -1,4 +1,4 @@
-"""glassine_ui: the GlassineOS voices (White, Editorial, Stationery) and the
+"""glassine_ui: the GlassineOS voices (White, Editorial, Stationery, Scrapbook) and the
 drawing built on them, for Python/cairo programs (Python API v1, README "Python API").
 
     from glassine_ui import voices, paint

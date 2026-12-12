@@ -22,9 +22,9 @@ int main(int argc, char **argv)
 {
     const char *tmp = argc > 1 ? argv[1] : ".";
     OK(GLASSINE_UI_API == 1, "C API 1");
-    OK(ui_nvoices == 3, "three voices");
+    OK(ui_nvoices == 4, "four voices");
     OK(!strcmp(ui_voices[0]->name, "white") && !strcmp(ui_voices[1]->name, "editorial") &&
-       !strcmp(ui_voices[2]->name, "stationery"), "in order");
+       !strcmp(ui_voices[2]->name, "stationery") && !strcmp(ui_voices[3]->name, "scrapbook"), "in order");
     OK(ui_voice_find("stationery") == ui_voices[2], "by name");
     OK(ui_voice_find("nope") == ui_voices[0] && ui_voice_find(NULL) == ui_voices[0], "unknown -> White");
     OK(!strcmp(ui_voice_find("editorial")->title, "Editorial"), "title");
@@ -48,6 +48,57 @@ int main(int argc, char **argv)
     double h = 0, w = ui_text_w(&g, &v->nameFont, "Sample", &h);
     OK(w > 10 && h > 10, "text measured");
     UiGc lay = { cr, 0, v };
+    /* spec 005: every voice answers or declines every request; a declined one takes no room, and
+     * the size says so before anything is drawn */
+    for (int i = 0; i < ui_nvoices; i++) {
+        cairo_surface_t *ms = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 200, 120);
+        cairo_t *mc = cairo_create(ms);
+        UiGc m = { mc, 1, ui_voices[i] };
+        int good = 1, inked;
+        for (int use = UI_ACCENT_SMALL; use <= UI_FASTENER; use++) {
+            for (unsigned pick = 0; pick < 14; pick++) {
+                double mw = -1, mh = -1;
+                cairo_set_operator(mc, CAIRO_OPERATOR_CLEAR);
+                cairo_paint(mc);
+                cairo_set_operator(mc, CAIRO_OPERATOR_OVER);
+                int has = ui_decoration_size(m.t, use, pick, &mw, &mh);
+                good &= has == ui_decoration(&m, use, pick, 0, 0) && has == (mw > 0) && has == (mh > 0);
+                inked = 0;
+                cairo_surface_flush(ms);
+                for (int k = 0; k < 120 * cairo_image_surface_get_stride(ms); k++) inked |= cairo_image_surface_get_data(ms)[k];
+                good &= has == !!inked;
+            }
+        }
+        for (unsigned pick = 0; pick < 4; pick++) {
+            ui_divider(&m, pick, 0, 0, 10);
+            ui_divider(&m, pick, 0, 0, 190);
+            for (int at = UI_UNDERLAY_CORNER; at <= UI_UNDERLAY_PATTERN; at++)
+                ui_underlay(&m, at, pick, 0, 0, 90, 90, 4), ui_underlay(&m, at, pick, 0, 0, 4, 4, 9);
+        }
+        good &= !ui_decoration(&m, -1, 0, 0, 0) && !ui_decoration(&m, 9, 0, 0, 0) && !ui_underlay(&m, 7, 0, 0, 0, 9, 9, 0);
+        OK(good && cairo_status(mc) == CAIRO_STATUS_SUCCESS, ui_voices[i]->name);
+        cairo_destroy(mc);
+        cairo_surface_destroy(ms);
+    }
+    OK(!ui_decoration_size(ui_voice_find("white"), UI_ACCENT_SMALL, 0, NULL, NULL), "White declines a small accent");
+    {
+        cairo_surface_t *e = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 64, 64);
+        cairo_t *ec = cairo_create(e);
+        UiGc m = { ec, 0, ui_voice_find("scrapbook") };
+        int any = 0, r = ui_decoration(&m, UI_ACCENT_MEDIUM, 1, 0, 0) && ui_underlay(&m, UI_UNDERLAY_CORNER, 1, 0, 0, 64, 64, 0) &&
+                         ui_divider(&m, 0, 0, 0, 64);
+        cairo_surface_flush(e);
+        for (int i = 0; i < 64 * cairo_image_surface_get_stride(e); i++) any |= cairo_image_surface_get_data(e)[i];
+        OK(r && !any, "the layout pass gets the answer and draws nothing");
+        /* what is drawn by hand is the same each time, degenerate sizes draw nothing bad */
+        m.paint = 1;
+        float bad[] = { 0, 0.5, 3, 5 };
+        for (int i = 0; i < 4; i++)
+            ui_stroke_rrect(&m, 4, 4, bad[i], bad[i], 4, 2, UI_RGB(0x111111), 2), ui_hline(&m, 4, 4, bad[i], 2, UI_RGB(0x111111), 3), ui_hline(&m, 4, 4, bad[i], 2, UI_RGB(0x111111), 4);
+        OK(cairo_status(ec) == CAIRO_STATUS_SUCCESS, "pencil lines of no size");
+        cairo_destroy(ec);
+        cairo_surface_destroy(e);
+    }
     OK(ui_text(&lay, &v->nameFont, "Sample", 0, 0, 0, 0, v->ink, NULL) == w, "layout pass measures the same");
     /* a zero-width border (several voice borders are 0), dashed: nothing drawn,
      * and the context still draws */

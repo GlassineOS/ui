@@ -4,7 +4,7 @@
 
 - the build runs and writes the guidelines, the token and the component pages
 - every token, type style and family appears, every component has a section and a preview
-- each preview loads the web form and still has its own content; the picker offers all 27 combinations
+- each preview loads the web form and still has its own content; the picker offers all 36 combinations
 - every relative link and source resolves to a file, and every #fragment to an id in it;
   no link is root-relative (the site is published under a sub-path)
 - two builds are byte for byte the same
@@ -184,7 +184,7 @@ try:
            and sorted(o.get("pen", [])) == sorted({str(c["pen"]) for c in combos}),
            "%s: the picker offers every voice, scheme and pen" % page)
     m = re.search(r"window\.INTERLEAF_COMBINATIONS = (\[.*?\]);", index)
-    ok(m and len(json.loads(m.group(1))) == len(combos) == 27, "the page carries all 27 combinations")
+    ok(m and len(json.loads(m.group(1))) == len(combos) == 36, "the page carries all 36 combinations")
 
     # links
     bad = []

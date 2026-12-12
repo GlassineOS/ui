@@ -9,13 +9,15 @@ Generated (do not edit by hand):
     voices/voices.json       the "type" section of each voice (its body size) and
                              the "scheme" section of each voice (002 FR-002): White and
                              Editorial from the theme "eink", Stationery from
-                             "stationery-eink"; every other section is kept as it is
+                             "stationery-eink", Scrapbook from "scrapbook-eink"; every other section is kept as it is
     web/tokens.css           the CSS custom properties of every theme and the pen
-                             selection (002 FR-010)
+                             selection (002 FR-010), the drawings each voice answers an
+                             underlay or a decoration with (interleaf/motifs.json, spec
+                             005), and Scrapbook's pencil lines as pictures
     web/bundle.css           the component styles (interleaf/components/bundle.css), its
                              font import pointed at web/fonts/
     web/fonts/               a copy of interleaf/fonts/ (the vendored fonts, tools/fetch-fonts)
-    web/combinations.json    the 27 voice x scheme x pen combinations and the attributes
+    web/combinations.json    the 36 voice x scheme x pen combinations and the attributes
                              that select each
 
 Then run tools/gen-voices: it reads voices/voices.json.
@@ -26,6 +28,7 @@ value of its own takes its fallback's (FALLBACK), never another theme's. A value
 in every theme; a shadow token needs one in each theme whose component styles read it
 (coverage()). Anything less is an error.
 """
+import importlib.util
 import json
 import os
 import re
@@ -33,7 +36,13 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOKENS = os.path.join(ROOT, "interleaf", "tokens.json")
+MOTIFS = os.path.join(ROOT, "interleaf", "motifs.json")
 BUNDLE = os.path.join(ROOT, "interleaf", "components", "bundle.css")
+
+# the module itself, not the package (which needs GTK)
+_spec = importlib.util.spec_from_file_location("_hand", os.path.join(ROOT, "python", "glassine_ui", "_hand.py"))
+_hand = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_hand)
 FONTS = os.path.join(ROOT, "interleaf", "fonts")
 # the component styles load the fonts relative to themselves: interleaf/components/ reaches
 # interleaf/fonts/, web/ its own copy in web/fonts/
@@ -42,20 +51,21 @@ WEB_FONT_IMPORT = '@import url("fonts/fonts.css");'
 VOICES = os.path.join(ROOT, "voices", "voices.json")
 
 # a theme without its own value of a token takes this theme's
-FALLBACK = {"stationery-eink": "eink"}
+FALLBACK = {"stationery-eink": "eink", "scrapbook-eink": "eink"}
 # the families of single CSS values, in the order tokens.css declares them
 PLAIN = ("spacing", "radius", "layout", "stroke")
 # the E-ink theme each voice's scheme comes from (002 FR-002)
-VOICE_THEME = {"white": "eink", "editorial": "eink", "stationery": "stationery-eink"}
+VOICE_THEME = {"white": "eink", "editorial": "eink", "stationery": "stationery-eink",
+               "scrapbook": "scrapbook-eink"}
 # the keys of a voice's scheme (spec 001's voice data): colour and shadow tokens, and "theme"
-SCHEME_COLOURS = ("accent", "dim", "focus", "focus-on-cream", "focus-on-leather", "gilt", "gold", "highlight",
-                  "ink", "ink-soft", "leather-dark", "on-accent", "on-accent-soft", "paper", "pen", "rule",
-                  "shade", "sheet", "wax")
+SCHEME_COLOURS = ("accent", "decor-back", "decor-fill", "decor-fill-2", "decor-line", "decor-rule", "decor-rose", "decor-sun", "decor-leaf", "decor-sky", "decor-clay", "decor-plum", "decor-light", "dim", "focus", "focus-on-cream", "focus-on-leather", "gilt", "gold", "highlight",
+                  "ink", "ink-soft", "kraft", "leather-dark", "on-accent", "on-accent-soft", "paper", "pen", "rule",
+                  "shade", "sheet", "underlay", "wax")
 SCHEME_SHADOWS = ("card-stack", "keycap", "offset", "passe-partout")
 # the web form's combinations (002 FR-010): voice x scheme -> the data-theme id. The tokens'
 # "eink" theme is shared by White and Editorial; the component styles read the voice from
 # the id's prefix, so the web form gives it a name per voice ("eink" itself stays White's).
-WEB_VOICES = ("white", "editorial", "stationery")
+WEB_VOICES = ("white", "editorial", "stationery", "scrapbook")
 WEB_SCHEMES = ("paper", "night", "eink")
 WEB_THEME = {("white", "eink"): "white-eink", ("editorial", "eink"): "editorial-eink"}
 WEB_ALIASES = {"eink": ("white-eink", "editorial-eink")}
@@ -196,7 +206,7 @@ def tokens_css(tok):
            " * Interleaf's web form (spec 002): load it before bundle.css. The theme (voice x scheme)",
            " * is chosen by %s, the pen by %s=\"1|2|3\" on the same element (an ancestor's pen" % (THEME_ATTR, PEN_ATTR),
            " * is not inherited: each %s element has pen 1 unless it carries its own); without" % THEME_ATTR,
-           " * them the first theme and pen 1. combinations.json lists all 27.",
+           " * them the first theme and pen 1. combinations.json lists all 36.",
            " * SPDX-License-Identifier: GPL-2.0-or-later */"]
     names = themed(tok)
     for theme in tok.themes:
@@ -234,7 +244,274 @@ def tokens_css(tok):
             if "opticalSize" in s:
                 decl.append("font-variation-settings: 'opsz' %s" % s["opticalSize"])
             out.append(".%s%s { %s; }" % (TYPE_CLASS, s["name"], "; ".join(decl)))
+    out += motif_css(load_motifs()) + pencil_css(tok)
     return "\n".join(out) + "\n"
+
+
+# ---- the motifs (spec 005) ----------------------------------------------------------------
+# A page asks for a use and a size (and may give a pick); interleaf/motifs.json has each voice's
+# drawings and which of them answer which request. The web form gets one rule per drawing, whose
+# selectors are the requests it answers: a mask per colour role (the component styles paint it in
+# the role's token, so the scheme and the pen apply by themselves), or for an underlay one mask,
+# the areas with the lines cut out of them. A request the voice declines shows nothing.
+
+ACCENT_SIZES = ("small", "medium", "large")
+UNDERLAY_PLACES = ("corner", "centre", "pattern")
+# every request: (use, size or place)
+REQUESTS = tuple(("accent", s) for s in ACCENT_SIZES) + (("fastener", None), ("divider", None)) + tuple(
+    ("underlay", p) for p in UNDERLAY_PLACES)
+PICKS = 12                  # the web form's picks, 0 to 11: no voice has more drawings for a request
+MOTIF_ROLES = ("back", "fill", "fill-2", "line")
+FASTENER_SIZE = [120, 44]
+# the hues a drawing can name for its areas (the tokens decor-NAME), the pens a divider can
+HUES = ("rose", "sun", "leaf", "sky", "clay", "plum", "light")
+RULE_PENS = ("accent-2", "accent-3")
+PATH_OP = re.compile(r"([MLCZ])([^MLCZ]*)")
+PATH_NUM = re.compile(r"-?(?:\d+\.?\d*|\.\d+)")
+PATH_N = {"M": 2, "L": 2, "C": 6, "Z": 0}
+
+
+def path_ops(d):
+    """path data (M, L, C, Z, absolute) -> [(op, [numbers])]"""
+    ops = []
+    if PATH_OP.sub("", d).strip():
+        raise ValueError("path data: only M, L, C and Z: %r" % d[:40])
+    for op, rest in PATH_OP.findall(d):
+        n = [float(x) for x in rest.split() if PATH_NUM.fullmatch(x)]
+        if len(n) != PATH_N[op] or len(rest.split()) != len(n) or (not ops and op != "M"):
+            raise ValueError("path data: %s%s" % (op, rest))
+        ops.append((op, n))
+    return ops
+
+
+def answers(voice, use, kind=None):
+    """the names of the drawings a voice answers a request with, in the order of the picks"""
+    return voice[use][kind] if kind else voice[use]
+
+
+def is_divider(drawing):
+    return "ornament" in drawing
+
+
+def motif_parts(drawing):
+    """[(part or None, {"size", "layers", "repeat"?})]: a divider has start, ornament and end"""
+    if not is_divider(drawing):
+        return [(None, drawing)]
+    return [(p, drawing.get(p) or drawing["start"]) for p in ("start", "ornament", "end")]
+
+
+def load_motifs(data=None):
+    """interleaf/motifs.json, checked: every voice answers or declines every request (005 FR-002),
+    with drawings it has, in known roles and of a fitting shape"""
+    if data is None:
+        with open(MOTIFS) as fh:
+            data = json.load(fh)
+    if set(data["voices"]) != set(WEB_VOICES):
+        raise ValueError("motifs: the voices are %s, not %s" % (", ".join(data["voices"]), ", ".join(WEB_VOICES)))
+    for name, voice in data["voices"].items():
+        if (set(voice) != {"accent", "fastener", "divider", "underlay", "drawings"} or set(voice["accent"]) != set(ACCENT_SIZES)
+                or set(voice["underlay"]) != set(UNDERLAY_PLACES)):
+            raise ValueError("motifs: %s: every request has its list, an empty one declines" % name)
+        used = set()
+        for use, kind in REQUESTS:
+            got = answers(voice, use, kind)
+            what = "motifs: %s: %s" % (name, " ".join(x for x in (use, kind) if x))
+            if len(got) > PICKS:
+                raise ValueError("%s: more than %d drawings" % (what, PICKS))
+            for n in got:
+                used.add(n)
+                d = voice["drawings"].get(n)
+                if d is None:
+                    raise ValueError("%s: no drawing %s" % (what, n))
+                if is_divider(d) != (use == "divider"):
+                    raise ValueError("%s: %s is %sa divider" % (what, n, "" if is_divider(d) else "not "))
+                if use == "fastener" and d["size"] != FASTENER_SIZE or use == "underlay" and d["size"][0] != d["size"][1]:
+                    raise ValueError("%s: %s is %gx%g" % ((what, n) + tuple(d["size"])))
+                if use == "underlay" and not underlay_layers(d["layers"])[0]:
+                    raise ValueError("%s: %s has no area" % (what, n))
+        if set(voice["drawings"]) - used:
+            raise ValueError("motifs: %s: never shown: %s" % (name, ", ".join(sorted(set(voice["drawings"]) - used))))
+        for n, d in voice["drawings"].items():
+            for role, c in d.get("colours", {}).items():
+                if role not in (("rule",) if is_divider(d) else ("fill", "fill-2")) or c not in (RULE_PENS if is_divider(d) else HUES):
+                    raise ValueError("motifs: %s %s: no colour %s for %s" % (name, n, c, role))
+            for part, p in motif_parts(d):
+                roles = ("rule",) if part else MOTIF_ROLES
+                at = [roles.index(la["role"]) if la["role"] in roles else -1 for la in p["layers"]]
+                if not p["layers"] or -1 in at or at != sorted(at):
+                    raise ValueError("motifs: %s %s: layers in the order %s" % (name, n, ", ".join(roles)))
+                for la in p["layers"]:
+                    path_ops(la["d"])
+    return data
+
+
+def svg_paths(layers, colour):
+    """layers as SVG paths in one colour; the lines of one width share a path"""
+    fills = "".join("<path d='%s'/>" % la["d"] for la in layers if "stroke" not in la)
+    widths = {}
+    for la in layers:
+        if "stroke" in la:
+            widths.setdefault(la["stroke"], []).append(la["d"])
+    lines = "".join("<path stroke-width='%g' d='%s'/>" % (w, " ".join(ds)) for w, ds in widths.items())
+    return ("<g fill='%s'>%s</g>" % (colour, fills) if fills else "") + (
+        "<g fill='none' stroke='%s' stroke-linecap='round' stroke-linejoin='round'>%s</g>" % (colour, lines) if lines else "")
+
+
+def svg_url(size, body, stretch=False, px=None):
+    """px: the picture's own size, where it is sliced (border-image)"""
+    svg = "<svg xmlns='http://www.w3.org/2000/svg'%s viewBox='0 0 %g %g'%s>%s</svg>" % (
+        " width='%g' height='%g'" % tuple(px) if px else "", size[0], size[1], " preserveAspectRatio='none'" if stretch else "", body)
+    return 'url("data:image/svg+xml,%s")' % svg.replace("<", "%3c").replace(">", "%3e").replace("#", "%23")
+
+
+def underlay_layers(layers):
+    """(drawn, cut out of them): what an underlay shows of a picture: its areas, and the lines that
+    stand free of them (a stem, marked "underlay": "area"), without the lines drawn on them"""
+    def drawn(la):
+        how = la.get("underlay")
+        return how == "area" or (la["role"] in ("fill", "fill-2") and how != "none")
+    return [la for la in layers if drawn(la)], [la for la in layers if la["role"] == "line" and not drawn(la)]
+
+
+def request_selectors(voice, use, kind, i, n):
+    """the elements whose request gets the i-th of a voice's n drawings. Without a pick of its own an
+    element takes the place of its parent among its siblings: a row of cards gets a row of
+    different drawings."""
+    theme = "" if voice == WEB_VOICES[0] else '[%s^="%s"] ' % (THEME_ATTR, voice)
+    if use == "underlay":
+        el = ".il-underlay" + ('[data-place="%s"]' % kind if kind != "corner" else ":not([data-place])")
+    else:
+        el = '.il-decoration[data-use="%s"]' % use
+        if use == "accent":
+            el += '[data-size="%s"]' % kind if kind != "medium" else ":not([data-size])"
+    if n <= 1:
+        return [theme + el]
+    picks = ", ".join('[data-pick="%d"]' % p for p in range(i, PICKS, n))
+    return ["%s%s:is(%s)" % (theme, el, picks), "%s:nth-child(%dn + %d) > %s:not([data-pick])" % (theme, n, i + 1, el)]
+
+
+def motif_css(data):
+    out = ["/* the underlays and decorations (interleaf/motifs.json): the drawings each voice answers a request",
+           " * with, a mask per colour role; --motif-show: none is a request the voice declines */",
+           ":root { --motif-none: %s; }" % svg_url((1, 1), "")]
+    for name in WEB_VOICES:
+        voice, sel = data["voices"][name], {}
+        for use, kind in REQUESTS:
+            got = answers(voice, use, kind)
+            if not got:
+                out.append("%s { --motif-show: none; }" % request_selectors(name, use, kind, 0, 1)[0])
+            for i, n in enumerate(got):
+                sel.setdefault((n, use == "underlay"), []).extend(request_selectors(name, use, kind, i, len(got)))
+        for (n, under), selectors_ in sel.items():
+            d, decl = voice["drawings"][n], ["--motif-show: " + ("flex" if is_divider(voice["drawings"][n]) else "block")]
+            if under:
+                areas, lines = underlay_layers(d["layers"])
+                body = "<mask id='m'>%s%s</mask><rect width='%g' height='%g' mask='url(#m)'/>" % (
+                    svg_paths(areas, "white"), svg_paths(lines, "black"), d["size"][0], d["size"][1])
+                decl.append("--motif-underlay: " + svg_url(d["size"], body))
+            elif is_divider(d):
+                decl.append("--motif-hue: var(--%s)" % d.get("colours", {}).get("rule", "decor-rule"))
+                for part, p in motif_parts(d):
+                    # an unbroken rule is stretched: tiles of a fraction of a pixel would show their seams
+                    stretch = not p.get("repeat", True)
+                    decl.append("--motif-%s: %s" % (part, svg_url(p["size"], svg_paths(p["layers"], "black"), stretch or part != "ornament")))
+                    if part == "start":
+                        decl.append("--motif-tile: " + ("100% 100%" if stretch else "%gpx %gpx" % tuple(p["size"])))
+            else:
+                decl.append("--motif-ratio: %g / %g" % tuple(d["size"]))
+                decl += ["--motif-hue%s: var(--decor-%s)" % (r[4:], d.get("colours", {}).get(r, r)) for r in ("fill", "fill-2")]
+                for role in MOTIF_ROLES:
+                    got = [la for la in d["layers"] if la["role"] == role]
+                    # a role the drawing doesn't use: an empty picture, which masks everything away
+                    decl.append("--motif-%s: %s" % (role, svg_url(d["size"], svg_paths(got, "black")) if got else "var(--motif-none)"))
+            out.append(",\n".join(selectors_) + " {\n  " + ";\n  ".join(decl) + ";\n}")
+    return out
+
+
+# ---- the pencil (Scrapbook) ---------------------------------------------------------------
+# The edges and rules of a voice drawn by hand (glassine_ui._hand), as pictures the component
+# styles slice with border-image: the corners keep their size and the sides are stretched along
+# the line, so it stays as thick as it was drawn. A colour can't be a variable inside a picture,
+# so there is one per theme, and one per pen where the pen is the colour.
+
+PENCIL_VOICE = "scrapbook"
+PENCIL_OUT = 3              # the pictures reach this far past the element (border-image-outset)
+
+
+def pencil_path(polys):
+    """closed polygons as path data in tenths of a px, relative: short"""
+    d = []
+    for p in polys:
+        q = [(int(round(x * 10)), int(round(y * 10))) for x, y in p]
+        s = "M%d %dl" % q[0]
+        for a, b in zip(q, q[1:]):
+            s += "%d %d " % (b[0] - a[0], b[1] - a[1])
+        d.append(s.strip().replace(" -", "-") + "z")
+    return "".join(d)
+
+
+def pencil_url(w, h, polys, colour, sliced=True):
+    return svg_url((w * 10, h * 10), "<path fill='%s' d='%s'/>" % (colour, pencil_path(polys)), True, (w, h) if sliced else None)
+
+
+def dashes(poly, on, off):
+    """a drawn line cut into dashes of so many of its points"""
+    n, out = len(poly) // 2, []
+    for i in range(0, n - on + 1, on + off):
+        out.append(poly[i:i + on + 1] + poly[2 * n - i - on - 1:2 * n - i])
+    return out
+
+
+def pencil_css(tok):
+    o = PENCIL_OUT
+    card, small = [20, 15, 22, 13], [9, 8, 10, 8]
+    def box(w, h, r, lw, seed, step):
+        return w + 2 * o, h + 2 * o, _hand.outline(o, o, w, h, r, lw, seed, step)
+    big = box(420, 200, card, 2.1, 3, 5)
+    heavy = (big[0], big[1], box(420, 200, card, 3.4, 8, 5)[2] + [box(420, 200, card, 2.4, 15, 5)[2][0]])
+    btn, btn2 = box(150, 46, [14, 11, 15, 10], 2, 5, 3.2), box(150, 46, [12, 15, 11, 14], 2, 31, 3.2)
+    chip = box(80, 26, small, 1.6, 9, 3)
+    once = box(150, 46, [14, 11, 15, 10], 2, 12, 3)
+    dash = (once[0], once[1], dashes(once[2][0], 3, 2))
+    two = (chip[0], chip[1], chip[2][:1] + _hand.outline(o + 3.4, o + 3.4, 73.2, 19.2, [6] * 4, 1.3, 21, 3)[:1])
+    thick = (chip[0], chip[1], _hand.outline(o, o, 80, 26, small, 2.8, 14, 3))
+    line = (600, 6, _hand.line(2, 3, 596, 2.1, 4, 6))
+    soft = (600, 4, _hand.line(2, 2, 596, 1.5, 6, 6))
+    ring = (30, 30, _hand.outline(1, 1, 28, 28, [14] * 4, 1.8, 17, 2.4))
+    under = (240, 7, _hand.squiggle(0, 3.5, 240, 1.5, 44, 1.5, 19))
+    swipe = [(1, 5), (60, 2), (150, 3.4), (230, 0.8), (297, 2.6), (300, 9), (296.4, 15), (299, 21), (240, 22.6), (160, 20.8),
+             (70, 23.6), (3, 21.8), (0, 16), (3.6, 10)]
+    mark = (300, 24, [swipe])
+    out = ["/* %s's pencil: its edges and rules as drawn by hand (python/glassine_ui/_hand.py) */" % PENCIL_VOICE.capitalize()]
+    for scheme in WEB_SCHEMES:
+        theme = "%s-%s" % (PENCIL_VOICE, scheme)
+        col = lambda n: tok.resolve(n, theme)
+        out.append('[%s="%s"] {' % (THEME_ATTR, theme))
+        for name, pic, c in (("card", big, "ink"), ("heavy", heavy, "ink"), ("btn", btn, "ink"), ("btn-2", btn2, "ink"),
+                             ("chip", chip, "ink"), ("chip-soft", chip, "rule"), ("chip-thick", thick, "ink"), ("chip-two", two, "ink"),
+                             ("dash", dash, "ink-soft"), ("dash-dim", dash, "dim"), ("line", line, "ink"), ("line-soft", soft, "rule"),
+                             ("ring", ring, "ink")):
+            out.append("  --pencil-%s: %s;" % (name, pencil_url(*pic, col(c))))
+        out.append("}")
+        for p in PENS:
+            sel = '[%s="%s"]' % (THEME_ATTR, theme) + ('[%s="%d"]' % (PEN_ATTR, p) if p > 1 else "")
+            if p > 1 and all(col("%s-%d" % (k, p)) == col("%s-1" % k if k + "-1" in tok.by_name else k) for k in ("accent", "highlight")):
+                continue
+            out.append("%s { --pencil-under: %s; --pencil-mark: %s; }" % (
+                sel, pencil_url(*under, col("accent-%d" % p) if p > 1 else col("pen"), False),
+                pencil_url(*mark, col("highlight-%d" % p) if p > 1 else col("highlight"), False)))
+    # the edge of a sheet of card cut by hand: no two scallops alike
+    d, x, i = "M0 0", 0.0, 0
+    while x < 239:
+        w = min(20 + 4 * _hand._h(61, i), 240 - x)
+        w = 240 - x if 240 - x - w < 12 else w
+        k = 9.4 + 1.6 * _hand._h(62, i)
+        d += "M%.1f 0C%.1f %.1f %.1f %.1f %.1f 0" % (x, x + 0.5, k, x + w - 0.5, k + 0.8 * _hand._h(63, i), x + w)
+        x, i = x + w, i + 1
+    out.append(":root { --pencil-squiggle: %s;" % pencil_url(1440, 14, _hand.squiggle(2, 7, 1436, 2.2, 40, 3.6, 25), "black", False))
+    out.append("  --pencil-swipe: %s;" % pencil_url(*mark, "black", False))
+    out.append("  --pencil-scallops: %s; }" % svg_url((240, 9), "<path d='%s'/>" % d, True))
+    return out
 
 
 def bundle_css(tok):

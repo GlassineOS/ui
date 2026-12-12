@@ -7,4 +7,5 @@ A short aside in the reader's hand, beside the paragraph it annotates. It is opt
 - **White:** Kalam (`note`) in `pen`, tilted −3°, often with ← pointing at the text.
 - **Editorial:** italic Source Serif (`ed-note`) in `pen`, upright, may end with “— ed.”.
 - **Stationery:** italic Garamond (`st-note`) in blue-black `pen`, led by a `gold` ❧.
+- **Scrapbook:** the marker's italic (`sb-note`) in `pen`, led by ♥, tilted 2 degrees (straight on e-ink).
 - Don't: put facts only a note carries. Notes are optional reading.

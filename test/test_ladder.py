@@ -147,7 +147,7 @@ def f_bundle_url_semicolon(t, b, v):
 def f_bundle_important(t, b, v):
     return b + '\n.il-x { background: linear-gradient(#111111, #ffffff) !important; }\n' \
         + '[data-theme="eink"] .il-x, [data-theme="white-eink"] .il-x, [data-theme="editorial-eink"] .il-x, ' \
-        + '[data-theme="stationery-eink"] .il-x { background: none; }\n'
+        + '[data-theme="stationery-eink"] .il-x, [data-theme="scrapbook-eink"] .il-x { background: none; }\n'
 
 
 def f_bundle_prefixed_shadow(t, b, v):
@@ -277,11 +277,11 @@ b = BUNDLE + '\n[data-theme="stationery-paper"] .il-desk { background: linear-gr
 ok(L.check(None, b, None)[0] == [], "a gradient and a blur scoped to a Paper theme do not apply on e-ink")
 b = BUNDLE + '\n.il-desk { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); }\n' \
     + '[data-theme="eink"] .il-desk, [data-theme="white-eink"] .il-desk, [data-theme="editorial-eink"] .il-desk, ' \
-    + '[data-theme="stationery-eink"] .il-desk { box-shadow: none; }\n'
+    + '[data-theme="stationery-eink"] .il-desk, [data-theme="scrapbook-eink"] .il-desk { box-shadow: none; }\n'
 ok(L.check(None, b, None)[0] == [], "a shared blur that an E-ink rule replaces does not apply on e-ink")
 b = BUNDLE + '\n.il-x { background: linear-gradient(#111111, #ffffff); }\n' \
     + '[data-theme="eink"] .il-x, [data-theme="white-eink"] .il-x, [data-theme="editorial-eink"] .il-x, ' \
-    + '[data-theme="stationery-eink"] .il-x { background: none !important; }\n'
+    + '[data-theme="stationery-eink"] .il-x, [data-theme="scrapbook-eink"] .il-x { background: none !important; }\n'
 ok(L.check(None, b, None)[0] == [], "an !important E-ink rule replaces a shared gradient")
 ok(L.shadow_blurs("0 10px 10px 0", need_colour=True) == [] and L.shadow_blurs("0 10px 10px 0") != [],
    "a radius list in the voice data is not a shadow")

@@ -13,7 +13,7 @@
 #define CW 170
 #define CH 90
 #define COLS 4
-#define NCELL 40
+#define NCELL 56
 static FILE *names;
 static int n;
 static UiGc g;
@@ -77,8 +77,8 @@ int main(int argc, char **argv)
     B("plateOn", &t->plateOn, 60, 30);
     B("plateOff", &t->plateOff, 60, 30);
     R("sep", t->sepW, t->sepC, t->sepDashed);
-    R("sepSoft", t->sepSoftW, t->sepSoftC, 0);
-    R("headRule", t->headRuleW, t->headRuleC, 0);
+    R("sepSoft", t->sepSoftW, t->sepSoftC, t->sepSoftDashed);
+    R("headRule", t->headRuleW, t->headRuleC, t->headRuleDashed);
     T("text-lbl", &t->lbl);
     T("text-name", &t->nameFont);
     T("text-head", &t->headFont);
@@ -90,6 +90,33 @@ int main(int argc, char **argv)
     double x, y;
     cell("icon", &x, &y);
     ui_icon(&g, "go-next-symbolic", 20, x + 20, y + 20, t->ink);
+    for (unsigned i = 0; i < 12; i++) {
+        char id[40];
+        snprintf(id, sizeof id, "accent-%u", i);
+        cell(id, &x, &y);
+        ui_decoration(&g, i % 3 ? UI_ACCENT_MEDIUM : UI_ACCENT_SMALL, i, x, y);
+    }
+    for (unsigned i = 0; i < 4; i++) {
+        char id[40];
+        snprintf(id, sizeof id, "fastener-%u", i);
+        cell(id, &x, &y);
+        ui_decoration(&g, UI_FASTENER, i, x, y);
+        snprintf(id, sizeof id, "divider-%u", i);
+        cell(id, &x, &y);
+        ui_divider(&g, i, x, y, 130);
+    }
+    static const char *const at[] = { "corner", "centre", "pattern" };
+    for (int i = 0; i < 3; i++) {
+        char id[40];
+        snprintf(id, sizeof id, "underlay-%s", at[i]);
+        cell(id, &x, &y);
+        ui_underlay(&g, i, i, x, y, 130, 64, 10);
+    }
+    cell("wavy", &x, &y);
+    ui_hline(&g, x, y + 20, 120, 2, t->ink, 3);
+    cell("pencil", &x, &y);
+    ui_hline(&g, x, y, 120, 2, t->ink, 4);
+    ui_stroke_rrect(&g, x, y + 8, 120, 36, 12, 2, t->ink, 2);
     cairo_destroy(cr);
     cairo_surface_write_to_png(s, argv[2]);
     cairo_surface_destroy(s);

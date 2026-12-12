@@ -14,7 +14,7 @@ import cairo
 from glassine_ui import paint as P
 from glassine_ui import size, voices
 
-CW, CH, COLS, NCELL = 170, 90, 4, 40
+CW, CH, COLS, NCELL = 170, 90, 4, 56
 
 
 def main(name, out, cells, sc=2, mm=None, text=1):
@@ -73,6 +73,18 @@ def main(name, out, cells, sc=2, mm=None, text=1):
         P.text(cr, "Sample 0123", s[f], x, y, s["ink"], caps=caps, ls=P.ls_em(s[ls]) if ls else 0.0)
     x, y = cell("icon")
     P.icon(cr, "go-next-symbolic", 20 / .86, x + 20, y + 20, s["ink"])
+    for i in range(12):
+        P.decoration(cr, v, "accent-medium" if i % 3 else "accent-small", *cell("accent-%d" % i), i)
+    for i in range(4):
+        P.decoration(cr, v, "fastener", *cell("fastener-%d" % i), i)
+        P.divider(cr, v, *cell("divider-%d" % i), 130, i)
+    for i, at in enumerate(P.PLACES):
+        P.underlay(cr, v, at, *cell("underlay-" + at), 130, 64, 10, i)
+    x, y = cell("wavy")
+    P.rule(cr, x, y + 22, 120, "2px wavy " + s["ink"])
+    x, y = cell("pencil")
+    P.rule(cr, x, y + 2, 120, "2px pencil " + s["ink"])
+    P.box(cr, x, y + 8, 120, 36, "12px", bd="2px pencil " + s["ink"])
     surf.write_to_png(out)
     with open(cells, "w") as fh:
         fh.write("".join(n + "\n" for n in names))

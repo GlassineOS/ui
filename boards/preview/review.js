@@ -60,7 +60,7 @@
   const B = window.Boards, el = B.el;
   const MODES = [['side', 'Side by side', 'Main and the proposal next to each other'], ['slider', 'Slider', 'Drag the divider'],
     ['overlay', 'Overlay', 'The proposal faded over main'], ['changes', 'Changes', 'The regions that differ, marked and counted']];
-  const RENDER = [['voice', ['white', 'editorial', 'stationery']], ['scheme', ['paper', 'night', 'eink']], ['pen', ['1', '2', '3']]];
+  const RENDER = [['voice', ['white', 'editorial', 'stationery', 'scrapbook']], ['scheme', ['paper', 'night', 'eink']], ['pen', ['1', '2', '3']]];
   const MARK = { added: '⊞', changed: '◉', removed: '⊟' };
   const WORDS = { added: 'Added', changed: 'Changed', removed: 'Removed' };
   let review = null, after = null, before = null, diffs = null, marks = {}, split = 50;

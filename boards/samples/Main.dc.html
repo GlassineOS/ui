@@ -45,7 +45,7 @@ body { margin: 0; font: 15px/1.4 system-ui, sans-serif; }
   <svg width="40" height="20" viewBox="0 0 40 20" aria-hidden="true"><rect x="1" y="1" width="38" height="18" rx="4" fill="none" stroke="#111111"></rect></svg>
 </main>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"voice":{"editor":"enum","options":["white","editorial","stationery"],"default":"white"},"scheme":{"editor":"enum","options":["paper","night","eink"],"default":"paper"},"pen":{"editor":"enum","options":["1","2","3"],"default":"1"},"compact":{"editor":"boolean","default":false},"$preview":{"width":900,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"voice":{"editor":"enum","options":["white","editorial","stationery","scrapbook"],"default":"white"},"scheme":{"editor":"enum","options":["paper","night","eink"],"default":"paper"},"pen":{"editor":"enum","options":["1","2","3"],"default":"1"},"compact":{"editor":"boolean","default":false},"$preview":{"width":900,"height":760}}'>
 class Component extends DCLogic {
   state = { picked: 'a', details: true };
   static tokens = null;

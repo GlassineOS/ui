@@ -164,7 +164,10 @@ tone in every theme.
 Scrapbook's edges and rules are drawn by hand: `python/glassine_ui/_hand.py` (and the same in
 `src/glassine-ui-hand.c`) turns a box or a rule into a line that drifts, thickens and overlaps itself. The
 line comes from a seed made of the box's size and its place across, so it is the same each time it is
-drawn, and a list that scrolls keeps its lines. `tools/gen-interleaf` draws the web form's `--pencil-*`
+drawn, and a list that scrolls keeps its lines. A line is worked out once and kept, in both. Python programs
+draw it with the library (`python/glassine_ui/_pencil.py` finds `libglassine-ui.so.1`, or the file that
+`GLASSINE_UI_LIB` names) and without it from Python: the same pixels, held by `test/test_pencil.py`, whose
+`--time` says what each costs. `tools/gen-interleaf` draws the web form's `--pencil-*`
 pictures with it; the component styles slice them with `border-image`.
 
 ### The ladder

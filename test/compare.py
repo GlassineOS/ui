@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""compare.py DIR: the C and the Python sample sheets per voice and element
+"""compare.py DIR [paper]: the C and the Python sample sheets per voice and element
 (FR-012: the same pixels within one grey step of the 16-grey ladder, 255/15).
 
 A cell passes when no pixel differs by more than one grey step in any colour
@@ -61,6 +61,10 @@ EXPECTED.update({
 })
 
 
+# the Paper scheme (spec 006): the same seams, between an accent and the colour under it
+PAPER = {("white", "pwr"): under(27), ("white", "togOn"): under(26), ("white", "segOn"): under(9), ("stationery", "tabOff"): under(4)}
+
+
 def grey(surf):
     surf.flush()
     w, h, st = surf.get_width(), surf.get_height(), surf.get_stride()
@@ -100,8 +104,10 @@ def text_ok(a, st, b, st2, x0, y0, diffs):
     return None
 
 
-def main(d):
+def main(d, kind=None):
     fails = 0
+    if kind == "paper":
+        EXPECTED.update(PAPER)
     for v in ("white", "editorial", "stationery", "scrapbook"):
         c = cairo.ImageSurface.create_from_png(os.path.join(d, "sheet-c-%s.png" % v))
         p = cairo.ImageSurface.create_from_png(os.path.join(d, "sheet-py-%s.png" % v))
@@ -148,4 +154,4 @@ def main(d):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(*sys.argv[1:]))

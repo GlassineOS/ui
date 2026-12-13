@@ -8,8 +8,8 @@ shell's bar and panels, Settings, the first-run setup, Home).
   components. Its web form (`web/`: the CSS variables of every theme and the component styles) and
   the voices' scheme tokens are generated from it (`tools/gen-interleaf`); `make check` fails when
   they are out of date.
-- **Voice data:** `voices/voices.json`: the voices' scheme (generated from Interleaf's E-ink themes)
-  and the drawn programs' own values (kept here by hand). The C table and the Python module are
+- **Voice data:** `voices/voices.json`: the voices' two schemes, greys for e-ink and colours for a colour
+  screen (generated from Interleaf's E-ink and Paper themes), and the drawn programs' own values (kept here by hand). The C table and the Python module are
   generated from it (`tools/gen-voices`); `make check` fails when they are out of date. The GTK themes and the on-screen keyboard's look,
   for the programs that do not draw with this repository, are generated from it too
   (`tools/gen-apps`, into GlassineOS/shell's `rootfs/`; the shell's `make check` fails when its
@@ -162,7 +162,7 @@ tone in every theme.
 ### The pencil
 
 Scrapbook's edges and rules are drawn by hand: `python/glassine_ui/_hand.py` (and the same in
-`src/glassine-ui-hand.c`) turns a box or a rule into a line that drifts, thickens and overlaps itself. The
+`src/glassine-ui-hand.c`) turns a box or a rule into one line that drifts and thickens. The
 line comes from a seed made of the box's size and its place across, so it is the same each time it is
 drawn, and a list that scrolls keeps its lines. A line is worked out once and kept, in both. Python programs
 draw it with the library (`python/glassine_ui/_pencil.py` finds `libglassine-ui.so.1`, or the file that
@@ -235,7 +235,7 @@ nothing from another site. Serve `web/` as a whole.
 
 `interleaf/fonts/` holds the text fonts the component styles use, as woff2, each family with its
 licence (`OFL.txt`, SIL Open Font License 1.1): IBM Plex Sans and IBM Plex Mono (White), Source Serif
-4 (Editorial), EB Garamond (Stationery), Nunito and Shantell Sans (Scrapbook), Kalam (White's hand). `tools/fetch-fonts` writes them.
+4 (Editorial), EB Garamond (Stationery), Shantell Sans (Scrapbook), Kalam (White's hand). `tools/fetch-fonts` writes them.
 
 - **IBM Plex** reserves the font name "Plex", and the OFL forbids that name on a modified version, so
   these files are IBM's web builds, byte for byte: `fonts/complete/woff2/` of the npm releases
@@ -354,7 +354,7 @@ Known limits of the measure (follow-ups):
 
 ## Voices
 
-Contract: voice data, version 1 (`"contract": 1` in the file).
+Contract: voice data, version 2 (`"contract": 2` in the file).
 
 `voices/voices.json` has `voices.white`, `voices.editorial`, `voices.stationery`, `voices.scrapbook`, in that order. A voice
 is chosen by name; unknown names give White (in C and in Python). Each voice has:
@@ -363,30 +363,48 @@ is chosen by name; unknown names give White (in C and in Python). Each voice has
 |---|---|
 | `title` | the name shown to people: White, Editorial, Stationery, Scrapbook |
 | `type` | generated from Interleaf's type styles: `body`, the size of the voice's running text (the `body` style of the type group called as the voice) |
-| `scheme` | generated from Interleaf's E-ink themes (see "Interleaf"): the 16-grey ladder by role (`paper`, `sheet`, `ink`, `ink-soft`, `rule`, `shade`, `highlight`, `dim`, `accent`, `on-accent`, ...), the Stationery extras (`leather-dark`, `gilt`, `gold`, `wax`), the focus colours and the named shadows (`offset`, `keycap`, `card-stack`, `passe-partout`) |
+| `scheme` | generated from Interleaf's E-ink themes (see "Interleaf"), for e-ink: the 16-grey ladder by role (`paper`, `sheet`, `ink`, `ink-soft`, `rule`, `shade`, `highlight`, `dim`, `accent`, `on-accent`, ...), the Stationery extras (`leather-dark`, `gilt`, `gold`, `wax`), the focus colours and the named shadows (`offset`, `keycap`, `card-stack`, `passe-partout`) |
+| `schemePaper` | generated from Interleaf's Paper themes, for a colour screen: the same roles in colour |
 | `shell` | the desktop shell's surfaces: bar, plates, cards, buttons, toggles, slider, trays, segments, power button, pads, folders, app tiles, tabs, rules, fonts, and the voice's own words (`qsTitle`, `oTitle`, ...) |
 | `c` | the few values the C table takes instead of the CSS value: `"field.part": value`, with `_why` |
 | `card` | the settings card (rows, heads, tabs, segments, keyboard) |
 | `setup` | the first-run setup (header, steps, fields, keycaps, packs) |
 | `inline` | the values the designs write in their components' code: the keyboard's focus ring (`focusW`, `focusOff`, `focusR`: the outer radius), setup's voice miniatures (`mini*`), setup's chosen network row (`netOnBg`) |
-| `apps` | the look of the programs that do not draw with this repository, for `tools/gen-apps`: the GTK text face (`gtkFont`), the GTK 3 theme (`gtk3` colours, `gtk3Note`, `gtk3Rules`), the GTK 4 / libadwaita colours (`gtk4`, into `voices/gtk4.css.in`), the on-screen keyboard (`wvkbd`: its options) |
+| `apps` | the look of the programs that do not draw with this repository, for `tools/gen-apps`: the GTK text face (`gtkFont`), the GTK 3 theme (`gtk3` colours, `gtk3Note`, `gtk3Rules`), the GTK 4 / libadwaita colours (`gtk4`, into `voices/gtk4.css.in`), the on-screen keyboard (`wvkbd`: its options), and `paper`: the same three for a colour screen (the files with `-paper` in their names) |
 
-Values are the design's CSS with every `var(--il-*)` resolved: colours `#rrggbb` (greys of the E-ink
-scheme), `box-shadow` lists (hard edges only: a blur fails the generator), borders (`1.5px solid
-#111111`, `dotted`, `dashed`, `double`; a rule can be `wavy`, a squiggle; a rule, a border and an inset ring (`inset pencil 0 0 0 2px #111111`) can be `pencil`: drawn by hand), font shorthands (`italic 500 22px/1.1 'EB Garamond',serif`)
+Values are the design's CSS with every `var(--il-*)` named as the role it stands for: `{ink}`, `{paper}`,
+`{accent}` ... (spec 006). The generator fills them in from each scheme, so both have the same shapes, sizes and
+fonts; a colour that is no role is `#rrggbb` in both. `box-shadow` lists (hard edges only: a blur fails the generator), borders (`1.5px solid
+{ink}`, `dotted`, `dashed`, `double`; a rule can be `wavy`, a squiggle; a rule, a border and an inset ring (`inset pencil 0 0 0 2px {ink}`) can be `pencil`: drawn by hand), font shorthands (`italic 500 22px/1.1 'EB Garamond',serif`)
 with `*Var` (small-caps), `*Ls` (letter spacing, em) and `*Case`, radii in px or `50%`.
 
 The same key can mean different things in `shell`, `card` and `setup`: each is its own surface in the
 design (`headH`, `cardR`, `sep`, ...), so they are kept apart, not merged. `shell` also has the C
 table's own keys (`gripGap`, `gripLip` for glassine-swayd's drag handles).
 
-The `apps` values are the GTK and keyboard themes' own greys, not the scheme's roles: each is on the
+The `apps` values for e-ink are the GTK and keyboard themes' own greys, not the scheme's roles: each is on the
 ladder (`tools/ladder --map-apps` put them on the ladder grey of their panel level). The keyboard's
 swipe trail is opaque: the grey the translucent trail showed over the key face.
 
 Changing a voice: a scheme token or the body size is changed in `interleaf/tokens.json`; every other
 section is edited in `voices/voices.json`. Then run `make generate` and commit the data and the generated files
 together.
+
+### The screen's colours
+
+A voice asked for by name comes in the scheme of the machine's display (spec 006): `paper`, colour, when
+`/etc/glassine/display.conf` says `kind=drm`, else `eink`, also without that file. `GLASSINE_UI_SCHEME`
+(`eink` or `paper`) says it instead and `GLASSINE_DISPLAY_CONF` names another file, for tests and renders. No
+program asks what kind of screen it is on to pick a colour.
+
+### The person's font
+
+`$XDG_CONFIG_HOME/glassine/font`: one word, `voice` (the voice's own fonts; also without the file or with any
+other content) or `autograph`, the font the handwriting service (GlassineOS/handwriting) makes from the person's
+writing. GlassineOS/shell's Settings writes it. With Autograph chosen and installed every text call sets its
+text in it, at a size at which its small letters are as high as those of the font it stands in for; text in the
+fixed-width font stays. `ui_metrics_voice` (C) and `set_voice_metrics` (Python) read the file again: a program
+watches it as it watches `text-size`, and both answer a change the same way.
 
 ## C API
 
@@ -399,8 +417,13 @@ Contract: C API, version 1 (`GLASSINE_UI_API` in `glassine-ui.h`). `#include <gl
   em, case `UI_CASE_*`), `UiVoice` (one voice: the fields of the `shell` section, the focus ring of
   `inline`, the drag handles, and the text sizes `bodyPx`, `rowPx`, `subPx`; see the header),
   `UiGc` (cairo context, paint or layout pass, voice).
-- Voices: `ui_voices[]`, `ui_nvoices`, `ui_voice_find(name)` (unknown names and NULL give White);
-  `UI_RULE`, `UI_DIM`, `UI_PAPER`, `UI_HIGHLIGHT`.
+- Voices: `ui_voice_find(name)` (unknown names and NULL give White) in the scheme of the machine's display,
+  `ui_voice_in(name, scheme)` in the one named, `ui_scheme()` (see "The screen's colours"), `ui_voices[]` and
+  `ui_nvoices` for the names and titles. A program takes every colour from the voice: `paper`, `sheet`, `rule`,
+  `shade`, `dim` (disabled), `highlight`, `accent`, `onAccent`, ... The fixed greys `UI_RULE`, `UI_DIM`, `UI_PAPER`
+  and `UI_HIGHLIGHT` are there for programs built before that.
+- The person's font (see "The person's font"): `ui_font_file`, `ui_font_read`, `ui_font_write`,
+  `ui_font_installed`, `ui_font_set`, `ui_font_get`.
 - Drawing (logical px; the caller's cairo matrix carries the device scale): `ui_draw_init()` once
   (the first text or icon call does it if the caller didn't), then `ui_box`, `ui_box_bg`, `ui_fill_rect`, `ui_rrect`, `ui_stroke_rrect` (solid, dashed or drawn by hand),
   `ui_hline` (solid, dashed, dotted, wavy, pencil), `ui_text` (placed, aligned, elided), `ui_text_w` (measured),
@@ -467,7 +490,7 @@ templates, Home's pages), so both lay out and arrange the same.
 
 Contract: Python API, version 1 (`glassine_ui.API`).
 
-- `glassine_ui.voices`: `NAMES`, `voice(name)` (a dict: `name`, `title`, `scheme`, `type`, `shell`, `c`,
+- `glassine_ui.voices`: `NAMES`, `scheme()`, `voice(name, scheme=None)` (in the display's scheme, or the one named; a dict: `name`, `title`, `scheme`, `type`, `shell`, `c`,
   `card`, `setup`, `inline`, `apps`; unknown names give White), `title(name)`, `CONTRACT`. The section dicts are shared:
   copy one before changing it.
 - `glassine_ui.paint` (needs PyGObject with Gtk 3 and Pango, and pycairo): the CSS readers `color`,
@@ -480,7 +503,8 @@ Contract: Python API, version 1 (`glassine_ui.API`).
   `icon` leave the context's line width, cap, join and dash as they were; `font` raises `ValueError`
   for anything that isn't a CSS font shorthand, as `tools/gen-voices` does. `font` answers with the
   size the style is drawn at (`font(s, grow=False)`: the design's size); `dev_scale`, `snap_x`,
-  `snap_y`, `snap_len` (see "Interface size").
+  `snap_y`, `snap_len` (see "Interface size"). `autograph_installed()`, and `gtk_font(s)`: a GTK font setting
+  (`"Shantell Sans 11"`) as the person chose it, for GTK's own programs (see "The person's font").
 - `glassine_ui.size` (python3 alone): the interface size, the same as the C calls (see "Interface
   size").
 
@@ -539,6 +563,8 @@ Python API of version 1.
   connector name when all three are unknown.
 
 ### The files
+
+(The font is in "The person's font".)
 
 A path of NULL (`None`) is the file's own place; `XDG_CONFIG_HOME` and `XDG_RUNTIME_DIR` count when
 absolute, `~/.config` otherwise, and there is no runtime file without `XDG_RUNTIME_DIR`. Numbers are

@@ -128,6 +128,11 @@ def text_size_path():
     return _config("text-size")
 
 
+def font_path():
+    """the person's font (specs/006-screen-and-font): "voice" or "autograph" """
+    return _config("font")
+
+
 def output_density_path():
     return _config("output-density")
 
@@ -244,6 +249,35 @@ def write_text_size(percent, path=None):
     _replace(path, "%d\n" % percent)
 
 
+FONTS = ("voice", "autograph")
+
+
+def read_font(path=None):
+    """the person's font, one of FONTS: the voice's own, or Autograph, their own handwriting"""
+    try:
+        with open(path or font_path(), encoding="utf-8", errors="surrogateescape") as f:
+            c = f.read().strip()
+    except (OSError, TypeError):
+        c = ""
+    return c if c in FONTS else "voice"
+
+
+def write_font(choice, path=None):
+    path = path or font_path()
+    if not path or choice not in FONTS:
+        raise ValueError("font: %r" % (choice,))
+    _replace(path, choice + "\n")
+
+
+def set_font(choice):
+    """the font of this process's texts, without the file (glassine_ui.paint draws them)"""
+    _M[4] = choice if choice in FONTS else "voice"
+
+
+def font_choice():
+    return _M[4]
+
+
 def read_output_density(path=None):
     """{output key: density} of GlassineOS/shell spec 011's file (read only here)"""
     r = {}
@@ -285,7 +319,7 @@ def write_output_scale(entries, path=None):
 
 # ---- the text size and the minimums ------------------------------------------------------
 
-_M = [0.0, 1.0, 0.0, 0.0]               # mm per design px, text factor, body px, row px
+_M = [0.0, 1.0, 0.0, 0.0, "voice"]      # mm per design px, text factor, body px, row px, font
 _FONT_PX = re.compile(r"(?:^|\s)([\d.]+)px(?:/([\d.]+)(px)?)?")
 
 
@@ -301,7 +335,7 @@ def set_metrics(mm=0.0, text_factor=1.0, body=0.0, row=0.0):
 
 
 def metrics():
-    return tuple(_M)
+    return tuple(_M[:4])
 
 
 def font_px(font):
@@ -339,6 +373,7 @@ def sub_px(voice):
 
 def set_voice_metrics(voice, mm=0.0, text_factor=1.0):
     set_metrics(mm, text_factor, body_px(voice), row_px(voice))
+    set_font(read_font())
 
 
 def text_px_at(px, text_factor, body, row, mm):

@@ -117,19 +117,15 @@ static void loop(Pts *s, double x, double y, double w, double h, const double r[
 enum { OUTLINE, LINE, SQUIGGLE };
 typedef struct { double x, w, h, r[4], lw; uint32_t seed, kind; } Key;
 
-static void outline(const Key *k, Pts *one, Pts *two)
+static void outline(const Key *k, Pts *out)
 {
     double in = k->lw / 2 + 0.2, x = k->x + in, y = in, w = k->w - 2 * in, h = k->h - 2 * in, q[4];
     if (w <= 2 || h <= 2) return;
     for (int i = 0; i < 4; i++) q[i] = fmax(0, k->r[i] - in);
-    double side = fmin(w, h), wob = 1.35 * fmin(1, side / 40);
+    double wob = 1.35 * fmin(1, fmin(w, h) / 40);
     Pts s = { 0 };
     loop(&s, x, y, w, h, q, k->seed);
-    stroke(one, &s, k->lw, k->seed, wob, 0.15);
-    if (side >= 22) {
-        loop(&s, x + 1.1, y + 0.9, w - 1.8, h - 1.3, q, k->seed + 77);
-        stroke(two, &s, k->lw * 0.6, k->seed + 77, 1.3 * wob, 0.15);
-    }
+    stroke(out, &s, k->lw, k->seed, wob, 0.15);
     free(s.p);
 }
 
@@ -179,8 +175,8 @@ static void squiggle(const Key *key, Pts *out)
 
 /* ---- the lines drawn before ---- */
 
-/* the polygons of one line: n points, the first n1 of them its first pass, all between lo and hi */
-typedef struct Drawn { Key k; Pt *p, lo, hi; int n, n1; struct Drawn *newer, *older; } Drawn;
+/* the polygon of one line: n points, all between lo and hi */
+typedef struct Drawn { Key k; Pt *p, lo, hi; int n; struct Drawn *newer, *older; } Drawn;
 
 /* about 60 bytes for each pixel along a box's edge: a screen of rows and buttons is some 400 KB */
 #define KEEP (4 << 20)
@@ -225,19 +221,16 @@ static Drawn *cached(const Key *k)
         put_newest(d);
         return d;
     }
-    Pts one = { 0 }, two = { 0 };
-    if (k->kind == OUTLINE) outline(k, &one, &two);
+    Pts one = { 0 };
+    if (k->kind == OUTLINE) outline(k, &one);
     else if (k->kind == LINE) line(k, &one);
     else squiggle(k, &one);
-    int n1 = one.n;
-    for (int i = 0; i < two.n; i++) add(&one, two.p[i].x, two.p[i].y);
-    free(two.p);
-    if (one.bad || two.bad || !(d = malloc(sizeof *d))) {
+    if (one.bad || !(d = malloc(sizeof *d))) {
         free(one.p);
         return NULL;
     }
     Pt *p = one.n ? realloc(one.p, one.n * sizeof *p) : one.p;      /* no more than it needs */
-    *d = (Drawn){ .k = *k, .p = p ? p : one.p, .n = one.n, .n1 = n1 };
+    *d = (Drawn){ .k = *k, .p = p ? p : one.p, .n = one.n };
     for (int i = 0; i < d->n; i++) {
         Pt q = d->p[i], *lo = &d->lo, *hi = &d->hi;
         *lo = i ? (Pt){ fmin(lo->x, q.x), fmin(lo->y, q.y) } : q;
@@ -267,14 +260,7 @@ static void draw(cairo_t *cr, const Key *k, double y)
     G_LOCK(drawn);
     const Drawn *d = cached(k);
     if (d && (d->lo.x > x1 || d->hi.x < x0 || y + d->lo.y > y1 || y + d->hi.y < y0)) d = NULL;
-    for (int i = 0; d && i < d->n; i++) {
-        if (i == 0 || i == d->n1) {
-            if (i) cairo_close_path(cr);
-            cairo_move_to(cr, d->p[i].x, y + d->p[i].y);
-        } else {
-            cairo_line_to(cr, d->p[i].x, y + d->p[i].y);
-        }
-    }
+    for (int i = 0; d && i < d->n; i++) (i ? cairo_line_to : cairo_move_to)(cr, d->p[i].x, y + d->p[i].y);
     G_UNLOCK(drawn);
     cairo_close_path(cr);
     cairo_save(cr);

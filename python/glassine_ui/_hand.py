@@ -88,18 +88,15 @@ def _loop(x, y, w, h, r, seed, step):
 
 
 def outline(x, y, w, h, r, lw, seed, step=2.0):
-    """a box drawn round with the pencil, lw inside its edge: r = [tl, tr, br, bl]. One pass, and a
-    lighter second one where there is room for it"""
+    """a box drawn round with the pencil, lw inside its edge: r = [tl, tr, br, bl]. Once round:
+    the line runs a little past its start, and that is all that shows it was drawn"""
     i = lw / 2 + 0.2
     x, y, w, h = x + i, y + i, w - 2 * i, h - 2 * i
     if w <= 2 or h <= 2:
         return []
     r = [max(0.0, v - i) for v in r]
     wob = 1.35 * min(1.0, min(w, h) / 40)
-    out = [stroke(_loop(x, y, w, h, r, seed, step), lw, seed, wob)]
-    if min(w, h) >= 22:
-        out.append(stroke(_loop(x + 1.1, y + 0.9, w - 1.8, h - 1.3, r, seed + 77, step), lw * 0.6, seed + 77, 1.3 * wob))
-    return out
+    return [stroke(_loop(x, y, w, h, r, seed, step), lw, seed, wob)]
 
 
 def line(x, y, w, lw, seed, step=2.0):

@@ -81,6 +81,7 @@ ok(gen.shadow_list("0 0 0 1px color-mix(in srgb, rgb(1,2,3) 50%, red), 0 3px 0 #
 # the voices' scheme (002 FR-002)
 for name, v in voices["voices"].items():
     ok(gen.scheme(tok, name) == v["scheme"], name + ": voices.json's scheme is the tokens' " + gen.VOICE_THEME[name])
+    ok(gen.scheme(tok, name, "paper") == v["schemePaper"] and "rgba" not in json.dumps(v["schemePaper"]), name + ": schemePaper is the tokens' Paper theme, with hard edges only")
 no_offset = json.loads(json.dumps(tokens))
 for t in no_offset["shadow"]["tokens"]:
     if t["name"] == "offset":
@@ -91,7 +92,7 @@ rgba = json.loads(json.dumps(tokens))
 for t in rgba["color"]["tokens"]:
     if t["name"] == "gilt":
         t["value"]["stationery-eink"] = "rgba(0, 0, 0, 0.3)"
-ok(raises(lambda: gen.scheme(gen.Tokens(rgba), "stationery"), "gilt (stationery-eink): not an e-ink colour"),
+ok(raises(lambda: gen.scheme(gen.Tokens(rgba), "stationery"), "gilt (stationery-eink): not a plain colour"),
    "a scheme colour that is not #rrggbb is refused")
 ok(raises(lambda: gen.scheme(tok, "fourth"), "voice fourth"), "a voice without an E-ink theme is refused")
 

@@ -64,7 +64,7 @@ class Py:
         return r
 
     def voice(self, name):
-        v = dict(_voices.VOICES[name])
+        v = dict(_voices.VOICES["eink"][name])
         Z.set_voice_metrics(v, 0.2, 1.25)
         m = Z.metrics()
         Z.set_metrics()
@@ -342,7 +342,7 @@ def styles():
     groups = {g["name"]: [(s["name"], float(s["fontSize"][:-2])) for s in g["styles"]] for g in tok["type"]["groups"]}
     st, sizes = {}, {}
     for v in _voices.ORDER:
-        voice = dict(_voices.VOICES[v])
+        voice = dict(_voices.VOICES["eink"][v])
         own = groups[voice["title"]]
         body = [px for name, px in own if name == "body" or name.endswith("-body")]
         ok(len(body) == 1 and body[0] == Z.body_px(voice), v + ": the body size of the voice data is the token's")

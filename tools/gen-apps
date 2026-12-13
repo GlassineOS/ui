@@ -10,11 +10,16 @@ voices/voices.json.
 Written (GlassineOS/shell commits them; its `make check` runs --check):
     usr/share/themes/glassine-VOICE/gtk-3.0/gtk.css   GTK 3 apps (apps.gtk3, gtk3Note, gtk3Rules;
                                                       the shared base.css is the shell's own)
+    usr/share/themes/glassine-VOICE-paper/..., usr/share/glassine/gtk4/VOICE-paper.css
+                                                      the same in the Paper scheme (spec 006), for a
+                                                      colour screen: the greys' roles in its colours
+                                                      (GREY_ROLE), and what apps.paper says instead
     usr/share/glassine/gtk4/VOICE.css                 GTK 4 / libadwaita apps (apps.gtk4 into
                                                       voices/gtk4.css.in)
     usr/bin/glassine-theme-apply                      the lines between its ">>> gen-apps" and
                                                       "<<< gen-apps" markers: apps.gtkFont
     usr/bin/glassine-wvkbd                            the same: apps.wvkbd, the on-screen keyboard
+                                                      (VOICE, and VOICE-paper)
 
 The paths are runtime names (gsettings gtk-theme glassine-VOICE, glassine-theme-apply's
 copy of the GTK 4 file), so they stay where the shell installs them.
@@ -33,6 +38,35 @@ GTK3_COLOURS = ("bg", "fg", "sub", "view", "btn", "btn_fg", "btn_line", "line", 
 WVKBD_BREAK = ("bg", "press", "text")            # a new line of options before these
 OPT_KEY = re.compile(r"[A-Za-z][A-Za-z0-9-]*")   # a wvkbd option's name: it is spliced into the script
 OPT_VALUE = re.compile(r"[A-Za-z0-9._ -]+")      # and its value: no quote, no shell character
+
+
+# the role of a grey of the section "apps", for the Paper scheme
+GREY_ROLE = {"000000": "ink", "111111": "ink", "222222": "ink", "333333": "ink-soft", "444444": "ink-soft",
+             "555555": "ink-soft", "666666": "ink-soft", "777777": "shade", "888888": "shade", "999999": "shade", "aaaaaa": "shade", "bbbbbb": "rule", "cccccc": "highlight",
+             "dddddd": "sheet", "eeeeee": "sheet", "ffffff": "paper"}
+SWIPE = ("swipe", "swipe-sp")                    # wvkbd: rrggbbaa
+
+
+def paper(v):
+    """a voice's "apps" in the Paper scheme"""
+    il, a = v["schemePaper"], v["apps"]
+
+    def put(s):
+        s = re.sub(r"#([0-9a-f]{6})\b", lambda m: il[GREY_ROLE[m.group(1)]], s)
+        return re.sub(r"\{([a-z0-9-]+)\}", lambda m: il[m.group(1)], s)
+    out = dict(a)
+    for sec in ("gtk3", "gtk4"):
+        out[sec] = {k: put(a["paper"][sec].get(k, x)) for k, x in a[sec].items()}
+    out["gtk3Rules"] = [put(r) if "#" in r else r for r in a["gtk3Rules"]]
+    kb = dict(a["wvkbd"])
+    for k, x in kb.items():
+        if not isinstance(x, str):               # refused below, with the voice's name
+            continue
+        x = a["paper"]["wvkbd"].get(k, "#" + x[:6] if re.fullmatch(r"[0-9a-f]{6}(?:ff)?", x) else x)
+        kb[k] = put(x).lstrip("#") + ("ff" if k in SWIPE else "")
+    out["wvkbd"] = kb
+    out["gtk3Note"] = a["gtk3Note"] + "\nin the colours of the Paper scheme"
+    return out
 
 
 def gtk3(name, a):
@@ -57,15 +91,15 @@ def sh_q(s):
 
 
 def theme_apply(voices, indent):
-    return ["%s%s) font=%s ;;" % (indent, n, sh_q(voices[n]["apps"]["gtkFont"])) for n in voices]
+    return ["%s%s) font=%s ;;" % (indent, n, sh_q(voices[n]["apps"]["gtkFont"])) for n in voices if not n.endswith("-paper")]
 
 
 def wvkbd(voices, indent):
     """The voices in voices.json's order (gen-voices has its own, and a test holds them equal);
-    the first is the fallback, `*)`, and comes last."""
+    the first is the fallback, `*)` (`*-paper)` in the Paper scheme), and comes last."""
     out = []
-    order = list(voices)
-    for n in order[1:] + order[:1]:
+    order = [n for n in voices if not n.endswith("-paper")]
+    for n in [m + "-paper" for m in order[1:] + order[:1]] + order[1:] + order[:1]:
         opts = voices[n]["apps"]["wvkbd"]
         lines, cur = [], []
         for k, v in opts.items():
@@ -81,7 +115,7 @@ def wvkbd(voices, indent):
             v = sh_q(v) if " " in v else v
             cur.append(("-%s %s" if len(k) == 1 else "--%s %s") % (k, v))
         lines.append(cur)
-        head = "%s%s) set -- " % (indent, "*" if n == order[0] else n)
+        head = "%s%s) set -- " % (indent, "*" if n == order[0] else "*-paper" if n == order[0] + "-paper" else n)
         text = [head + " ".join(lines[0])]
         text += [indent + "    " + " ".join(ln) for ln in lines[1:]]
         out.append(" \\\n".join(text) + " ;;")
@@ -103,7 +137,8 @@ def region(path, old, fn, voices):
 
 
 def outputs(rootfs, data):
-    voices = data["voices"]
+    voices = dict(data["voices"])
+    voices.update({n + "-paper": {"apps": paper(v)} for n, v in data["voices"].items()})
     for n in voices:
         yield "usr/share/themes/glassine-%s/gtk-3.0/gtk.css" % n, gtk3(n, voices[n]["apps"])
         yield "usr/share/glassine/gtk4/%s.css" % n, gtk4(n, voices[n]["apps"])

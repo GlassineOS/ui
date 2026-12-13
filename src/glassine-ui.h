@@ -26,7 +26,8 @@ extern "C" {
 typedef uint32_t ui_col;
 #define UI_RGB(x) (0xff000000u | (x))
 #define UI_HALF (-1.0f)                 /* radius 50% */
-/* the E-ink scheme's tokens shared by all voices (UI_RULE, UI_DIM: disabled,
+/* for programs built before UiVoice had them; new code reads the voice's rule, dim, paper, highlight.
+ * The E-ink scheme's tokens shared by all voices (UI_RULE, UI_DIM: disabled,
  * a pager at its end, nothing to clear), generated */
 #include "glassine-ui-scheme.h"
 
@@ -107,12 +108,22 @@ typedef struct {
     int headRuleDashed;                 /* headRule's, as sepDashed */
     ui_col decorHue[7];                 /* rose, sun, leaf, sky, clay, plum, light: the hues of a drawing's areas */
     int sepSoftDashed;                  /* sepSoft's, as sepDashed */
+    /* the scheme it is drawn in (specs/006-screen-and-font): "eink" or "paper", and its roles
+     * besides the surfaces above. Use these, not a fixed grey: rule, dim (disabled), paper ... */
+    const char *scheme;
+    ui_col paper, sheet, rule, shade, dim, highlight, accent, onAccent, inkSoft, pen, focus, kraft, gilt, gold, leather, onAccentSoft;
 } UiVoice;
 
-extern const UiVoice *const ui_voices[];   /* white, editorial, stationery, scrapbook */
+extern const UiVoice *const ui_voices[];   /* white, editorial, stationery, scrapbook, in the E-ink scheme: for their names and titles */
 extern const int ui_nvoices;
-/* the voice called name; unknown names (and NULL) give White */
+/* the scheme of this machine's display: "paper" (colour) when /etc/glassine/display.conf says
+ * kind=drm, else "eink". GLASSINE_UI_SCHEME says it instead, GLASSINE_DISPLAY_CONF names another
+ * file. Read once */
+const char *ui_scheme(void);
+/* the voice called name, in the display's scheme; unknown names (and NULL) give White. Two calls
+ * give the same pointer; compare voices by name, not with ui_voices' */
 const UiVoice *ui_voice_find(const char *name);
+const UiVoice *ui_voice_in(const char *name, const char *scheme);
 
 /* ---- drawing (logical px; the cairo context carries the device scale) --------
  * Every call works in two passes (UiGc.paint): the layout pass only measures
@@ -189,7 +200,7 @@ int ui_decoration(UiGc *g, int use, unsigned pick, double x, double y);
 int ui_divider(UiGc *g, unsigned pick, double x, double y, double w);
 /* an underlay takes no room: a drawing in the one faint tone the voice's text stays legible on,
  * over the surface x, y, w, h with corners of radius r. Draw it right after the surface's
- * background and before anything on it; the surface is UI_PAPER. */
+ * background and before anything on it; the surface is the voice's paper. */
 enum { UI_UNDERLAY_CORNER, UI_UNDERLAY_CENTRE, UI_UNDERLAY_PATTERN };
 int ui_underlay(UiGc *g, int place, unsigned pick, double x, double y, double w, double h, double r);
 
@@ -263,6 +274,19 @@ int ui_size_read(const char *path, const char *key);            /* the output's 
 int ui_size_write(const char *path, const char *key, int percent);   /* 100 removes the line */
 int ui_text_size_read(const char *path);                        /* 100 without a file or with other content */
 int ui_text_size_write(const char *path, int percent);
+/* The person's font (specs/006-screen-and-font): the voice's own fonts, or Autograph, their own
+ * handwriting (GlassineOS/handwriting). ~/.config/glassine/font: "voice" or "autograph". With
+ * Autograph every text call sets its text in it, except text in the fixed-width font, at a size
+ * at which its small letters are as high as those of the font it stands in for; without an
+ * installed Autograph the choice changes nothing. ui_metrics_voice reads the file again, so a
+ * program that sets its metrics when the text size changes does it for this file too. */
+enum { UI_FONT_VOICE = 0, UI_FONT_AUTOGRAPH = 1 };
+int ui_font_file(char *buf, size_t len);                        /* 1: the path fits */
+int ui_font_read(const char *path);                             /* UI_FONT_*; path NULL: the file above */
+int ui_font_write(const char *path, int choice);
+int ui_font_installed(void);                                    /* 1: there is an Autograph to use */
+void ui_font_set(int choice);                                   /* for this process, without the file */
+int ui_font_get(void);
 double ui_output_density_read(const char *path, const char *key);    /* 0: none kept */
 typedef struct {
     double factor, density;

@@ -20,8 +20,8 @@ What is checked:
                               selector without it, so a shared declaration that an E-ink
                               rule replaces does not apply on e-ink; one scoped to a Paper or
                               Night theme never does
-    voices/voices.json        every value of every voice (the voice data is the E-ink form),
-                              apart from prose (the keys "_why" and "gtk3Note") and
+    voices/voices.json        every value of every voice with its E-ink scheme (spec 006: "schemePaper"
+                              and apps.paper are for a colour screen), apart from prose (the keys "_why" and "gtk3Note") and
                               the on-screen keyboard's non-colour options
 
 A colour is exactly one of #000000, #111111, ... #ffffff (six digits; the keyboard's
@@ -225,10 +225,10 @@ def style_faults(s, prop=None):
 
 # ---- the three sources ------------------------------------------------------------------
 
-def load_gen():
-    path = os.path.join(ROOT, "tools", "gen-interleaf")
-    loader = importlib.machinery.SourceFileLoader("gen_interleaf", path)
-    mod = importlib.util.module_from_spec(importlib.util.spec_from_loader("gen_interleaf", loader))
+def load_gen(tool="gen-interleaf"):
+    name = tool.replace("-", "_")
+    loader = importlib.machinery.SourceFileLoader(name, os.path.join(ROOT, "tools", tool))
+    mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, loader))
     loader.exec_module(mod)
     return mod
 
@@ -327,10 +327,10 @@ def walk(o, path):
 
 
 def check_voices(data):
-    faults = []
+    faults, eink = [], load_gen("gen-voices").resolved
     for name, voice in data["voices"].items():
-        for path, v in walk(voice, []):
-            if not isinstance(v, str) or any(PROSE_KEY.search(p) for p in path):
+        for path, v in walk(eink(voice), []):
+            if path[:2] == ["apps", "paper"] or not isinstance(v, str) or any(PROSE_KEY.search(p) for p in path):
                 continue
             where = "%s: %s" % (name, ".".join(path))
             if path[:2] == ["apps", "wvkbd"]:

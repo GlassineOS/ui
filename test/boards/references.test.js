@@ -281,7 +281,7 @@ test('fonts: Google Fonts stylesheets answered from the vendored faces', () => {
   assert.deepStrictEqual(googleFamilies('https://fonts.googleapis.com/css?family=EB+Garamond:400|Kalam'), ['EB Garamond', 'Kalam']);
   assert.strictEqual(googleFamilies('https://example.org/css2?family=Kalam'), null);
   const faces = R.vendoredFaces('http://127.0.0.1:1/', path.join(ROOT, 'interleaf'), ROOT, null);
-  assert.deepStrictEqual(Array.from(faces.keys()).sort(), ['EB Garamond', 'IBM Plex Mono', 'IBM Plex Sans', 'Kalam', 'Nunito', 'Shantell Sans', 'Source Serif 4']);
+  assert.deepStrictEqual(Array.from(faces.keys()).sort(), ['EB Garamond', 'IBM Plex Mono', 'IBM Plex Sans', 'Kalam', 'Shantell Sans', 'Source Serif 4']);
   assert.match(faces.get('Kalam')[0], /url\("http:\/\/127\.0\.0\.1:1\/_boards\/fonts\/kalam\/Kalam-Regular\.woff2"\)/);
   const f = fontFaces('/* x */ @font-face { font-family: \'Icons\'; src: url(i/icons.woff2) format("woff2"); }', 'http://h/d/fonts/');
   assert.match(f.get('Icons')[0], /url\("http:\/\/h\/d\/fonts\/i\/icons\.woff2"\)/);

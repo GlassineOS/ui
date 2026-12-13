@@ -7,7 +7,7 @@
 
 The families are the ones the component styles use (interleaf/components/bundle.css):
 IBM Plex Sans and Mono (White), Source Serif 4 (Editorial), EB Garamond (Stationery),
-Nunito and Shantell Sans (Scrapbook) and Kalam (White's hand). All are under the SIL Open Font License 1.1; each family's licence is
+Shantell Sans (Scrapbook) and Kalam (White's hand). All are under the SIL Open Font License 1.1; each family's licence is
 written beside its fonts.
 
 IBM Plex is copied byte for byte. Its licence reserves the font name "Plex", and condition 3
@@ -82,12 +82,6 @@ FAMILIES = [
          "EBGaramond.woff2", "normal", "400 600", {"wght": (400, 600)}),
         ("EBGaramond-Italic[wght].ttf", "3b681621f9c52ef3e013955305009c5d00f85a50c612897a3b4f18bbce490458",
          "EBGaramond-Italic.woff2", "italic", "400 500", {"wght": (400, 500)}),
-    ]),
-    ("Nunito", "nunito", "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65", [
-        ("Nunito[wght].ttf", "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
-         "Nunito.woff2", "normal", "400 700", {"wght": (400, 700)}),
-        ("Nunito-Italic[wght].ttf", "b520cc871868b0acfca1beda875df7f4a44ebce914f8a89f83977fc9c09529c8",
-         "Nunito-Italic.woff2", "italic", "400 600", {"wght": (400, 600)}),
     ]),
     # the marker's three playful axes stay at their neutral place, as the installed font has them
     ("Shantell Sans", "shantellsans", "ebfce7d104d597c385b71e9fbf8f0e2034e73320f857086105dc265b82c05caa", [

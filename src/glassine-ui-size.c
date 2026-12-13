@@ -110,6 +110,7 @@ static int config_file(const char *name, char *buf, size_t len)
 
 int ui_size_file(char *buf, size_t len) { return config_file("ui-size", buf, len); }
 int ui_text_size_file(char *buf, size_t len) { return config_file("text-size", buf, len); }
+int ui_font_file(char *buf, size_t len) { return config_file("font", buf, len); }
 int ui_output_density_file(char *buf, size_t len) { return config_file("output-density", buf, len); }
 
 int ui_output_scale_file(char *buf, size_t len)
@@ -284,6 +285,42 @@ int ui_text_size_write(const char *path, int percent)
     return replace_file(path, text);
 }
 
+int ui_font_read(const char *path)
+{
+    char def[1024], *text = NULL;
+    path = path_or(path, ui_font_file, def, sizeof def);
+    if (!path || !g_file_get_contents(path, &text, NULL, NULL)) return UI_FONT_VOICE;
+    int c = !strcmp(g_strstrip(text), "autograph") ? UI_FONT_AUTOGRAPH : UI_FONT_VOICE;
+    g_free(text);
+    return c;
+}
+
+int ui_font_write(const char *path, int choice)
+{
+    char def[1024];
+    path = path_or(path, ui_font_file, def, sizeof def);
+    if (!path || (choice != UI_FONT_VOICE && choice != UI_FONT_AUTOGRAPH)) return -1;
+    return replace_file(path, choice == UI_FONT_AUTOGRAPH ? "autograph\n" : "voice\n");
+}
+
+const char *ui_scheme(void)
+{
+    static const char *s;
+    if (s) return s;
+    const char *e = getenv("GLASSINE_UI_SCHEME"), *p = getenv("GLASSINE_DISPLAY_CONF");
+    if (e && (!strcmp(e, "paper") || !strcmp(e, "eink"))) return s = !strcmp(e, "paper") ? "paper" : "eink";
+    char *text = NULL;
+    const char *kind = "";
+    if (!g_file_get_contents(p && *p ? p : "/etc/glassine/display.conf", &text, NULL, NULL)) return s = "eink";
+    char **lines = g_strsplit(text, "\n", -1);
+    for (char **l = lines; *l; l++)          /* the last one counts, as for the session */
+        if (g_str_has_prefix(g_strstrip(*l), "kind=")) kind = *l + 5;
+    s = !strcmp(kind, "drm") ? "paper" : "eink";
+    g_strfreev(lines);
+    g_free(text);
+    return s;
+}
+
 double ui_output_density_read(const char *path, const char *key)
 {
     char def[1024];
@@ -395,6 +432,7 @@ void ui_metrics_set(double mm_per_px, double text_factor, double body_px, double
 void ui_metrics_voice(const UiVoice *v, double mm_per_px, double text_factor)
 {
     ui_metrics_set(mm_per_px, text_factor, v ? v->bodyPx : 0, v ? v->rowPx : 0);
+    ui_font_set(ui_font_read(NULL));
 }
 
 void ui_metrics_get(double *mm_per_px, double *text_factor, double *body_px, double *row_px)

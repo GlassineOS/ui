@@ -11,6 +11,7 @@ import importlib.machinery
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -39,10 +40,10 @@ def load_gen():
 
 gen = load_gen()
 data = json.load(open(os.path.join(ROOT, "voices", "voices.json")))
-ok(data["contract"] == 1, "voice data contract 1")
+ok(data["contract"] == 2, "voice data contract 2")
 ok(list(data["voices"]) == list(gen.ORDER), "voices in order: " + ", ".join(gen.ORDER))
 for name, v in data["voices"].items():
-    ok(set(v) == {"title", "scheme", "type", "shell", "c", "card", "setup", "inline", "apps"}, name + ": sections")
+    ok(set(v) == {"title", "scheme", "schemePaper", "type", "shell", "c", "card", "setup", "inline", "apps"}, name + ": sections")
     try:
         gen.c_voice(name, v)
         ok(True, name + ": the C table reads every shell value it needs")
@@ -83,7 +84,45 @@ from glassine_ui import voices  # noqa: E402
 ok(voices.NAMES == ("white", "editorial", "stationery", "scrapbook"), "Python: NAMES")
 ok(voices.voice("stationery")["title"] == "Stationery", "Python: voice by name")
 ok(voices.voice("nope")["name"] == "white" and voices.voice(None)["name"] == "white", "Python: unknown -> White")
-ok(voices.voice("editorial")["scheme"] == data["voices"]["editorial"]["scheme"], "Python: the data's values")
+ok(voices.voice("editorial", "eink")["scheme"] == data["voices"]["editorial"]["scheme"], "Python: the data's values")
+
+# spec 006: both schemes, and which one a machine gets
+HEX = re.compile("#[0-9a-f]{6}")
+for n in voices.NAMES:
+    ok(not any(HEX.search(json.dumps(data["voices"][n][s])) for s in ("shell", "card", "setup", "inline")),
+       n + ": every colour is a role")
+    for s, key in gen.SCHEMES.items():
+        got = {k: x for k, x in voices.voice(n, s).items() if k in gen.RESOLVED}
+        ok("{" not in json.dumps({k: [x] for k, x in got.items()}).replace('{"', ""), "%s, %s: every role is filled in" % (n, s))
+        ok(voices.voice(n, s)["scheme"] == data["voices"][n][key], "%s, %s: its scheme" % (n, s))
+    a, b = (gen.c_voice(n, data["voices"][n], s) for s in gen.SCHEMES)
+    ok(a["card"]["r"] == b["card"]["r"] and a["bodyPx"] == b["bodyPx"] and a["headFont"] == b["headFont"] and a["accent"] != b["accent"],
+       n + ": the schemes share shapes and fonts, not colours")
+
+
+def scheme_of(conf=None, **env):
+    """what a machine with this display.conf gets, asked in a new process"""
+    with tempfile.TemporaryDirectory() as t:
+        p = os.path.join(t, "display.conf")
+        if conf is not None:
+            with open(p, "w") as fh:
+                fh.write(conf)
+        e = {k: x for k, x in os.environ.items() if k != "GLASSINE_UI_SCHEME"}
+        e.update(env, GLASSINE_DISPLAY_CONF=p, PYTHONPATH=os.path.join(ROOT, "python"), PYTHONDONTWRITEBYTECODE="1")
+        code = "import importlib.util as u, sys, types; p = types.ModuleType('glassine_ui'); p.__path__ = [sys.argv[1]]; " \
+               "sys.modules['glassine_ui'] = p; from glassine_ui import voices as v; print(v.scheme(), v.voice('white')['scheme']['accent'])"
+        return subprocess.run([sys.executable, "-c", code, os.path.join(ROOT, "python", "glassine_ui")], env=e,
+                              capture_output=True, text=True).stdout.split()
+
+
+ink, blue = (data["voices"]["white"][s]["accent"] for s in ("scheme", "schemePaper"))
+ok(scheme_of() == ["eink", ink], "no display description: the E-ink scheme")
+ok(scheme_of("# a panel\nkind=epd\n") == ["eink", ink], "kind=epd: the E-ink scheme")
+ok(scheme_of("# a PC\nkind=drm\n") == ["paper", blue], "kind=drm: the Paper scheme")
+ok(scheme_of("kind=drm\nkind=epd\n") == ["eink", ink], "two kinds: the last one, as for the session")
+ok(scheme_of("kind=drm\n", GLASSINE_UI_SCHEME="eink") == ["eink", ink] and scheme_of(GLASSINE_UI_SCHEME="paper") == ["paper", blue],
+   "GLASSINE_UI_SCHEME says it instead")
+ok(scheme_of("kind=epd\n", GLASSINE_UI_SCHEME="mauve") == ["eink", ink], "an unknown GLASSINE_UI_SCHEME is ignored")
 
 # spec 005 FR-004: one drawing for C and Python, in every voice, and a pencil rule for both
 from glassine_ui._motifs import MOTIFS  # noqa: E402
@@ -139,10 +178,14 @@ try:
     g3 = open(os.path.join(rf, "usr", "share", "themes", "glassine-editorial", "gtk-3.0", "gtk.css")).read()
     ok("${" not in g4 and '"stationery" theme' in g4 and "toast { box-shadow: none; background-color: #111111;" in g4,
        "gen-apps: the GTK 4 template filled (stationery)")
+    sp = data["voices"]["stationery"]["schemePaper"]
+    p4 = open(os.path.join(rf, "usr", "share", "glassine", "gtk4", "stationery-paper.css")).read()
+    ok("--accent-bg-color: %s;" % sp["accent"] in p4 and "--headerbar-bg-color: %s;" % sp["leather-dark"] in p4 and "#111111" not in p4,
+       "gen-apps: the Paper scheme's GTK 4 colours (stationery)")
     ok("@define-color glassine_btn transparent;" in g3 and "base.css" in g3, "gen-apps: the GTK 3 theme (editorial)")
     ta = open(os.path.join(rf, "usr", "bin", "glassine-theme-apply")).read()
     wv = open(os.path.join(rf, "usr", "bin", "glassine-wvkbd")).read()
-    ok("old)" not in ta and '    stationery) font="EB Garamond 11" ;;\n    scrapbook) font="Nunito 11" ;;\n    # <<< gen-apps\nesac' in ta,
+    ok("old)" not in ta and '    stationery) font="EB Garamond 11" ;;\n    scrapbook) font="Shantell Sans 11" ;;\n    # <<< gen-apps\nesac' in ta,
        "gen-apps: the theme-apply fonts between the markers, the rest kept")
     ok('            *) set -- --fn "IBM Plex Sans Medium 16" -R 6' in wv and "editorial) set -- " in wv,
        "gen-apps: the keyboard looks, White as the fallback")
@@ -185,8 +228,12 @@ try:
     ok(os.path.exists(os.path.join(rf, "usr", "share", "themes", "glassine-fourth", "gtk-3.0", "gtk.css")) and
        os.path.exists(os.path.join(rf, "usr", "share", "glassine", "gtk4", "fourth.css")),
        "gen-apps: a voice added to the data has its GTK 3 and GTK 4 files")
+    for f in ("themes/glassine-fourth-paper/gtk-3.0/gtk.css", "glassine/gtk4/fourth-paper.css"):
+        ok(os.path.exists(os.path.join(rf, "usr", "share", f)), "gen-apps: and in the Paper scheme, " + f)
     open(p, "w").write(good)
-    shutil.rmtree(os.path.join(rf, "usr", "share", "themes", "glassine-fourth"))
+    for f in ("glassine-fourth", "glassine-fourth-paper"):
+        shutil.rmtree(os.path.join(rf, "usr", "share", "themes", f))
+    os.remove(os.path.join(rf, "usr", "share", "glassine", "gtk4", "fourth-paper.css"))
     os.remove(os.path.join(rf, "usr", "share", "glassine", "gtk4", "fourth.css"))
     subprocess.run(ga + [rf], check=True, capture_output=True)
     ok(subprocess.run(ga + ["--check", rf]).returncode == 0, "gen-apps: the data restored, it is current")

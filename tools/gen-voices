@@ -8,7 +8,8 @@
 Generated (do not edit by hand):
     src/glassine-ui-voices.c          the C table (UiVoice, glassine-ui.h)
     src/glassine-ui-scheme.h          the E-ink tokens every voice shares (UI_RULE, UI_DIM,
-                                      UI_PAPER, UI_HIGHLIGHT)
+                                      UI_PAPER, UI_HIGHLIGHT): for programs built before the
+                                      voice had them as fields
     python/glassine_ui/_voices.py     the Python data (glassine_ui.voices)
     src/glassine-ui-motifs.c          the motifs of every voice (interleaf/motifs.json, spec 005)
     python/glassine_ui/_motifs.py     the same for Python (glassine_ui.paint)
@@ -16,8 +17,9 @@ Generated (do not edit by hand):
                                       from glassine_ui.paint's ICONS and ISCALE (ui_icon_material)
 
 The data is the design's own form: CSS values (colours, box-shadow lists,
-borders, font shorthands, radii) with every var(--il-*) resolved against the
-voice's E-ink scheme. The C table is built from the sections "shell" and "inline"
+borders, font shorthands, radii) with a role in braces for every colour ("2px solid
+{ink}"): resolved() puts in the colours of a scheme, "scheme" (E-ink) or "schemePaper"
+(spec 006). Both forms hold every voice in both. The C table is built from the sections "shell" and "inline"
 (and the text sizes of "type", "card" and "setup") by the rules in c_voice() below; "c" holds the few C values that are not the CSS
 value (see README "Voices", "Where C and Python differ"). The section "apps"
 (GTK and the on-screen keyboard) is tools/gen-apps' input.
@@ -44,6 +46,36 @@ def interleaf():
     loader.exec_module(mod)
     sys.dont_write_bytecode = keep
     return mod
+
+
+# ---- the schemes (spec 006) ----------------------------------------------------------
+
+SCHEMES = {"eink": "scheme", "paper": "schemePaper"}
+RESOLVED = ("shell", "c", "card", "setup", "inline")
+ROLE = re.compile(r"\{([a-z0-9-]+)\}")
+
+
+def put(x, il):
+    """x with every {role} replaced by the scheme's value"""
+    if isinstance(x, dict):
+        return {k: put(v, il) for k, v in x.items()}
+    if isinstance(x, list):
+        return [put(v, il) for v in x]
+    return ROLE.sub(lambda m: il[m.group(1)], x) if isinstance(x, str) else x
+
+
+def resolved(v, scheme="eink"):
+    """the voice v in a scheme: its roles filled in, "scheme" the scheme's tokens, schemePaper
+    gone. A plain colour in "c" is a correction for the E-ink panel and applies there only"""
+    il = v[SCHEMES[scheme]]
+    out = {k: x for k, x in v.items() if k != "schemePaper"}
+    out["scheme"] = il
+    for sec in RESOLVED:
+        x = v[sec]
+        if sec == "c" and scheme != "eink":
+            x = {k: y for k, y in x.items() if not (isinstance(y, str) and y.startswith("#"))}
+        out[sec] = put(x, il)
+    return out
 
 
 # ---- CSS values (the same reading as glassine_ui.paint) -----------------------------
@@ -151,8 +183,9 @@ RULE_STYLE = {"solid": 0, "dashed": 1, "dotted": 2, "wavy": 3, "pencil": 4}     
 
 # ---- the C voice ------------------------------------------------------------------------
 
-def c_voice(name, v):
-    """the UiVoice fields of one voice (in the struct's order) from its CSS values"""
+def c_voice(name, v, scheme="eink"):
+    """the UiVoice fields of one voice (in the struct's order) from its CSS values, in a scheme"""
+    v = resolved(v, scheme)
     s = dict(v["shell"])
     over = v.get("c", {})
     f = {}
@@ -258,6 +291,10 @@ def c_voice(name, v):
     f["headRuleDashed"] = head_style
     f["decorHue"] = [color(v["scheme"]["decor-" + h]) for h in interleaf().HUES]
     f["sepSoftDashed"] = soft_style
+    # the scheme (spec 006): its name and the roles a program needs besides the voice's surfaces
+    f["scheme"] = scheme
+    for k, tok in ROLES_C:
+        f[k] = color(v["scheme"][tok])
     # the C values that are not the CSS value: "field.part": value
     for k, val in over.items():
         if k.startswith("_"):
@@ -270,6 +307,13 @@ def c_voice(name, v):
         else:
             f[field] = conv(field, None, val)
     return f
+
+
+# UiVoice's fields for the scheme's roles
+ROLES_C = (("paper", "paper"), ("sheet", "sheet"), ("rule", "rule"), ("shade", "shade"), ("dim", "dim"),
+           ("highlight", "highlight"), ("accent", "accent"), ("onAccent", "on-accent"), ("inkSoft", "ink-soft"),
+           ("pen", "pen"), ("focus", "focus"), ("kraft", "kraft"), ("gilt", "gilt"), ("gold", "gold"),
+           ("leather", "leather-dark"), ("onAccentSoft", "on-accent-soft"))
 
 
 def conv(field, part, val):
@@ -339,9 +383,9 @@ def c_table(data):
            "#include <string.h>",
            '#include "glassine-ui.h"',
            '#include "glassine-ui-motifs.h"', ""]
-    for name in ORDER:
-        f = c_voice(name, data["voices"][name])
-        out.append("static const UiVoice v_%s = {" % name)
+    for name, scheme in [(n, s) for s in SCHEMES for n in ORDER]:
+        f = c_voice(name, data["voices"][name], scheme)
+        out.append("static const UiVoice v_%s_%s = {" % (name, scheme))
         for k, val in f.items():
             if k == "grooveRing":
                 out.append("    .grooveRing = %s, .ngrooveRing = %d," % (crings(val), len(val)) if val else
@@ -356,21 +400,25 @@ def c_table(data):
                 out.append("    .%s = %s," % (k, cfont(val)))
             elif isinstance(val, dict):
                 out.append("    .%s = %s," % (k, cbox(val)))
-            elif k.endswith(("Bg", "Fg", "C", "Color", "Bc")) or k in ("ink", "sub", "divDrag", "gripDrag", "gripLip", "underlay") or k.startswith("decor"):
+            elif k.endswith(("Bg", "Fg", "C", "Color", "Bc")) or k in ("ink", "sub", "divDrag", "gripDrag", "gripLip", "underlay") or k.startswith("decor") \
+                    or k in dict(ROLES_C):
                 out.append("    .%s = %s," % (k, ccol(val)))
             else:
                 out.append("    .%s = %s," % (k, cnum(val)))
         out.append("    .motifs = &ui_motifs_%s," % name)
         out.append("};")
         out.append("")
-    out += ["const UiVoice *const ui_voices[] = { %s };" % ", ".join("&v_" + n for n in ORDER),
+    out += ["const UiVoice *const ui_voices[] = { %s };" % ", ".join("&v_%s_eink" % n for n in ORDER),
+            "static const UiVoice *const paper[] = { %s };" % ", ".join("&v_%s_paper" % n for n in ORDER),
             "const int ui_nvoices = %d;" % len(ORDER), "",
-            "const UiVoice *ui_voice_find(const char *name)",
+            "const UiVoice *ui_voice_in(const char *name, const char *scheme)",
             "{",
+            "    const UiVoice *const *all = scheme && !strcmp(scheme, \"paper\") ? paper : ui_voices;",
             "    for (int i = 0; i < ui_nvoices; i++)",
-            "        if (name && !strcmp(name, ui_voices[i]->name)) return ui_voices[i];",
-            "    return ui_voices[0];",
-            "}", ""]
+            "        if (name && !strcmp(name, all[i]->name)) return all[i];",
+            "    return all[0];",
+            "}", "",
+            "const UiVoice *ui_voice_find(const char *name) { return ui_voice_in(name, ui_scheme()); }", ""]
     return "\n".join(out)
 
 
@@ -393,11 +441,11 @@ def c_scheme(data):
 
 
 def py_module(data):
-    voices = {n: data["voices"][n] for n in ORDER}
+    voices = {s: {n: resolved(data["voices"][n], s) for n in ORDER} for s in SCHEMES}
     return ('"""GENERATED by tools/gen-voices from voices/voices.json: do not edit by hand.\n'
             'Read it through glassine_ui.voices."""\n# SPDX-License-Identifier: GPL-2.0-or-later\n\n'
-            "CONTRACT = %d\nORDER = %r\nVOICES = %s\n" % (data["contract"], ORDER,
-                                                         pprint.pformat(voices, width=110, sort_dicts=True)))
+            "CONTRACT = %d\nORDER = %r\n# scheme -> voice\nVOICES = %s\n" % (
+                data["contract"], ORDER, pprint.pformat(voices, width=110, sort_dicts=True)))
 
 
 def paint_icons():

@@ -63,7 +63,7 @@
   --v-desk: var(--accent);
 }
 [data-theme^="scrapbook"] {
-  --v-text: var(--font-round); --v-head: var(--font-marker); --v-label: var(--font-marker); --v-note: var(--font-marker);
+  --v-text: var(--font-marker); --v-head: var(--font-marker); --v-label: var(--font-marker); --v-note: var(--font-marker);
   --v-body: 18px; --v-lh: 1.62;
   --v-h1: 45px; --v-h1-w: 700; --v-h1-ls: -0.01em; --v-h2: 28px; --v-h2-w: 700; --v-h2-ls: 0;
   --v-label-size: 14.5px; --v-label-w: 600; --v-label-case: none; --v-label-ls: 0.01em; --v-label-color: var(--accent);

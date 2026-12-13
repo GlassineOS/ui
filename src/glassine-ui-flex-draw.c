@@ -10,8 +10,6 @@
 
 #include "glassine-ui-flex.h"
 
-#define RGB(x) (0xff000000u | (x))
-
 static const char *const IC_TRASH = "M5 7h14 M9 7V4h6v3 M7 7l1 13h8l1-13";
 static const char *const IC_ROTATE = "M4 9h11v11H4z M14 3a7 7 0 0 1 6 6 M20 5v4h-4";
 static const char *const IC_PLUS = "M12 5v14 M5 12h14";
@@ -27,9 +25,10 @@ void ui_flex_look(const UiVoice *v, UiFlexLook *k)
     memset(k, 0, sizeof *k);
     int ed = v && !strcmp(v->name, "editorial"), st = v && !strcmp(v->name, "stationery"),
         sb = v && !strcmp(v->name, "scrapbook");
-    k->paper = RGB(0xffffff);
-    k->ink = RGB(0x111111);
-    k->soft = RGB(0x444444);
+    if (!v) v = ui_voice_find(NULL);
+    k->paper = v->paper;
+    k->ink = v->ink;
+    k->soft = v->inkSoft;
     k->mono = "IBM Plex Mono";
     k->tag_pitch = 36;
     k->tag_h = 38;
@@ -47,7 +46,7 @@ void ui_flex_look(const UiVoice *v, UiFlexLook *k)
         k->wg_r = 3;
         k->edge = 1;
     } else if (sb) {
-        k->text = "Nunito";
+        k->text = "Shantell Sans";
         k->btn = (UiFont){ "Shantell Sans", 600, 0, 14.5f, 0, 0.01f, UI_CASE_NONE };
         k->head = (UiFont){ "Shantell Sans", 700, 0, 22, 0, 0, UI_CASE_NONE };
         k->ui_r = 13;

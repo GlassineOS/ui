@@ -21,7 +21,9 @@ they draw the values as given. dev_scale, snap_x, snap_y and snap_len do the sam
 for a program's own shapes.
 """
 # SPDX-License-Identifier: GPL-2.0-or-later
+import ctypes
 import math
+import os
 import re
 
 import cairo
@@ -115,6 +117,71 @@ def border(s):
 _FONT = re.compile(r"^(?:(italic)\s+)?(?:(\d{3})\s+)?([\d.]+)px(?:/([\d.]+(?:px)?))?\s+(.+)$")
 _fonts = {}
 
+# ---- the person's font (specs/006-screen-and-font) -------------------------------------
+
+AUTOGRAPH = "Autograph"
+_font = {"seen": None, "there": False, "ratio": {}}
+
+
+def autograph_installed():
+    """is there an Autograph to use? It is made anew as the person writes: its files get a new name
+    and their directory a new time. The fonts are looked up again then"""
+    x = os.environ.get("XDG_DATA_HOME") or ""
+    d = x if x.startswith("/") else os.path.join(os.environ.get("HOME") or "", ".local", "share")
+    try:
+        t = os.stat(os.path.join(d, "fonts", "glassine-handwriting")).st_mtime_ns
+    except OSError:
+        t = 0
+    if _font["seen"] == t:
+        return _font["there"]
+    if _font["seen"] is not None:
+        try:
+            ctypes.CDLL("libfontconfig.so.1").FcInitReinitialize()
+        except (OSError, AttributeError):
+            pass
+        PangoCairo.FontMap.set_default(PangoCairo.FontMap.new())
+    _fonts.clear()
+    names = {f.get_name() for f in PangoCairo.FontMap.get_default().list_families()}
+    _font.update(seen=t, there=AUTOGRAPH in names, ratio={})
+    return _font["there"]
+
+
+def _small_height(family):
+    """the mean height of five small letters of family at 100 px"""
+    l = Pango.Layout(PangoCairo.FontMap.get_default().create_context())
+    d = Pango.FontDescription()
+    d.set_family(family)
+    d.set_absolute_size(100 * Pango.SCALE)
+    l.set_font_description(d)
+    n = 0
+    for c in "xnoea":
+        l.set_text(c, -1)
+        n += l.get_extents()[0].height
+    return n / 5 / Pango.SCALE
+
+
+def autograph_ratio(family):
+    """the size of Autograph where it stands in for family, whose own size is 1: its small letters
+    as high as the family's. None: the text keeps its family (not chosen, not installed, or a
+    family of a fixed width)"""
+    if _size.font_choice() != "autograph" or "mono" in family.lower() or not autograph_installed():
+        return None
+    r = _font["ratio"]
+    if family not in r:
+        a, b = _small_height(AUTOGRAPH), _small_height(family)
+        r[family] = max(0.8, min(1.5, b / a if a > 0 and b > 0 else 1))
+    return r[family]
+
+
+def gtk_font(s):
+    """a GTK font name ("Source Serif 4 11": a family and a size) -> the one to set for the
+    desktop's apps: the same, or Autograph at the size that fits where the person chose it (the
+    file is read again)"""
+    _size.set_font(_size.read_font())
+    fam, size = s.rsplit(None, 1)
+    r = autograph_ratio(fam)
+    return "%s %g" % (AUTOGRAPH, round(float(size) * r * 2) / 2) if r else s
+
 
 def font(s, weight=None, grow=True):
     """CSS font shorthand ("italic 500 22px/1.1 'EB Garamond',serif") ->
@@ -123,7 +190,8 @@ def font(s, weight=None, grow=True):
     size the style is drawn at (glassine_ui.size.text_px: the text size and the
     minimums); grow=False gives the design's size. The line height stays a factor of
     the font size, so a line box grows with its text."""
-    key = (s, weight, grow and _size.metrics())
+    own = _size.font_choice() == "autograph" and autograph_installed()
+    key = (s, weight, grow and _size.metrics(), own)
     if key in _fonts:
         return _fonts[key]
     m = _FONT.match(s.strip()) if isinstance(s, str) else None
@@ -131,11 +199,13 @@ def font(s, weight=None, grow=True):
         raise ValueError("font: %r" % (s,))
     italic, w, size, lh, fam = m.groups()
     fam = fam.split(",")[0].strip().strip("'\"")
+    ratio = autograph_ratio(fam)
     d = Pango.FontDescription()
-    d.set_family(fam)
-    d.set_absolute_size((_size.text_px(float(size)) if grow else float(size)) * Pango.SCALE)
-    d.set_weight(int(weight or w or 400))
-    if italic:
+    d.set_family(AUTOGRAPH if ratio else fam)
+    d.set_absolute_size((_size.text_px(float(size)) if grow else float(size)) * (ratio or 1) * Pango.SCALE)
+    weight = int(weight or w or 400)
+    d.set_weight(700 if ratio and weight > 500 else weight)     # Autograph's one weight is thickened from bold on
+    if italic and not ratio:                      # Autograph has no italic: a hand's slant is its own
         d.set_style(Pango.Style.ITALIC)
     if lh and lh.endswith("px"):                  # a line-height in px ("13px/21px") -> a factor
         lh = float(lh[:-2]) / float(size)

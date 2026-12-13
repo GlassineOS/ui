@@ -24,6 +24,8 @@
 #include <glib.h>
 #include <librsvg/rsvg.h>
 #include <pango/pangocairo.h>
+#include <pango/pangofc-fontmap.h>
+#include <fontconfig/fontconfig.h>
 #include "glassine-ui.h"
 #include "glassine-ui-hand.h"
 
@@ -372,6 +374,93 @@ void ui_hatch(UiGc *g, double x, double y, double w, double h, double r, double 
 UiFont ui_font_with(const UiFont *f, int weight) { UiFont n = *f; n.weight = weight; return n; }
 UiFont ui_font_px(const UiFont *f, float px) { UiFont n = *f; n.px = px; return n; }
 
+/* ---- the person's font (spec 006) -------------------------------------------------- */
+
+#define AUTOGRAPH "Autograph"
+static int font_choice, font_there;
+static struct { char family[64]; double ratio; } ratios[16];
+static int nratios;
+
+/* the mean height of five small letters of family at 100 px */
+static double small_height(const char *family)
+{
+    static const char *const letter[] = { "x", "n", "o", "e", "a" };
+    PangoContext *c = pango_font_map_create_context(pango_cairo_font_map_get_default());
+    PangoLayout *l = pango_layout_new(c);
+    PangoFontDescription *d = pango_font_description_new();
+    pango_font_description_set_family(d, family);
+    pango_font_description_set_absolute_size(d, 100 * PANGO_SCALE);
+    pango_layout_set_font_description(l, d);
+    double sum = 0;
+    for (size_t i = 0; i < G_N_ELEMENTS(letter); i++) {
+        PangoRectangle ink;
+        pango_layout_set_text(l, letter[i], -1);
+        pango_layout_get_extents(l, &ink, NULL);
+        sum += ink.height;
+    }
+    pango_font_description_free(d);
+    g_object_unref(l);
+    g_object_unref(c);
+    return sum / G_N_ELEMENTS(letter) / PANGO_SCALE;
+}
+
+/* Autograph's size for a text in family: 1 is the family's own */
+static double autograph_ratio(const char *family)
+{
+    for (int i = 0; i < nratios; i++) if (!strcmp(ratios[i].family, family)) return ratios[i].ratio;
+    double a = small_height(AUTOGRAPH), b = small_height(family), r = a > 0 && b > 0 ? b / a : 1;
+    r = fmax(0.8, fmin(1.5, r));
+    if (nratios < (int)G_N_ELEMENTS(ratios)) {
+        snprintf(ratios[nratios].family, sizeof ratios[0].family, "%s", family);
+        ratios[nratios++].ratio = r;
+    }
+    return r;
+}
+
+int ui_font_installed(void)
+{
+    /* Autograph is made anew as the person writes: its files get a new name, and the directory
+     * a new time. The fonts are looked up again then, or the old file would be missed */
+    static struct timespec seen;
+    static int there = -1;
+    struct stat st = { 0 };
+    const char *x = getenv("XDG_DATA_HOME"), *h = getenv("HOME");
+    char *dir = x && *x == '/' ? g_strdup_printf("%s/fonts/glassine-handwriting", x)
+                               : g_strdup_printf("%s/.local/share/fonts/glassine-handwriting", h ? h : "");
+    if (stat(dir, &st)) memset(&st, 0, sizeof st);
+    g_free(dir);
+    if (there >= 0 && st.st_mtim.tv_sec == seen.tv_sec && st.st_mtim.tv_nsec == seen.tv_nsec) return there;
+    PangoFontMap *fm = pango_cairo_font_map_get_default();
+    if (there >= 0 && PANGO_IS_FC_FONT_MAP(fm)) {
+        FcInitReinitialize();
+        pango_fc_font_map_set_config(PANGO_FC_FONT_MAP(fm), NULL);
+        pango_fc_font_map_config_changed(PANGO_FC_FONT_MAP(fm));
+    }
+    seen = st.st_mtim;
+    nratios = 0;
+    there = 0;
+    PangoFontFamily **fam = NULL;
+    int n = 0;
+    pango_font_map_list_families(fm, &fam, &n);
+    for (int i = 0; i < n && !there; i++) there = !strcmp(pango_font_family_get_name(fam[i]), AUTOGRAPH);
+    g_free(fam);
+    return there;
+}
+
+void ui_font_set(int choice)
+{
+    font_choice = choice == UI_FONT_AUTOGRAPH;
+    font_there = font_choice && ui_font_installed();
+}
+
+int ui_font_get(void) { return font_choice ? UI_FONT_AUTOGRAPH : UI_FONT_VOICE; }
+
+/* is a text in family set in Autograph now? Never one that counts on a fixed width */
+static int autograph(const char *family)
+{
+    return font_there && family && !strstr(family, "Mono") && !strstr(family, "mono");
+}
+
 static PangoLayout *layout(UiGc *g, const UiFont *f, const char *s, double maxw)
 {
     ui_draw_init();                     /* if the caller didn't */
@@ -379,10 +468,13 @@ static PangoLayout *layout(UiGc *g, const UiFont *f, const char *s, double maxw)
     pango_cairo_update_context(g->cr, pctx);
     PangoLayout *l = pango_layout_new(pctx);
     PangoFontDescription *d = pango_font_description_new();
-    pango_font_description_set_family(d, f->family);
-    pango_font_description_set_weight(d, f->weight ? f->weight : 400);
-    pango_font_description_set_style(d, f->italic ? PANGO_STYLE_ITALIC : PANGO_STYLE_NORMAL);
+    int own = autograph(f->family);     /* it has no italic: a hand's slant is its own */
+    pango_font_description_set_family(d, own ? AUTOGRAPH : f->family);
+    int weight = f->weight ? f->weight : 400;   /* Autograph's one weight is thickened from bold on */
+    pango_font_description_set_weight(d, own && weight > 500 ? 700 : weight);
+    pango_font_description_set_style(d, f->italic && !own ? PANGO_STYLE_ITALIC : PANGO_STYLE_NORMAL);
     float px = ui_text_px(f);          /* the text size and the minimums; f->px itself otherwise */
+    if (own) px *= autograph_ratio(f->family);
     pango_font_description_set_absolute_size(d, px * PANGO_SCALE);
     if (f->smallcaps) pango_font_description_set_variant(d, PANGO_VARIANT_SMALL_CAPS);
     pango_layout_set_font_description(l, d);
@@ -439,8 +531,8 @@ static double lh_at(UiGc *g, const UiFont *f, double lh)
     static int nmemo, next;
     cairo_matrix_t m;
     cairo_get_matrix(g->cr, &m);
-    const char *fam = f->family ? f->family : "";
-    double px = ui_text_px(f);
+    const char *fam = autograph(f->family) ? AUTOGRAPH : f->family ? f->family : "";
+    double px = ui_text_px(f) * (fam == f->family || !*fam ? 1 : autograph_ratio(f->family));
     for (int i = 0; i < nmemo; i++)
         if (memo[i].xx == m.xx && memo[i].yy == m.yy && memo[i].px == px && memo[i].lh == lh && memo[i].weight == f->weight
             && memo[i].italic == f->italic && memo[i].smallcaps == f->smallcaps && !strcmp(memo[i].family, fam))

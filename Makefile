@@ -18,7 +18,7 @@
 #   make reference       the browsable Interleaf reference (tools/gen-reference) in out/reference/
 #   make site            the reference and the design boards (tools/boards export) in out/reference/
 #   make serve-reference build it and serve it on http://127.0.0.1:8000/ (REFERENCE_HOST, REFERENCE_PORT)
-VERSION = 1.8.1
+VERSION = 1.9.0
 SOMAJOR = 1
 PREFIX ?= /usr/local
 LIBDIR ?= $(PREFIX)/lib
@@ -32,7 +32,7 @@ CFLAGS ?= -O2
 # the library's own flags, kept apart so that make CFLAGS=... doesn't drop them; no fused
 # multiply-add, so that the pencil gives Python's numbers on every architecture
 UI_CFLAGS = -Wall -Wno-format-truncation -fPIC -ffp-contract=off
-PKGS = pangocairo librsvg-2.0 glib-2.0
+PKGS = pangocairo pangofc fontconfig librsvg-2.0 glib-2.0
 O = out
 LIB = $(O)/libglassine-ui.so.$(VERSION)
 SRC = src/glassine-ui-draw.c src/glassine-ui-voices.c src/glassine-ui-icons.c src/glassine-ui-size.c src/glassine-ui-content.c src/glassine-ui-path.c \

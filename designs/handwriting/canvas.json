@@ -15,6 +15,10 @@
    "name": "Write"
   },
   {
+   "id": "letters",
+   "name": "My letters"
+  },
+  {
    "id": "font",
    "name": "Autograph"
   },
@@ -1283,6 +1287,87 @@
    "title": "Generated lines · remove all · turned",
    "page": "gen",
    "is_interactive": true
+  },
+  "letters.write.dc.html": {
+   "x": 26586,
+   "y": 0,
+   "w": 824,
+   "h": 1360,
+   "title": "Writing · the first page",
+   "page": "letters",
+   "is_interactive": true
+  },
+  "letters.write-some.dc.html": {
+   "x": 27490,
+   "y": 0,
+   "w": 824,
+   "h": 1360,
+   "title": "Writing · some written",
+   "page": "letters",
+   "is_interactive": true
+  },
+  "letters.all-some.dc.html": {
+   "x": 28394,
+   "y": 0,
+   "w": 824,
+   "h": 1360,
+   "title": "All letters · filling up",
+   "page": "letters",
+   "is_interactive": true
+  },
+  "letters.again.dc.html": {
+   "x": 29298,
+   "y": 0,
+   "w": 824,
+   "h": 1360,
+   "title": "Writing a letter again",
+   "page": "letters",
+   "is_interactive": true
+  },
+  "letters.all.dc.html": {
+   "x": 30202,
+   "y": 0,
+   "w": 824,
+   "h": 1360,
+   "title": "All letters · full",
+   "page": "letters",
+   "is_interactive": true
+  },
+  "letters.write-some.landscape.dc.html": {
+   "x": 31106,
+   "y": 0,
+   "w": 1058,
+   "h": 1060,
+   "title": "Writing · some written · turned",
+   "page": "letters",
+   "is_interactive": true
+  },
+  "letters.all-some.landscape.dc.html": {
+   "x": 32244,
+   "y": 0,
+   "w": 1058,
+   "h": 1060,
+   "title": "All letters · filling up · turned",
+   "page": "letters",
+   "is_interactive": true
+  },
+  "letters.again.landscape.dc.html": {
+   "x": 33382,
+   "y": 0,
+   "w": 1058,
+   "h": 1060,
+   "title": "Writing a letter again · turned",
+   "page": "letters",
+   "is_interactive": true
+  },
+  "Letters.dc.html": {
+   "x": 2400,
+   "y": 0,
+   "w": 760,
+   "h": 1008,
+   "title": "Letters",
+   "page": "parts",
+   "is_interactive": true
   }
  },
  "notes": {
@@ -1402,6 +1487,15 @@
    "y": -300,
    "w": 240,
    "maxW": 22462
+  },
+  "title_letters": {
+   "kind": "title1",
+   "page": "letters",
+   "text": "My letters · roomy pages to write on, one overview to look at",
+   "x": 26586,
+   "y": -300,
+   "w": 240,
+   "maxW": 7934
   }
  },
  "order": [
@@ -1540,6 +1634,15 @@
   "alphabet.punct.dc.html",
   "alphabet.more.dc.html",
   "alphabet.landscape.dc.html",
-  "alphabet.german.landscape.dc.html"
+  "alphabet.german.landscape.dc.html",
+  "letters.write.dc.html",
+  "letters.write-some.dc.html",
+  "letters.all-some.dc.html",
+  "letters.again.dc.html",
+  "letters.all.dc.html",
+  "letters.write-some.landscape.dc.html",
+  "letters.all-some.landscape.dc.html",
+  "letters.again.landscape.dc.html",
+  "Letters.dc.html"
  ]
 }

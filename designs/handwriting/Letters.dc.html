@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My letters</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Kalam:wght@400&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&amp;display=block" rel="stylesheet"><style>[data-il-root] [tabindex]:focus-visible{outline:2px solid var(--il-ring,var(--il-focus));outline-offset:2px}[data-ring="leather"]{--il-ring:var(--il-focus-on-leather)}</style></helmet>
+<div style="width:{{ frameW }}px;background:#262626;border-radius:28px;padding:{{ bezel }};box-sizing:border-box">
+<div data-widget="letters" data-il-root="" style="width:{{ W }}px;{{ ilv }};height:{{ H }}px;position:relative;overflow:hidden;background:var(--il-paper);color:var(--il-ink);font-family:{{ k.F }};display:flex;flex-direction:column">
+<div aria-label="Status bar" style="flex:none;height:48px;display:flex;align-items:center;gap:12px;padding:0 18px;box-sizing:border-box;border-bottom:1.5px solid var(--il-ink);font:500 14px 'IBM Plex Mono',monospace"><span style="font:400 24px/1 'Material Symbols Outlined'">home</span><span style="flex:1"></span><span>14:20</span><span style="font:400 22px/1 'Material Symbols Outlined'">wifi</span><span style="font:400 22px/1 'Material Symbols Outlined'">battery_5_bar</span><span>74 %</span></div>
+<div style="flex:none;height:68px;display:flex;align-items:center;gap:14px;padding:0 16px;box-sizing:border-box">
+<div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ back }}" style="flex:none;height:48px;padding:0 18px;box-sizing:border-box;display:flex;align-items:center;gap:8px;border-radius:{{ k.btnR }};font:{{ k.btnF }};white-space:nowrap;cursor:pointer;background:{{ k.btnBg }};color:var(--il-ink);box-shadow:{{ k.btnSh }}"><span style="font:400 22px/1 'Material Symbols Outlined'">arrow_back</span>{{ backL }}</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font:{{ k.packF }};font-variant:{{ k.packVar }};letter-spacing:{{ k.packLs }}">{{ title }}</span><span style="font:{{ k.sub }};color:var(--il-ink-soft);white-space:nowrap">{{ sub }}</span></div>
+<sc-if value="{{ toAll }}" hint-placeholder-val="{{ true }}"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ openAll }}" style="flex:none;height:48px;padding:0 18px;box-sizing:border-box;display:flex;align-items:center;gap:8px;border-radius:{{ k.btnR }};font:{{ k.btnF }};white-space:nowrap;cursor:pointer;background:{{ k.btnBg }};color:var(--il-ink);box-shadow:{{ k.btnSh }}">All letters</div></sc-if>
+</div>
+
+<sc-if value="{{ isWrite }}" hint-placeholder-val="{{ true }}"><div style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div data-letters="write" style="flex:1;min-height:0;margin:0 16px;display:grid;grid-template-columns:repeat({{ cols }},minmax(0,1fr));grid-template-rows:repeat({{ rows }},minmax(0,1fr));border-top:{{ line }};border-left:{{ line }}"><sc-for list="{{ cells }}" as="c" hint-placeholder-count="12"><div role="group" aria-label="{{ c.aria }}" style="position:relative;min-width:0;min-height:0;overflow:hidden;border-right:{{ line }};border-bottom:{{ line }};box-shadow:{{ c.sh }}">
+<span style="position:absolute;left:12px;top:8px;font:{{ k.cellF }};color:var(--il-ink-soft)">{{ c.ch }}</span>
+<div style="position:absolute;left:12px;right:12px;top:{{ base }}px;border-top:1.5px dashed var(--il-rule)"></div>
+<sc-for list="{{ c.ink }}" as="g" hint-placeholder-count="0"><span aria-hidden="true" style="position:absolute;left:{{ g.x }}px;top:{{ g.y }}px;width:64px;text-align:center;font:400 {{ g.fs }}px/1 'Kalam',cursive;color:var(--il-pen);transform:skewX({{ g.skew }}deg)">{{ g.t }}</span></sc-for>
+<svg width="100%" height="100%" aria-hidden="true" style="position:absolute;inset:0;touch-action:none;cursor:crosshair;pointer-events:{{ c.pe }}" onPointerDown="{{ c.pd }}" onPointerMove="{{ c.pm }}" onPointerUp="{{ c.pu }}" onPointerCancel="{{ c.pu }}"><path d="{{ c.d }}" fill="none" stroke="var(--il-pen)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<sc-if value="{{ c.has }}" hint-placeholder-val="{{ false }}"><div tabindex="0" role="button" aria-label="{{ c.clearAria }}" onKeyDown="{{ ilKey }}" onClick="{{ c.clear }}" style="position:absolute;right:0;top:0;height:44px;padding:0 12px;box-sizing:border-box;display:flex;align-items:center;cursor:pointer;font:{{ k.sub }};color:var(--il-ink);text-decoration:underline;text-underline-offset:3px">Clear</div></sc-if>
+</div></sc-for></div>
+<div style="flex:none;height:76px;display:flex;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box"><span style="flex:1;min-width:0;font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">{{ hint }}</span>
+<sc-if value="{{ redo }}" hint-placeholder-val="{{ false }}"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ openAll }}" style="flex:none;height:48px;padding:0 18px;box-sizing:border-box;display:flex;align-items:center;gap:8px;border-radius:{{ k.btnR }};font:{{ k.btnF }};white-space:nowrap;cursor:pointer;background:{{ k.priBg }};color:{{ k.priFg }};box-shadow:{{ k.priSh }}">Done</div></sc-if>
+<sc-if value="{{ paging }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:12px"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" aria-disabled="{{ prev.dis }}" onClick="{{ prev.on }}" style="flex:none;height:48px;padding:0 18px;box-sizing:border-box;display:flex;align-items:center;gap:8px;border-radius:{{ k.btnR }};font:{{ k.btnF }};white-space:nowrap;cursor:{{ prev.cur }};background:{{ prev.bg }};color:{{ prev.fg }};box-shadow:{{ prev.sh }}">Previous</div><span style="font:{{ k.mono }};white-space:nowrap">{{ pageL }}</span><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ next }}" style="flex:none;height:48px;padding:0 18px;box-sizing:border-box;display:flex;align-items:center;gap:8px;border-radius:{{ k.btnR }};font:{{ k.btnF }};white-space:nowrap;cursor:pointer;background:{{ k.priBg }};color:{{ k.priFg }};box-shadow:{{ k.priSh }}">{{ nextL }}</div></div></sc-if>
+</div>
+</div></sc-if>
+
+<sc-if value="{{ isAll }}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div data-letters="all" style="flex:1;min-height:0;margin:0 16px;display:flex;flex-direction:column"><sc-for list="{{ lines }}" as="r" hint-placeholder-count="9"><div style="flex:1;min-height:0;position:relative;display:grid;grid-template-columns:repeat({{ aCols }},minmax(0,1fr));margin-top:{{ r.gap }}px">
+<div style="position:absolute;left:0;right:0;top:{{ aBase }}px;border-top:1px solid var(--il-rule)"></div>
+<sc-for list="{{ r.keys }}" as="c" hint-placeholder-count="10"><div tabindex="0" role="button" aria-label="{{ c.aria }}" onKeyDown="{{ ilKey }}" onClick="{{ c.on }}" style="position:relative;min-width:0;cursor:pointer">
+<sc-if value="{{ c.plain }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:0;right:0;top:{{ c.y }}px;text-align:center;font:{{ c.f }};color:{{ c.fg }};transform:skewX({{ c.skew }}deg)">{{ c.ch }}</span></sc-if>
+<sc-if value="{{ c.drawn }}" hint-placeholder-val="{{ false }}"><svg width="100%" height="100%" aria-hidden="true" style="position:absolute;inset:0;overflow:visible"><g transform="{{ c.tf }}"><path d="{{ c.d }}" fill="none" stroke="var(--il-pen)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></g></svg></sc-if>
+</div></sc-for></div></sc-for></div>
+<div style="flex:none;min-height:76px;display:flex;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box"><span style="flex:1;min-width:0;font:{{ k.sub }};color:var(--il-ink-soft);text-wrap:pretty">{{ hint }}</span>
+<sc-if value="{{ missing }}" hint-placeholder-val="{{ true }}"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ goOn }}" style="flex:none;height:48px;padding:0 18px;box-sizing:border-box;display:flex;align-items:center;gap:8px;border-radius:{{ k.btnR }};font:{{ k.btnF }};white-space:nowrap;cursor:pointer;background:{{ k.priBg }};color:{{ k.priFg }};box-shadow:{{ k.priSh }}"><span style="font:400 22px/1 'Material Symbols Outlined'">edit</span>Go on writing</div></sc-if>
+<sc-if value="{{ full }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px"><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ nothing }}" style="flex:none;height:48px;padding:0 18px;box-sizing:border-box;display:flex;align-items:center;gap:8px;border-radius:{{ k.btnR }};font:{{ k.btnF }};white-space:nowrap;cursor:pointer;background:{{ k.btnBg }};color:var(--il-ink);box-shadow:{{ k.btnSh }}">Which one is nicer?</div><div tabindex="0" role="button" onKeyDown="{{ ilKey }}" onClick="{{ nothing }}" style="flex:none;height:48px;padding:0 18px;box-sizing:border-box;display:flex;align-items:center;gap:8px;border-radius:{{ k.btnR }};font:{{ k.btnF }};white-space:nowrap;cursor:pointer;background:{{ k.priBg }};color:{{ k.priFg }};box-shadow:{{ k.priSh }}">See it in my hand</div></div></sc-if>
+</div>
+</div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1008}, "theme": {"editor": "enum", "options": ["white", "editorial", "stationery"], "default": "white"}, "orient": {"editor": "enum", "options": ["portrait", "landscape"], "default": "portrait"}, "screen": {"editor": "enum", "options": ["write", "again", "all"], "default": "write"}, "page": {"editor": "text", "default": "1"}, "filled": {"editor": "text", "default": "0"}, "mark": {"editor": "text", "default": ""}}'>
+class Component extends DCLogic {
+  // My letters (handwriting spec 011 FR-031, FR-034): writing happens on roomy pages of twelve, the
+  // overview only shows. "filled" characters carry sample ink, set in Kalam, never anyone's writing.
+  // Every space takes the pen (or mouse): what is drawn there shows in the overview, all scaled alike.
+  state = { screen: null, page: null, mark: null, ink: {}, gone: {} };
+
+  componentDidUpdate(prev) {
+    if (prev.screen !== this.props.screen || prev.page !== this.props.page) this.setState({ screen: null, page: null, mark: null });
+  }
+
+  // The voices, as the shell's first-run setup draws them (EinkSetup), plus what this app adds.
+  voiceStyles() {
+    const c = n => 'var(--il-' + n + ')', ink = c('ink');
+    return {
+      white: { F: "'IBM Plex Sans',sans-serif", display: "600 32px/1.12 'IBM Plex Sans',sans-serif", displayS: "600 26px/1.15 'IBM Plex Sans',sans-serif", displayLs: '-0.02em', lead: "400 16px/1.5 'IBM Plex Sans',sans-serif",
+        lbl: "500 11.5px/1.4 'IBM Plex Mono',monospace", lblVar: 'normal', lblCase: 'uppercase', lblLs: '.08em', lblC: c('ink-soft'),
+        row: "500 16px/1.3 'IBM Plex Sans',sans-serif", sub: "400 13.5px/1.4 'IBM Plex Sans',sans-serif", mono: "500 13px 'IBM Plex Mono',monospace", btnF: "600 15px 'IBM Plex Sans',sans-serif",
+        packF: "600 17px/1.25 'IBM Plex Sans',sans-serif", packVar: 'normal', packLs: '0',
+        prompt: "500 46px/1.1 'IBM Plex Sans',sans-serif", promptS: "500 28px/1.25 'IBM Plex Sans',sans-serif", num: "600 36px/1 'IBM Plex Sans',sans-serif", cellF: "500 20px/1.1 'IBM Plex Sans',sans-serif", cellR: '6px',
+        brand: "600 17px 'IBM Plex Sans',sans-serif", brandVar: 'normal', brandLs: '0', brandC: ink, hsub: "500 11.5px 'IBM Plex Mono',monospace",
+        headH: '64px', headBg: c('paper'), headFg: ink, headRule: '1.5px solid ' + ink, stitch: 'none', ring: '',
+        stepW: '32px', stepR: '50%', stepFont: "500 13px 'IBM Plex Mono',monospace",
+        stepOn: { bg: c('accent'), fg: c('on-accent'), sh: c('keycap') }, stepDone: { bg: c('highlight'), fg: ink, sh: 'inset 0 0 0 1.5px ' + ink }, stepTodo: { bg: 'transparent', fg: c('ink-soft'), sh: 'inset 0 0 0 1.5px ' + c('ink-soft') },
+        cardR: '16px', cardFlat: 'inset 0 0 0 1.5px ' + ink, cardOnSh: 'inset 0 0 0 2.5px ' + ink + ',' + c('keycap'), cardOnBg: c('paper'),
+        rowR: '10px', sel: { bg: c('highlight'), fg: ink, sh: 'none' },
+        btnR: '12px', btnBg: c('paper'), btnSh: 'inset 0 0 0 1.5px ' + ink + ',' + c('keycap'), priBg: c('accent'), priFg: c('on-accent'), priSh: c('keycap'),
+        segR: '9px', segOn: { bg: c('accent'), fg: c('on-accent'), sh: 'none' }, tabGap: '4px', tabPad: '6px 12px',
+        sep: '1px dotted ' + ink, sepStrong: '1.5px solid ' + ink, footRule: '1.5px solid ' + ink, noteSh: 'inset 0 0 0 1.5px ' + ink + ',' + c('keycap'), dialogSh: 'inset 0 0 0 2px ' + ink + ',0 4px 0 ' + c('ink'),
+        barR: '4px', writeThis: 'Write this', readyEyebrow: 'All set', nums: ['1', '2', '3', '4', '5'], eyebrow: (i, n, of = 5) => 'Step ' + i + ' of ' + of + ' · ' + n },
+      editorial: { F: "'Source Serif 4',serif", display: "600 36px/1.08 'Source Serif 4',serif", displayS: "600 30px/1.1 'Source Serif 4',serif", displayLs: '-0.01em', lead: "italic 400 17px/1.5 'Source Serif 4',serif",
+        lbl: "400 15px/1.3 'Source Serif 4',serif", lblVar: 'small-caps', lblCase: 'lowercase', lblLs: '.1em', lblC: c('accent'),
+        row: "400 17.5px/1.3 'Source Serif 4',serif", sub: "italic 400 14.5px/1.4 'Source Serif 4',serif", mono: "400 13px 'IBM Plex Mono',monospace", btnF: "600 16px 'Source Serif 4',serif",
+        packF: "600 18px/1.25 'Source Serif 4',serif", packVar: 'normal', packLs: '0',
+        prompt: "400 50px/1.1 'Source Serif 4',serif", promptS: "400 30px/1.25 'Source Serif 4',serif", num: "600 40px/1 'Source Serif 4',serif", cellF: "400 21px/1.1 'Source Serif 4',serif", cellR: '0',
+        brand: "600 19px 'Source Serif 4',serif", brandVar: 'normal', brandLs: '0', brandC: ink, hsub: "italic 400 14px 'Source Serif 4',serif",
+        headH: '68px', headBg: c('paper'), headFg: ink, headRule: '3px double ' + ink, stitch: 'none', ring: '',
+        stepW: '34px', stepR: '0', stepFont: "italic 400 17px 'Source Serif 4',serif",
+        stepOn: { bg: 'transparent', fg: c('accent'), sh: 'inset 0 -2px 0 ' + c('accent') }, stepDone: { bg: 'transparent', fg: ink, sh: 'none' }, stepTodo: { bg: 'transparent', fg: c('ink-soft'), sh: 'none' },
+        cardR: '0', cardFlat: 'inset 0 0 0 1px ' + ink, cardOnSh: 'inset 0 0 0 2px ' + c('accent') + ',' + c('offset'), cardOnBg: c('paper'),
+        rowR: '0', sel: { bg: 'transparent', fg: c('accent'), sh: 'inset 0 -2px 0 ' + c('accent') },
+        btnR: '0', btnBg: 'transparent', btnSh: 'inset 0 0 0 1px ' + ink + ',' + c('offset'), priBg: c('accent'), priFg: c('on-accent'), priSh: c('offset'),
+        segR: '0', segOn: { bg: 'transparent', fg: c('accent'), sh: 'inset 0 -3px 0 ' + c('accent') }, tabGap: '0', tabPad: '0 12px',
+        sep: '1px solid ' + c('rule'), sepStrong: '1px solid ' + ink, footRule: '3px double ' + ink, noteSh: 'inset 0 0 0 1px ' + ink + ',' + c('passe-partout'), dialogSh: 'inset 0 0 0 1px ' + ink + ',' + c('offset'),
+        barR: '0', writeThis: 'write this', readyEyebrow: 'ready', nums: ['i', 'ii', 'iii', 'iv', 'v'], eyebrow: (i, n) => '§ ' + i + ' · ' + n.toLowerCase() },
+      stationery: { F: "'EB Garamond',serif", display: "italic 500 38px/1.08 'EB Garamond',serif", displayS: "italic 500 32px/1.1 'EB Garamond',serif", displayLs: '0', lead: "400 18.5px/1.45 'EB Garamond',serif",
+        lbl: "400 16px/1.3 'EB Garamond',serif", lblVar: 'small-caps', lblCase: 'lowercase', lblLs: '.1em', lblC: c('gold'),
+        row: "400 19px/1.25 'EB Garamond',serif", sub: "italic 400 16px/1.35 'EB Garamond',serif", mono: "400 13px 'IBM Plex Mono',monospace", btnF: "500 18px 'EB Garamond',serif",
+        packF: "500 19px/1.25 'EB Garamond',serif", packVar: 'small-caps', packLs: '.06em',
+        prompt: "400 54px/1.05 'EB Garamond',serif", promptS: "400 32px/1.2 'EB Garamond',serif", num: "500 42px/1 'EB Garamond',serif", cellF: "400 23px/1.1 'EB Garamond',serif", cellR: '3px',
+        brand: "500 20px 'EB Garamond',serif", brandVar: 'small-caps', brandLs: '.1em', brandC: c('gilt'), hsub: "italic 400 15px 'EB Garamond',serif",
+        headH: '72px', headBg: c('leather-dark'), headFg: c('on-accent'), headRule: 'none', stitch: 'block', ring: 'leather',
+        stepW: '36px', stepR: '3px', stepFont: "italic 400 17px 'EB Garamond',serif",
+        stepOn: { bg: c('paper'), fg: ink, sh: 'inset 0 0 0 1.5px ' + c('gilt') }, stepDone: { bg: 'transparent', fg: c('gilt'), sh: 'none' }, stepTodo: { bg: 'transparent', fg: c('on-accent'), sh: 'none' },
+        cardR: '3px', cardFlat: 'inset 0 0 0 1px ' + c('ink-soft'), cardOnSh: 'inset 0 0 0 2px ' + c('accent') + ',' + c('card-stack'), cardOnBg: c('paper'),
+        rowR: '3px', sel: { bg: c('highlight'), fg: ink, sh: 'inset 0 0 0 1px ' + c('gold') },
+        btnR: '6px', btnBg: c('paper'), btnSh: 'inset 0 0 0 1.5px ' + ink + ',0 3px 0 ' + c('shade'), priBg: c('accent'), priFg: c('on-accent'), priSh: 'inset 0 0 0 1.5px ' + c('gilt') + ',0 3px 0 ' + c('shade'),
+        segR: '6px', segOn: { bg: c('accent'), fg: c('on-accent'), sh: 'inset 0 0 0 1px ' + c('gilt') }, tabGap: '4px', tabPad: '6px 12px',
+        sep: '1px solid ' + c('rule'), sepStrong: '1px solid ' + c('gold'), footRule: '1px solid ' + c('gold'), noteSh: c('card-stack') + ',inset 0 0 0 1px ' + c('ink-soft'), dialogSh: 'inset 0 0 0 1.5px ' + ink + ',' + c('card-stack'),
+        barR: '2px', writeThis: 'write this', readyEyebrow: 'ready', nums: ['I', 'II', 'III', 'IV', 'V'], eyebrow: (i, n) => ['I', 'II', 'III', 'IV', 'V'][i - 1] + '. ' + n.toLowerCase() }
+    };
+  }
+
+  groups() {
+    return ['abcdefghijklmnopqrstuvwxyzäöüß', 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ', '0123456789', '.,;:!?-–()„“\u2019/&@+=%€'].map(g => [...g]);
+  }
+
+  // The one of the (up to three) written versions in the middle of a space: strokes that overlap or nearly
+  // touch sideways belong together; the widest gaps part the versions.
+  middle(strokes) {
+    let gs = strokes.map(q => ({ a: Math.min(...q.map(z => z[0])), b: Math.max(...q.map(z => z[0])), s: [q] })).sort((x, y) => x.a - y.a);
+    for (;;) {
+      let at = -1, best = 1e9;
+      for (let i = 1; i < gs.length; i++) { const d = gs[i].a - gs[i - 1].b; if (d < best) { best = d; at = i; } }
+      if (at < 0 || (best > 10 && gs.length <= 3)) break;
+      const l = gs[at - 1], r = gs[at];
+      gs.splice(at - 1, 2, { a: l.a, b: Math.max(l.b, r.b), s: [...l.s, ...r.s] });
+    }
+    return gs[Math.floor(gs.length / 2)];
+  }
+
+  renderVals() {
+    const s = this.state, p = this.props, u = x => this.setState(x);
+    const voice = ['white', 'editorial', 'stationery'].includes(p.theme) ? p.theme : 'white';
+    const k = this.voiceStyles()[voice], land = p.orient === 'landscape';
+    const W = land ? 936 : 702, H = land ? 702 : 936;
+    const G = this.groups(), ALL = G.flat(), PER = 12, pages = Math.ceil(ALL.length / PER);
+    const screen = s.screen ?? p.screen ?? 'write', filled = Number(p.filled) || 0;
+    const page = Math.min(pages, Math.max(1, s.page ?? (Number(p.page) || 1))), mark = s.mark ?? p.mark ?? '';
+    const sample = ch => ALL.indexOf(ch) < filled && !s.gone[ch] && !(s.ink[ch] || []).length;
+    const has = ch => sample(ch) || (s.ink[ch] || []).length > 0;
+    const path = q => q.map((z, i) => (i ? 'L' : 'M') + z[0].toFixed(1) + ' ' + z[1].toFixed(1)).join(' ') + (q.length === 1 ? ' l0.1 0' : '');
+    // the sample hand: one g too large and one k leaning, as slips the overview shows
+    const odd = { g: { z: 1.4, skew: 0 }, k: { z: 1, skew: -24 } };
+    const go = (id, x = {}) => () => u({ screen: id, mark: '', ...x });
+    const cols = land ? 4 : 3, rows = land ? 3 : 4;
+    const cw = (W - 32) / cols, rh = (H - 48 - 68 - 76) / rows, base = Math.round(rh * 0.66);
+    const chars = ALL.slice((page - 1) * PER, page * PER);
+    const cells = chars.map((ch, i) => {
+      const st = s.ink[ch] || [], o = odd[ch] || { z: 1, skew: 0 }, marked = screen === 'again' && ch === mark;
+      const at = e => { const r = e.currentTarget.getBoundingClientRect(), z = r.width / (e.currentTarget.clientWidth || r.width) || 1; return [(e.clientX - r.left) / z, (e.clientY - r.top) / z]; };
+      const put = f => u(v => ({ ink: { ...v.ink, [ch]: f(v.ink[ch] || []) }, gone: { ...v.gone, [ch]: true } }));
+      return { ch, aria: 'Space for ' + ch, clearAria: 'Clear ' + ch, has: has(ch) && (screen !== 'again' || marked), pe: screen !== 'again' || marked ? 'auto' : 'none', d: st.map(path).join(' ') || 'M0 0',
+        sh: marked ? 'inset 0 0 0 3.5px var(--il-ink)' : 'none',
+        ink: sample(ch) ? [0, 1, 2].map(n => { const fs = Math.round((46 + ((i * 7 + n * 5) % 4) - 2) * o.z); return { t: ch, fs, x: Math.round(cw / 2 - 32 + (n - 1) * 64), y: Math.round(base - fs * 0.76 + ((i + n * 2) % 3) - 1), skew: o.skew + ((i * 3 + n * 4) % 7) - 3 }; }) : [],
+        clear: () => u(v => ({ ink: { ...v.ink, [ch]: [] }, gone: { ...v.gone, [ch]: true } })),
+        pd: e => { if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); this.on = ch; const q = at(e); put(a => [...a, [q]]); },
+        pm: e => { if (this.on !== ch) return; const q = at(e); put(a => [...a.slice(0, -1), [...a[a.length - 1], q]]); },
+        pu: () => { this.on = null; } };
+    });
+    const missing = ALL.filter(c => !has(c)), full = !missing.length;
+    const aCols = land ? 15 : 10, SC = 0.78;
+    const nLines = G.reduce((n, g) => n + Math.ceil(g.length / aCols), 0);
+    const ah = (H - 48 - 68 - 76 - (G.length - 1) * 12) / nLines, aBase = Math.round(ah * 0.68), aw = (W - 32) / aCols;
+    const lines = G.flatMap((g, gi) => Array.from({ length: Math.ceil(g.length / aCols) }, (_, r) => ({ gap: gi && !r ? 12 : 0,
+      keys: g.slice(r * aCols, (r + 1) * aCols).map(ch => {
+        const st = s.ink[ch] || [], o = odd[ch] || { z: 1, skew: 0 }, mine = sample(ch), fs = Math.round(46 * SC * o.z), i = ALL.indexOf(ch);
+        const m = st.length ? this.middle(st) : null;
+        return { ch, aria: has(ch) ? ch + ', in your hand' : ch + ', not written yet', plain: !m, drawn: !!m,
+          y: mine ? Math.round(aBase - fs * 0.76) : aBase - 19, f: mine ? '400 ' + fs + "px/1 'Kalam',cursive" : k.cellF, fg: mine ? 'var(--il-pen)' : 'var(--il-dim)', skew: mine ? o.skew : 0,
+          d: m ? m.s.map(path).join(' ') : 'M0 0', tf: m ? 'translate(' + (aw / 2 - SC * (m.a + m.b) / 2).toFixed(1) + ' ' + (aBase - SC * base).toFixed(1) + ') scale(' + SC + ')' : '',
+          on: has(ch) ? go('again', { page: Math.floor(i / PER) + 1, mark: ch }) : go('write', { page: Math.floor(i / PER) + 1 }) };
+      }) })));
+    const nextEmpty = missing.length ? Math.floor(ALL.indexOf(missing[0]) / PER) + 1 : 1;
+    const isAll = screen === 'all', redo = screen === 'again', last = page === pages, off = page === 1;
+    return {
+      ilv: this.ilVars(voice, 'eink', '1'), k, W, H, frameW: W + 58, bezel: land ? '29px 44px 29px 28px' : '28px 29px 44px',
+      ilKey: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } },
+      isAll, isWrite: !isAll, redo, paging: !isAll && !redo, toAll: !isAll && !redo, full, missing: !full,
+      line: '1px solid var(--il-ink-soft)', cols, rows, base, cells, aCols, aBase, lines,
+      back: isAll || !redo ? () => {} : go('all'), backL: redo ? 'All letters' : 'Home', openAll: go('all'), goOn: go('write', { page: nextEmpty }), nothing: () => {},
+      title: redo ? 'Write “' + mark + '” again' : 'My letters',
+      sub: isAll ? (full ? 'Your alphabet, all in your hand' : 'Faint ones are still to write') : redo ? 'The others stay as they are' : 'Three times each, as you always write',
+      hint: isAll ? (full ? 'Tap a letter to write it again.' : 'Tap a letter to write it, or to write it again.') : redo ? 'Clear it, then write it three times.' : '',
+      pageL: 'Page ' + page + ' of ' + pages,
+      prev: { on: off ? () => {} : go('write', { page: page - 1 }), dis: String(off), cur: off ? 'default' : 'pointer', bg: off ? 'transparent' : k.btnBg, fg: off ? 'var(--il-dim)' : 'var(--il-ink)', sh: off ? 'inset 0 0 0 1.5px var(--il-dim)' : k.btnSh },
+      next: last ? go('all') : go('write', { page: page + 1 }), nextL: last ? 'All letters' : 'Next page'
+    };
+  }
+
+  ilVars(voice, scheme, pen) {
+    const V = ['white', 'editorial', 'stationery'].includes(voice) ? voice : 'white';
+    const S = scheme === 'night' || scheme === 'eink' ? scheme : 'paper';
+    const id = S === 'eink' ? (V === 'stationery' ? 'stationery-eink' : 'eink') : V + '-' + S;
+    const T = Component.ilTokens(this);
+    if (!T) return '--il-theme:' + id;
+    const i = ['1', '2', '3'].indexOf(String(pen ?? '1')), n = i < 0 ? 0 : i, sfx = n ? '-' + (n + 1) : '';
+    const g = name => {
+      let x = T[name];
+      x = x && typeof x === 'object' ? x[id] : x;
+      if (x == null) return null;
+      const m = /^\{([a-z0-9-]+)\}$/.exec(x);
+      if (!m) return x;
+      const r = m[1] === 'accent' || m[1] === 'highlight' ? m[1] + sfx : m[1];
+      return g(r);
+    };
+    const paper = g('paper'), ink = g('ink'), shade = g('shade');
+    const v = { paper, sheet: g('sheet'), ink, 'ink-soft': g('ink-soft'), rule: g('rule'), shade,
+      dim: S === 'night' ? (V === 'stationery' ? g('rule') : g('ink-soft')) : shade,
+      accent: g('accent' + sfx), highlight: g('highlight' + sfx), 'on-accent': g('on-accent'), 'on-accent-soft': g('on-accent-soft'), pen: g('pen'),
+      focus: g('focus'), 'focus-on-leather': g('focus-on-leather'), 'focus-on-cream': g('focus-on-cream'), gold: g('gold'), gilt: g('gilt'),
+      'leather-dark': g('leather-dark'), wax: g('wax'),
+      keycap: '0 3px 0 ' + shade, 'passe-partout': '0 0 0 5px ' + paper + ',0 0 0 6px ' + ink, offset: '3px 3px 0 ' + ink,
+      'card-stack': (V === 'stationery' && g('card-stack')) || ('0 3px 0 ' + shade) };
+    return Object.keys(v).map(k => '--il-' + k + ':' + v[k]).join(';') + ';--il-theme:' + id;
+  }
+
+  static ilTokens(c) {
+    // Live link to the Interleaf design system installed on this canvas (project/ds/interleaf).
+    const K = Component;
+    if (K._ilT !== undefined) return K._ilT;
+    if (!K._ilP) {
+      K._ilW = [];
+      K._ilP = fetch('ds/interleaf/tokens.json')
+        .then(r => (r.ok ? r.json() : null))
+        .then(j => {
+          const T = {};
+          if (j) for (const sec of [j.color, j.shadow]) for (const t of (sec && sec.tokens) || []) T[t.name] = t.value;
+          K._ilT = j ? T : null;
+        })
+        .catch(() => { K._ilT = null; })
+        .then(() => { const w = K._ilW; K._ilW = []; for (const x of w) { try { x.forceUpdate(); } catch (e) {} } });
+    }
+    if (c && K._ilW.indexOf(c) < 0) K._ilW.push(c);
+    return null;
+  }
+}
+</script>
+</body>
+</html>

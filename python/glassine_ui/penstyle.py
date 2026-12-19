@@ -24,7 +24,9 @@ pen reports: paint() and stroke() only read them.
     ink = penstyle.Ink(st, ppm, (0, 0, 0)); ink.paint(cr, strokes, live=current)
 
 points: [(x, y)] or [(x, y, pressure), ...] (longer tuples: the rest is ignored), pressure 0..1
-or None (full). ppm: the canvas's pixels per millimetre. Python 3 and pycairo.
+or None (full); `at` names another index of a longer tuple that holds the pressure (a pen report
+(x, y, time, pressure, tilt_x, tilt_y) has it at 3). ppm: the canvas's pixels per millimetre.
+Python 3 and pycairo.
 """
 # SPDX-License-Identifier: GPL-2.0-or-later
 import math
@@ -277,20 +279,20 @@ def _mask_patterns(style):
 
 # ---- the dabs of a stroke ----------------------------------------------------------------
 
-def _pts(points):
+def _pts(points, at=2):
     """[(x, y, p)] with p in 0..1 (None = full): read only, the caller's list is untouched"""
     out = []
     for q in points:
-        p = q[2] if len(q) > 2 and q[2] is not None else 1.0
+        p = q[at] if len(q) > at and q[at] is not None else 1.0
         out.append((float(q[0]), float(q[1]), _clamp(float(p), 0.0, 1.0)))
     return out
 
 
-def dabs(style, ppm, points, final=True):
+def dabs(style, ppm, points, final=True, at=2):
     """[(x, y, diameter)] along the path, the diameters the daemon's dabs have (pressure, the start taper) plus, for a
     final stroke, the end taper. A stroke shorter than two tapers tapers over half of its length at each end"""
     dmin, dmax, spacing, taper, _e, _a = shape(style, ppm)
-    pts = _pts(points)
+    pts = _pts(points, at)
     if not pts:
         return []
     out = []
@@ -333,7 +335,7 @@ def dabs(style, ppm, points, final=True):
     return out
 
 
-def stroke(cr, style, ppm, points, color, final=True, clip=None):
+def stroke(cr, style, ppm, points, color, final=True, clip=None, at=2):
     """draw one stroke in the cairo context's user space. color (r, g, b); final: the end is known (a lifted stroke) and
     tapers; clip (x0, y0, x1, y1): only dabs reaching this rectangle are drawn (default: the context's clip extents)"""
     import cairo
@@ -349,7 +351,7 @@ def stroke(cr, style, ppm, points, color, final=True, clip=None):
     if style.kind == "charcoal":
         masks = _mask_patterns(style)
         seed = [GRAIN_SEED]
-    ds = dabs(style, ppm, points, final)
+    ds = dabs(style, ppm, points, final, at)
     for n, (x, y, d) in enumerate(ds):
         rad = d / 2
         if x + rad < cx0 or x - rad > cx1 or y + rad < cy0 or y - rad > cy1:
@@ -390,46 +392,64 @@ def bbox(style, ppm, points):
 class Ink:
     """a canvas's painter: finished strokes are drawn once into a small surface each and blitted after (a page of
     writing repaints in a few milliseconds); the stroke being written (live) is drawn directly, without the end taper.
-    The caller's lists are only read."""
+    The caller's lists are only read. A stroke is known again by its list (identity, length, first and last point):
+    a stroke whose points change without changing those is not redrawn, so a program replaces a list to change one.
+    The surfaces are kept least-recently-used within MAX_PIXELS, so one painter can serve a canvas drawn in pieces
+    (a stroke's corner of a page) and several areas at once.
+    at: the index of the pressure in a longer point tuple (see the module)."""
 
-    def __init__(self, style, ppm, color=(0, 0, 0)):
-        self.style, self.ppm, self.color = style, ppm, color
-        self.cache = {}
+    MAX_PIXELS = 8_000_000
 
-    def _key(self, pts):
-        return (len(pts), hash(tuple((q[0], q[1], q[2] if len(q) > 2 else None) for q in pts)))
+    def __init__(self, style, ppm, color=(0, 0, 0), at=2):
+        self.style, self.ppm, self.color, self.at = style, ppm, color, at
+        self.cache = {}                  # key -> [bbox, surface or None, ox, oy], least recently used first
+        self.pixels = 0
+
+    def forget(self):
+        self.cache.clear()
+        self.pixels = 0
+
+    def _touch(self, k, e):
+        self.cache.pop(k, None)
+        self.cache[k] = e
+
+    def _trim(self):
+        while self.pixels > self.MAX_PIXELS and self.cache:
+            k = next(iter(self.cache))
+            e = self.cache.pop(k)
+            if e[1] is not None:
+                self.pixels -= e[1].get_width() * e[1].get_height()
 
     def paint(self, cr, strokes, live=None):
         """strokes: lists of points, finished (`live` is not one of them unless it is the same list: it is then drawn
         live); live: the points of the stroke under the pen, or None"""
         import cairo
         x0, y0, x1, y1 = cr.clip_extents()
-        used = set()
         for s in strokes:
             if not s or s is live:
                 continue
-            k = self._key(s)
-            used.add(k)
-            bx0, by0, bx1, by1 = bbox(self.style, self.ppm, s)
-            if bx1 < x0 or bx0 > x1 or by1 < y0 or by0 > y1:
-                continue
+            k = (id(s), len(s), s[0][0], s[0][1], s[-1][0], s[-1][1])
             e = self.cache.get(k)
             if e is None:
+                e = [bbox(self.style, self.ppm, s), None, 0, 0]
+            self._touch(k, e)
+            bx0, by0, bx1, by1 = e[0]
+            if bx1 < x0 or bx0 > x1 or by1 < y0 or by0 > y1:
+                continue
+            if e[1] is None:
                 ox, oy = math.floor(bx0), math.floor(by0)
                 w, h = max(1, math.ceil(bx1) - ox), max(1, math.ceil(by1) - oy)
-                if w * h > 4_000_000:       # a huge stroke: no cache, drawn directly
-                    stroke(cr, self.style, self.ppm, s, self.color, True)
+                if w * h > 4_000_000:       # a huge stroke: not cached, drawn directly
+                    stroke(cr, self.style, self.ppm, s, self.color, True, at=self.at)
                     continue
                 surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
                 c2 = cairo.Context(surf)
                 c2.translate(-ox, -oy)
-                stroke(c2, self.style, self.ppm, s, self.color, True, (ox, oy, ox + w, oy + h))
-                e = self.cache[k] = (surf, ox, oy)
-            surf, ox, oy = e
-            cr.set_source_surface(surf, ox, oy)
+                stroke(c2, self.style, self.ppm, s, self.color, True, (ox, oy, ox + w, oy + h), self.at)
+                e[1:] = [surf, ox, oy]
+                self.pixels += w * h
+            cr.set_source_surface(e[1], e[2], e[3])
             cr.paint()
         if live:
-            stroke(cr, self.style, self.ppm, live, self.color, False)
-        for k in list(self.cache):
-            if k not in used:
-                del self.cache[k]
+            stroke(cr, self.style, self.ppm, live, self.color, False, at=self.at)
+        self._trim()

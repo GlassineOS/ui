@@ -128,4 +128,21 @@ else:
     canvas.set_visible(False)
     ok(areas.rects() == [], "a hidden widget has none")
     win.destroy()
+
+def test_pin_scale():
+    """a target of device scale 1 (a GTK 4 recording) snaps as the pinned scale says; a target with a scale of its own keeps it"""
+    import cairo
+    from glassine_ui import paint as P
+    a = cairo.Context(cairo.ImageSurface(cairo.FORMAT_RGB24, 8, 8))
+    assert P._tscale(a) == (1.0, 1.0)
+    with P.pin_scale(1.5):
+        assert P._tscale(a) == (1.5, 1.5)
+        s = cairo.ImageSurface(cairo.FORMAT_RGB24, 8, 8)
+        s.set_device_scale(2, 2)
+        assert P._tscale(cairo.Context(s)) == (2.0, 2.0)
+    assert P._tscale(a) == (1.0, 1.0)
+
+
+test_pin_scale()
+print("ok   pin_scale")
 sys.exit(1 if fails else 0)

@@ -150,6 +150,8 @@ class Hints:
 
     def on_event(self, ctl, ev):
         from gi.repository import Gdk, GLib
+        if ev is None:
+            return False
         t = ev.get_event_type()
         E = Gdk.EventType
         if t in (E.BUTTON_PRESS, E.TOUCH_BEGIN):

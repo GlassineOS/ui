@@ -215,12 +215,42 @@ def font(s, weight=None, grow=True):
 # ---- shapes -----------------------------------------------------------------------
 
 
+_pinned = None
+
+
+class pin_scale:
+    """for a context whose target does not know the pixels it is rasterised at: GTK 4 hands a draw
+    function a recording that it replays at the surface's scale (1.608333 ...). Inside
+    `with pin_scale(n):` such a context (target device scale 1) snaps, draws icons and measures as if
+    its target had device scale n. A target with a device scale of its own keeps it."""
+
+    def __init__(self, n):
+        self.n = n
+
+    def __enter__(self):
+        global _pinned
+        self.was, _pinned = _pinned, self.n
+        return self
+
+    def __exit__(self, *a):
+        global _pinned
+        _pinned = self.was
+
+
+def _tscale(cr):
+    """the target's device scale (dx, dy): its own, or the pinned one for a target without"""
+    dx, dy = cr.get_target().get_device_scale()
+    if _pinned is not None and dx == 1.0 and dy == 1.0:
+        return _pinned, _pinned
+    return dx, dy
+
+
 def _snap(cr, frac=False):
     """(s, tx, ty): device px = logical x s + t, for a context that only scales (the same
     both ways) and moves; s includes the target's device scale. None otherwise, and
     with frac at a whole scale (which draws the values as given)"""
     m = cr.get_matrix()
-    dx, dy = cr.get_target().get_device_scale()
+    dx, dy = _tscale(cr)
     if m.xy or m.yx or m.xx <= 0 or m.xx != m.yy or dx != dy or dx <= 0:
         return None
     s = m.xx * dx
@@ -255,7 +285,7 @@ def _srect(n, x, y, w, h):
 
 def dev_scale(cr):
     """device px per logical px (x): the context's matrix times its target's device scale"""
-    return math.hypot(*cr.user_to_device_distance(1, 0)) * cr.get_target().get_device_scale()[0]
+    return math.hypot(*cr.user_to_device_distance(1, 0)) * _tscale(cr)[0]
 
 
 def snap_x(cr, x):
@@ -1008,7 +1038,7 @@ def icon(cr, name, sz, cx, cy, col, scale=2):
     sz = round(sz * ISCALE.get(name, .86))
     n = _snap(cr, frac=True)
     if n:                                             # at the device resolution, on whole device pixels
-        ds = cr.get_target().get_device_scale()[0]
+        ds = _tscale(cr)[0]
         s = _icon_surface(name, max(1, int(math.floor(sz * n[0] + 0.5))) / ds, ds)
         if not s:
             return False

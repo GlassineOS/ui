@@ -43,7 +43,7 @@ make references          # rendered images against their references (Chromium; s
 make references-update   # write them after an intended change: tools/in-alpine make references-update
 ```
 
-Needs cairo, pango, librsvg, glib (dev), python3, PyGObject (Gtk 3, Pango), pycairo, and node 24 or later
+Needs cairo, pango, librsvg, glib (dev), python3, PyGObject (Gtk 3 or Gtk 4, Pango), pycairo, and node 24 or later
 (the board tests); `cargo` and `rust` for the Rust binding (`make check` skips it, with a message, where there is no `cargo`). CI runs `make check` in `alpine:3.24` (`.github/workflows/build.yml` lists the packages).
 
 CI runs `make check` on main. On a pull request, `tools/ci-scope` reads the changed paths: when
@@ -78,6 +78,7 @@ renders the boards changed and keeps the images as the `design-shots` artifact (
   text size and the minimums, against `test/size-vectors.json`. python3 alone.
 - `test/ci-scope.sh`: which changed paths `tools/ci-scope` sends to the library checks.
 - `test/test_paint.py`: the Python drawing API call by call.
+- `test/test_ink.py`: the `glassine_ink_v1` client against a fake compositor; `test/test_gtk4.py`: the GTK 4 repaint rules, icons under both toolkits, the area arithmetic on a window (skipped without a display).
 - `test/test_content.py`: what importing the package asks of the session's GTK module, and `content.say`.
 - `test/c-api.sh`: a separate program built with `pkg-config glassine-ui` against an installed copy.
 - `test/pc-prefix.sh`: the installed `.pc` names the prefix it was installed with.
@@ -494,7 +495,7 @@ Contract: Python API, version 1 (`glassine_ui.API`).
 - `glassine_ui.voices`: `NAMES`, `scheme()`, `voice(name, scheme=None)` (in the display's scheme, or the one named; a dict: `name`, `title`, `scheme`, `type`, `shell`, `c`,
   `card`, `setup`, `inline`, `apps`; unknown names give White), `title(name)`, `CONTRACT`. The section dicts are shared:
   copy one before changing it.
-- `glassine_ui.paint` (needs PyGObject with Gtk 3 and Pango, and pycairo): the CSS readers `color`,
+- `glassine_ui.paint` (needs PyGObject with Pango, and pycairo; icons use the Gtk 3 or Gtk 4 the program has loaded): the CSS readers `color`,
   `px`, `radii`, `shadows`, `border`, `font`; `box(cr, x, y, w, h, radius, bg, shadow, border)`,
   `rule(cr, x, y, w, border)` (its lower edge at y), `fill`, `rrect`; `layout`, `size`, `baseline`,
   `text`, `measure`, `ls_em`; `icon(cr, name, size, cx, cy, colour)` (the design's Material names,
@@ -515,6 +516,7 @@ Contract: Python API, version 1 (`glassine_ui.API`).
   for it; `content.say(widget, 'page' | 'motion' | 'none')` names the next repaint of the widget's
   window itself. `GLASSINE_CONTENT=off` in the environment keeps it off. Programs that do not import
   the package are left as they are.
+- `glassine_ui.ink` (GTK 4 programs; spec 008): the pen's ink areas a program announces itself over `glassine_ink_v1` on GTK's own Wayland connection (libwayland-client through ctypes): `ink.Areas(window)` + `add(widget)`; and `content.Hints(window)`, the repaint names (page / motion) the session's GTK 3 module gives GTK 3 programs. Both do nothing without the compositor's protocol; `GLASSINE_INK_LOG=1` logs what is sent.
 
 ### Where C and Python differ
 

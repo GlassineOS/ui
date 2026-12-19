@@ -101,6 +101,8 @@ check-forms:
 check-lib: all
 	$(PYTHON) test/test_paint.py
 	$(PYTHON) test/test_content.py
+	$(PYTHON) test/test_ink.py
+	$(PYTHON) test/test_gtk4.py
 	$(PYTHON) test/test_pencil.py $(O)/libglassine-ui.so.1
 	sh test/c-api.sh
 	sh test/flex.sh

@@ -30,8 +30,7 @@ import cairo
 import gi
 gi.require_version("Pango", "1.0")
 gi.require_version("PangoCairo", "1.0")
-gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Pango, PangoCairo  # noqa: E402
+from gi.repository import Pango, PangoCairo  # noqa: E402
 
 from . import size as _size  # noqa: E402
 from . import _pencil  # noqa: E402
@@ -841,18 +840,58 @@ _theme = None
 _icons = {}
 
 
+def _gtk():
+    """the Gtk of the program: the version already loaded (3 or 4), else 4, else 3. Only
+    icons need it; a render without any toolkit display still works"""
+    import sys
+    g = sys.modules.get("gi.repository.Gtk")
+    if g is None:
+        for v in ("4.0", "3.0"):
+            try:
+                gi.require_version("Gtk", v)
+                from gi.repository import Gtk as g
+                break
+            except (ValueError, ImportError):
+                g = None
+    return g
+
+
 def _icon_theme():
     global _theme
     if _theme is None:
+        Gtk = _gtk()
+        from gi.repository import Gdk
+        v4 = Gtk.get_major_version() >= 4
+        disp = Gdk.Display.get_default()
         try:
-            from gi.repository import Gdk
-            _theme = Gtk.IconTheme.get_default() if Gdk.Display.get_default() else None
+            if disp is not None:
+                _theme = Gtk.IconTheme.get_for_display(disp) if v4 else Gtk.IconTheme.get_default()
         except Exception:
             _theme = None
         if _theme is None:                   # no display (offscreen renders)
             _theme = Gtk.IconTheme.new()
-            _theme.set_custom_theme("glassine-mono")
+            _theme.set_theme_name("glassine-mono") if v4 else _theme.set_custom_theme("glassine-mono")
     return _theme
+
+
+def _lookup(th, cand, n):
+    """(file name, a pixbuf loader or None) of an icon at n px, in either Gtk"""
+    Gtk = _gtk()
+    if Gtk.get_major_version() >= 4:
+        if not th.has_icon(cand):               # (GTK 4 answers a missing icon with a picture of one)
+            return None, None
+        info = th.lookup_icon(cand, None, n, 1, Gtk.TextDirection.NONE, 0)
+        f = info.get_file() if info else None
+        fn = f.get_path() if f else None
+        return fn, (lambda: _load(fn, n)) if fn else None
+    info = th.lookup_icon(cand, n, Gtk.IconLookupFlags.FORCE_SIZE)
+    fn = info.get_filename() if info else None
+    return fn, (info.load_icon if fn else None)
+
+
+def _load(fn, n):
+    from gi.repository import GdkPixbuf
+    return GdkPixbuf.Pixbuf.new_from_file_at_size(fn, n, n)
 
 
 def _icon_surface(name, sz, scale):
@@ -865,14 +904,13 @@ def _icon_surface(name, sz, scale):
     th = _icon_theme()
     n = int(round(sz * scale))
     for cand in ICONS.get(name, [name]):
-        info = th.lookup_icon(cand, n, Gtk.IconLookupFlags.FORCE_SIZE)
-        fn = info.get_filename() if info else None
+        fn, load = _lookup(th, cand, n)
         if not fn:
             continue
         surf = _svg(fn, n) if fn.endswith(".svg") else None
         if surf is None:
             try:
-                surf = _pixbuf(info.load_icon(), n)
+                surf = _pixbuf(load(), n)
             except Exception:
                 surf = None
         if surf is not None:

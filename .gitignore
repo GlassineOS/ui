@@ -1,4 +1,5 @@
 /out/
+/rust/target/
 /specs/*/*
 !/specs/*/spec.md
 __pycache__/

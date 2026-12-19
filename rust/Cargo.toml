@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = ["glassine-ui-sys", "glassine-ui"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "GPL-2.0-or-later"
+repository = "https://github.com/GlassineOS/ui"
+rust-version = "1.80"
+publish = false

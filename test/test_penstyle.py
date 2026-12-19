@@ -199,4 +199,32 @@ inkb.paint(cb, big)
 t2 = time.time()
 print("     200 strokes of 20 points, 60 px long: first paint %.0f ms, repaint %.0f ms" % ((t1 - t0) * 1000, (t2 - t1) * 1000))
 ok(t2 - t1 < 0.25, "a repaint of a page of 200 strokes is quick")
+
+# no grey: every pixel is ink or paper (as the panel's preview is), so the daemon has nothing to settle; also at a scale
+def partial(surf):
+    surf.flush()
+    d = bytes(surf.get_data())
+    return sum(1 for i in range(3, len(d), 4) if 0 < d[i] < 255)
+
+
+for kind in ("pen", "brush", "charcoal", "calligraphy"):
+    for sc in (1.0, 2.0):
+        st = P.Style(kind=kind, width=1.4, soft=0.8, density=0.6)
+        pts = [(20 + 3 * i, 40 + 12 * math.sin(i / 6.0), 5 * i, 0.3 + 0.6 * math.sin(math.pi * i / 59)) for i in range(60)]
+        for live in (False, True):
+            sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, int(260 * sc), int(90 * sc))
+            c = cairo.Context(sf)
+            c.scale(sc, sc)
+            ink = P.Ink(st, 9.0, (0, 0, 0))
+            ink.paint(c, [] if live else [pts], live=pts if live else None)
+            ok(partial(sf) == 0, "%s at x%g, %s: no grey pixel" % (kind, sc, "under the pen" if live else "lifted"))
+            if not live:
+                sf2 = cairo.ImageSurface(cairo.FORMAT_ARGB32, int(260 * sc), int(90 * sc))
+                c2 = cairo.Context(sf2)
+                c2.scale(sc, sc)
+                P.stroke(c2, st, 9.0, pts, (0, 0, 0), True)
+                sf2.flush()
+                a, b = bytes(sf.get_data()), bytes(sf2.get_data())
+                diff = sum(1 for i in range(3, len(a), 4) if a[i] != b[i])
+                ok(diff <= 0.01 * max(1, sum(1 for i in range(3, len(a), 4) if a[i])), "%s at x%g: the cached blit = drawn directly (%d px differ)" % (kind, sc, diff))
 sys.exit(1 if fails else 0)

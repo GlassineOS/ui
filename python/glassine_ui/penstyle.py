@@ -348,6 +348,7 @@ def stroke(cr, style, ppm, points, color, final=True, clip=None, at=2):
     cx0, cy0, cx1, cy1 = clip
     cr.save()
     cr.set_source_rgb(r, g, b)
+    cr.set_antialias(cairo.ANTIALIAS_NONE)          # like the panel's preview: every pixel ink or paper, no grey to settle
     if style.kind == "charcoal":
         masks = _mask_patterns(style)
         seed = [GRAIN_SEED]
@@ -425,10 +426,12 @@ class Ink:
         live); live: the points of the stroke under the pen, or None"""
         import cairo
         x0, y0, x1, y1 = cr.clip_extents()
+        m = cr.get_matrix()
+        sc = m.xx if abs(m.xy) < 1e-9 and abs(m.yx) < 1e-9 and abs(m.xx - m.yy) < 1e-9 and m.xx > 0 else 1.0
         for s in strokes:
             if not s or s is live:
                 continue
-            k = (id(s), len(s), s[0][0], s[0][1], s[-1][0], s[-1][1])
+            k = (id(s), len(s), s[0][0], s[0][1], s[-1][0], s[-1][1], sc)
             e = self.cache.get(k)
             if e is None:
                 e = [bbox(self.style, self.ppm, s), None, 0, 0]
@@ -437,19 +440,26 @@ class Ink:
             if bx1 < x0 or bx0 > x1 or by1 < y0 or by0 > y1:
                 continue
             if e[1] is None:
-                ox, oy = math.floor(bx0), math.floor(by0)
-                w, h = max(1, math.ceil(bx1) - ox), max(1, math.ceil(by1) - oy)
+                # drawn at the context's scale (a window at GTK scale 2 gets device pixels, not an enlarged picture), its
+                # origin on a device pixel, so blitting never blurs
+                ox, oy = math.floor(bx0 * sc) / sc, math.floor(by0 * sc) / sc
+                w, h = max(1, math.ceil((bx1 - ox) * sc)), max(1, math.ceil((by1 - oy) * sc))
                 if w * h > 4_000_000:       # a huge stroke: not cached, drawn directly
                     stroke(cr, self.style, self.ppm, s, self.color, True, at=self.at)
                     continue
                 surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
                 c2 = cairo.Context(surf)
+                c2.scale(sc, sc)
                 c2.translate(-ox, -oy)
-                stroke(c2, self.style, self.ppm, s, self.color, True, (ox, oy, ox + w, oy + h), self.at)
+                stroke(c2, self.style, self.ppm, s, self.color, True, (ox, oy, ox + w / sc, oy + h / sc), self.at)
                 e[1:] = [surf, ox, oy]
                 self.pixels += w * h
-            cr.set_source_surface(e[1], e[2], e[3])
+            cr.save()
+            cr.translate(e[2], e[3])
+            cr.scale(1 / sc, 1 / sc)
+            cr.set_source_surface(e[1], 0, 0)
             cr.paint()
+            cr.restore()
         if live:
             stroke(cr, self.style, self.ppm, live, self.color, False, at=self.at)
         self._trim()

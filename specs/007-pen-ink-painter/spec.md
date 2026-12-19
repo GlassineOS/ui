@@ -50,6 +50,8 @@ library only reads them. Display only.
   mask of full-ink specks (the same bytes as the daemon's), a nib's ellipse at its slope on the page.
 - **FR-003**: A dab never adds to the ink of the dab before it, and nothing is painted grey where the daemon paints
   full ink.
+- **FR-003a**: Every pixel the painter sets is ink or paper (no antialiased grey, as the daemon's preview), also on a
+  canvas at a GTK scale above 1 (strokes are drawn at the device's pixels, not enlarged).
 - **FR-004**: The painter draws a page of two hundred finished strokes again in a fraction of a second: a finished
   stroke is drawn once and reused until its points or the style change.
 - **FR-005**: The library works with python3 and pycairo only, and without a style it does nothing.

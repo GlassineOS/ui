@@ -1,0 +1,17 @@
+[package]
+name = "glassine-ui-sys"
+description = "Raw FFI to libglassine-ui, the GlassineOS voices and drawing (C API 1)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+links = "glassine-ui"
+build = "build.rs"
+
+[dependencies]
+cairo-sys-rs = "0.22"
+
+[build-dependencies]
+pkg-config = "0.3"

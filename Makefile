@@ -6,6 +6,8 @@
 #   make check           the generated forms are current, the E-ink colours are on the ladder
 #                        (tools/ladder), the library builds, the tests pass:
 #                        check-forms (python3 alone, seconds), check-lib, check-boards (node)
+#   make check-rust      the Rust binding (rust/, needs cargo): its crates built against the library, tests,
+#                        and the example; make check runs it when cargo is present
 #   make boards-check    the design-board samples in headless Chromium (in Alpine: tools/in-alpine)
 #   make designs-check   every design under designs/, each folder (Chromium; tools/in-alpine)
 #   make designs-icons   rewrite the designs' icon fonts; designs-icons-check: fail when a board names an
@@ -76,6 +78,11 @@ install: all
 	install -m 644 python/glassine_ui/*.py $(DESTDIR)$(PYTHONDIR)/glassine_ui/
 
 check: check-forms check-lib check-boards
+	@if command -v cargo >/dev/null 2>&1; then $(MAKE) check-rust; else echo "check-rust skipped: no cargo (the Rust binding, spec 007, is not tested)"; fi
+
+# the Rust binding (rust/): builds the library into a stage prefix, then cargo test against it
+check-rust:
+	sh test/rust.sh
 
 # the tokens and the voice data and their generated forms; needs python3 only
 check-forms:
@@ -190,7 +197,7 @@ clean:
 	rm -f $(O)/libglassine-ui.so* $(O)/glassine-ui.pc $(O)/pc.vars
 	rm -rf $(O)/test $(O)/reference $(O)/site-designs
 
-.PHONY: all generate install check check-forms check-lib check-boards boards-check designs-check designs-shots designs-icons designs-icons-check references references-update \
+.PHONY: all generate install check check-forms check-lib check-boards check-rust boards-check designs-check designs-shots designs-icons designs-icons-check references references-update \
 	previews-check previews-update boards-references boards-references-update contrast-check contrast-test reference site \
 	serve-reference clean FORCE
 FORCE:

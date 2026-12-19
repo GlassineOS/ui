@@ -30,6 +30,8 @@ t lib   "test/size-vectors.json"
 t lib   "test/scale.py"
 t lib   ".github/workflows/build.yml"
 t lib   "tools/ci-scope"
+t lib   "rust/glassine-ui/src/draw.rs"
+t lib   "test/rust.sh"
 t forms "designs/shell/Main.dc.html
 designs/hub/canvas.json"
 t forms ""

@@ -82,8 +82,8 @@ ok(h.kind() == "none", "none, the program's word, beats the drag")
 try:
     import gi
     gi.require_version("Gtk", "4.0")
-    from gi.repository import Gtk, GLib
-    have = Gtk.init_check()
+    from gi.repository import Gdk, Gtk, GLib
+    have = Gtk.init_check() and Gdk.Display.get_default() is not None
 except Exception:
     have = False
 if not have:

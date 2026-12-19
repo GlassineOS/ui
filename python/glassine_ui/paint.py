@@ -900,7 +900,12 @@ def _icon_theme():
             _theme = None
         if _theme is None:                   # no display (offscreen renders)
             _theme = Gtk.IconTheme.new()
-            _theme.set_theme_name("glassine-mono") if v4 else _theme.set_custom_theme("glassine-mono")
+            if v4:
+                # (GTK 3 falls back to Adwaita for a theme that is not installed, GTK 4 to its own few icons)
+                there = any(os.path.isdir(os.path.join(d, "glassine-mono")) for d in _theme.get_search_path())
+                _theme.set_theme_name("glassine-mono" if there else "Adwaita")
+            else:
+                _theme.set_custom_theme("glassine-mono")
     return _theme
 
 
@@ -912,16 +917,17 @@ def _lookup(th, cand, n):
             return None, None
         info = th.lookup_icon(cand, None, n, 1, Gtk.TextDirection.NONE, 0)
         f = info.get_file() if info else None
-        fn = f.get_path() if f else None
-        return fn, (lambda: _load(fn, n)) if fn else None
+        fn = (f.get_path() or f.get_uri()) if f else None     # (GTK's own icons are in a resource: no path)
+        return fn, (lambda: _load(f, n)) if fn else None
     info = th.lookup_icon(cand, n, Gtk.IconLookupFlags.FORCE_SIZE)
     fn = info.get_filename() if info else None
     return fn, (info.load_icon if fn else None)
 
 
-def _load(fn, n):
+def _load(f, n):
+    """the pixbuf of a Gio.File (a file or a resource) at n px"""
     from gi.repository import GdkPixbuf
-    return GdkPixbuf.Pixbuf.new_from_file_at_size(fn, n, n)
+    return GdkPixbuf.Pixbuf.new_from_stream_at_scale(f.read(None), n, n, True, None)
 
 
 def _icon_surface(name, sz, scale):

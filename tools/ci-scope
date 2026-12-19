@@ -3,8 +3,8 @@
 # ci-scope: which checks a change needs. Reads changed paths (one per line) on stdin and
 # prints "lib" when the library checks (make check-lib) can be affected, else "forms".
 #
-# The library reads src/, python/ and voices/. A token change that reaches it rewrites
+# The library reads src/, python/ and voices/; the Rust binding (rust/) is built and tested against it. A token change that reaches it rewrites
 # voices/voices.json (gen-interleaf --check fails otherwise), so tokens, component styles,
 # web/, boards, designs and docs alone are "forms".
-lib='^(src/|python/|voices/|Makefile$|glassine-ui\.pc\.in$|tools/ci-scope$|\.github/workflows/build\.yml$|test/(sheet|compare|c-api|flex|pc-prefix|build-flags|test_paint|test_content|size|scale|test_size)[^/]*$)'
+lib='^(src/|python/|voices/|rust/|test/rust\.sh$|Makefile$|glassine-ui\.pc\.in$|tools/ci-scope$|\.github/workflows/build\.yml$|test/(sheet|compare|c-api|flex|pc-prefix|build-flags|test_paint|test_content|size|scale|test_size)[^/]*$)'
 if grep -qE "$lib"; then echo lib; else echo forms; fi

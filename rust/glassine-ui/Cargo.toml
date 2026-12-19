@@ -1,0 +1,13 @@
+[package]
+name = "glassine-ui"
+description = "Draw in the GlassineOS voices from Rust, on a cairo context"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+glassine-ui-sys = { path = "../glassine-ui-sys" }
+cairo-rs = { version = "0.22", features = ["png"] }

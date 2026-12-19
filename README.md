@@ -78,6 +78,7 @@ renders the boards changed and keeps the images as the `design-shots` artifact (
 - `test/ci-scope.sh`: which changed paths `tools/ci-scope` sends to the library checks.
 - `test/test_paint.py`: the Python drawing API call by call.
 - `test/test_content.py`: what importing the package asks of the session's GTK module, and `content.say`.
+- `test/test_penstyle.py`: `glassine_ui.penstyle`: the `eink.conf` keys, the daemon's widths, taper and charcoal mask, and that painting leaves the points alone.
 - `test/c-api.sh`: a separate program built with `pkg-config glassine-ui` against an installed copy.
 - `test/pc-prefix.sh`: the installed `.pc` names the prefix it was installed with.
 - `test/contrast/*.test.js` (node): the contrast check's arithmetic (WCAG ratios and targets, the
@@ -514,6 +515,13 @@ Contract: Python API, version 1 (`glassine_ui.API`).
   for it; `content.say(widget, 'page' | 'motion' | 'none')` names the next repaint of the widget's
   window itself. `GLASSINE_CONTENT=off` in the environment keeps it off. Programs that do not import
   the package are left as they are.
+- `glassine_ui.penstyle` (python3 and pycairo; specs/007): the person's pen ink (Settings > Pen: pen, brush,
+  charcoal, calligraphy) for a program that draws the strokes a pen made, so a finished stroke keeps the look of
+  the panel daemon's preview. `penstyle.load()` reads the `@pen*` globals of `eink.conf` as the daemon does (None:
+  nothing chosen, draw as before); `penstyle.stroke(cr, style, ppm, points, color, final)` draws one stroke
+  (`ppm`: the canvas's pixels per millimetre; `final=False` while the pen is down: no end taper);
+  `penstyle.Ink(style, ppm, color).paint(cr, strokes, live=...)` repaints a page of strokes, each finished one
+  drawn once. Display only: the points are read, never changed.
 
 ### Where C and Python differ
 

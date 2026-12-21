@@ -30,8 +30,7 @@ import cairo
 import gi
 gi.require_version("Pango", "1.0")
 gi.require_version("PangoCairo", "1.0")
-gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Pango, PangoCairo  # noqa: E402
+from gi.repository import Pango, PangoCairo  # noqa: E402
 
 from . import size as _size  # noqa: E402
 from . import _pencil  # noqa: E402
@@ -216,12 +215,42 @@ def font(s, weight=None, grow=True):
 # ---- shapes -----------------------------------------------------------------------
 
 
+_pinned = None
+
+
+class pin_scale:
+    """for a context whose target does not know the pixels it is rasterised at: GTK 4 hands a draw
+    function a recording that it replays at the surface's scale (1.608333 ...). Inside
+    `with pin_scale(n):` such a context (target device scale 1) snaps, draws icons and measures as if
+    its target had device scale n. A target with a device scale of its own keeps it."""
+
+    def __init__(self, n):
+        self.n = n
+
+    def __enter__(self):
+        global _pinned
+        self.was, _pinned = _pinned, self.n
+        return self
+
+    def __exit__(self, *a):
+        global _pinned
+        _pinned = self.was
+
+
+def _tscale(cr):
+    """the target's device scale (dx, dy): its own, or the pinned one for a target without"""
+    dx, dy = cr.get_target().get_device_scale()
+    if _pinned is not None and dx == 1.0 and dy == 1.0:
+        return _pinned, _pinned
+    return dx, dy
+
+
 def _snap(cr, frac=False):
     """(s, tx, ty): device px = logical x s + t, for a context that only scales (the same
     both ways) and moves; s includes the target's device scale. None otherwise, and
     with frac at a whole scale (which draws the values as given)"""
     m = cr.get_matrix()
-    dx, dy = cr.get_target().get_device_scale()
+    dx, dy = _tscale(cr)
     if m.xy or m.yx or m.xx <= 0 or m.xx != m.yy or dx != dy or dx <= 0:
         return None
     s = m.xx * dx
@@ -256,7 +285,7 @@ def _srect(n, x, y, w, h):
 
 def dev_scale(cr):
     """device px per logical px (x): the context's matrix times its target's device scale"""
-    return math.hypot(*cr.user_to_device_distance(1, 0)) * cr.get_target().get_device_scale()[0]
+    return math.hypot(*cr.user_to_device_distance(1, 0)) * _tscale(cr)[0]
 
 
 def snap_x(cr, x):
@@ -841,18 +870,64 @@ _theme = None
 _icons = {}
 
 
+def _gtk():
+    """the Gtk of the program: the version already loaded (3 or 4), else 4, else 3. Only
+    icons need it; a render without any toolkit display still works"""
+    import sys
+    g = sys.modules.get("gi.repository.Gtk")
+    if g is None:
+        for v in ("4.0", "3.0"):
+            try:
+                gi.require_version("Gtk", v)
+                from gi.repository import Gtk as g
+                break
+            except (ValueError, ImportError):
+                g = None
+    return g
+
+
 def _icon_theme():
     global _theme
     if _theme is None:
+        Gtk = _gtk()
+        from gi.repository import Gdk
+        v4 = Gtk.get_major_version() >= 4
+        disp = Gdk.Display.get_default()
         try:
-            from gi.repository import Gdk
-            _theme = Gtk.IconTheme.get_default() if Gdk.Display.get_default() else None
+            if disp is not None:
+                _theme = Gtk.IconTheme.get_for_display(disp) if v4 else Gtk.IconTheme.get_default()
         except Exception:
             _theme = None
         if _theme is None:                   # no display (offscreen renders)
             _theme = Gtk.IconTheme.new()
-            _theme.set_custom_theme("glassine-mono")
+            if v4:
+                # (GTK 3 falls back to Adwaita for a theme that is not installed, GTK 4 to its own few icons)
+                there = any(os.path.isdir(os.path.join(d, "glassine-mono")) for d in _theme.get_search_path())
+                _theme.set_theme_name("glassine-mono" if there else "Adwaita")
+            else:
+                _theme.set_custom_theme("glassine-mono")
     return _theme
+
+
+def _lookup(th, cand, n):
+    """(file name, a pixbuf loader or None) of an icon at n px, in either Gtk"""
+    Gtk = _gtk()
+    if Gtk.get_major_version() >= 4:
+        if not th.has_icon(cand):               # (GTK 4 answers a missing icon with a picture of one)
+            return None, None
+        info = th.lookup_icon(cand, None, n, 1, Gtk.TextDirection.NONE, 0)
+        f = info.get_file() if info else None
+        fn = (f.get_path() or f.get_uri()) if f else None     # (GTK's own icons are in a resource: no path)
+        return fn, (lambda: _load(f, n)) if fn else None
+    info = th.lookup_icon(cand, n, Gtk.IconLookupFlags.FORCE_SIZE)
+    fn = info.get_filename() if info else None
+    return fn, (info.load_icon if fn else None)
+
+
+def _load(f, n):
+    """the pixbuf of a Gio.File (a file or a resource) at n px"""
+    from gi.repository import GdkPixbuf
+    return GdkPixbuf.Pixbuf.new_from_stream_at_scale(f.read(None), n, n, True, None)
 
 
 def _icon_surface(name, sz, scale):
@@ -865,14 +940,13 @@ def _icon_surface(name, sz, scale):
     th = _icon_theme()
     n = int(round(sz * scale))
     for cand in ICONS.get(name, [name]):
-        info = th.lookup_icon(cand, n, Gtk.IconLookupFlags.FORCE_SIZE)
-        fn = info.get_filename() if info else None
+        fn, load = _lookup(th, cand, n)
         if not fn:
             continue
         surf = _svg(fn, n) if fn.endswith(".svg") else None
         if surf is None:
             try:
-                surf = _pixbuf(info.load_icon(), n)
+                surf = _pixbuf(load(), n)
             except Exception:
                 surf = None
         if surf is not None:
@@ -970,7 +1044,7 @@ def icon(cr, name, sz, cx, cy, col, scale=2):
     sz = round(sz * ISCALE.get(name, .86))
     n = _snap(cr, frac=True)
     if n:                                             # at the device resolution, on whole device pixels
-        ds = cr.get_target().get_device_scale()[0]
+        ds = _tscale(cr)[0]
         s = _icon_surface(name, max(1, int(math.floor(sz * n[0] + 0.5))) / ds, ds)
         if not s:
             return False

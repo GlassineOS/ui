@@ -80,22 +80,36 @@ window.ORGWORK = {
   ],
   // A piece of work: what it's about, and everything in any repository that belongs to it
   work: [
-    { id: 'handoff', title: 'Note Air: cold boot through the block list', refs: ['hub#53', 'hub#57', 'images#147'], device: 'Note Air', lead: 'handoff-lead' },
-    { id: 'search-boards', title: 'Settings search and the planner\u2019s \u201cLooking\u2026\u201d state', refs: ['ui#96'] },
-    { id: 'revoked', title: 'Accounts: the revoked password test is flaky', refs: ['shell#118'] },
-    { id: 'devices', title: 'Test on devices from the hub', refs: ['hub#7'], branches: [['workspace', 'device-hub'], ['hub', 'device-hub']], device: 'Note Air', lead: 'devices-lead' },
-    { id: 'locks', title: 'Refresh the image locks', refs: ['images#177'] },
-    { id: 'installer-docs', title: 'Installer: the README is out of date', refs: ['installer#51'] },
-    { id: 'panel', title: 'Make the panel engine device-agnostic', refs: ['hub#3', 'epd#2', 'epd#5', 'epd#6'] },
-    { id: 'repro', title: 'Reproducible kernel images', refs: ['images#32', 'images#33'] },
-    { id: 'emergency', title: 'Installer: backup and recovery over USB', refs: ['installer#18', 'installer#31', 'installer#39'] },
-    { id: 'loader-deps', title: 'Loader: update the build actions', refs: ['loader#46', 'loader#47', 'loader#48'] },
+    { id: 'handoff', hw: ['waits', 'Waits for the Note Air'], title: 'Note Air: cold boot through the block list', refs: ['hub#53', 'hub#57', 'images#147'], device: 'Note Air', lead: 'handoff-lead' },
+    { id: 'search-boards', hw: null, title: 'Settings search and the planner\u2019s \u201cLooking\u2026\u201d state', refs: ['ui#96'] },
+    { id: 'revoked', hw: null, title: 'Accounts: the revoked password test is flaky', refs: ['shell#118'] },
+    { id: 'devices', hw: ['waits', 'One test left on the Note Air'], title: 'Test on devices from the hub', refs: ['hub#7'], branches: [['workspace', 'device-hub'], ['hub', 'device-hub']], device: 'Note Air', lead: 'devices-lead' },
+    { id: 'locks', hw: ['needs', 'Needs a run on a device'], title: 'Refresh the image locks', refs: ['images#177'] },
+    { id: 'installer-docs', hw: null, title: 'Installer: the README is out of date', refs: ['installer#51'] },
+    { id: 'panel', hw: ['needs', 'Needs a run on a device'], title: 'Make the panel engine device-agnostic', refs: ['hub#3', 'epd#2', 'epd#5', 'epd#6'] },
+    { id: 'repro', hw: ['needs', 'Needs a run on a device'], title: 'Reproducible kernel images', refs: ['images#32', 'images#33'] },
+    { id: 'emergency', hw: ['needs', 'Needs a run on a device'], title: 'Installer: backup and recovery over USB', refs: ['installer#18', 'installer#31', 'installer#39'] },
+    { id: 'loader-deps', hw: null, title: 'Loader: update the build actions', refs: ['loader#46', 'loader#47', 'loader#48'] },
+  ],
+  // A device belongs to the person, who lends it. A test belongs to a piece of work and to one commit; the hub runs it, not the
+  // session. needs: what it does beyond reading and running its own program (empty: it only needs the lock).
+  devices: [
+    { id: 'note-air', name: 'Note Air', usb: 'On USB', battery: '85%, charging', base: '20261213-31290efc', state: 'Free',
+      tests: [
+        { id: 't-coldboot', title: 'Cold boot with a kernel that can\u2019t start', work: 'handoff', ref: 'images#147', commit: 'latest commit', by: 'QA engineer', minutes: 5, needs: ['Restarts it once'], hands: 'If the fallback fails, you hold the power button.' },
+        { id: 't-normal', title: 'Normal boot still works', work: 'handoff', ref: 'images#147', commit: 'latest commit', by: 'QA engineer', minutes: 3, needs: ['Restarts it once'], hands: '' },
+        { id: 't-queue', title: 'A waiting session is woken when the lock is free', work: 'devices', ref: 'hub', commit: 'latest commit', by: 'Implementor', minutes: 4, needs: [], hands: '' },
+      ],
+      results: [
+        { title: 'Commands, file copies and a screenshot under the lock', work: 'devices', ref: 'workspace', outcome: 'Passed', when: 'an hour ago', base: '20261213-31290efc', current: true },
+        { title: 'Normal boot still works', work: 'handoff', ref: 'images#147', outcome: 'Passed', when: 'yesterday', base: '20261213-31290efc', current: false },
+      ] },
   ],
   // live: waits | working | idle. at: the item or branch it works on. A tools message folds its lines.
   sessions: [
-    { id: 'handoff-lead', who: 'Implementor', family: 'build', work: 'handoff', at: 'images#147', live: 'waits', since: '4 min', doing: 'Asks to reboot the Note Air',
-      ask: { kind: 'go', title: 'May it reboot the Note Air?', text: 'It boots a deliberately broken kernel once and checks that the bootloader falls back. About 5 minutes. If the fallback fails, you have to hold the power button.', yes: 'Allow this once', no: 'Not now',
-        after: 'Thanks. I\u2019m taking the lock and rebooting once with the broken kernel.' },
+    { id: 'handoff-lead', who: 'Implementor', family: 'build', work: 'handoff', at: 'images#147', live: 'waits', since: '4 min', doing: 'Asks for the Note Air',
+      ask: { kind: 'device', device: 'note-air', title: 'Lend it the Note Air for 2 tests?', text: 'It boots a kernel that can\u2019t start, checks that the bootloader falls back, and boots normally again. About 8 minutes, 2 restarts. If the fallback fails, you hold the power button.', yes: 'Lend it for these', no: 'Not now',
+        after: 'Thanks. The hub is running both tests now. I\u2019ll have the results in about 8 minutes.' },
       log: [
         ['you', 'Get the block-list hand-off to the point where we can merge it.'],
         ['agent', 'The board keys are in and the image builds. What\u2019s missing is hub#57: a cold boot with a kernel that can\u2019t start.'],
@@ -128,6 +142,30 @@ window.ORGWORK = {
       log: [['you', 'Bring the README up to date.'], ['tools', 'Read the code and the help text', ['cargo run -- --help']], ['agent', 'The README says nothing is built yet, but there are working commands. I\u2019m writing them down.']] },
   ],
   steward: { id: 'steward', who: 'Steward', family: 'organise', live: 'idle', since: '', doing: 'Keeps the overview',
-    log: [['agent', 'Three things wait for you. ui#96 is the quickest: it\u2019s ready to merge. The Note Air reboot takes 5 minutes and unblocks images#147. shell#118 needs a choice between two fixes.'],
+    log: [['agent', 'Four things wait for you. ui#96 is the quickest: it\u2019s ready to merge. Lending the Note Air for 8 minutes unblocks images#147. shell#118 needs a choice between two fixes, and I propose a workflow step for device tests.'],
       ['agent', 'Nobody is on the kernel reproducibility work, and it blocks publishing kernels. I\u2019d start there next.']] },
+};
+
+// The words for one device, the same on the Work page, in one piece of work and on the device's own page.
+// at: { usb, queue (test ids lent to the hub, the first one runs), held, passed (test ids, newest first), asked }
+window.ORGDEVICE = function (dev, at) {
+  const minutes = (ts) => ts.reduce((n, t) => n + t.minutes, 0);
+  const restarts = (ts) => ts.filter((t) => t.needs.some((n) => n.startsWith('Restarts'))).length;
+  const count = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+  const cost = (ts) => 'about ' + minutes(ts) + ' min' + (restarts(ts) ? ', ' + count(restarts(ts), 'restart') : '');
+  const on = at.usb !== 'none';
+  const byId = (id) => dev.tests.find((t) => t.id === id);
+  const running = on && at.queue.length ? byId(at.queue[0]) : null;
+  const left = running ? at.queue.slice(1).map(byId) : [];
+  const waiting = dev.tests.filter((t) => !at.passed.includes(t.id) && t !== running);
+  const status = (t) => at.passed.includes(t.id) ? 'Passed' : t === running ? 'Runs now' : !on ? 'Waits for the device to be connected' : at.held ? 'Waits while you have it'
+    : at.queue.includes(t.id) ? 'Next' : t.needs.length ? 'Waits for you to lend it' : 'Runs by itself when it is free and you aren\u2019t using it';
+  const results = [...at.passed.map((id) => ({ ...byId(id), outcome: 'Passed', when: 'just now', base: dev.base, current: true })), ...dev.results];
+  const battery = dev.battery.split(',')[0];
+  return {
+    on, running, left, waiting, status, results, minutes, restarts, cost, count,
+    stateWords: !on ? 'Not connected' : at.held ? (running ? 'You have it, after this test' : 'You have it') : running ? 'Lent to the hub' : dev.usb + ', ' + dev.state.toLowerCase() + ', ' + battery,
+    workWords: running ? 'Runs: ' + running.title + '. ' + (left.length ? left.length + ' left, about ' + minutes(left) + ' min' : 'The last one')
+      : waiting.length ? count(waiting.length, 'test') + (waiting.length === 1 ? ' waits, ' : ' wait, ') + cost(waiting) : 'No tests wait',
+  };
 };

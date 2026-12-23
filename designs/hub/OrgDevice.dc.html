@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A device: what runs, what waits, what came out</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+</helmet>
+<div class="ow ow-one" style="min-height: 0; padding: 0">
+  <section class="ow-conn" aria-label="The device">
+    <button class="ow-back" onClick="{{ d.home }}">All work</button>
+    <h1>{{ d.name }}</h1>
+    <ul class="ow-facts"><sc-for list="{{ d.facts }}" as="f" hint-placeholder-count="4"><li>{{ f }}</li></sc-for></ul>
+    <div class="ow-acts"><sc-for list="{{ d.buttons }}" as="b" hint-placeholder-count="2"><button class="ow-btn" data-main="{{ b.main }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div>
+    <p class="ow-small" role="status">{{ d.heldWords }}</p>
+  </section>
+  <div class="ow-dmain">
+    <sc-if value="{{ d.off }}" hint-placeholder-val="{{ false }}"><section><h2>Not connected</h2><p>Connect it with a USB cable to the computer that runs the hub. It shows up here by itself. Its tests wait until then.</p></section></sc-if>
+    <sc-for list="{{ d.running }}" as="t" hint-placeholder-count="0">
+      <section aria-live="polite"><h2>Runs now</h2>
+        <div class="ow-test"><div><h3>{{ t.title }}</h3><p><button class="ow-link" onClick="{{ t.openWork }}">{{ t.work }}</button></p><p class="ow-soft">{{ t.commit }}</p><p>{{ t.does }}</p><p>{{ t.hands }}</p></div><p class="ow-state">Runs now</p></div>
+      </section>
+    </sc-for>
+    <section><h2>Waiting</h2>
+      <sc-if value="{{ d.ask }}" hint-placeholder-val="{{ true }}"><div class="ow-ask"><div><b>{{ d.ask.title }}</b><p>{{ d.ask.text }}</p></div><div><sc-for list="{{ d.ask.answers }}" as="b" hint-placeholder-count="3"><button class="ow-btn" data-main="{{ b.main }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div></div></sc-if>
+      <div class="ow-acts"><sc-for list="{{ d.lend }}" as="b" hint-placeholder-count="0"><button class="ow-btn" data-main="{{ b.main }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div>
+      <sc-if value="{{ d.none }}" hint-placeholder-val="{{ false }}"><p class="ow-soft">Nothing waits.</p></sc-if>
+      <sc-for list="{{ d.waiting }}" as="t" hint-placeholder-count="3">
+        <div class="ow-test"><div><h3>{{ t.title }}</h3><p><button class="ow-link" onClick="{{ t.openWork }}">{{ t.work }}</button></p><p class="ow-soft">{{ t.commit }}</p><p>{{ t.does }}</p><p>{{ t.hands }}</p></div><p class="ow-state">{{ t.status }}</p></div>
+      </sc-for>
+    </section>
+    <section aria-live="polite"><h2>Results</h2>
+      <sc-for list="{{ d.results }}" as="r" hint-placeholder-count="2">
+        <div class="ow-test"><div><h3>{{ r.title }}</h3><p><button class="ow-link" onClick="{{ r.openWork }}">{{ r.work }}</button></p><p class="ow-soft">System {{ r.base }}, {{ r.when }}</p></div><p class="ow-state"><b>{{ r.outcome }}</b><br>{{ r.older }}</p></div>
+      </sc-for>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1150,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (this.props.device) return { d: this.props.device };
+    // opened on its own: the device as the data has it, with nothing to press
+    const v = window.ORGWORK.devices[0];
+    const work = (id) => window.ORGWORK.work.find((w) => w.id === id).title;
+    const view = window.ORGDEVICE(v, { queue: [], passed: [] });
+    return { d: { name: v.name, facts: [v.usb, 'Battery ' + v.battery, 'System ' + v.base, 'Nobody holds it'], buttons: [], running: [], lend: [],
+      waiting: view.waiting.map((t) => ({ title: t.title, work: work(t.work), commit: 'For the ' + t.commit + ' of ' + t.ref + ', ' + t.by, does: 'About ' + t.minutes + ' min.', hands: t.hands, status: view.status(t) })),
+      results: v.results.map((r) => ({ title: r.title, outcome: r.outcome, work: work(r.work), when: r.when, base: r.base, older: r.current ? '' : 'For an older commit' })) } };
+  }
+}
+</script>
+</body>
+</html>

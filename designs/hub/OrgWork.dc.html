@@ -5,6 +5,7 @@
 <title>Work: the organization and its sessions</title>
 <script src="./support.js"></script>
 <script src="data/orgwork.js"></script>
+<script src="data/orgflows.js"></script>
 </head>
 <body>
 <x-dc>
@@ -18,7 +19,7 @@
   <header class="ow-top">
     <strong>GlassineOS</strong>
     <nav aria-label="Main">
-      <a href="OrgWork.dc.html" aria-current="page">Work</a><a href="Roadmap.dc.html">Roadmap</a><a href="Knowledge.dc.html">Knowledge</a><a href="Notes.dc.html">Notes</a><a href="WorkflowEditor.dc.html">Workflows</a>
+      <a href="OrgWork.dc.html" aria-current="page">Work</a><a href="Roadmap.dc.html">Roadmap</a><a href="Knowledge.dc.html">Knowledge</a><a href="Notes.dc.html">Notes</a><a href="OrgWorkflows.dc.html">Workflows</a>
     </nav>
     <span class="ow-small ow-soft">{{ waitingWords }}</span>
   </header>
@@ -48,6 +49,12 @@
                 <button class="ow-r" data-quiet="{{ r.quiet }}" aria-pressed="{{ r.on }}" onClick="{{ r.pick }}"><span>{{ r.name }}</span><em class="ow-count" data-both="{{ r.both }}">{{ r.counts }}</em><sc-if value="{{ r.fails }}" hint-placeholder-val="{{ false }}"><em class="ow-tag" data-tone="fail">{{ r.fails }}</em></sc-if><sc-if value="{{ r.words }}" hint-placeholder-val="{{ false }}"><em data-live="{{ r.live }}">{{ r.words }}</em></sc-if></button>
               </sc-for></div>
           </sc-for>
+          <sc-for list="{{ devices }}" as="v" hint-placeholder-count="1">
+            <div class="ow-dev">
+              <p><button class="ow-name" onClick="{{ v.open }}">{{ v.name }}</button><span>{{ v.stateWords }}</span><span class="ow-soft">{{ v.workWords }}</span></p>
+              <div><sc-for list="{{ v.buttons }}" as="b" hint-placeholder-count="2"><button class="ow-btn" data-plain="true" aria-label="{{ b.name }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div>
+            </div>
+          </sc-for>
         </section>
         <sc-if value="{{ filtered }}" hint-placeholder-val="{{ false }}"><p>{{ filterWords }} <button class="ow-back" onClick="{{ clear }}">Show everything</button></p></sc-if>
         <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
@@ -55,23 +62,29 @@
             <sc-for list="{{ g.rows }}" as="w" hint-placeholder-count="3">
               <article class="ow-w">
                 <div><h3><button onClick="{{ w.open }}">{{ w.title }}</button></h3>
-                  <ul class="ow-refs"><sc-for list="{{ w.refs }}" as="i" hint-placeholder-count="2"><li><span class="ow-mono">{{ i.ref }}</span><span class="ow-tag" data-tone="{{ i.tone }}">{{ i.state }}</span></li></sc-for></ul></div>
+                  <ul class="ow-refs"><sc-for list="{{ w.refs }}" as="i" hint-placeholder-count="2"><li><span class="ow-mono">{{ i.ref }}</span><span class="ow-tag" data-tone="{{ i.tone }}">{{ i.state }}</span></li></sc-for><sc-if value="{{ w.hardware }}" hint-placeholder-val="{{ false }}"><li class="ow-soft">{{ w.hardware }}</li></sc-if></ul></div>
                 <div class="ow-team">
                   <sc-for list="{{ w.team }}" as="s" hint-placeholder-count="2"><button class="{{ s.cls }}" onClick="{{ s.open }}"><i class="ow-face" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.who }}</b> · {{ s.doing }}</span></button></sc-for>
                   <sc-if value="{{ w.empty }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" style="border: 1.5px solid var(--ink); border-radius: 12px; align-self: start; min-height: 44px; padding: 0 16px" onClick="{{ w.start }}">Start a session</button></sc-if>
                 </div>
                 <sc-for list="{{ w.asks }}" as="a" hint-placeholder-count="0">
-                  <div class="ow-ask"><div><b>{{ a.title }}</b><p>{{ a.text }}</p></div><div><button class="ow-btn" data-main="true" onClick="{{ a.doYes }}">{{ a.yes }}</button><button class="ow-btn" onClick="{{ a.doNo }}">{{ a.no }}</button></div></div>
+                  <div class="ow-ask"><div><b>{{ a.title }}</b><p>{{ a.text }}</p></div><div><sc-for list="{{ a.answers }}" as="b" hint-placeholder-count="2"><button class="ow-btn" data-main="{{ b.main }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div></div>
                 </sc-for>
               </article>
-            </sc-for></section>
+            </sc-for>
+            <sc-if value="{{ g.change }}" hint-placeholder-val="{{ false }}">
+              <article class="ow-w">
+                <div><h3><a href="OrgWorkflow.dc.html">{{ g.change.title }}</a></h3><p class="ow-small ow-soft">A change to the workflow “{{ g.change.flow }}”</p></div>
+                <div class="ow-team"><button onClick="{{ steward.open }}"><i class="ow-face" data-live="waits" aria-hidden="true">St</i><span><b>{{ g.change.by }}</b> · Proposes a change</span></button></div>
+              </article>
+            </sc-if></section>
         </sc-for>
         <sc-if value="{{ hasLoose }}" hint-placeholder-val="{{ true }}">
           <details class="ow-loose"><summary>Not part of any work yet · {{ looseN }}</summary>
             <p class="ow-soft">Open issues and pull requests that nothing links together. <button class="ow-back" onClick="{{ steward.open }}">Ask the Steward to sort them</button></p>
             <ul><sc-for list="{{ loose }}" as="i" hint-placeholder-count="5"><li><span class="ow-mono">{{ i.ref }}</span><span>{{ i.title }}</span><span class="ow-tag" data-tone="{{ i.tone }}">{{ i.state }}</span></li></sc-for></ul></details>
         </sc-if>
-        <p class="ow-small ow-soft">Issues and pull requests are the real ones from {{ asOf }}. The sessions are examples.</p>
+        <p class="ow-small ow-soft">Issues and pull requests are the real ones from {{ asOf }}. The sessions, tests and results are examples.</p>
       </main>
     </sc-if>
 
@@ -87,45 +100,111 @@
                 <sc-for list="{{ t.sessions }}" as="s" hint-placeholder-count="1"><button class="ow-s" aria-current="{{ s.on }}" onClick="{{ s.open }}"><i class="ow-face" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.name }}</b><span>{{ s.doing }}</span></span></button></sc-for>
               </div>
             </sc-for>
+            <sc-for list="{{ one.devices }}" as="v" hint-placeholder-count="1">
+              <div class="ow-thing"><div><button class="ow-name" onClick="{{ v.open }}">{{ v.name }}</button><span class="ow-small ow-soft">{{ v.stateWords }}</span></div>
+                <ul class="ow-tests"><sc-for list="{{ v.tests }}" as="x" hint-placeholder-count="3"><li>{{ x.title }}<span>{{ x.status }}</span></li></sc-for></ul>
+              </div>
+            </sc-for>
           </div>
         </section>
         <sc-if value="{{ noChat }}" hint-placeholder-val="{{ false }}"><section class="ow-main"><h2>Nobody is on this yet</h2><p>Say what should happen, and a session starts on it.</p><div><button class="ow-btn" data-main="true" onClick="{{ one.start }}">Start a session</button></div></section></sc-if>
         <sc-if value="{{ hasChat }}" hint-placeholder-val="{{ true }}"><dc-import name="OrgChat" chat="{{ chat }}" mode="{{ mode }}"></dc-import></sc-if>
       </div>
     </sc-if>
+    <sc-if value="{{ isDevice }}" hint-placeholder-val="{{ false }}"><dc-import name="OrgDevice" device="{{ device }}"></dc-import></sc-if>
     <sc-if value="{{ isSteward }}" hint-placeholder-val="{{ false }}"><dc-import name="OrgChat" chat="{{ chat }}" mode="{{ mode }}"></dc-import></sc-if>
     </div>
   </div>
+  <sc-if value="{{ screen }}" hint-placeholder-val="{{ false }}">
+    <div class="ow-veil">
+      <div class="ow-screen" role="dialog" aria-modal="true" aria-labelledby="ow-screen-h" onKeyDown="{{ screen.key }}">
+        <h2 id="ow-screen-h">{{ screen.title }}</h2>
+        <div class="ow-tablet" role="img" aria-label="A drawing that stands for the screen"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <p>It goes to this page only and isn’t stored.</p>
+        <p class="ow-small ow-soft" role="status">{{ screen.taken }}</p>
+        <div class="ow-acts"><button class="ow-btn" onClick="{{ screen.again }}">Take another</button><button class="ow-btn" data-main="true" ref="{{ focusClose }}" onClick="{{ screen.close }}">Close</button></div>
+      </div>
+    </div>
+  </sc-if>
   <nav class="ow-bar" aria-label="Phone"><button aria-current="{{ onWork }}" onClick="{{ home }}">Work</button><button aria-current="{{ onSessions }}" onClick="{{ showSessions }}">Sessions ({{ nWaits }})</button><button aria-current="{{ steward.on }}" onClick="{{ steward.open }}">Steward</button></nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"open":{"editor":"text","default":""},"tab":{"editor":"select","options":["work","sessions"],"default":"work"},"mode":{"editor":"select","options":["chat","terminal"],"default":"chat"},"$preview":{"width":1440,"height":2080},"$states":[{"id":"home","name":"Work, all repositories"},{"id":"one","name":"One piece of work, its team and a conversation","props":{"open":"handoff-lead"},"from":[{"state":"home","label":"Open the work or a session"}]},{"id":"terminal","name":"The same session as a terminal","props":{"open":"handoff-lead","mode":"terminal"},"from":[{"state":"one","label":"Terminal"}]},{"id":"nobody","name":"Work nobody is on","props":{"open":"repro"}},{"id":"steward","name":"The Steward","props":{"open":"steward"}},{"id":"night","name":"At night","props":{"scheme":"night"}}]}'>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"open":{"editor":"text","default":""},"tab":{"editor":"select","options":["work","sessions"],"default":"work"},"mode":{"editor":"select","options":["chat","terminal"],"default":"chat"},"lent":{"editor":"boolean","default":false},"usb":{"editor":"select","options":["usb","none"],"default":"usb"},"run":{"editor":"select","options":["on","off"],"default":"on"},"$preview":{"width":1440,"height":2080},"$states":[{"id":"home","name":"Work, all repositories"},{"id":"one","name":"One piece of work, its team and a conversation","props":{"open":"handoff-lead"},"from":[{"state":"home","label":"Open the work or a session"}]},{"id":"terminal","name":"The same session as a terminal","props":{"open":"handoff-lead","mode":"terminal"},"from":[{"state":"one","label":"Terminal"}]},{"id":"nobody","name":"Work nobody is on","props":{"open":"repro"}},{"id":"steward","name":"The Steward","props":{"open":"steward"}},{"id":"lent","name":"The device is lent, tests run","props":{"lent":true,"run":"off"},"from":[{"state":"home","label":"Lend it"}]},{"id":"device","name":"The device","props":{"open":"note-air"},"from":[{"state":"home","label":"Note Air"}]},{"id":"unplugged","name":"The device is not connected","props":{"open":"note-air","usb":"none"}},{"id":"night","name":"At night","props":{"scheme":"night"}}]}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     const d = window.ORGWORK;
     const s = d.sessions.find((x) => x.id === props.open);
     this.state = { work: s ? s.work : (d.work.some((w) => w.id === props.open) ? props.open : null), sid: s ? s.id : null, steward: props.open === 'steward',
+      device: window.ORGWORK.devices.some((v) => v.id === props.open) ? props.open : null, queue: {}, held: {}, passed: [], screen: null, shot: 1,
       tab: props.tab || 'work', find: '', repo: null, conn: false, live: {}, said: {}, done: {}, added: [], merged: {} };
+    if (props.lent) window.ORGWORK.devices.forEach((v) => { this.state = { ...this.state, ...this.lent(this.state, v, v.tests, 'Lend it') }; });
+    this.focusClose = (el) => { if (el) el.focus(); };
+  }
+  // one test at a time: each finishes after a moment, unless run="off" holds the first for a picture
+  componentDidMount() { this.tick(); }
+  componentDidUpdate() { this.tick(); }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  tick() {
+    const dev = window.ORGWORK.devices.find((v) => (this.state.queue[v.id] || []).length);
+    if (!dev || this.timer || this.props.run === 'off' || this.props.usb === 'none') return;
+    this.timer = setTimeout(() => { this.timer = null; this.setState((st) => this.finished(st, dev)); }, 2500);
+  }
+  // what changes when the person lends the device for these tests; a session that asked for them has its answer
+  lent(st, dev, tests, words) {
+    const queue = [...(st.queue[dev.id] || [])];
+    tests.forEach((t) => { if (!st.passed.includes(t.id) && !queue.includes(t.id)) queue.push(t.id); });
+    const next = { queue: { ...st.queue, [dev.id]: queue }, held: { ...st.held, [dev.id]: false }, done: { ...st.done }, live: { ...st.live }, said: { ...st.said } };
+    window.ORGWORK.sessions.forEach((s) => {
+      if (!s.ask || s.ask.device !== dev.id || st.done[s.id] || !tests.some((t) => t.work === s.work)) return;
+      next.done[s.id] = 1;
+      next.live[s.id] = ['working', 'Its tests run on the ' + dev.name];
+      next.said[s.id] = [...(st.said[s.id] || []), ['you', words], ['agent', s.ask.after]];
+    });
+    return next;
+  }
+  finished(st, dev) {
+    const [id, ...rest] = st.queue[dev.id];
+    const test = dev.tests.find((t) => t.id === id), passed = [id, ...st.passed];
+    const next = { passed, queue: { ...st.queue, [dev.id]: st.held[dev.id] ? [] : rest }, live: { ...st.live }, said: { ...st.said } };
+    const lead = window.ORGWORK.work.find((w) => w.id === test.work).lead;
+    if (lead && dev.tests.filter((t) => t.work === test.work).every((t) => passed.includes(t.id))) {
+      next.live[lead] = ['working', 'Reads the results'];
+      next.said[lead] = [...(st.said[lead] || []), ['agent', 'The tests passed on the ' + dev.name + '. The results are with the work.']];
+    }
+    return next;
   }
   answer(s, yes) {
     const a = s.ask;
     this.setState((st) => ({ done: { ...st.done, [s.id]: 1 },
-      live: { ...st.live, [s.id]: a.kind === 'question' || (yes && a.kind === 'go') ? ['working', a.kind === 'go' ? 'Reboots the Note Air' : 'Writes the fix'] : ['idle', yes ? 'Merged' : 'You said not now'] },
+      live: { ...st.live, [s.id]: a.kind === 'question' ? ['working', 'Writes the fix'] : ['idle', yes ? 'Merged' : 'You said not now'] },
       merged: yes && a.kind === 'merge' ? { ...st.merged, 'ui#96': 1 } : st.merged,
       said: { ...st.said, [s.id]: [...(st.said[s.id] || []), ['you', yes ? a.yes : a.no], ['agent', yes || a.kind === 'question' ? a.after : 'All right. I\u2019ll leave it, and you can tell me when.']] } }));
   }
-  open(s) { this.setState({ work: s.work || null, sid: s.id, steward: s.id === 'steward', tab: 'work', conn: false }); }
+  // the answers to what a session asks; a lending question has a third, and none but "no" while nothing is connected
+  answers(s) {
+    const a = s.ask;
+    const all = [{ label: a.yes, pick: () => this.answer(s, true) }, { label: a.no, pick: () => this.answer(s, false) }];
+    if (a.kind === 'device') {
+      const dev = window.ORGWORK.devices.find((v) => v.id === a.device);
+      const lend = (tests, words) => () => this.setState((st) => this.lent(st, dev, tests, words));
+      all[0].pick = lend(dev.tests.filter((t) => t.work === s.work), a.yes);
+      all.splice(1, 0, { label: 'Lend it for an hour', pick: lend(dev.tests, 'Lend it for an hour') });
+      if (this.props.usb === 'none') all.splice(0, 2);
+    }
+    return all.map((b) => ({ ...b, main: String(b.label === a.yes) }));
+  }
+  open(s) { this.setState({ work: s.work || null, sid: s.id, steward: s.id === 'steward', device: null, tab: 'work', conn: false }); }
   start(w) {
     const s = { id: 'new-' + w.id, who: 'Engineer', family: 'build', work: w.id, at: w.refs[0], live: 'working', since: 'just now', doing: 'Reads the issue', log: [['agent', 'I\u2019m reading ' + w.refs.join(', ') + '. What matters most to you here?']] };
-    this.setState((st) => ({ added: [...st.added.filter((x) => x.id !== s.id), s], work: w.id, sid: s.id, steward: false, tab: 'work' }));
+    this.setState((st) => ({ added: [...st.added.filter((x) => x.id !== s.id), s], work: w.id, sid: s.id, steward: false, device: null, tab: 'work' }));
   }
   renderVals() {
     const d = window.ORGWORK, st = this.state;
     const face = { Implementor: 'Im', 'QA engineer': 'QA', 'Code reviewer': 'Re', Engineer: 'En', 'CI fixer': 'CI', 'Docs writer': 'Do', Steward: 'St' };
     const all = [...d.sessions, ...st.added].map((s) => {
       const l = st.live[s.id], w = d.work.find((x) => x.id === s.work);
-      return { ...s, live: l ? l[0] : s.live, doing: l ? l[1] : s.doing, since: l ? 'just now' : s.since, ask: st.done[s.id] ? null : s.ask, log: [...s.log, ...(st.said[s.id] || [])], face: face[s.who], about: w.title,
+      return { ...s, live: l ? l[0] : s.live, doing: l ? l[1] : s.doing, since: l ? 'just now' : s.since, ask: st.done[s.id] || !s.ask ? null : { ...s.ask, answers: this.answers(s), text: s.ask.kind === 'device' && this.props.usb === 'none' ? s.ask.text + ' It isn\u2019t connected now.' : s.ask.text }, log: [...s.log, ...(st.said[s.id] || [])], face: face[s.who], about: w.title,
         name: w.lead === s.id ? s.who + ', leads' : s.who, on: String(st.sid === s.id), cls: w.lead && w.lead !== s.id ? 'ow-under' : '', open: () => this.open(s) };
     });
     const steward = { ...d.steward, face: 'St', log: [...d.steward.log, ...(st.said.steward || [])], on: String(st.steward), open: () => this.open(d.steward) };
@@ -136,12 +215,36 @@ class Component extends DCLogic {
       const state = merged ? 'Merged' : i[2] === 'issue' ? 'Issue' : (a === 'draft' ? 'Draft PR' : 'PR') + ({ fail: ', checks fail', pass: ', checks pass', run: ', checks run', none: '' })[c];
       return { ref, repo: i[0], title: i[3], state, tone: !merged && c === 'fail' ? 'fail' : 'soft', href: 'https://github.com/GlassineOS/' + i[0] + (i[2] === 'pr' ? '/pull/' : '/issues/') + i[1] };
     };
+    // the devices, each with its words and what can be done from a line about it
+    const at = (v) => ({ usb: this.props.usb, queue: st.queue[v.id] || [], held: !!st.held[v.id], passed: st.passed });
+    const show = (id) => () => this.setState({ device: id, work: null, sid: null, steward: false, tab: 'work' });
+    const views = d.devices.map((v) => {
+      const view = window.ORGDEVICE(v, at(v));
+      const lend = (tests, words) => () => this.setState((s0) => this.lent(s0, v, tests, words));
+      const take = () => this.setState((s0) => ({ held: { ...s0.held, [v.id]: true }, queue: { ...s0.queue, [v.id]: (s0.queue[v.id] || []).slice(0, 1) } }));
+      const back = () => this.setState((s0) => ({ held: { ...s0.held, [v.id]: false } }));
+      const look = () => this.setState({ screen: v.id, shot: 1 });
+      const button = (label, pick) => ({ label, pick, name: label + ', ' + v.name });
+      const buttons = !view.on ? [] : [
+        ...(st.held[v.id] ? [button('Done', back)] : view.running ? [button('Take it back', take)] : view.waiting.length ? [button('Lend it', lend(view.waiting, 'Lend it'))] : []),
+        button('Show its screen', look)];
+      return { ...v, ...view, held: !!st.held[v.id], buttons, lend, take, back, look, open: show(v.id) };
+    });
+    // the quiet word on a piece of work about hardware
+    const hardware = (w) => {
+      const v = views.find((x) => x.tests.some((t) => t.work === w.id));
+      if (!v) return w.hw ? w.hw[1] : '';
+      const its = v.tests.filter((t) => t.work === w.id);
+      if (its.every((t) => st.passed.includes(t.id))) return 'Passed on the ' + v.name;
+      if (v.running && v.running.work === w.id) return 'Runs on the ' + v.name;
+      return w.hw ? w.hw[1] : '';
+    };
     const works = d.work.map((w) => {
       const team = all.filter((s) => s.work === w.id).sort((a, b) => (b.id === w.lead) - (a.id === w.lead));
       const branches = (w.branches || []).map(([repo, b]) => ({ key: repo + ':' + b, ref: repo, repo, title: 'Branch ' + b, state: 'Branch, no PR yet', tone: 'soft', href: 'https://github.com/GlassineOS/' + repo }));
       const refs = [...w.refs.map((r) => ({ key: r, ...item(r) })), ...branches];
-      return { ...w, team, refs, repos: new Set(refs.map((r) => r.repo)), empty: !team.length, open: () => { const s = team.find((x) => x.ask) || team[0]; this.setState({ work: w.id, sid: s ? s.id : null, steward: false, conn: false }); },
-        start: () => this.start(w), asks: team.filter((s) => s.ask).map((s) => ({ ...s.ask, doYes: () => this.answer(s, true), doNo: () => this.answer(s, false) })),
+      return { ...w, team, refs, repos: new Set(refs.map((r) => r.repo)), empty: !team.length, open: () => { const s = team.find((x) => x.ask) || team[0]; this.setState({ work: w.id, sid: s ? s.id : null, steward: false, device: null, conn: false }); },
+        start: () => this.start(w), asks: team.filter((s) => s.ask).map((s) => s.ask), hardware: hardware(w),
         group: w.refs.every((r) => st.merged[r]) ? 3 : team.some((s) => s.ask) ? 0 : team.some((s) => s.live === 'working') ? 1 : 2 };
     });
     const q = st.find.trim().toLowerCase();
@@ -156,27 +259,59 @@ class Component extends DCLogic {
         words: waits ? (waits === 1 ? 'waits for you' : waits + ' wait for you') : works ? works + ' working' : '', fails: bad ? bad + ' failing' : '', both: String(!!(waits || works || bad)),
         counts: [prs && prs + (prs === 1 ? ' PR' : ' PRs'), issues && issues + (issues === 1 ? ' issue' : ' issues')].filter(Boolean).join(', ') };
     }) }));
-    const waits = all.filter((s) => s.ask), working = all.filter((s) => s.live === 'working'), idle = all.filter((s) => !s.ask && s.live !== 'working');
+    const flow = window.ORGFLOWS.flows.find((x) => x.change);
+    const change = { ...flow.change, flow: flow.title };
+    const showChange = !st.repo && (!q || (change.title + ' ' + change.flow).toLowerCase().includes(q));
+    const waits = all.filter((s) => s.ask), nWaits = waits.length + 1, working = all.filter((s) => s.live === 'working'), idle = all.filter((s) => !s.ask && s.live !== 'working');
     const prs = d.items.filter((i) => i[2] === 'pr' && !st.merged[i[0] + '#' + i[1]]);
     const failing = prs.filter((i) => i[4].endsWith('fail')).length;
     const cur = st.steward ? steward : all.find((s) => s.id === st.sid);
     const w1 = works.find((w) => w.id === st.work);
-    const one = w1 ? { ...w1, counts: w1.refs.length + (w1.refs.length === 1 ? ' item, ' : ' items, ') + w1.team.length + (w1.team.length === 1 ? ' session' : ' sessions'),
-      things: [...w1.refs.map((r) => ({ ...r, sessions: w1.team.filter((s) => s.at === r.key) })), ...(w1.device ? [{ ref: w1.device, title: 'On USB, battery 85%', state: 'Device, lock free', tone: 'soft', href: 'https://docs.glassine.org/devices/onyx-noteair/', sessions: [] }] : [])] } : null;
+    const its = w1 ? views.filter((v) => v.tests.some((t) => t.work === w1.id) || v.results.some((r) => r.work === w1.id)).map((v) => ({ ...v, tests: [
+      ...v.tests.filter((t) => t.work === w1.id && !st.passed.includes(t.id)).map((t) => ({ title: t.title, status: v.status(t) })),
+      ...v.results.filter((r) => r.work === w1.id).map((r) => ({ title: r.title, status: r.current ? r.outcome : r.outcome + ', but for an older commit' }))] })) : [];
+    const nTests = its.reduce((n, v) => n + v.tests.length, 0);
+    const one = w1 ? { ...w1, counts: w1.refs.length + (w1.refs.length === 1 ? ' item, ' : ' items, ') + w1.team.length + (w1.team.length === 1 ? ' session' : ' sessions') + (nTests ? ', ' + nTests + (nTests === 1 ? ' test' : ' tests') : ''), devices: its,
+      things: [...w1.refs.map((r) => ({ ...r, sessions: w1.team.filter((s) => s.at === r.key) }))] } : null;
+    // the device's own page
+    const v = views.find((x) => x.id === st.device);
+    let device = null;
+    if (v) {
+      const asker = all.find((s) => s.ask && s.ask.device === v.id);
+      const open = v.waiting.filter((t) => !at(v).queue.includes(t.id));
+      const named = open.filter((t) => t.needs.length);
+      const free = v.on && !v.held && named.length > 0;
+      const lendNamed = { label: named.length === 1 ? 'Lend it for this one' : 'Lend it for these ' + named.length, main: 'true', pick: v.lend(named, 'Lend it for these') };
+      const lendAll = { label: 'For an hour', main: 'false', pick: v.lend(v.waiting, 'Lend it for an hour') };
+      const workOf = (t) => d.work.find((w) => w.id === t.work);
+      const row = (t) => ({ title: t.title, work: workOf(t).title, openWork: works.find((w) => w.id === t.work).open, status: v.status(t),
+        commit: 'For the ' + t.commit + ' of ' + t.ref + ', ' + t.by, does: 'About ' + t.minutes + ' min. ' + (t.needs.length ? t.needs.join(', ') + '.' : 'Changes nothing you would notice.'), hands: t.hands });
+      device = { name: v.name, home: () => this.setState({ device: null }), on: v.on, off: !v.on, running: v.running ? [row(v.running)] : [],
+        facts: v.on ? [v.usb, 'Battery ' + v.battery, 'System ' + v.base, v.held ? 'You have it' : v.running ? 'The hub holds it' : 'Nobody holds it'] : ['Not connected', 'Last ran system ' + v.base],
+        buttons: !v.on ? [] : [{ label: 'Show its screen', main: 'false', pick: v.look }, v.held ? { label: 'Done', main: 'true', pick: v.back } : { label: 'I need it now', main: 'false', pick: v.take }],
+        heldWords: v.held ? (v.running ? 'The hub stops after this test and starts no more until you press Done.' : 'The hub starts no tests until you press Done.') : '',
+        ask: asker && free ? { title: asker.ask.title, text: v.count(named.length, 'test') + ', ' + v.cost(named) + '. ' + named.map((t) => t.hands).filter(Boolean).join(' '), answers: [lendNamed, lendAll, { label: 'Not now', main: 'false', pick: () => this.answer(asker, false) }] } : null,
+        lend: !asker && free ? [{ ...lendNamed, main: 'false' }, lendAll] : [],
+        waiting: v.waiting.map(row), none: v.waiting.length === 0,
+        results: v.results.map((r) => ({ title: r.title, outcome: r.outcome, work: workOf(r).title, openWork: works.find((w) => w.id === r.work).open, when: r.when, base: r.base, older: r.current ? '' : 'For an older commit' })) };
+    }
+    const shot = views.find((x) => x.id === st.screen);
     return {
+      devices: views, device, isDevice: !!device, focusClose: this.focusClose,
+      screen: shot ? { title: 'The ' + shot.name + '’s screen', taken: st.shot === 1 ? 'Taken just now.' : 'Picture ' + st.shot + ', taken just now.',
+        again: () => this.setState((s0) => ({ shot: s0.shot + 1 })), close: () => this.setState({ screen: null }), key: (e) => { if (e.key === 'Escape') this.setState({ screen: null }); } } : null,
       theme: 'white-' + (this.props.scheme || 'paper'), tab: st.tab, mode: this.props.mode || 'chat', asOf: d.asOf, steward,
-      isHome: !w1 && !st.steward, isOne: !!w1 && !st.steward, isSteward: st.steward, noChat: !cur, hasChat: !!cur, one,
+      isHome: !w1 && !st.steward && !device, isOne: !!w1 && !st.steward, isSteward: st.steward, noChat: !cur, hasChat: !!cur, one,
       onWork: String(st.tab === 'work' && !st.steward), onSessions: String(st.tab === 'sessions'), nWaits: waits.length,
-      waitingWords: waits.length ? waits.length + (waits.length === 1 ? ' thing waits for you' : ' things wait for you') : 'Nothing waits for you',
+      waitingWords: nWaits + (nWaits === 1 ? ' thing waits for you' : ' things wait for you'),
       summary: working.length + ' sessions working. ' + prs.length + ' open pull requests, ' + failing + ' with failing checks. ' + d.items.filter((i) => i[2] === 'issue').length + ' open issues.',
       rail: [['Needs you', waits], ['Working', working], ['Idle', idle]].filter((g) => g[1].length).map(([name, rows]) => ({ name, n: rows.length, rows })),
-      layers, groups: ['Needs you', 'Moving', 'Nobody on it', 'Done'].map((name, i) => ({ name, rank: String(i), rows: shown.filter((w) => w.group === i) })).filter((g) => g.rows.length),
+      layers, groups: ['Needs you', 'Moving', 'Nobody on it', 'Done'].map((name, i) => ({ name, rank: String(i), rows: shown.filter((w) => w.group === i), change: !i && showChange ? change : null })).filter((g) => g.rows.length || g.change),
       loose, looseN: loose.length, hasLoose: loose.length > 0, filtered: !!(st.repo || q), filterWords: st.repo ? 'Only what touches ' + st.repo + '.' : 'Only what matches.',
       find: st.find, setFind: (e) => this.setState({ find: e.target.value }), clear: () => this.setState({ repo: null, find: '' }),
-      home: () => this.setState({ work: null, sid: null, steward: false, tab: 'work' }), showSessions: () => this.setState({ tab: 'sessions' }),
+      home: () => this.setState({ work: null, sid: null, steward: false, device: null, tab: 'work' }), showSessions: () => this.setState({ tab: 'sessions' }),
       connOpen: String(st.conn), toggleConn: () => this.setState({ conn: !st.conn }),
       chat: cur ? { ...cur, title: st.steward ? 'Steward' : cur.name, sub: st.steward ? 'All repositories' : cur.at.replace(':', ', branch ') + ' · ' + cur.doing,
-        yes: () => this.answer(cur, true), no: () => this.answer(cur, false),
         say: (text) => this.setState((s0) => ({ said: { ...s0.said, [cur.id]: [...(s0.said[cur.id] || []), ['you', text], ['agent', 'Got it. (An example: no session runs behind this board.)']] } })) } : null,
     };
   }

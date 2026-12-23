@@ -23,7 +23,7 @@ body { margin: 0; }
 .ow-body { display: grid; grid-template-columns: 288px minmax(0, 1fr); align-items: start; }
 .ow-rail { position: sticky; top: 0; max-height: 100vh; min-height: calc(100vh - 62px); overflow-y: auto; padding: 16px 12px 24px; background: var(--sheet); display: flex; flex-direction: column; gap: 18px; }
 .ow-rail h2 { font-size: 13.5px; font-weight: 600; padding: 0 10px 4px; }
-.ow-s { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 12px; background: transparent; text-align: left; }
+.ow-s { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 12px; background: transparent; text-align: left; }
 .ow-s:hover { background: var(--paper); }
 .ow-s[aria-current="true"] { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .ow-s b { display: block; font-weight: 600; line-height: 1.35; }
@@ -31,7 +31,7 @@ body { margin: 0; }
 .ow-s span .ow-on { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* who: a round face with the persona's initials; its ring says how it is doing, and the words beside it do too */
-.ow-face { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); font-size: 11px; font-weight: 600; font-style: normal; }
+.ow-face { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); font-size: 13px; font-weight: 600; font-style: normal; }
 .ow-face[data-live="waits"] { background: var(--highlight); }
 .ow-face[data-live="idle"] { border-style: dashed; }
 
@@ -59,7 +59,7 @@ body { margin: 0; }
 .ow-w h3 { font-size: 17px; font-weight: 600; line-height: 1.35; }
 .ow-w h3 button { padding: 0; border: 0; background: none; text-align: left; font-weight: 600; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
 .ow-w h3 button:hover { text-decoration-color: var(--ink); }
-.ow-refs { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-top: 5px; }
+.ow-refs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding-top: 5px; }
 .ow-refs li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13.5px; }
 .ow-team { display: flex; flex-direction: column; gap: 2px; }
 .ow-team button { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 3px 8px 3px 4px; border: 0; border-radius: 999px; background: transparent; text-align: left; font-size: 13.5px; line-height: 1.3; }
@@ -84,6 +84,35 @@ body { margin: 0; }
 .ow-loose[open] summary::before { content: "\2212"; }
 .ow-loose li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 4px 16px; padding: 8px 0; border-top: 1px solid var(--rule); }
 .ow-loose p { padding-bottom: 8px; }
+
+/* a device is a line under the repository map, not a card */
+.ow-dev { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-top: 12px; padding: 12px 8px 0; border-top: 1px solid var(--rule); }
+.ow-dev > p { flex: 1 1 320px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; }
+.ow-dev > div, .ow-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.ow-name { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600 !important; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
+.ow-tests li { padding: 8px 0 0; }
+.ow-tests li span { display: block; font-size: 13.5px; color: var(--ink-soft); }
+
+/* one device: facts on the left; what runs, what waits and what came out on the right */
+.ow-facts li { padding: 8px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+.ow-dmain { padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 28px; max-width: 860px; }
+.ow-dmain h2 { font-size: 19px; font-weight: 600; padding-bottom: 8px; }
+.ow-dmain h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.ow-test { padding: 12px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 4px 24px; }
+.ow-test p { font-size: 14.5px; }
+.ow-test .ow-state { text-align: right; }
+.ow-link { min-height: 32px; padding: 0; border: 0; background: none; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.ow-dmain .ow-ask { margin-bottom: 8px; }
+
+/* the device's screen, taken for this page */
+.ow-veil { position: fixed; z-index: 3; inset: 0; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--ink) 40%, transparent); overflow-y: auto; }
+.ow-screen { width: min(420px, 100%); padding: 20px; border: 1.5px solid var(--ink); border-radius: 16px; background: var(--paper); display: flex; flex-direction: column; gap: 12px; }
+.ow-screen h2 { font-size: 19px; font-weight: 600; }
+.ow-tablet { align-self: center; width: min(240px, 100%); aspect-ratio: 3 / 4; padding: 14px 14px 28px; border: 2px solid var(--ink); border-radius: 18px; }
+.ow-tablet div { height: 100%; border: 1px solid var(--ink); padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.ow-tablet i { height: 6px; background: var(--rule); }
+.ow-tablet i:first-child { width: 55%; height: 12px; background: var(--ink-soft); }
+.ow-tablet i:nth-child(3n) { width: 70%; }
 
 /* one piece of work: what belongs to it, with who works on what, beside the conversation */
 .ow-one { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
@@ -125,6 +154,7 @@ body { margin: 0; }
   .ow-chat { min-height: 70vh; }
   .ow-org { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
   .ow-w { grid-template-columns: minmax(0, 1fr); }
+  .ow-dmain { padding-inline: 16px; }
 }
 @media (max-width: 760px) {
   .ow { padding-bottom: 64px; }
@@ -138,6 +168,11 @@ body { margin: 0; }
   .ow-r { min-height: 44px; align-items: center; }
   .ow-r[data-quiet="true"], .ow-r .ow-count[data-both="true"] { display: none; }
   .ow-org { order: 1; }
+  .ow-dev { order: -1; margin: 0 0 8px; padding: 0 8px 12px; border-top: 0; border-bottom: 1px solid var(--rule); }
+  .ow-dev > p { flex-basis: 100%; flex-direction: column; }
+  .ow-link { min-height: 44px; }
+  .ow-test { grid-template-columns: minmax(0, 1fr); }
+  .ow-test .ow-state { text-align: left; }
   .ow-group { order: 2; }
   .ow-group[data-rank="0"] { order: 0; }
   .ow-main > :is(details, p) { order: 3; }

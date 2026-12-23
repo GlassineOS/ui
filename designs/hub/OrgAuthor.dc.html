@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Write a workflow with the workflow author</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+<script src="data/orgflows.js"></script>
+<script src="data/orgauthor.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+<link rel="stylesheet" href="orgflow.css">
+<link rel="stylesheet" href="orgauthor.css">
+</helmet>
+<div class="ow oa {{ writing }}" data-theme="{{ theme }}" data-tab="work">
+  <header class="ow-top">
+    <strong>GlassineOS</strong>
+    <nav aria-label="Main">
+      <a href="OrgWork.dc.html">Work</a><a href="Roadmap.dc.html">Roadmap</a><a href="Knowledge.dc.html">Knowledge</a><a href="Notes.dc.html">Notes</a><a href="OrgWorkflows.dc.html" aria-current="page">Workflows</a>
+    </nav>
+    <span class="ow-small ow-soft">{{ waitingWords }}</span>
+  </header>
+  <div class="ow-body">
+    <aside class="ow-rail" aria-label="Sessions">
+      <button class="ow-s" onClick="{{ openSteward }}"><i class="ow-face" data-live="working" aria-hidden="true">St</i><span><b>Steward</b><span>Ask about anything in the project</span></span></button>
+      <sc-for list="{{ rail }}" as="g" hint-placeholder-count="3">
+        <section><h2>{{ g.name }} · {{ g.n }}</h2>
+          <ul><sc-for list="{{ g.rows }}" as="s" hint-placeholder-count="3">
+            <li><button class="ow-s" aria-current="{{ s.on }}" onClick="{{ s.open }}"><i class="ow-face" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.doing }}</b><span class="ow-on">{{ s.about }}</span><span>{{ s.who }} · {{ s.since }}</span></span></button></li>
+          </sc-for></ul></section>
+      </sc-for>
+      <a class="ow-small" style="padding: 0 10px" href="History.dc.html">Ended sessions</a>
+    </aside>
+
+    <div class="ow-content">
+    <div class="ow-one">
+      <section class="ow-conn" aria-label="The workflow">
+        <a class="ow-back" href="OrgWorkflows.dc.html">All workflows</a>
+        <sc-if value="{{ isStart }}" hint-placeholder-val="{{ false }}"><div class="oa-meta"><h1>A new workflow</h1><p class="ow-soft">{{ emptyWords }}</p></div></sc-if>
+        <sc-if value="{{ isWriting }}" hint-placeholder-val="{{ true }}">
+          <div class="oa-meta"><h1>{{ wf.title }}</h1><p class="ow-small">{{ wf.version }}</p><p class="ow-small ow-soft">{{ wf.starts }}</p></div>
+          <sc-if value="{{ wf.several }}" hint-placeholder-val="{{ false }}">
+            <div><div class="oa-drafts" role="group" aria-label="Drafts"><sc-for list="{{ wf.drafts }}" as="d" hint-placeholder-count="2"><button aria-pressed="{{ d.on }}" onClick="{{ d.show }}">{{ d.label }}</button></sc-for></div>
+              <sc-if value="{{ wf.older }}" hint-placeholder-val="{{ false }}"><p class="oa-older ow-small" role="status">{{ wf.older }} <button class="ow-back" onClick="{{ newest }}">Back to the newest</button></p></sc-if></div>
+          </sc-if>
+          <ol class="of-steps" aria-label="Steps">
+            <sc-for list="{{ wf.steps }}" as="p" hint-placeholder-count="5">
+              <li data-sidestep="{{ p.side }}">
+                <button class="of-step" data-end="{{ p.end }}" data-new="{{ p.isNew }}" data-gone="{{ p.isGone }}" aria-expanded="{{ p.open }}" aria-current="{{ p.open }}" onClick="{{ p.pick }}"><i class="of-dot" aria-hidden="true"></i><span><b>{{ p.name }}<sc-if value="{{ p.mark }}" hint-placeholder-val="{{ false }}"><em class="oa-mark">{{ p.mark }}</em></sc-if></b><small>{{ p.who }}</small></span></button>
+                <sc-if value="{{ p.more }}" hint-placeholder-val="{{ false }}">
+                  <div class="oa-more">
+                    <sc-for list="{{ p.more }}" as="x" hint-placeholder-count="4"><div><h4>{{ x.head }}</h4><sc-for list="{{ x.lines }}" as="l" hint-placeholder-count="1"><p>{{ l }}</p></sc-for></div></sc-for>
+                    <button class="oa-about" onClick="{{ p.about }}">Say something about this step</button>
+                  </div>
+                </sc-if>
+              </li>
+            </sc-for>
+          </ol>
+          <div class="oa-save">
+            <sc-if value="{{ wf.open }}" hint-placeholder-val="{{ true }}">
+              <div style="flex-direction: column; gap: 0"><sc-for list="{{ wf.rights }}" as="r" hint-placeholder-count="1"><p>{{ r }}</p></sc-for></div>
+              <p class="ow-soft">{{ wf.checked }}</p>
+              <sc-if value="{{ wf.current }}" hint-placeholder-val="{{ true }}"><div><button class="ow-btn" data-main="{{ wf.main }}" onClick="{{ save }}">{{ wf.save }}</button><button class="ow-btn" onClick="{{ discard }}">Discard</button></div></sc-if>
+              <sc-if value="{{ wf.older }}" hint-placeholder-val="{{ false }}"><div><button class="ow-btn" onClick="{{ newest }}">Back to the newest</button></div></sc-if>
+            </sc-if>
+            <sc-if value="{{ wf.done }}" hint-placeholder-val="{{ false }}"><p role="status">{{ wf.done }}</p><a href="OrgWorkflows.dc.html">See all workflows</a></sc-if>
+          </div>
+        </sc-if>
+      </section>
+
+      <sc-if value="{{ isStart }}" hint-placeholder-val="{{ false }}">
+        <section class="oa-start" aria-label="Say what you want">
+          <h2>What should happen, and when?</h2>
+          <form onSubmit="{{ send }}" style="display: flex; flex-direction: column; gap: 12px"><textarea aria-label="What should happen, and when?" ref="{{ box }}" value="{{ draft }}" onInput="{{ type }}"></textarea><button class="ow-btn oa-send" data-main="true" type="submit">Send</button></form>
+          <div role="group" aria-label="For example"><p class="ow-small ow-soft">For example</p><sc-for list="{{ hints }}" as="h" hint-placeholder-count="2"><button class="oa-hint" onClick="{{ h.fill }}">{{ h.text }}</button></sc-for></div>
+          <div class="oa-noticed"><h3>Noticed in how work ran</h3>
+            <sc-for list="{{ noticed }}" as="n" hint-placeholder-count="1"><div><div><b>{{ n.title }}</b><p class="ow-soft">{{ n.evidence }}</p></div><button class="ow-btn" onClick="{{ n.go }}">Change it</button></div></sc-for>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isWriting }}" hint-placeholder-val="{{ true }}">
+        <section class="ow-chat" aria-label="The workflow author">
+          <div class="ow-chathead"><i class="ow-face" data-live="{{ author.live }}" aria-hidden="true">Wa</i>
+            <div><h2>Workflow author</h2><p class="ow-small ow-soft">{{ author.doing }}</p></div>
+            <div class="ow-seg" role="group" aria-label="Show as"><button aria-pressed="{{ chatOn }}" onClick="{{ toChat }}">Chat</button><button aria-pressed="{{ triedOn }}" onClick="{{ toTried }}">Tried on past work</button><button aria-pressed="{{ textOn }}" onClick="{{ toText }}">Text</button></div>
+          </div>
+          <sc-if value="{{ isChat }}" hint-placeholder-val="{{ true }}">
+            <div class="ow-log" role="log">
+              <sc-for list="{{ log }}" as="m" hint-placeholder-count="5">
+                <sc-if value="{{ m.isText }}" hint-placeholder-val="{{ true }}"><div class="ow-m" data-from="{{ m.from }}">{{ m.text }}</div></sc-if>
+                <sc-if value="{{ m.isTools }}" hint-placeholder-val="{{ false }}"><details class="ow-tools"><summary>{{ m.text }}</summary><ul><sc-for list="{{ m.lines }}" as="l" hint-placeholder-count="2"><li>{{ l }}</li></sc-for></ul></details></sc-if>
+                <sc-if value="{{ m.isDraft }}" hint-placeholder-val="{{ false }}"><button class="oa-row" aria-pressed="{{ m.on }}" onClick="{{ m.show }}"><b>{{ m.label }}</b>: {{ m.text }}</button></sc-if>
+              </sc-for>
+              <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><p class="oa-writes">{{ author.doing }}</p></sc-if>
+              <sc-if value="{{ ask }}" hint-placeholder-val="{{ false }}"><div class="ow-ask"><div><b>{{ ask.title }}</b><p>{{ ask.text }}</p></div><div><sc-for list="{{ ask.answers }}" as="b" hint-placeholder-count="2"><button class="ow-btn" data-main="{{ b.main }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div></div></sc-if>
+              <sc-for list="{{ extra }}" as="m" hint-placeholder-count="0"><div class="ow-m" data-from="{{ m.from }}">{{ m.text }}</div></sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isTried }}" hint-placeholder-val="{{ false }}">
+            <div class="of-body">
+              <p class="ow-soft">{{ triedWords }}</p>
+              <sc-for list="{{ past }}" as="r" hint-placeholder-count="3"><div class="oa-past"><h3>{{ r.work }}<sc-if value="{{ r.changed }}" hint-placeholder-val="{{ false }}"><em class="oa-mark">Changed</em></sc-if></h3><p>{{ r.would }}</p><p class="ow-soft">What happened: {{ r.really }}</p></div></sc-for>
+              <div class="of-sec"><h3>Checks passed</h3><sc-for list="{{ checks }}" as="c" hint-placeholder-count="3"><p>{{ c }}</p></sc-for></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isText }}" hint-placeholder-val="{{ false }}"><div class="oa-text" data-theme="white-night" tabindex="0" role="region" aria-label="The workflow as text"><sc-for list="{{ lines }}" as="l" hint-placeholder-count="20"><div class="oa-line" data-m="{{ l.m }}"><span>{{ l.m }}</span><span>{{ l.t }}</span></div></sc-for></div></sc-if>
+          <form class="ow-write" onSubmit="{{ send }}"><input ref="{{ box }}" aria-label="Message the workflow author" placeholder="{{ hint }}" autocomplete="off" value="{{ draft }}" onInput="{{ type }}"><button class="ow-btn" type="submit">Send</button></form>
+        </section>
+      </sc-if>
+    </div>
+    </div>
+  </div>
+  <nav class="ow-bar" aria-label="Phone"><button onClick="{{ openWork }}">Work</button><button onClick="{{ openSessions }}">Sessions ({{ nWaits }})</button><button onClick="{{ openSteward }}">Steward</button></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"example":{"editor":"select","options":["","new","change"],"default":""},"draft":{"editor":"number","default":0},"view":{"editor":"select","options":["chat","tried","text"],"default":"chat"},"said":{"editor":"text","default":""},"saved":{"editor":"boolean","default":false},"run":{"editor":"select","options":["on","off"],"default":"on"},"$preview":{"width":1440,"height":1100},"$states":[{"id":"start","name":"Nothing written yet"},{"id":"new","name":"A first draft and a question","props":{"example":"new"},"from":[{"state":"start","label":"Send"}]},{"id":"new2","name":"The second draft","props":{"example":"new","draft":2},"from":[{"state":"new","label":"Yes, once"}]},{"id":"tried","name":"Tried on past work","props":{"example":"new","draft":2,"view":"tried"},"from":[{"state":"new2","label":"Tried on past work"}]},{"id":"change","name":"A change to a workflow that runs","props":{"example":"change"},"from":[{"state":"start","label":"Change it"}]},{"id":"saved","name":"The change is saved","props":{"example":"change","saved":true},"from":[{"state":"change","label":"Save as version 8"}]},{"id":"night","name":"At night","props":{"example":"new","draft":2,"scheme":"night"}}]}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const saved = String(props.saved) === 'true';
+    const example = props.example || (saved ? 'change' : props.said ? 'new' : '');
+    const talk = example ? window.ORGAUTHOR.examples[example].talk.length : 1;
+    const played = saved ? talk : Math.min(talk, Math.max(1, Number(props.draft) || 1));
+    this.state = { example, typed: props.said || '', played, busy: false, shown: null, view: props.view || 'chat', end: saved ? 'saved' : null, declined: false, picked: null, draft: '', extra: [] };
+    this.box = (el) => { this.input = el; };
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  go(board, query) {
+    const scheme = this.props.scheme && this.props.scheme !== 'paper' ? 'p.scheme=' + this.props.scheme : '';
+    const q = [query, scheme].filter(Boolean).join('&');
+    location.assign(board + (q ? '?' + q : ''));
+  }
+  // the author writes for a moment before the next draft stands
+  write(then) {
+    if (this.props.run === 'off') { then(); return; }
+    this.setState({ busy: true });
+    this.timer = setTimeout(() => { this.setState({ busy: false }); then(); }, 1200);
+  }
+  start(example, typed) {
+    this.setState({ example, typed, played: 0, draft: '', extra: [], view: 'chat', shown: null, picked: null, end: null, declined: false }, () => this.write(() => this.setState({ played: 1 })));
+    window.scrollTo(0, 0);
+  }
+  renderVals() {
+    const d = window.ORGWORK, a = window.ORGAUTHOR, st = this.state;
+    const ex = st.example ? a.examples[st.example] : null;
+    const newest = Math.max(1, st.played), n = st.shown || newest;
+    const now = ex && ex.drafts[n - 1];
+    const asking = ex && st.played && !st.busy && !st.declined && !st.end ? ex.asks[st.played - 1] : null;
+    const doing = st.busy ? 'Writes draft ' + (st.played + 1) : st.end ? 'Done' : asking ? 'Asks a question' : 'Has a draft to save';
+
+    const face = { Implementor: 'Im', 'QA engineer': 'QA', 'Code reviewer': 'Re', Engineer: 'En', 'CI fixer': 'CI', 'Docs writer': 'Do' };
+    const sessions = d.sessions.map((s) => ({ ...s, face: face[s.who], about: d.work.find((w) => w.id === s.work).title, on: 'false', open: () => this.go('OrgWork.dc.html', 'p.open=' + s.id) }));
+    const author = { face: 'Wa', who: 'Workflow author', since: 'just now', about: ex ? ex.title : '', doing, live: st.busy ? 'working' : st.end ? 'idle' : 'waits', on: 'true', open: () => window.scrollTo(0, 0) };
+    const here = ex && !st.end ? [author] : [];
+    const waits = [...here.filter((s) => s.live === 'waits'), ...sessions.filter((s) => s.ask)];
+    const working = [...here.filter((s) => s.live === 'working'), ...sessions.filter((s) => s.live === 'working')];
+    const idle = sessions.filter((s) => !s.ask && s.live !== 'working');
+    const nAll = waits.length + 1; // and the Steward's proposed change
+
+    const out = {
+      theme: 'white-' + (this.props.scheme || 'paper'), writing: ex ? 'oa-writing' : '',
+      waitingWords: nAll + (nAll === 1 ? ' thing waits for you' : ' things wait for you'),
+      rail: [['Needs you', waits], ['Working', working], ['Idle', idle]].filter((g) => g[1].length).map(([name, rows]) => ({ name, n: rows.length, rows })),
+      nWaits: waits.length, openSteward: () => this.go('OrgWork.dc.html', 'p.open=steward'), openWork: () => this.go('OrgWork.dc.html', 'p.tab=work'), openSessions: () => this.go('OrgWork.dc.html', 'p.tab=sessions'),
+      isStart: !ex, isWriting: !!ex, emptyWords: a.empty, draft: st.draft, type: (e) => this.setState({ draft: e.target.value }), box: this.box, author, busy: st.busy,
+      hints: a.hints.map((text) => ({ text, fill: () => { this.setState({ draft: text }); if (this.input) this.input.focus(); } })),
+      noticed: a.noticed.map(([title, evidence, example]) => ({ title, evidence, go: () => this.start(example, '') })),
+      send: (e) => {
+        e.preventDefault();
+        const t = st.draft.trim();
+        if (!t) return;
+        if (!ex) { this.start('new', t); return; }
+        this.setState((s0) => ({ draft: '', view: 'chat', extra: [...s0.extra, { from: 'you', text: t }, { from: 'agent', text: a.reply }] }));
+      },
+    };
+    if (!ex) return out;
+
+    // the steps before this draft: the draft before it, else the version that runs today
+    const flow = window.ORGFLOWS.flows.find((f) => f.id === ex.flow);
+    const base = flow ? flow.steps.filter((s) => !s.proposed) : [];
+    const before = n > 1 ? ex.drafts[n - 2].steps : base;
+    const steps = st.played ? now.steps : base;
+    const nameOf = (id) => (steps.find((s) => s.id === id) || { name: id }).name;
+    const words = { new: 'New', changed: 'Changed', gone: 'Goes' };
+    const list = (xs, none) => xs.length ? xs : [none];
+    const sentences = (s) => [
+      { head: 'Who works here', lines: list(s.who, 'Nobody.') },
+      { head: 'What happens', lines: [s.says] },
+      { head: 'May do without asking', lines: list(s.may, 'Nothing.') },
+      { head: 'Asks you first', lines: list(s.asks, 'Nothing.') },
+      ...(s.next.length ? [{ head: 'Moves on when', lines: s.next.map(([to, when, back]) => when + ': ' + (back ? 'back to ' : '') + nameOf(to)) }] : []),
+      ...(s.was && !st.end ? [{ head: 'Before', lines: [s.was] }] : []),
+    ];
+    const rights = [...new Set(ex.drafts.slice(0, n).flatMap((x) => x.rights))];
+    const kind = ex.flow ? 'pieces of work' : 'runs';
+    const older = n < newest;
+    const wf = {
+      title: ex.title, starts: ex.starts,
+      version: st.end === 'saved' ? (ex.flow ? 'Version 8' : 'Version 1') : st.end ? (ex.flow ? 'Version 7' : 'Not saved') : !st.played ? (ex.flow ? 'Version 7' : 'New, not saved yet') : ex.flow ? 'Version 7, draft ' + n + ' of a change' : 'New, not saved yet',
+      several: newest > 1 && !st.end,
+      drafts: ex.drafts.slice(0, newest).map((x) => ({ label: 'Draft ' + x.n, on: String(x.n === n), show: () => this.setState({ shown: x.n }) })),
+      older: older ? 'You are looking at draft ' + n + '.' : '',
+      steps: steps.map((s) => {
+        const mark = st.end || !st.played ? '' : s.mark || '', open = st.picked === s.id;
+        return { name: s.name, who: s.who.length ? s.who[0].split(',')[0] : '', side: String(!!s.side), end: String(!!s.end), isNew: String(mark === 'new'), isGone: String(mark === 'gone'), mark: words[mark] || '',
+          open: String(open), more: open ? sentences(s) : null, pick: () => this.setState({ picked: open ? null : s.id }),
+          about: () => this.setState({ draft: 'About ' + s.name + ': ', view: 'chat' }, () => requestAnimationFrame(() => { const el = this.input; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } })) };
+      }),
+      open: !st.end && st.played > 0,
+      rights: rights.length ? ['It may now:', ...rights] : ['It may do nothing new.'],
+      checked: now.checks.length + ' checks passed. Tried on ' + now.past.length + ' past ' + kind + '.',
+      main: String(!asking && !st.busy), current: !older, save: ex.save,
+      done: st.end === 'saved' ? ex.savedWords : st.end ? (ex.flow ? 'Discarded. Version 7 keeps running.' : 'Discarded. Nothing was saved.') : '',
+    };
+
+    // the conversation so far
+    const log = [];
+    const turn = (from, text, lines) => {
+      if (from === 'draft') { const x = ex.drafts[text - 1]; log.push({ isDraft: true, label: 'Draft ' + x.n, text: x.did, on: String(x.n === n), show: () => this.setState({ shown: x.n, picked: null }) }); return; }
+      log.push({ from, text, lines: lines || [], isText: from !== 'tools', isTools: from === 'tools' });
+    };
+    const yours = st.typed && st.typed !== ex.asked;
+    ex.talk.slice(0, Math.max(1, st.played)).forEach((part, i) => {
+      if (i) turn('you', ex.asks[i - 1].says[0]);
+      (st.played ? part : part.slice(0, 1)).forEach(([from, text, lines], j) => turn(from, !i && !j && yours ? st.typed : text, lines));
+      if (!i && yours && st.played) turn('agent', a.played);
+    });
+    if (st.busy && st.played) turn('you', ex.asks[st.played - 1].says[0]);
+    if (st.declined) { turn('you', ex.asks[st.played - 1].says[1]); turn('agent', a.declined); }
+
+    // the text of the whole workflow, with what this draft adds and takes away
+    const q = (x) => '"' + x.replace(/"/g, '\\"') + '"';
+    const arr = (key, xs) => xs.length ? [key + ' = [', ...xs.map((x) => '  ' + q(x) + ','), ']'] : [key + ' = []'];
+    const textOf = (s) => ['[step.' + s.id + ']', 'name = ' + q(s.name), ...arr('who', s.who), 'does = ' + q(s.says), ...arr('may', s.may), ...arr('asks_first', s.asks),
+      ...s.next.flatMap(([to, when, back]) => ['[[step.' + s.id + '.next]]', 'when = ' + q(when), 'to = ' + q(to), ...(back ? ['way_back = true'] : [])])];
+    const diff = (x, y) => {
+      const m = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
+      for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) m[i][j] = x[i] === y[j] ? m[i + 1][j + 1] + 1 : Math.max(m[i + 1][j], m[i][j + 1]);
+      const rows = [];
+      let i = 0, j = 0;
+      while (i < x.length || j < y.length) {
+        if (i < x.length && j < y.length && x[i] === y[j]) { rows.push({ m: ' ', t: x[i] }); i++; j++; }
+        else if (i < x.length && (j === y.length || m[i + 1][j] >= m[i][j + 1])) rows.push({ m: '-', t: x[i++] });
+        else rows.push({ m: '+', t: y[j++] });
+      }
+      return rows;
+    };
+    const gone = before.filter((s) => !steps.some((x) => x.id === s.id));
+    const lines = [{ m: ' ', t: '# ' + ex.title }, ...[...steps, ...gone].flatMap((s) => {
+      const old = before.find((x) => x.id === s.id), goes = gone.includes(s) || s.mark === 'gone';
+      return [{ m: ' ', t: '' }, ...diff(old ? textOf(old) : [], goes ? [] : textOf(s))];
+    })];
+
+    const prev = n > 1 ? ex.drafts[n - 2].past : [];
+    return { ...out, wf, log, lines,
+      newest: () => this.setState({ shown: null }),
+      ask: asking ? { title: asking.title, text: asking.text, answers: [
+        { label: asking.answers[0], main: 'true', pick: () => { this.setState({ shown: null }); this.write(() => this.setState((s0) => ({ played: s0.played + 1, picked: null }))); } },
+        { label: asking.answers[1], main: 'false', pick: () => this.setState({ declined: true }) }] } : null,
+      extra: st.extra, hint: asking ? 'Answer in your own words' : 'Say what should change',
+      isChat: st.view === 'chat', isTried: st.view === 'tried', isText: st.view === 'text', chatOn: String(st.view === 'chat'), triedOn: String(st.view === 'tried'), textOn: String(st.view === 'text'),
+      toChat: () => this.setState({ view: 'chat' }), toTried: () => this.setState({ view: 'tried' }), toText: () => this.setState({ view: 'text' }),
+      triedWords: 'What draft ' + n + ' would have done with past ' + kind + '.',
+      past: now.past.map(([work, would, really]) => ({ work, would, really, changed: prev.some((p) => p[0] === work && p[1] !== would) })),
+      checks: now.checks,
+      save: () => this.setState({ end: 'saved', shown: null }), discard: () => { clearTimeout(this.timer); this.setState({ end: 'discarded', busy: false, shown: null }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

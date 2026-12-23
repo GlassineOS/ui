@@ -43,6 +43,7 @@
           <div><h1>Workflows</h1><p class="ow-soft">{{ summary }}</p></div>
           <input class="ow-find" type="search" aria-label="Find a workflow, a step or the work in it" placeholder="Find" value="{{ find }}" onInput="{{ setFind }}">
         </div>
+        <form class="of-ask-author" onSubmit="{{ write }}"><input aria-label="Say what should happen, and when" placeholder="Say what should happen, and when" autocomplete="off" value="{{ wish }}" onInput="{{ setWish }}"><button class="ow-btn" data-main="true" type="submit">Write it with the author</button></form>
         <sc-if value="{{ nothing }}" hint-placeholder-val="{{ false }}"><div>Nothing matches. <button class="ow-back" onClick="{{ clear }}">Show everything</button></div></sc-if>
         <sc-if value="{{ hasStarts }}" hint-placeholder-val="{{ true }}">
           <section class="of-starts" aria-label="Where a workflow starts">
@@ -59,7 +60,7 @@
             <article class="ow-w">
               <div><h3><button onClick="{{ change.open }}">{{ change.flow }}</button></h3><p class="ow-small ow-soft">{{ change.version }}</p></div>
               <div class="ow-team"><button onClick="{{ openSteward }}"><i class="ow-face" data-live="waits" aria-hidden="true">St</i><span><b>{{ change.by }}</b> · Proposes a change</span></button></div>
-              <div class="ow-ask"><div><b>{{ change.title }}</b><p>{{ change.text }}</p></div><div><button class="ow-btn" data-main="true" onClick="{{ save }}">{{ change.yes }}</button><button class="ow-btn" onClick="{{ discard }}">{{ change.no }}</button></div></div>
+              <div class="ow-ask"><div><b>{{ change.title }}</b><p>{{ change.text }}</p></div><div><button class="ow-btn" data-main="true" onClick="{{ save }}">{{ change.yes }}</button><button class="ow-btn" onClick="{{ discard }}">{{ change.no }}</button><button class="ow-btn" data-plain="true" onClick="{{ else }}">Ask for something else</button></div></div>
             </article>
           </section>
         </sc-if>
@@ -122,7 +123,7 @@
             <div class="of-body" style="flex: none; padding-bottom: 0">
               <div class="ow-ask of-ask"><b>{{ change.title }}</b><p>{{ change.text }}</p>
                 <details class="ow-tools"><summary>{{ change.checksWords }}</summary><ul class="of-checks" style="background: transparent; font: inherit"><sc-for list="{{ change.checks }}" as="k" hint-placeholder-count="3"><li>{{ k }}</li></sc-for></ul></details>
-                <div class="of-yes"><button class="ow-btn" data-main="true" onClick="{{ save }}">{{ change.yes }}</button><button class="ow-btn" onClick="{{ discard }}">{{ change.no }}</button></div>
+                <div class="of-yes"><button class="ow-btn" data-main="true" onClick="{{ save }}">{{ change.yes }}</button><button class="ow-btn" onClick="{{ discard }}">{{ change.no }}</button><button class="ow-btn" data-plain="true" onClick="{{ else }}">Ask for something else</button></div>
               </div>
             </div>
           </sc-if>
@@ -143,7 +144,6 @@
             </div>
           </sc-if>
           <sc-if value="{{ isText }}" hint-placeholder-val="{{ false }}"><pre class="ow-term" data-theme="white-night" tabindex="0" aria-label="The step as text" style="margin-top: 16px">{{ cur.text }}</pre></sc-if>
-          <sc-if value="{{ hasSaid }}" hint-placeholder-val="{{ false }}"><div class="of-said" role="log"><sc-for list="{{ said }}" as="m" hint-placeholder-count="2"><div class="ow-m" data-from="{{ m.from }}">{{ m.text }}</div></sc-for></div></sc-if>
           <form class="ow-write" onSubmit="{{ send }}"><input aria-label="Say what should change" placeholder="Say what should change" autocomplete="off" value="{{ draft }}" onInput="{{ type }}"><button class="ow-btn" type="submit">Send</button></form>
         </section>
       </div>
@@ -157,13 +157,18 @@
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { open: props.open || '', step: props.step || null, mode: props.mode || 'plain', change: props.saved ? 'saved' : null, find: '', draft: '', said: [] };
+    this.state = { open: props.open || '', step: props.step || null, mode: props.mode || 'plain', change: props.saved ? 'saved' : null, find: '', draft: '', wish: '' };
   }
   go(open) {
     const scheme = this.props.scheme && this.props.scheme !== 'paper' ? '&p.scheme=' + this.props.scheme : '';
     location.assign('OrgWork.dc.html?' + open + scheme);
   }
-  show(open) { this.setState({ open, step: null, said: [], draft: '' }); window.scrollTo(0, 0); }
+  author(params) {
+    const all = { ...params, ...(this.props.scheme && this.props.scheme !== 'paper' ? { scheme: this.props.scheme } : {}) };
+    const query = Object.entries(all).filter((e) => e[1]).map(([k, v]) => 'p.' + k + '=' + encodeURIComponent(v)).join('&');
+    location.assign('OrgAuthor.dc.html' + (query ? '?' + query : ''));
+  }
+  show(open) { this.setState({ open, step: null, draft: '' }); window.scrollTo(0, 0); }
   pick(step) {
     this.setState({ step });
     if (matchMedia('(max-width: 1100px)').matches) requestAnimationFrame(() => { const el = document.getElementById('of-step'); if (el) el.scrollIntoView(); });
@@ -207,7 +212,7 @@ class Component extends DCLogic {
       rows: starts.filter((s) => s.place === name && hit(name, s.label, s.out, titlesOf(s.id))).map((s) => {
         // two buttons can start one workflow: its work and its change are counted at the first
         const first = starts.find((x) => x.id === s.id).label === s.label, n = first ? running.filter((r) => r.flow === s.id).length : 0;
-        return { label: s.label, out: s.out, running: n ? n + ' running' : '', waits: first && pending && s.id === changed.id, open: () => this.show(s.id) };
+        return { label: s.label, out: s.out, running: n ? n + ' running' : '', waits: first && pending && s.id === changed.id, open: () => s.id === 'workflow-change' ? this.author({}) : this.show(s.id) };
       }) })).filter((c) => c.rows.length);
 
     const several = flows.flows.filter((f) => hit(f.title, f.about, f.starts, ...stepsOf(f).map((s) => s.name), titlesOf(f.id))).map((f) => {
@@ -281,8 +286,10 @@ class Component extends DCLogic {
       save: () => this.setState({ change: 'saved' }), discard: () => this.setState({ change: 'discarded' }),
       home: () => this.show(''), plainOn: String(st.mode === 'plain'), textOn: String(st.mode === 'text'), isPlain: st.mode === 'plain', isText: st.mode === 'text',
       toPlain: () => this.setState({ mode: 'plain' }), toText: () => this.setState({ mode: 'text' }),
-      said: st.said, hasSaid: st.said.length > 0, draft: st.draft, type: (e) => this.setState({ draft: e.target.value }),
-      send: (e) => { e.preventDefault(); const t = st.draft.trim(); if (t) this.setState((s0) => ({ draft: '', said: [...s0.said, { from: 'you', text: t }, { from: 'agent', text: 'A workflow author drafts it, and it comes back here for you to save. (An example: nothing runs behind this board.)' }] })); },
+      draft: st.draft, type: (e) => this.setState({ draft: e.target.value }),
+      send: (e) => { e.preventDefault(); const said = st.draft.trim(); if (said) this.author({ example: 'change', said }); },
+      wish: st.wish, setWish: (e) => this.setState({ wish: e.target.value }), write: (e) => { e.preventDefault(); this.author({ said: st.wish.trim() }); },
+      else: () => this.author({ example: 'change' }),
     };
   }
 }

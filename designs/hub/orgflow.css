@@ -17,6 +17,10 @@
 .of-title { padding: 0; border: 0; background: none; text-align: left; font-weight: 600 !important; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
 .of-title:hover { text-decoration-color: var(--ink); }
 
+/* the page's main action: say what you want, and write it with the author */
+.of-ask-author { display: flex; flex-wrap: wrap; gap: 10px; }
+.of-ask-author input { flex: 1 1 320px; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; }
+
 /* the picture: steps as stations on one line; side steps hang below it */
 .of-pic { container-type: inline-size; }
 .ow ol.of-track { list-style: none; margin: 0; padding: 0; display: flex; }
@@ -89,7 +93,6 @@
 .of-ask .ow-tools summary { color: var(--ink); min-height: 44px; }
 .of-ask .of-checks { margin: 0 0 0 18px; padding: 0; font-size: 14.5px; }
 .of-ask .of-yes { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 10px; }
-.of-said { display: flex; flex-direction: column; gap: 12px; padding: 0 32px 16px; max-width: 820px; width: 100%; }
 
 @media (max-width: 1360px) {
   .of-starts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -103,5 +106,5 @@
   .of-starts ~ p { order: 4; }
   .of-work, .of-one .of-title, .of-title { min-height: 44px; }
   .ow .ow-seg button { min-height: 44px; }
-  .of-body, .of-said { padding-inline: 16px; }
+  .of-body { padding-inline: 16px; }
 }

@@ -105,6 +105,7 @@
                 <ul class="ow-tests"><sc-for list="{{ v.tests }}" as="x" hint-placeholder-count="3"><li>{{ x.title }}<span>{{ x.status }}</span></li></sc-for></ul>
               </div>
             </sc-for>
+            <sc-if value="{{ one.implementor }}" hint-placeholder-val="{{ true }}"><button class="ow-back ow-small ow-soft ow-how" style="min-height: 44px" onClick="{{ changeHow }}">Change how this kind of work runs</button></sc-if>
           </div>
         </section>
         <sc-if value="{{ noChat }}" hint-placeholder-val="{{ false }}"><section class="ow-main"><h2>Nobody is on this yet</h2><p>Say what should happen, and a session starts on it.</p><div><button class="ow-btn" data-main="true" onClick="{{ one.start }}">Start a session</button></div></section></sc-if>
@@ -272,6 +273,7 @@ class Component extends DCLogic {
       ...v.results.filter((r) => r.work === w1.id).map((r) => ({ title: r.title, status: r.current ? r.outcome : r.outcome + ', but for an older commit' }))] })) : [];
     const nTests = its.reduce((n, v) => n + v.tests.length, 0);
     const one = w1 ? { ...w1, counts: w1.refs.length + (w1.refs.length === 1 ? ' item, ' : ' items, ') + w1.team.length + (w1.team.length === 1 ? ' session' : ' sessions') + (nTests ? ', ' + nTests + (nTests === 1 ? ' test' : ' tests') : ''), devices: its,
+      implementor: window.ORGFLOWS.running.some((r) => r[0] === w1.id && r[1] === 'implementor'),
       things: [...w1.refs.map((r) => ({ ...r, sessions: w1.team.filter((s) => s.at === r.key) }))] } : null;
     // the device's own page
     const v = views.find((x) => x.id === st.device);
@@ -297,6 +299,7 @@ class Component extends DCLogic {
     }
     const shot = views.find((x) => x.id === st.screen);
     return {
+      changeHow: () => location.assign('OrgAuthor.dc.html?p.example=change' + (this.props.scheme && this.props.scheme !== 'paper' ? '&p.scheme=' + this.props.scheme : '')),
       devices: views, device, isDevice: !!device, focusClose: this.focusClose,
       screen: shot ? { title: 'The ' + shot.name + '’s screen', taken: st.shot === 1 ? 'Taken just now.' : 'Picture ' + st.shot + ', taken just now.',
         again: () => this.setState((s0) => ({ shot: s0.shot + 1 })), close: () => this.setState({ screen: null }), key: (e) => { if (e.key === 'Escape') this.setState({ screen: null }); } } : null,

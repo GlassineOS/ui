@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A session as a conversation</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+</helmet>
+<section class="ow ow-chat" style="background: transparent; padding: 0" aria-label="{{ label }}">
+  <div class="ow-chathead"><i class="ow-face" data-live="{{ live }}" aria-hidden="true">{{ face }}</i>
+    <div><h2>{{ title }}</h2><p class="ow-small ow-soft">{{ sub }}</p></div>
+    <div class="ow-seg" role="group" aria-label="Show as"><button aria-pressed="{{ chatOn }}" onClick="{{ toChat }}">Chat</button><button aria-pressed="{{ termOn }}" onClick="{{ toTerm }}">Terminal</button></div>
+  </div>
+  <sc-if value="{{ isChat }}" hint-placeholder-val="{{ true }}">
+    <div class="ow-log">
+      <sc-for list="{{ log }}" as="m" hint-placeholder-count="4">
+        <sc-if value="{{ m.isText }}" hint-placeholder-val="{{ true }}"><div class="ow-m" data-from="{{ m.from }}"><sc-if value="{{ m.isLead }}" hint-placeholder-val="{{ false }}"><small>From the lead</small></sc-if>{{ m.text }}</div></sc-if>
+        <sc-if value="{{ m.isTools }}" hint-placeholder-val="{{ false }}"><details class="ow-tools"><summary>{{ m.text }}</summary><ul><sc-for list="{{ m.lines }}" as="l" hint-placeholder-count="2"><li>{{ l }}</li></sc-for></ul></details></sc-if>
+      </sc-for>
+      <sc-if value="{{ hasAsk }}" hint-placeholder-val="{{ false }}"><div class="ow-ask"><div><b>{{ ask.title }}</b><p>{{ ask.text }}</p></div><div><button class="ow-btn" data-main="true" onClick="{{ yes }}">{{ ask.yes }}</button><button class="ow-btn" onClick="{{ no }}">{{ ask.no }}</button></div></div></sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isTerm }}" hint-placeholder-val="{{ false }}"><pre class="ow-term" data-theme="white-night" tabindex="0" aria-label="Terminal">{{ terminal }}</pre></sc-if>
+  <form class="ow-write" onSubmit="{{ send }}"><input id="ow-say" aria-label="Message" placeholder="{{ hint }}" autocomplete="off" value="{{ draft }}" onInput="{{ type }}"><button class="ow-btn" type="submit">Send</button></form>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"select","options":["chat","terminal"],"default":"chat"},"$preview":{"width":820,"height":900}}'>
+class Component extends DCLogic {
+  state = { mode: null, draft: '' };
+  renderVals() {
+    const c = this.props.chat || { ...window.ORGWORK.sessions[0], title: 'Implementor, leads', sub: 'images#147', face: 'Im' };
+    const mode = this.state.mode || this.props.mode || 'chat';
+    return { label: c.title, title: c.title, sub: c.sub, face: c.face, live: c.live, ask: c.ask, hasAsk: !!c.ask, yes: c.yes, no: c.no,
+      isChat: mode === 'chat', isTerm: mode === 'terminal', chatOn: String(mode === 'chat'), termOn: String(mode === 'terminal'), toChat: () => this.setState({ mode: 'chat' }), toTerm: () => this.setState({ mode: 'terminal' }),
+      log: c.log.map(([from, text, lines]) => ({ from, text, lines: lines || [], isTools: from === 'tools', isText: from !== 'tools', isLead: from === 'lead' })),
+      terminal: c.log.map(([from, text, lines]) => from === 'tools' ? lines.map((l) => '$ ' + l).join('\n') : (from === 'agent' ? '' : '> ') + text).join('\n\n') + (c.ask ? '\n\n? ' + c.ask.title + '\n  1. ' + c.ask.yes + '\n  2. ' + c.ask.no : ''),
+      hint: c.ask ? 'Answer in your own words' : 'Message', draft: this.state.draft, type: (e) => this.setState({ draft: e.target.value }),
+      send: (e) => { e.preventDefault(); const t = this.state.draft.trim(); if (t && c.say) { c.say(t); this.setState({ draft: '' }); } } };
+  }
+}
+</script>
+</body>
+</html>

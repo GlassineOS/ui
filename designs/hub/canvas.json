@@ -15,6 +15,10 @@
    "name": "Read me"
   },
   {
+   "id": "work-home",
+   "name": "Work and sessions, merged"
+  },
+  {
    "id": "screens",
    "name": "Screens"
   },
@@ -758,6 +762,62 @@
    "title": "SessionsPhone · the tree as a drill-down list, one panel at a time (props: at, panel)",
    "page": "components",
    "is_interactive": true
+  },
+  "OrgWork.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2080,
+   "title": "Work · the organization, its work and who is on it",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OrgWorkItem.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "One piece of work · what belongs to it, its team, the conversation",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PhoneOrgWork.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 390,
+   "h": 2400,
+   "title": "Phone · Work",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "PhoneOrgWorkItem.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 1100,
+   "title": "Phone · one piece of work",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "PhoneOrgSessions.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 390,
+   "h": 1100,
+   "title": "Phone · Sessions",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgChat.dc.html": {
+   "x": 4450,
+   "y": 0,
+   "w": 820,
+   "h": 900,
+   "title": "OrgChat · a session as a conversation",
+   "page": "work-home",
+   "is_interactive": true
   }
  },
  "order": [
@@ -839,7 +899,13 @@
   "SessionTreeStates.dc.html",
   "SessionsData.dc.html",
   "FlowSessionsLive.dc.html",
-  "SessionsPhone.dc.html"
+  "SessionsPhone.dc.html",
+  "OrgWork.dc.html",
+  "OrgWorkItem.dc.html",
+  "PhoneOrgWork.dc.html",
+  "PhoneOrgWorkItem.dc.html",
+  "PhoneOrgSessions.dc.html",
+  "OrgChat.dc.html"
  ],
  "notes": {
   "s1": {
@@ -1002,6 +1068,14 @@
    "kind": "title1",
    "maxW": 3080,
    "page": "components"
+  },
+  "w1": {
+   "x": 0,
+   "y": -300,
+   "text": "Overview, Work and Sessions as one page",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "work-home"
   }
  }
 }

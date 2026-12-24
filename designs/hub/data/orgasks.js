@@ -57,8 +57,12 @@ window.ORGASKS = [
   { id: 'start-4033', kind: 'trigger', session: '', who: '', family: 'organise', face: '>_', since: '12 min', refs: ['images run 4033'], questions: [],
     decision: { id: 'd-9b02', made: '12 min ago', workflow: 'explain-failed-runs', label: 'Say why it failed', event: 'run.failed', repo: 'images', number: 4033, author: 'someone',
       reasons: ['it was opened by someone outside the organization', 'it comes from a fork'] } },
+  // a problem a session reported, that the Steward puts to the maintainer (hub spec 010 FR-012)
+  { id: 'problem-41c0', kind: 'problem', session: 'steward', who: 'The Steward', family: 'steward', face: 'St', since: '6 min', refs: ['images#177'], questions: [],
+    decision: { id: 'd-51ce', made: '6 min ago', question: 'May the CI fixer rerun failed jobs of the pull request it works on?', proposal: 'I\u2019d ask the Workflow author to add that one right to pr-fix-checks. It reruns only what already ran, on its own pull request. You save the change, or not.',
+      title: 'The CI fixer can\u2019t rerun the job it fixed', session: 'images-177', repo: 'images', number: 177, blocking: true } },
 ];
 
 // What is asked, in one line: the list in Needs you and the line in a conversation say the same.
-window.ORGASKED = (a) => a.title || (a.kind === 'merge' ? 'Merge ' + a.refs[0] + '?' : a.kind === 'device' ? 'May it use ' + a.decision.device + '?' : a.kind === 'trigger' ? 'Start ' + a.decision.label + ' on ' + a.decision.repo + (a.decision.event.startsWith('run.') ? ' run ' : ' #') + a.decision.number + '?'
+window.ORGASKED = (a) => a.title || (a.kind === 'merge' ? 'Merge ' + a.refs[0] + '?' : a.kind === 'device' ? 'May it use ' + a.decision.device + '?' : a.kind === 'problem' ? a.decision.question : a.kind === 'trigger' ? 'Start ' + a.decision.label + ' on ' + a.decision.repo + (a.decision.event.startsWith('run.') ? ' run ' : ' #') + a.decision.number + '?'
   : a.kind === 'permission' ? 'Run a command?' : a.questions.length > 1 ? a.questions.length + ' questions: ' + a.questions.map((q) => q.header).join(', ') : a.questions[0].question);

@@ -23,10 +23,14 @@
   <sc-if value="{{ isSteward }}" hint-placeholder-val="{{ false }}">
     <div class="st-more">
       <div class="ow-small"><b>Sees</b> <span class="ow-soft">{{ sees }}</span></div>
-      <div class="ow-acts"><button class="ow-btn" data-plain="true" aria-expanded="{{ planning }}" onClick="{{ togglePlan }}">Plan new work</button><button class="ow-btn" data-plain="true" aria-expanded="{{ modelOpen }}" aria-label="{{ modelLabel }}" onClick="{{ toggleModel }}">Model: {{ model }}</button><button class="ow-btn" data-plain="true" aria-expanded="{{ stopping }}" onClick="{{ toggleStop }}">Stop…</button></div>
+      <div class="ow-acts"><button class="ow-btn" data-plain="true" aria-expanded="{{ planning }}" onClick="{{ togglePlan }}">Plan new work</button><button class="ow-btn" data-plain="true" aria-expanded="{{ modelOpen }}" aria-label="{{ modelLabel }}" onClick="{{ toggleModel }}">Model: {{ model }}</button><button class="ow-btn" data-plain="true" aria-expanded="{{ problemsOpen }}" onClick="{{ toggleProblems }}">{{ problemsLabel }}</button><button class="ow-btn" data-plain="true" aria-expanded="{{ stopping }}" onClick="{{ toggleStop }}">Stop…</button></div>
       <sc-if value="{{ modelShown }}" hint-placeholder-val="{{ false }}"><div class="st-open"><b>Steward model</b><div class="ow-seg" role="group" aria-label="Steward model" style="align-self: flex-start"><sc-for list="{{ models }}" as="m" hint-placeholder-count="3"><button aria-pressed="{{ m.on }}" onClick="{{ m.pick }}">{{ m.label }}</button></sc-for></div><span class="ow-small ow-soft">{{ modelNote }}</span></div></sc-if>
       <sc-if value="{{ planShown }}" hint-placeholder-val="{{ false }}"><form class="st-open" onSubmit="{{ sendPlan }}"><b>Plan new work with the Steward</b><span class="ow-small ow-soft">It gets what Sees shows, and your words.</span><label class="ow-small">Your words (optional)<textarea rows="2" placeholder="Start with the failing runs." value="{{ own }}" onInput="{{ typeOwn }}"></textarea></label><div class="ow-acts"><button class="ow-btn" data-main="true" type="submit">Send to the Steward</button><button class="ow-btn" data-plain="true" type="button" onClick="{{ togglePlan }}">Close</button></div></form></sc-if>
       <sc-if value="{{ stopShown }}" hint-placeholder-val="{{ false }}"><div class="st-open"><b>Stop the Steward?</b><span>Stops the Steward: Claude and everything running in its terminal. Its conversation can be resumed later.</span><div class="ow-acts"><button class="ow-btn" onClick="{{ stopIt }}">Stop session</button><button class="ow-btn" data-plain="true" onClick="{{ toggleStop }}">Cancel</button></div></div></sc-if>
+      <sc-if value="{{ problemsShown }}" hint-placeholder-val="{{ false }}"><section class="st-open pr" aria-label="Reported problems"><span class="ow-small ow-soft">What sessions say stops them needlessly. The Steward looks into each and answers.</span>
+        <ul class="pr-list"><sc-for list="{{ problems }}" as="p" hint-placeholder-count="3"><li><details class="pr-one"><summary><b>{{ p.title }}</b><span class="ow-small ow-soft">{{ p.line }}</span></summary>
+          <dl><dt>With</dt><dd class="ow-mono">{{ p.tool }}</dd><dt>It tried</dt><dd>{{ p.tried }}</dd><dt>What it was told</dt><dd>{{ p.said }}</dd><dt>What it needs</dt><dd>{{ p.needs }}</dd><dt>From</dt><dd>{{ p.from }}</dd></dl>
+          <div class="ow-acts"><button class="ow-btn" data-plain="true" type="button" onClick="{{ p.close }}">Close it yourself</button></div></details></li></sc-for></ul></section></sc-if>
       <p class="ow-small" role="status">{{ note }}</p>
     </div>
   </sc-if>
@@ -45,9 +49,9 @@
   <form class="ow-write" onSubmit="{{ send }}"><textarea id="ow-say" rows="1" aria-label="{{ sayLabel }}" placeholder="{{ hint }}" disabled="{{ off }}" value="{{ draft }}" onInput="{{ type }}" onKeyDown="{{ enter }}"></textarea><button class="ow-btn" type="submit" disabled="{{ off }}">Send</button></form>
 </section>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"select","options":["chat","terminal"],"default":"chat"},"$preview":{"width":820,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"select","options":["chat","terminal"],"default":"chat"},"problems":{"editor":"boolean","default":false},"$preview":{"width":820,"height":900}}'>
 class Component extends DCLogic {
-  state = { mode: null, draft: '', planning: false, modelOpen: false, stopping: false, stopped: false, model: 'Sonnet', own: '', note: '' };
+  state = { mode: null, draft: '', planning: false, modelOpen: false, stopping: false, problemsOpen: false, closed: [], stopped: false, model: 'Sonnet', own: '', note: '' };
   renderVals() {
     const c = this.props.chat || { ...window.ORGWORK.sessions[0], title: 'Implementor, leads', sub: 'images#147', face: 'Im' };
     const mode = this.state.mode || this.props.mode || 'chat';
@@ -62,8 +66,11 @@ class Component extends DCLogic {
     // an open question is answered there, so the message field waits; a permission or a decision leaves it open
     const off = !!ask && !decision && ask.kind !== 'permission' && mode2;
     const send = () => { const t = this.state.draft.trim(); if (t && c.say) { c.say(t); this.setState({ draft: '' }); } };
-    const panel = (k) => () => this.setState({ planning: false, modelOpen: false, stopping: false, [k]: !st[k], note: '' });
-    return { isSteward: steward && !st.stopped, sees: 'Work · all repositories', planning: String(st.planning), planShown: st.planning, togglePlan: panel('planning'), own: st.own, typeOwn: (e) => this.setState({ own: e.target.value }),
+    const shown = { ...st, problemsOpen: st.problemsOpen || (!!this.props.problems && !st.planning && !st.modelOpen && !st.stopping && !st.note) };
+    const problems = (window.ORGPROBLEMS || []).filter((p) => !st.closed.includes(p.id));
+    const panel = (k) => () => this.setState({ planning: false, modelOpen: false, stopping: false, problemsOpen: false, [k]: !shown[k], note: '' });
+    return { problemsOpen: String(shown.problemsOpen), problemsShown: shown.problemsOpen, toggleProblems: panel('problemsOpen'), problemsLabel: 'Reported problems' + (problems.length ? ' \u00b7 ' + problems.length : ''),
+      problems: problems.map((p) => ({ ...p, close: () => this.setState({ closed: [...st.closed, p.id] }) })), isSteward: steward && !st.stopped, sees: 'Work · all repositories', planning: String(st.planning), planShown: st.planning, togglePlan: panel('planning'), own: st.own, typeOwn: (e) => this.setState({ own: e.target.value }),
       sendPlan: (e) => { e.preventDefault(); this.setState({ planning: false, own: '', note: 'Sent to the Steward as your turn.' }); },
       modelOpen: String(st.modelOpen), modelShown: st.modelOpen, toggleModel: panel('modelOpen'), model: st.model, modelLabel: 'Steward model: ' + st.model + '. Change',
       models: ['Sonnet', 'Opus', 'Fable'].map((m) => ({ label: m + (m === 'Sonnet' ? ' \u00b7 default' : ''), on: String(st.model === m), pick: () => this.setState({ model: m }) })),

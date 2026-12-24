@@ -893,6 +893,24 @@
    "title": "The sessions as threads · who started whom, folded or open",
    "page": "work-home",
    "is_interactive": true
+  },
+  "OrgAsk.dc.html": {
+   "x": 0,
+   "y": 7900,
+   "w": 1000,
+   "h": 1100,
+   "title": "An agent asks you · choices with reasons and previews, several questions, a review",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "PhoneOrgAsk.dc.html": {
+   "x": 1080,
+   "y": 7900,
+   "w": 390,
+   "h": 1400,
+   "title": "The same question on a phone",
+   "page": "work-home",
+   "is_interactive": true
   }
  },
  "order": [
@@ -988,7 +1006,9 @@
   "OrgDevice.dc.html",
   "OrgEditor.dc.html",
   "PhoneOrgEditor.dc.html",
-  "OrgRail.dc.html"
+  "OrgRail.dc.html",
+  "OrgAsk.dc.html",
+  "PhoneOrgAsk.dc.html"
  ],
  "notes": {
   "s1": {
@@ -1172,6 +1192,14 @@
    "x": 0,
    "y": 5700,
    "text": "You lend the device, the hub runs the tests",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "work-home"
+  },
+  "w4": {
+   "x": 0,
+   "y": 7600,
+   "text": "An agent asks, you answer",
    "kind": "title1",
    "maxW": 2960,
    "page": "work-home"

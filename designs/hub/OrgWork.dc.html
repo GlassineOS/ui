@@ -5,6 +5,7 @@
 <title>Work: the organization and its sessions</title>
 <script src="./support.js"></script>
 <script src="data/orgwork.js"></script>
+<script src="data/orgasks.js"></script>
 <script src="data/orgflows.js"></script>
 </head>
 <body>
@@ -14,6 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="ds/web/tokens.css">
 <link rel="stylesheet" href="orgwork.css">
+<link rel="stylesheet" href="orgask.css">
 </helmet>
 <div class="ow" data-theme="{{ theme }}" data-tab="{{ tab }}">
   <header class="ow-top">
@@ -59,7 +61,7 @@
                   <sc-if value="{{ w.empty }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" style="border: 1.5px solid var(--ink); border-radius: 12px; align-self: start; min-height: 44px; padding: 0 16px" onClick="{{ w.start }}">Start a session</button></sc-if>
                 </div>
                 <sc-for list="{{ w.asks }}" as="a" hint-placeholder-count="0">
-                  <div class="ow-ask"><div><b>{{ a.title }}</b><p>{{ a.text }}</p></div><div><sc-for list="{{ a.answers }}" as="b" hint-placeholder-count="2"><button class="ow-btn" data-main="{{ b.main }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div></div>
+                  <div class="ow-asks"><dc-import name="OrgAsk" ask="{{ a.ask }}" size="line" on-answer="{{ a.answer }}" on-open="{{ a.open }}"></dc-import></div>
                 </sc-for>
               </article>
             </sc-for>
@@ -121,7 +123,7 @@
   <nav class="ow-bar" aria-label="Phone"><button aria-current="{{ onWork }}" onClick="{{ home }}">Work</button><button aria-current="{{ onSessions }}" onClick="{{ showSessions }}">Sessions ({{ nWaits }})</button><button aria-current="{{ steward.on }}" onClick="{{ steward.open }}">Steward</button></nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"open":{"editor":"text","default":""},"folded":{"editor":"text","default":""},"tab":{"editor":"select","options":["work","sessions"],"default":"work"},"mode":{"editor":"select","options":["chat","terminal"],"default":"chat"},"lent":{"editor":"boolean","default":false},"usb":{"editor":"select","options":["usb","none"],"default":"usb"},"run":{"editor":"select","options":["on","off"],"default":"on"},"$preview":{"width":1440,"height":2080},"$states":[{"id":"home","name":"Work, all repositories"},{"id":"one","name":"One piece of work, its team and a conversation","props":{"open":"handoff-lead"},"from":[{"state":"home","label":"Open the work or a session"}]},{"id":"terminal","name":"The same session as a terminal","props":{"open":"handoff-lead","mode":"terminal"},"from":[{"state":"one","label":"Terminal"}]},{"id":"nobody","name":"Work nobody is on","props":{"open":"repro"}},{"id":"steward","name":"The Steward","props":{"open":"steward"}},{"id":"lent","name":"The device is lent, tests run","props":{"lent":true,"run":"off"},"from":[{"state":"home","label":"Lend it"}]},{"id":"device","name":"The device","props":{"open":"note-air"},"from":[{"state":"home","label":"Note Air"}]},{"id":"unplugged","name":"The device is not connected","props":{"open":"note-air","usb":"none"}},{"id":"threads","name":"Threads folded","props":{"folded":"images-keeper devices-lead"},"from":[{"state":"home","label":"Hide 4 under images, Repo maintainer"}]},{"id":"night","name":"At night","props":{"scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink"}}]}'>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"open":{"editor":"text","default":""},"folded":{"editor":"text","default":""},"tab":{"editor":"select","options":["work","sessions"],"default":"work"},"mode":{"editor":"select","options":["chat","terminal"],"default":"chat"},"lent":{"editor":"boolean","default":false},"usb":{"editor":"select","options":["usb","none"],"default":"usb"},"run":{"editor":"select","options":["on","off"],"default":"on"},"$preview":{"width":1440,"height":2080},"$states":[{"id":"home","name":"Work, all repositories"},{"id":"one","name":"One piece of work, its team and a conversation","props":{"open":"handoff-lead"},"from":[{"state":"home","label":"Open the work or a session"}]},{"id":"question","name":"A session asks, with previews","props":{"open":"revoked-fix"},"from":[{"state":"home","label":"Answer"}]},{"id":"questions","name":"A session has three questions","props":{"open":"devices-page"},"from":[{"state":"home","label":"Answer"}]},{"id":"asked-terminal","name":"The question in the terminal","props":{"open":"revoked-fix","mode":"terminal"}},{"id":"terminal","name":"The same session as a terminal","props":{"open":"handoff-lead","mode":"terminal"},"from":[{"state":"one","label":"Terminal"}]},{"id":"nobody","name":"Work nobody is on","props":{"open":"repro"}},{"id":"steward","name":"The Steward","props":{"open":"steward"}},{"id":"lent","name":"The device is lent, tests run","props":{"lent":true,"run":"off"},"from":[{"state":"home","label":"Lend it"}]},{"id":"device","name":"The device","props":{"open":"note-air"},"from":[{"state":"home","label":"Note Air"}]},{"id":"unplugged","name":"The device is not connected","props":{"open":"note-air","usb":"none"}},{"id":"threads","name":"Threads folded","props":{"folded":"images-keeper devices-lead"},"from":[{"state":"home","label":"Hide 4 under images, Repo maintainer"}]},{"id":"night","name":"At night","props":{"scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink"}}]}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -151,7 +153,7 @@ class Component extends DCLogic {
       if (!s.ask || s.ask.device !== dev.id || st.done[s.id] || !tests.some((t) => t.work === s.work)) return;
       next.done[s.id] = 1;
       next.live[s.id] = ['working', 'Its tests run on the ' + dev.name];
-      next.said[s.id] = [...(st.said[s.id] || []), ['you', words], ['agent', s.ask.after]];
+      next.said[s.id] = [...(st.said[s.id] || []), ['you', words], ['agent', this.askOf(s).after]];
     });
     return next;
   }
@@ -166,27 +168,31 @@ class Component extends DCLogic {
     }
     return next;
   }
-  answer(s, yes) {
-    const a = s.ask;
-    this.setState((st) => ({ done: { ...st.done, [s.id]: 1 },
-      live: { ...st.live, [s.id]: a.kind === 'question' ? ['working', 'Writes the fix'] : ['idle', yes ? 'Merged' : 'You said not now'] },
-      merged: yes && a.kind === 'merge' ? { ...st.merged, 'ui#96': 1 } : st.merged,
-      said: { ...st.said, [s.id]: [...(st.said[s.id] || []), ['you', yes ? a.yes : a.no], ['agent', yes || a.kind === 'question' ? a.after : 'All right. I\u2019ll leave it, and you can tell me when.']] } }));
+  // what a session asks, as OrgAsk takes it; nothing can be lent while the device isn't connected
+  askOf(s) {
+    const a = window.ORGASKS.find((x) => x.id === s.ask.id);
+    if (a.kind !== 'device' || this.props.usb !== 'none') return a;
+    const q = a.questions[0];
+    return { ...a, why: [...a.why, 'It isn\u2019t connected now.'], questions: [{ ...q, options: q.options.filter((o) => o.label === 'Not now') }] };
   }
-  // the answers to what a session asks; a lending question has a third, and none but "no" while nothing is connected
-  answers(s) {
-    const a = s.ask;
-    const all = [{ label: a.yes, pick: () => this.answer(s, true) }, { label: a.no, pick: () => this.answer(s, false) }];
-    if (a.kind === 'device') {
-      const dev = window.ORGWORK.devices.find((v) => v.id === a.device);
-      const lend = (tests, words) => () => this.setState((st) => this.lent(st, dev, tests, words));
-      all[0].pick = lend(dev.tests.filter((t) => t.work === s.work), a.yes);
-      all.splice(1, 0, { label: 'Lend it for an hour', pick: lend(dev.tests, 'Lend it for an hour') });
-      if (this.props.usb === 'none') all.splice(0, 2);
+  answered(s, { answers, words }) {
+    const a = this.askOf(s), label = answers[0].labels[0], no = ['Not now', 'Not yet', 'Deny'].includes(label);
+    const notes = answers.filter((x) => x.note).map((x) => x.note), said = words + (notes.length ? '. ' + notes.join(' ') : '');
+    if (a.kind === 'device' && !no) {
+      const dev = window.ORGWORK.devices.find((v) => v.id === s.ask.device);
+      this.setState((st) => this.lent(st, dev, label === 'Lend it for an hour' ? dev.tests : dev.tests.filter((t) => t.work === s.work), said));
+      return;
     }
-    return all.map((b) => ({ ...b, main: String(b.label === a.yes) }));
+    this.setState((st) => ({ done: { ...st.done, [s.id]: 1 },
+      live: { ...st.live, [s.id]: a.kind === 'question' ? ['working', 'Goes on with your answer'] : ['idle', no ? 'You said not now' : 'Merged'] },
+      merged: a.kind === 'merge' && !no ? { ...st.merged, 'ui#96': 1 } : st.merged,
+      said: { ...st.said, [s.id]: [...(st.said[s.id] || []), ['you', said], ['agent', no ? 'All right. I\u2019ll leave it, and you can tell me when.' : a.after]] } }));
   }
-  open(s) { this.setState({ work: s.work || null, sid: s.id, steward: s.id === 'steward', device: null, tab: 'work', conn: false }); }
+  open(s) { this.setState({ work: s.work || null, sid: s.id, steward: s.id === 'steward', device: null, tab: 'work', conn: false }, () => requestAnimationFrame(() => {
+    // from the top, not from where the list was; on a phone what it asks is further down, so go there
+    const ask = matchMedia('(max-width: 760px)').matches && document.querySelector('.ow-asked');
+    window.scrollTo(0, ask ? window.scrollY + ask.getBoundingClientRect().top - 8 : 0);
+  })); }
   start(w) {
     const s = { id: 'new-' + w.id, who: 'Engineer', family: 'build', work: w.id, at: w.refs[0], live: 'working', since: 'just now', doing: 'Reads the issue', log: [['agent', 'I\u2019m reading ' + w.refs.join(', ') + '. What matters most to you here?']] };
     this.setState((st) => ({ added: [...st.added.filter((x) => x.id !== s.id), s], work: w.id, sid: s.id, steward: false, device: null, tab: 'work' }));
@@ -196,7 +202,7 @@ class Component extends DCLogic {
     const face = window.ORGFACES;
     const all = [...d.sessions, ...st.added].map((s) => {
       const l = st.live[s.id], w = d.work.find((x) => x.id === s.work);
-      return { ...s, live: l ? l[0] : s.live, doing: l ? l[1] : s.doing, since: l ? 'just now' : s.since, ask: st.done[s.id] || !s.ask ? null : { ...s.ask, answers: this.answers(s), text: s.ask.kind === 'device' && this.props.usb === 'none' ? s.ask.text + ' It isn\u2019t connected now.' : s.ask.text }, log: [...s.log, ...(st.said[s.id] || [])], face: face[s.who], about: w.title,
+      return { ...s, live: l ? l[0] : s.live, doing: l ? l[1] : s.doing, since: l ? 'just now' : s.since, ask: st.done[s.id] || !s.ask ? null : { ...s.ask, ask: this.askOf(s), answer: (out) => this.answered(s, out), open: () => this.open(s) }, log: [...s.log, ...(st.said[s.id] || [])], face: face[s.who], about: w.title,
         name: w.lead === s.id ? s.who + ', leads' : s.who, on: String(st.sid === s.id), cls: w.lead && w.lead !== s.id ? 'ow-under' : '', open: () => this.open(s) };
     });
     const steward = { ...d.steward, face: 'St', log: [...d.steward.log, ...(st.said.steward || [])], on: String(st.steward), open: () => this.open(d.steward) };
@@ -283,7 +289,7 @@ class Component extends DCLogic {
         facts: v.on ? [v.usb, 'Battery ' + v.battery, 'System ' + v.base, v.held ? 'You have it' : v.running ? 'The hub holds it' : 'Nobody holds it'] : ['Not connected', 'Last ran system ' + v.base],
         buttons: !v.on ? [] : [{ label: 'Show its screen', main: 'false', pick: v.look }, v.held ? { label: 'Done', main: 'true', pick: v.back } : { label: 'I need it now', main: 'false', pick: v.take }],
         heldWords: v.held ? (v.running ? 'The hub stops after this test and starts no more until you press Done.' : 'The hub starts no tests until you press Done.') : '',
-        ask: asker && free ? { title: asker.ask.title, text: v.count(named.length, 'test') + ', ' + v.cost(named) + '. ' + named.map((t) => t.hands).filter(Boolean).join(' '), answers: [lendNamed, lendAll, { label: 'Not now', main: 'false', pick: () => this.answer(asker, false) }] } : null,
+        ask: asker && free ? { title: asker.ask.ask.title, text: v.count(named.length, 'test') + ', ' + v.cost(named) + '. ' + named.map((t) => t.hands).filter(Boolean).join(' '), answers: [lendNamed, lendAll, { label: 'Not now', main: 'false', pick: () => this.answered(asker, { answers: [{ labels: ['Not now'], note: '' }], words: 'Not now' }) }] } : null,
         lend: !asker && free ? [{ ...lendNamed, main: 'false' }, lendAll] : [],
         waiting: v.waiting.map(row), none: v.waiting.length === 0,
         results: v.results.map((r) => ({ title: r.title, outcome: r.outcome, work: workOf(r).title, openWork: works.find((w) => w.id === r.work).open, when: r.when, base: r.base, older: r.current ? '' : 'For an older commit' })) };

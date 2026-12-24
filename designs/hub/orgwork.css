@@ -202,6 +202,9 @@ body { margin: 0; }
 .ow-seg { display: flex; border: 1.5px solid var(--ink-soft); border-radius: 12px; overflow: hidden; }
 .ow-seg button { min-height: 40px; padding: 0 14px; border: 0; background: var(--card); }
 .ow-seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 600; }
+/* a question may need the width for its previews; the conversation around it stays readable */
+.ow-log:has(.ow-asked) { max-width: 1104px; }
+.ow-log .ow-tools { max-width: min(100%, 756px); }
 .ow-log { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 24px 32px; max-width: 820px; width: 100%; }
 .ow-m { font-size: 16px; line-height: 1.55; max-width: 66ch; }
 .ow-m[data-from="you"], .ow-m[data-from="lead"] { align-self: flex-end; max-width: 52ch; padding: 10px 16px; border-radius: 16px 16px 4px 16px; background: var(--go-bg); }
@@ -294,6 +297,7 @@ body { margin: 0; }
   .ow-conn { padding-block: 12px 16px; gap: 10px; }
   .ow-chathead { padding-inline: 16px; }
   .ow-write { padding: 10px 16px; bottom: 64px; }
+  .ow-asked { --oa-foot-bottom: 64px; }
   .ow-loose li { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .ow-bar { position: fixed; z-index: 2; inset: auto 0 0; height: 64px; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--paper); border-top: 1.5px solid var(--ink); }
   .ow-bar button { border: 0; background: none; }

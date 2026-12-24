@@ -60,6 +60,7 @@
               <sc-for list="{{ cards }}" as="k" hint-placeholder-count="5">
               <section class="oe-card" data-kind="{{ k.kind }}" data-inside="{{ k.inside }}" data-open="{{ k.open }}">
               <sc-for list="{{ k.rows }}" as="r" hint-placeholder-count="8">
+                <div class="oe-unit" data-on="{{ r.unitOpen }}">
                 <sc-if value="{{ r.isFold }}" hint-placeholder-val="{{ false }}"><button class="oe-fold" aria-expanded="{{ r.expanded }}" onClick="{{ r.toggle }}"><b>{{ r.title }}</b><small>{{ r.sub }}</small><i aria-hidden="true">{{ r.caret }}</i></button></sc-if>
                 <sc-if value="{{ r.isSection }}" hint-placeholder-val="{{ false }}"><h2 class="oe-section">{{ r.title }}<small>{{ r.sub }}</small></h2></sc-if>
                 <sc-if value="{{ r.isGroup }}" hint-placeholder-val="{{ false }}"><p class="oe-group">Inside <code>{{ r.title }}</code></p></sc-if>
@@ -68,7 +69,7 @@
                   <div class="oe-head" data-row="{{ r.id }}" data-dest="{{ r.dest }}" data-sel="{{ r.sel }}" data-off="{{ r.off }}" data-hl="{{ r.hl }}" data-open="{{ r.expanded }}" onDragOver="{{ r.over }}" onDrop="{{ r.drop }}">
                     <span class="oe-drag" draggable="true" title="Drag to reorder" aria-hidden="true" onDragStart="{{ r.drag }}">⠿</span>
                     <button class="oe-toggle" aria-expanded="{{ r.expanded }}" onClick="{{ r.toggle }}"><span class="oe-sr">Show {{ r.title }}</span><span aria-hidden="true">{{ r.caret }}</span></button>
-                    <button class="oe-headmain" aria-pressed="{{ r.sel }}" onClick="{{ r.pick }}"><b>{{ r.title }}</b><span>{{ r.summary }}</span><em>{{ r.flags }}</em></button>
+                    <button class="oe-headmain" aria-expanded="{{ r.expanded }}" onClick="{{ r.pick }}"><b>{{ r.title }}</b><span>{{ r.summary }}</span><em>{{ r.flags }}</em></button>
                     <button class="oe-icon" aria-label="{{ r.upLabel }}" disabled="{{ r.noUp }}" onClick="{{ r.up }}">↑</button>
                     <button class="oe-icon" aria-label="{{ r.downLabel }}" disabled="{{ r.noDown }}" onClick="{{ r.down }}">↓</button>
                     <button class="oe-icon" aria-label="{{ r.menuLabel }}" aria-expanded="{{ r.menuOpen }}" onClick="{{ r.toggleMenu }}">⋮</button>
@@ -79,7 +80,7 @@
                 </sc-if>
                 <sc-if value="{{ r.isRow }}" hint-placeholder-val="{{ true }}">
 <div class="oe-row" data-row="{{ r.id }}" data-kind="{{ r.kind }}" data-sel="{{ r.sel }}" data-off="{{ r.off }}" data-hl="{{ r.hl }}" data-by="{{ r.marked }}" data-open-form="{{ r.formOpen }}">
-  <button class="oe-main" aria-pressed="{{ r.sel }}" onClick="{{ r.pick }}">
+  <button class="oe-main" aria-expanded="{{ r.formOpen }}" onClick="{{ r.pick }}">
     <sc-if value="{{ r.iconFace }}" hint-placeholder-val="{{ false }}"><i class="oe-ico ow-face" data-fam="{{ r.fam }}" aria-hidden="true">{{ r.iconFace }}</i></sc-if>
 <sc-if value="{{ r.iconGlyph }}" hint-placeholder-val="{{ false }}"><i class="oe-ico" data-dest="{{ r.dest }}" aria-hidden="true">{{ r.iconGlyph }}</i></sc-if>
 <sc-if value="{{ r.iconInstr }}" hint-placeholder-val="{{ false }}"><i class="oe-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"></path></svg></i></sc-if>
@@ -87,6 +88,7 @@
 <sc-if value="{{ r.iconWf }}" hint-placeholder-val="{{ false }}"><i class="oe-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"></path><circle cx="15" cy="7" r="2.5"></circle><circle cx="9" cy="17" r="2.5"></circle></svg></i></sc-if>
     <span class="oe-text"><span class="oe-line"><sc-if value="{{ r.num }}" hint-placeholder-val="{{ false }}"><span class="oe-num">{{ r.num }}</span></sc-if><sc-if value="{{ r.title }}" hint-placeholder-val="{{ true }}"><b>{{ r.title }}</b></sc-if><sc-if value="{{ r.to }}" hint-placeholder-val="{{ false }}"><span class="oe-dest" data-dest="{{ r.dest }}">→ {{ r.to }}</span><span class="oe-destword" data-dest="{{ r.dest }}">{{ r.destWord }}</span></sc-if><sc-if value="{{ r.offWord }}" hint-placeholder-val="{{ false }}"><em>Disabled</em></sc-if></span><sc-if value="{{ r.sub }}" hint-placeholder-val="{{ false }}"><span class="oe-soft">{{ r.sub }}</span></sc-if></span>
     <span class="oe-right"><sc-if value="{{ r.right }}" hint-placeholder-val="{{ true }}"><code>{{ r.right }}</code></sc-if><sc-if value="{{ r.right2 }}" hint-placeholder-val="{{ false }}"><small>{{ r.right2 }}</small></sc-if></span>
+    <i class="oe-chev" aria-hidden="true"></i>
   </button>
   <sc-if value="{{ r.hasMenu }}" hint-placeholder-val="{{ false }}"><button class="oe-icon" aria-label="{{ r.menuLabel }}" aria-expanded="{{ r.menuOpen }}" onClick="{{ r.toggleMenu }}">⋮</button></sc-if>
   <sc-if value="{{ r.menu }}" hint-placeholder-val="{{ false }}"><ul class="oe-menu"><sc-for list="{{ r.menu }}" as="m" hint-placeholder-count="8"><li><button data-menu="{{ m.label }}" disabled="{{ m.no }}" onClick="{{ m.go }}">{{ m.label }}</button></li></sc-for></ul></sc-if>
@@ -107,11 +109,11 @@
                     <sc-if value="{{ r.word }}" hint-placeholder-val="{{ false }}"><div class="oe-mark"><i class="ow-face" data-fam="{{ r.faceFam }}" aria-hidden="true">{{ r.face }}</i><span>{{ r.word }} by {{ r.by }}</span><button class="oe-btn" data-keep="true" onClick="{{ r.keep }}">Keep</button><button class="oe-btn" data-revert="true" onClick="{{ r.revert }}">Undo</button></div></sc-if>
 </div>
 </sc-if>
-                <sc-if value="{{ r.isAdd }}" hint-placeholder-val="{{ false }}"><div class="oe-add"><button class="oe-btn" data-add="{{ r.title }}" onClick="{{ r.go }}">+ {{ r.title }}</button></div></sc-if>
+                <sc-if value="{{ r.isAdd }}" hint-placeholder-val="{{ false }}"><div class="oe-add"><button class="oe-btn" data-add="{{ r.title }}" aria-expanded="{{ r.unitOpen }}" onClick="{{ r.go }}"><i class="oe-plus" aria-hidden="true">+</i> {{ r.title }}</button></div></sc-if>
                 <sc-if value="{{ r.isCheck }}" hint-placeholder-val="{{ false }}"><div class="oe-check" data-ok="{{ r.ok }}"><span class="oe-light" data-v="{{ r.v }}"><i aria-hidden="true"></i>{{ r.word }}</span><span>{{ r.text }}<sc-for list="{{ r.problems }}" as="p" hint-placeholder-count="0"><button class="oe-link" onClick="{{ p.go }}">{{ p.text }}</button></sc-for></span></div></sc-if>
                 <sc-if value="{{ r.isForm }}" hint-placeholder-val="{{ false }}">
 <div class="oe-form" role="region" aria-label="{{ r.form.label }}">
-  <div class="oe-formhead"><h2>{{ r.form.title }}</h2><code>{{ r.form.path }}</code><button class="oe-btn" data-close="true" onClick="{{ close }}">Close</button></div>
+  <div class="oe-formhead"><h2>{{ r.form.title }}</h2><code>{{ r.form.path }}</code></div>
   <sc-if value="{{ r.form.hint }}" hint-placeholder-val="{{ false }}"><p class="ow-small ow-soft">{{ r.form.hint }}</p></sc-if>
   <sc-if value="{{ r.form.raw }}" hint-placeholder-val="{{ false }}">
     <label class="oe-field">This row, as TOML<textarea class="oe-input oe-code" rows="18" value="{{ r.form.raw.text }}" onInput="{{ r.form.raw.type }}"></textarea></label>
@@ -136,6 +138,7 @@
                     <p class="ow-small ow-soft">All of these must hold.</p>
                     <sc-for list="{{ f.reqs }}" as="q" hint-placeholder-count="3">
                       <div class="oe-req">
+                        <sc-if value="{{ q.light }}" hint-placeholder-val="{{ false }}"><span class="oe-light" data-v="{{ q.light }}"><i aria-hidden="true"></i>{{ q.lightWord }}</span></sc-if>
                         <sc-for list="{{ q.terms }}" as="t" hint-placeholder-count="1">
                           <div class="oe-term">
                             <sc-if value="{{ t.or }}" hint-placeholder-val="{{ false }}"><b class="oe-orword">or</b></sc-if>
@@ -165,11 +168,12 @@
 </sc-if>
 <sc-if value="{{ r.isPicker }}" hint-placeholder-val="{{ false }}">
 <div class="oe-form" data-alone="true" role="region" aria-label="{{ r.picker.title }}">
-  <div class="oe-formhead"><h2>{{ r.picker.title }}</h2><button class="oe-btn" data-close="true" onClick="{{ r.picker.cancel }}">Cancel</button></div>
+  <div class="oe-formhead"><h2>{{ r.picker.title }}</h2></div>
   <input class="oe-input" type="search" data-pick="true" aria-label="Search" placeholder="Search" value="{{ r.picker.q }}" onInput="{{ r.picker.setQ }}">
   <div class="oe-options"><sc-for list="{{ r.picker.options }}" as="o" hint-placeholder-count="6"><button class="oe-option" data-option="{{ o.id }}" onClick="{{ o.go }}"><code>{{ o.id }}</code><span>{{ o.text }}</span></button></sc-for></div>
 </div>
 </sc-if>
+                </div>
               </sc-for>
               </section>
               </sc-for>
@@ -195,10 +199,10 @@
                 <div class="oe-runcard">
                 <ol class="oe-path">
                   <sc-for list="{{ run.steps }}" as="s" hint-placeholder-count="6">
-                    <li><button class="oe-step" data-step="{{ s.n }}" aria-pressed="{{ s.on }}" data-end="{{ s.end }}" onClick="{{ s.pick }}"><i class="of-dot" aria-hidden="true"></i><b>{{ s.state }}</b><span>{{ s.at }}<sc-if value="{{ s.took }}" hint-placeholder-val="{{ false }}"> · {{ s.took }}</sc-if></span></button>
+                    <li><button class="oe-step" data-step="{{ s.n }}" aria-expanded="{{ s.on }}" data-end="{{ s.end }}" onClick="{{ s.pick }}"><i class="of-dot" aria-hidden="true"></i><b>{{ s.state }}</b><span>{{ s.at }}<sc-if value="{{ s.took }}" hint-placeholder-val="{{ false }}"> · {{ s.took }}</sc-if></span><i class="oe-chev" aria-hidden="true"></i></button>
                       <sc-if value="{{ s.detail }}" hint-placeholder-val="{{ false }}">
                         <div class="oe-form" role="region" aria-label="The chosen step">
-                          <div class="oe-formhead"><h2>This step</h2><span class="ow-small ow-soft">{{ s.detail.state }}, {{ s.detail.when }}</span><button class="oe-btn" data-close="true" onClick="{{ s.detail.close }}">Close</button></div>
+                          <div class="oe-formhead"><h2>This step</h2><span class="ow-small ow-soft">{{ s.detail.state }}, {{ s.detail.when }}</span></div>
                           <p><span class="ow-soft">Looked at on</span> <code class="oe-raw">{{ s.detail.signal }}</code></p>
                           <div class="oe-last"><h3>Sessions</h3><sc-for list="{{ s.detail.sessions }}" as="m" hint-placeholder-count="1"><p><code>{{ m.name }}</code> {{ m.text }}</p></sc-for></div>
                           <h3>Exits, in the order tried</h3>
@@ -817,6 +821,9 @@ function build(d, marks, x) {
   return { touched: ['start:' + start._id, ...Object.values(d.state).map((v) => 'state:' + v._id)], said: x.said };
 }
 
+// nothing chosen, nothing open
+const SHUT = { sel: '', formAt: '', raw: null, picker: null, menu: '' };
+
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -933,13 +940,39 @@ class Component extends DCLogic {
   }
   on(id, fn, field) { this.edit((d, m) => { const f = find(d, id); if (f) fn(f, d, m); }, field); }
 
+  // a click on a row opens its settings, and the next click on the same spot closes them again
+  tap(id, at) {
+    const row = at || id, st = this.state;
+    const now = st.formAt === st.sel || st.formAt === 'instr:' + st.sel.split(':')[1] ? st.formAt : st.sel;
+    this.opener = row;
+    this.hold(row, st.sel && now === row ? SHUT : { sel: id, formAt: row, picker: null, menu: '', raw: null, filter: '' });
+  }
+  // change something while the row stays where it is under the pointer, whatever opens or closes above it
+  hold(row, change) {
+    const at = () => { const el = document.querySelector('[data-row="' + row + '"]'); return el && { y: el.getBoundingClientRect().top, box: el.closest('.oe-flow') }; };
+    const before = at();
+    this.setState(change, () => {
+      const move = () => {
+        const now = at();
+        if (!before || !now || Math.abs(now.y - before.y) < 1) return;
+        if (getComputedStyle(now.box).overflowY === 'auto') now.box.scrollTop += now.y - before.y; else window.scrollBy(0, now.y - before.y);
+      };
+      move();
+      requestAnimationFrame(move);
+    });
+  }
   pick(id, extra) {
     this.opener = id;
     this.setState({ sel: id, formAt: id, picker: null, menu: '', raw: null, filter: '', ...(id === 'wf' ? { wfOpen: true } : {}), ...extra }, () => this.focusForm());
   }
+  // whether a requirement holds for the session the draft is tested against
+  light(name, r) {
+    const E = window.ORGEDITOR, d = this.cur().def;
+    return d.name === 'implementor' && this.state.live && name === E.live.state ? LIGHT(any(terms(r).map((t) => holds(t, E.live.facts)))) : {};
+  }
   narrow() { return matchMedia('(max-width: 1100px)').matches; }
   focusForm() {
-    if (this.narrow()) requestAnimationFrame(() => { const el = document.querySelector('.oe-form [data-close]'); if (el) el.focus({ preventScroll: true }); });
+    requestAnimationFrame(() => { const el = document.querySelector('.oe-form :is(input, select, textarea)'); if (el) el.focus({ preventScroll: true }); });
   }
   reveal(id, view) {
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -1149,7 +1182,7 @@ class Component extends DCLogic {
       const facts = factList(d);
       const defaults = (fact) => { const t = factType(d, fact); return t === 'bool' ? { fact, op: '', value: '' } : Array.isArray(t) ? { fact, op: '==', value: t[0] } : t === 'int' ? { fact, op: '<', value: '3' } : { fact, op: '==', value: 'done' }; };
       const reqField = { isReqs: true, label: 'Requirements', key: 'requires', add: () => setReqs([...reqs, 'pr.open']),
-        reqs: reqs.map((r, ri) => ({ addOr: () => { const out = reqs.slice(); out[ri] = r + ' or pr.open'; setReqs(out); },
+        reqs: reqs.map((r, ri) => ({ ...this.light(f.name, r), addOr: () => { const out = reqs.slice(); out[ri] = r + ' or pr.open'; setReqs(out); },
           terms: terms(r).map((t, ti) => {
             const type = factType(d, t.fact), bools = type === 'bool';
             const fl = facts.includes(t.fact) ? same(facts) : [[t.fact, t.fact + ' (not a known fact)'], ...same(facts)];
@@ -1251,10 +1284,10 @@ class Component extends DCLogic {
       toggleMenu: () => this.setState({ menu: st.menu === id ? '' : id }) });
     const put = (r) => {
       items.push(r);
-      if (r.sel !== undefined && r.formAt === true) items.push({ isForm: true, form: this.form() });
+      if (r.sel !== undefined && r.formAt === true) { r.isForm = true; r.form = this.form(); r.unitOpen = 'true'; }
     };
     const row = (id, obj, extra) => {
-      const r = { isRow: true, ...base_(id, obj), offWord: !!obj._off, hasMenu: false, menu: null, num: '', title: '', to: '', dest: '', destWord: '', sub: '', right: '', right2: '', iconFace: '', iconGlyph: '', iconInstr: false, iconGrant: false, iconWf: false, formOpen: 'false', pick: () => this.pick(id), ...extra };
+      const r = { isRow: true, ...base_(id, obj), offWord: !!obj._off, hasMenu: false, menu: null, num: '', title: '', to: '', dest: '', destWord: '', sub: '', right: '', right2: '', iconFace: '', iconGlyph: '', iconInstr: false, iconGrant: false, iconWf: false, formOpen: 'false', pick: () => this.tap(id), ...extra };
       r.formAt = !!st.sel && r.id === formAt;
       r.formOpen = String(r.formAt);
       if (r.formAt) r.sel = 'true';
@@ -1262,8 +1295,8 @@ class Component extends DCLogic {
     };
     const addRow = (title, picker) => {
       const open = st.picker && st.picker.type === picker.type && st.picker.state === picker.state;
-      items.push({ isAdd: true, title, go: () => this.setState({ picker, q: '', menu: '' }, () => requestAnimationFrame(() => { const el = document.querySelector('[data-pick]'); if (el) el.focus(); })) });
-      if (open) items.push({ isPicker: true, picker: null });
+      // the button that opens the list closes it too
+      items.push({ isAdd: true, isPicker: !!open, picker: null, unitOpen: String(!!open), title, go: open ? () => this.setState({ picker: null }) : () => this.setState({ picker, q: '', menu: '' }, () => requestAnimationFrame(() => { const el = document.querySelector('[data-pick]'); if (el) el.focus(); })) });
     };
 
     card('wf', { open: String(st.wfOpen) });
@@ -1311,8 +1344,8 @@ class Component extends DCLogic {
     const stateRows = (name) => {
       const s = d.state[name], sid = s._id, child = !!s.parent;
       const first = (s.instructions || '').split(/(?<=\.)\s/)[0];
-      items.push({ isSub: true, title: 'Instructions', sub: '' });
-      row('instr:' + sid, {}, { kind: 'instr', iconInstr: true, title: first || 'No instructions yet', right: 'instructions', pick: () => this.pick('state:' + sid, { formAt: 'instr:' + sid }) });
+      items.push({ isSub: true, title: 'Instructions and settings', sub: '' });
+      row('instr:' + sid, {}, { kind: 'instr', iconInstr: true, title: first || 'No instructions yet', right: 'instructions', pick: () => this.tap('state:' + sid, 'instr:' + sid) });
       items.push({ isSub: true, title: 'Grant', sub: child ? 'what this state adds' : 'what may be done' });
       grantRow(name);
       items.push({ isSub: true, title: 'Sessions', sub: 'manages' });
@@ -1337,7 +1370,7 @@ class Component extends DCLogic {
       const kind = stateKind(d, name);
       const flags = [d.initial === name || Object.values(d.state).some((p) => p.initial === name) ? '▶︎ first state' : '', s.final ? (/closed/.test(name) ? '■ ends, closed' : kind === 'fail' ? '■ ends stuck' : '■ ends well') : '', s._off ? 'Disabled' : ''].filter(Boolean).join('  ');
       put({ isHead: true, ...base_(id, s), formAt: !!st.sel && id === formAt, dest: kind, title: name, expanded: String(open), caret: open ? '−' : '+', flags, summary: open ? '' : [plural((s.manages || []).length, 'session'), plural((s.exit || []).length, 'exit')].join(', '),
-        toggle: () => this.setState({ open: { ...st.open, [s._id]: !open } }), pick: () => this.pick(id, { open: { ...st.open, [s._id]: true } }),
+        toggle: () => this.hold(id, { open: { ...st.open, [s._id]: !open } }), pick: () => this.hold(id, st.sel && id === formAt ? SHUT : { open: { ...st.open, [s._id]: !open } }),
         upLabel: 'Move ' + name + ' up', downLabel: 'Move ' + name + ' down', noUp: i <= 0, noDown: i >= sib.length - 1, up: () => this.move(id, -1), down: () => this.move(id, 1),
         ...menuBits(id, 'state ' + name),
         drag: (e) => { this.dragged = name; e.dataTransfer.setData('text/plain', name); }, over: (e) => e.preventDefault(),
@@ -1507,7 +1540,7 @@ class Component extends DCLogic {
     if (st.version > st.meta.v) versions.unshift({ v: String(st.version), label: 'Version ' + st.version });
     else if (!versions.length) versions.push({ v: '0', label: 'Not saved yet' });
     // closing gives the focus back to the row it opened from
-    const close = () => this.setState({ picker: null, sel: '', formAt: '', raw: null }, () => requestAnimationFrame(() => { const el = this.opener && document.querySelector('[data-row="' + this.opener + '"] button[aria-pressed]'); if (el) el.focus(); }));
+    const close = () => this.setState({ picker: null, sel: '', formAt: '', raw: null }, () => requestAnimationFrame(() => { const el = this.opener && document.querySelector('[data-row="' + this.opener + '"] button[aria-expanded]'); if (el) el.focus(); }));
 
     return {
       theme: 'white-' + (this.props.scheme || 'paper'),

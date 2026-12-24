@@ -124,7 +124,25 @@
   <sc-for list="{{ r.form.fields }}" as="f" hint-placeholder-count="6">
                 <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ false }}"><label class="oe-field"><span>{{ f.label }} <code>{{ f.key }}</code></span><input class="oe-input" data-key="{{ f.key }}" value="{{ f.value }}" onInput="{{ f.set }}"></label></sc-if>
                 <sc-if value="{{ f.isArea }}" hint-placeholder-val="{{ false }}"><label class="oe-field oe-wide"><span>{{ f.label }} <code>{{ f.key }}</code></span><textarea class="oe-input" rows="{{ f.rows }}" value="{{ f.value }}" onInput="{{ f.set }}"></textarea></label></sc-if>
-                <sc-if value="{{ f.isSelect }}" hint-placeholder-val="{{ false }}"><label class="oe-field"><span>{{ f.label }} <code>{{ f.key }}</code></span><select class="oe-select" value="{{ f.value }}" onChange="{{ f.set }}"><sc-for list="{{ f.options }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label></sc-if>
+                <sc-if value="{{ f.isSelect }}" hint-placeholder-val="{{ false }}"><label class="oe-field"><span>{{ f.label }} <code>{{ f.key }}</code></span><select class="oe-select" value="{{ f.value }}" onChange="{{ f.set }}"><sc-for list="{{ f.options }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select><sc-if value="{{ f.help }}" hint-placeholder-val="{{ false }}"><small class="oe-help">{{ f.help }}</small></sc-if></label></sc-if>
+                <sc-if value="{{ f.isFixed }}" hint-placeholder-val="{{ false }}"><div class="oe-field oe-fixed"><span>{{ f.label }} <code>{{ f.key }}</code></span><p>{{ f.value }}</p></div></sc-if>
+                <sc-if value="{{ f.isReturns }}" hint-placeholder-val="{{ false }}">
+                  <fieldset class="oe-reqs"><legend>Returns <code>returns</code></legend>
+                    <p class="ow-small ow-soft">What this session must fill in when it hands back. Name your own fields; say in the prompt what each one means.</p>
+                    <sc-for list="{{ f.rows }}" as="q" hint-placeholder-count="2">
+                      <div class="oe-req">
+                        <div class="oe-term">
+                          <input class="oe-input oe-retname" aria-label="Field name" value="{{ q.name }}" onChange="{{ q.setName }}">
+                          <select class="oe-select" aria-label="Kind of {{ q.name }}" value="{{ q.kind }}" onChange="{{ q.setKind }}"><sc-for list="{{ q.kinds }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select>
+                          <sc-if value="{{ q.isValues }}" hint-placeholder-val="{{ true }}"><input class="oe-input oe-retvals" aria-label="Values of {{ q.name }}" value="{{ q.values }}" onChange="{{ q.setValues }}"></sc-if>
+                          <button class="oe-icon" aria-label="{{ q.removeLabel }}" onClick="{{ q.remove }}">×</button>
+                        </div>
+                        <p class="ow-small ow-soft">{{ q.use }}</p>
+                      </div>
+                    </sc-for>
+                    <button class="oe-btn" data-add-return="true" onClick="{{ f.add }}">+ Add a field</button>
+                  </fieldset>
+                </sc-if>
                 <sc-if value="{{ f.isBool }}" hint-placeholder-val="{{ false }}"><label class="oe-box"><input type="checkbox" checked="{{ f.value }}" onChange="{{ f.set }}"><span>{{ f.label }} <code>{{ f.key }}</code></span></label></sc-if>
                 <sc-if value="{{ f.isChecks }}" hint-placeholder-val="{{ false }}">
                   <fieldset class="oe-checks"><legend>{{ f.label }} <code>{{ f.key }}</code></legend>
@@ -821,6 +839,10 @@ function build(d, marks, x) {
   return { touched: ['start:' + start._id, ...Object.values(d.state).map((v) => 'state:' + v._id)], said: x.said };
 }
 
+// what a workflow may end with: hubd's list (agents.py RESULTS), nothing else is accepted
+const RESULTS = { pr: 'a draft pull request', comment: 'a comment', labels: 'labels', findings: 'findings', drafts: 'draft issues', report: 'a report', notes: 'proposed note changes', none: 'nothing handed in, it only talks' };
+// what your press may write to apply a result (results.py APPLY_TOOLS)
+const APPLY = { comment: ['review_pr'], labels: ['label_issue', 'edit_issue'], notes: ['notes_apply'] };
 // nothing chosen, nothing open
 const SHUT = { sel: '', formAt: '', raw: null, picker: null, menu: '' };
 
@@ -1136,9 +1158,24 @@ class Component extends DCLogic {
     let title, path, hint = '', fields;
     if (!f) {
       title = 'The workflow'; path = d.name;
+      const result = (d.launch || {}).result || '', known = Object.keys(RESULTS);
+      const ends = { ...select('Ends with', 'result', known, result ? null : 'Not set', 'launch'), help: 'What you get to look at when it is done. The hub knows only these. A session\u2019s own data goes under Returns, on the session.',
+        options: opts([...(result ? [] : [['', 'Not set']]), ...known.map((k) => [k, k + ': ' + RESULTS[k]]), ...(result && !RESULTS[result] ? [[result, result + ' (the hub refuses this)']] : [])], result),
+        set: (e) => { const v = e.target.value; this.edit((def) => { const l = def.launch = def.launch || {}; l.result = v; if (l.result_tools) { l.result_tools = l.result_tools.filter((t) => (APPLY[v] || []).includes(t)); if (!l.result_tools.length) delete l.result_tools; } }, 'wfresult'); } };
+      const yes = (k) => ({ isBool: true, label: cap(k.replace(/_/g, ' ')), key: k, value: d.launch[k], set: (e) => setKey(k, e.target.checked, 'launch') });
       fields = [{ ...text('Name', 'name') }, select('First state', 'initial', states, null),
-        checks('Who may run it', 'personas', V.personas, { sub: 'launch', fold: true }), text('What comes out', 'result', 'launch'),
-        ...Object.keys(d.launch || {}).filter((k) => !['personas', 'result'].includes(k)).map((k) => Array.isArray(d.launch[k]) ? list(cap(k.replace(/_/g, ' ')), k, 'launch') : area(cap(k.replace(/_/g, ' ')), k, String(d.launch[k]).length > 60 ? 4 : 1, 'launch'))];
+        checks('Who may run it', 'personas', V.personas, { sub: 'launch', fold: true }), ends,
+        ...Object.keys(d.launch || {}).filter((k) => !['personas', 'result'].includes(k)).map((k) => typeof d.launch[k] === 'boolean' ? yes(k) : k === 'result_tools' ? checks('Your press may write with', k, APPLY[result] || [], { sub: 'launch' }) : Array.isArray(d.launch[k]) ? list(cap(k.replace(/_/g, ' ')), k, 'launch') : area(cap(k.replace(/_/g, ' ')), k, String(d.launch[k]).length > 60 ? 4 : 1, 'launch'))];
+      // a shipped workflow's name and [launch] are its file's: hubd refuses a saved version that changes them
+      const file = this.cur().def.name;
+      if (V.workflows.includes(file)) {
+        const l = d.launch || {}, say = (v) => v === true ? 'yes' : v === false ? 'no' : Array.isArray(v) ? v.join(', ') : String(v);
+        const fixed = (label, key, value) => ({ isFixed: true, label, key, value });
+        hint = 'This workflow comes with the hub. Only its first state can be changed here; the rest is set in its file, agents/workflows/' + file + '.toml.';
+        fields = [select('First state', 'initial', states, null), fixed('Name', 'name', d.name), fixed('Who may run it', 'personas', say(l.personas || [])),
+          fixed('Ends with', 'result', result ? result + ': ' + (RESULTS[result] || 'not known to the hub') : 'Not set'),
+          ...Object.keys(l).filter((k) => !['personas', 'result'].includes(k)).map((k) => fixed(cap(k.replace(/_/g, ' ')), k, say(l[k])))];
+      }
     } else if (f.kind === 'start') {
       title = 'Start'; path = f.path;
       fields = [select('When it is offered on', 'on', V.start_on, null), text('Button label', 'label'), text('Id', 'id'), area('Summary', 'summary', 3), area('Most it may do', 'ceiling', 3), select('State it starts in', 'state', states, 'The first state (' + d.initial + ')'),
@@ -1170,9 +1207,19 @@ class Component extends DCLogic {
         this.setState({ nameDraft: { id, v } });
         if (/^[A-Za-z0-9_-]+$/.test(v) && !(f.list || []).some((x) => x.name === v)) this.edit((def) => { const x = find(def, id); this.renameSession(def, x.obj.name, v); x.obj.name = v; }, id + 'sesname');
       } };
-      const returns = Object.entries(obj.returns || {}).map(([k, v]) => Array.isArray(v) ? list('Returns ' + k + ', one of', k, 'returns') : text('Returns ' + k, k, 'returns'));
+      // the workflow's own data: hubd asks the session for every field here, and an exit can wait for one with listed values
+      const entries = Object.entries(obj.returns || {}), WORD = /^[a-z][a-z0-9_]*$/;
+      const setReturns = (next, k) => this.edit((def) => { const x = find(def, id).obj; if (next.length) x.returns = Object.fromEntries(next); else delete x.returns; }, id + 'returns' + k);
+      const swap = (n, e, k) => setReturns(entries.map((x, m) => m === n ? e : x), k + n);
+      const returns = { isReturns: true, add: () => { let n = 'result', k = 2; while (entries.some((x) => x[0] === n)) n = 'result_' + k++; setReturns([...entries, [n, ['yes', 'no']]], 'add' + n); },
+        rows: entries.map(([k, v], n) => ({ name: k, lines: !Array.isArray(v), values: Array.isArray(v) ? v.join(', ') : '', isValues: Array.isArray(v), use: Array.isArray(v) ? 'An exit can check managed.' + obj.name + '.' + k : 'Text for the session above it. Exits can\u2019t check it.',
+          kinds: opts([['values', 'one of these values'], ['text-list', 'short lines of text']], Array.isArray(v) ? 'values' : 'text-list'), kind: Array.isArray(v) ? 'values' : 'text-list',
+          setName: (e) => { const w = e.target.value.trim(); if (WORD.test(w) && !entries.some((x, m) => m !== n && x[0] === w)) swap(n, [w, v], 'name'); else e.target.value = k; },
+          setKind: (e) => swap(n, [k, e.target.value === 'values' ? ['yes', 'no'] : 'text-list'], 'kind'),
+          setValues: (e) => { const w = e.target.value.split(',').map((x) => x.trim()).filter(Boolean); if (w.length) swap(n, [k, w], 'values'); else e.target.value = v.join(', '); },
+          removeLabel: 'Remove ' + k, remove: () => setReturns(entries.filter((_, m) => m !== n), 'del' + k) })) };
       fields = [name, select('Persona', 'persona', V.personas, null), select('Workflow it runs', 'workflow', V.workflows, 'None'), select('On a pull request, instead', 'on_pr', V.workflows, 'The same'), select('Starts', 'start', V.starts, null), area('When the judge should start it', 'when', 3), number('At most at once', 'max'),
-        select('Next round', 'reuse', V.reuses, null), select('When the state is left', 'on_exit', V.on_exit, null), checks('Is handed', 'with', V.with), ...returns, area('Prompt', 'prompt', 12), note];
+        select('Next round', 'reuse', V.reuses, null), select('When the state is left', 'on_exit', V.on_exit, null), checks('Is handed', 'with', V.with), returns, area('Prompt', 'prompt', 12), note];
     } else {
       title = 'Exit ' + (f.i + 1) + ' of ' + f.name; path = f.path;
       hint = 'Exits are tried in order. The first whose requirements all hold moves the work.';
@@ -1303,7 +1350,7 @@ class Component extends DCLogic {
     items.push({ isFold: true, title: 'Workflow', sub: 'Its name, where it begins, who may run it', expanded: String(st.wfOpen), caret: st.wfOpen ? '−' : '+', toggle: () => this.setState({ wfOpen: !st.wfOpen }) });
     if (st.wfOpen) {
       const may = (d.launch || {}).personas || [];
-      row('wf', {}, { kind: 'wf', iconWf: true, title: d.name + ' starts in ' + d.initial, sub: (may.length ? 'May be run by ' + may.map(spoken).join(', ') : 'Nobody is named to run it') + ((d.launch || {}).result ? '. Gives back: ' + d.launch.result : ''), right: 'name, initial' });
+      row('wf', {}, { kind: 'wf', iconWf: true, title: d.name + ' starts in ' + d.initial, sub: (may.length ? 'May be run by ' + may.map(spoken).join(', ') : 'Nobody is named to run it') + ((d.launch || {}).result ? '. Ends with ' + (RESULTS[d.launch.result] || d.launch.result + ', which the hub doesn\u2019t know') : ''), right: 'name, initial' });
     }
 
     card('starts');

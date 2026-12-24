@@ -35,7 +35,7 @@
 <script type="text/x-dc" data-dc-script data-props='{"here":{"editor":"select","options":["work","roadmap","knowledge","workflows","agents","device"],"default":"work"},"$preview":{"width":1440,"height":560},"$states":[{"id":"closed","name":"The bar"},{"id":"menu","name":"More, opened","props":{"menu":"open"}},{"id":"quiet","name":"Nothing waits","props":{"count":"0"}}],"menu":{"editor":"select","options":["","open"],"default":""},"count":{"editor":"text","default":"7"}}'>
 // The pages from before the frame; where the older boards draw one, the entry leads there.
 const MORE = [['Issues and pull requests', 'Work.dc.html'], ['Runs', 'Work.dc.html'], ['Merge queue', 'Work.dc.html'], ['All sessions, side by side', 'Sessions.dc.html'],
-  ['Ended sessions and cleanup', 'History.dc.html'], ['Devices', 'OrgDevicePage.dc.html'], ['Repositories and host checks', '']];
+  ['Worktrees and ended sessions', 'OrgStorage.dc.html'], ['Devices', 'OrgDevicePage.dc.html'], ['Repositories and host checks', '']];
 const PAGES = [['work', 'Work', 'OrgWork.dc.html'], ['roadmap', 'Roadmap', 'OrgRoadmap.dc.html'], ['knowledge', 'Knowledge', 'OrgKnowledge.dc.html'], ['workflows', 'Workflows', 'OrgWorkflows.dc.html'], ['agents', 'Agents', 'OrgAgents.dc.html']];
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { open: props.menu === 'open', said: '' }; }

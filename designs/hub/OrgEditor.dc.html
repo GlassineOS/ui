@@ -1307,7 +1307,8 @@ class Component extends DCLogic {
     const face = window.ORGFACES;
     const sessions = W.sessions.map((s) => ({ ...s, face: face[s.who], about: W.work.find((w) => w.id === s.work).title, open: () => this.go('p.open=' + s.id) }));
     const waits = sessions.filter((s) => s.ask), working = sessions.filter((s) => s.live === 'working'), idle = sessions.filter((s) => !s.ask && s.live !== 'working');
-    const nWaits = waits.length + (Object.keys(marks).length || base.name === 'implementor' ? 1 : 0);
+    // what the bell counts: the sessions, the Steward’s change to a workflow and the changes to the notes. Your own marks don’t
+    const nWaits = waits.length + 2;
 
     // ---- the flow column --------------------------------------------------------------------
     // a section of the workflow is a card; rows go into the one opened last
@@ -1557,7 +1558,7 @@ class Component extends DCLogic {
       log, examples, notices: seen, looking: lk.name, explain: lk.text, suggestions: sugg,
       drop: f && !isRuns ? () => this.setState({ sel: '', raw: null }) : null,
       live: marked.length ? 'waits' : 'idle',
-      doing: seen.some((o) => o.tone === 'fix') ? dr && dr.by === 'Steward' ? 'Something keeps this from being saved' : 'Found something your change broke' : marked.length ? 'Waits for you to keep or undo' : f ? 'Looking at ' + lk.name : n ? 'Checking your changes' : 'Reading along',
+      doing: seen.some((o) => o.tone === 'fix') ? dr && dr.by === 'Steward' ? 'Something keeps this from being saved' : 'Found something your change broke' : marked.length ? 'Waiting for you to keep or undo' : f ? 'Looking at ' + lk.name : n ? 'Checking your changes' : 'Reading along',
       latest: seen.length ? seen[0].text : f ? lk.text : lastSaid ? lastSaid.text : lk.text,
       count: marked.length ? plural(marked.length, 'marked row') + ' to keep or undo' : '',
       showAll: showMarks,

@@ -7,7 +7,7 @@ window.ORGFLOWS = {
     says: 'Say what should happen, and when. It drafts the change, the hub checks it, and nothing is saved until you save it. It changes the hub\u2019s workflows; it can\u2019t add a new one.',
     ideas: [
       { text: 'Have a security auditor read changes to credentials', why: '2 of 9 pull requests touched them', go: { flow: 'implementor', draft: 'security' } },
-      { text: 'Test boot and kernel changes on a device', why: 'Proposed, not built. The Steward\u2019s change waits for you', go: { flow: 'implementor', draft: 'device' } },
+      { text: 'Test boot and kernel changes on a device', why: 'Proposed, not built. The Steward\u2019s change is waiting for your answer', go: { flow: 'implementor', draft: 'device' } },
       { text: 'When a run fails on main, find out why', why: 'You started this by hand 4 times', go: { flow: '', said: 'When a run fails on main, find out why, and fix it if it\u2019s small.' } },
     ],
   },

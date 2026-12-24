@@ -21,7 +21,7 @@ window.ORGASKS = [
     questions: [
       { id: 'card', header: 'Card', question: 'How should a lent device show on the Work page?', multi: false, options: [
         { label: 'A line under the repositories (Recommended)', recommended: true, description: 'One line with the device, what runs and how long is left.',
-          preview: { kind: 'text', body: 'repositories: images, shell, hub\nimages: 2 working    shell: asks you    hub: idle\n\nNote Air   Lent: cold boot test, 5 min left   [Take back]' } },
+          preview: { kind: 'text', body: 'repositories: images, shell, hub\nimages: 2 working    shell: 1 waiting    hub: idle\n\nNote Air   Lent: cold boot test, 5 min left   [Take back]' } },
         { label: 'A card of its own at the top', recommended: false, description: 'Bigger, with the tests that wait and a button to take it back.',
           preview: { kind: 'text', body: 'Note Air   [Lent]\nCold boot with a broken kernel    5 min left\n1 test waits after it\n[Take back]  [Open]\n\nimages   shell   hub' } },
         { label: 'Only on the piece of work', recommended: false, description: 'The Work page stays as it is.',
@@ -53,3 +53,7 @@ window.ORGASKS = [
     decision: { id: 'd-3f2a', made: '4 min ago', says: 'Go for reboot and eye-test, on note-air, for handoff-lead, 2 runs left', actions: ['reboot', 'eye-test'], device: 'note-air', ends: 2,
       why: 'Cold boot with a kernel that can\u2019t start, then a normal boot again. About 8 minutes; if the fallback fails, you hold the power button.', after: 'Thanks. I\u2019m running both boot tests now.' } },
 ];
+
+// What is asked, in one line: the list in Needs you and the line in a conversation say the same.
+window.ORGASKED = (a) => a.title || (a.kind === 'merge' ? 'Merge ' + a.refs[0] + '?' : a.kind === 'device' ? 'May it use ' + a.decision.device + '?'
+  : a.kind === 'permission' ? 'Run a command?' : a.questions.length > 1 ? a.questions.length + ' questions: ' + a.questions.map((q) => q.header).join(', ') : a.questions[0].question);

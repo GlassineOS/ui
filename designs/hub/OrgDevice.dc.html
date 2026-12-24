@@ -16,7 +16,6 @@
 </helmet>
 <div class="ow" style="min-height: 0; padding-bottom: 0"><main class="ow-dmain dv">
   <div><h1>Devices</h1><p class="ow-soft">Sessions share a device by its lock: one at a time, and only with what you allow here.</p></div>
-  <sc-if value="{{ wants }}" hint-placeholder-val="{{ true }}"><div class="ow-ask"><div><b>1 session asks for a device</b><p>Cold boot with a kernel that can’t start, then a normal boot again. About 8 minutes; if the fallback fails, you hold the power button.</p></div><div><button class="ow-btn" data-main="true" onClick="{{ answer }}">Answer</button></div></div></sc-if>
   <sc-for list="{{ devices }}" as="d" hint-placeholder-count="1">
     <section aria-label="{{ d.name }}"><h2>{{ d.name }}</h2>
       <ul class="ow-facts"><sc-for list="{{ d.lines }}" as="l" hint-placeholder-count="4"><li>{{ l }}.</li></sc-for>
@@ -27,6 +26,7 @@
     </section>
   </sc-for>
   <section aria-label="Lend it"><h2>Lend it</h2>
+    <sc-if value="{{ wants }}" hint-placeholder-val="{{ true }}"><p class="ow-held"><span>Waiting for your answer: Implementor asks for note-air.</span><button class="ow-back" aria-haspopup="dialog" onClick="{{ answer }}">Answer</button></p></sc-if>
     <p class="ow-soft">Looking at a device and copying files needs no permission. These do:</p>
     <div class="dv-acts" role="group" aria-label="What may be done"><sc-for list="{{ actions }}" as="a" hint-placeholder-count="5"><label class="dv-act"><input type="checkbox" checked="{{ a.on }}" onChange="{{ a.toggle }}"><span><b>{{ a.label }}</b><span>{{ a.what }}</span></span></label></sc-for></div>
     <div class="dv-row" role="radiogroup" aria-label="For how long"><sc-for list="{{ lengths }}" as="l" hint-placeholder-count="4"><label class="dv-pick"><input type="radio" name="dv-length" checked="{{ l.on }}" onChange="{{ l.pick }}">{{ l.label }}</label></sc-for></div>
@@ -83,7 +83,7 @@ class Component extends DCLogic {
     const ended = p.holder === 'ended' && !st.broken;
     return {
       wants: p.asking === undefined ? !st.allowed.length : !!p.asking,
-      answer: () => { if (p.onNeeds) p.onNeeds(); else location.assign('OrgWork.dc.html?p.needs=open'); },
+      answer: () => { if (p.onNeeds) p.onNeeds('handoff-lead'); else location.assign('OrgWork.dc.html?p.needs=open&p.at=handoff-lead'); },
       devices: window.ORGWORK.devices.map((v) => ({ name: v.name, lines: off ? v.offLines : ended ? [v.lines[0], 'Held by devices-tool: a screenshot test. Since 09:12. Reported 2 min ago', ...v.lines.slice(2)] : v.lines, off, ended,
         ask: () => this.setState({ note: 'Asked ' + v.name + '. Its report is below.' }), look: () => this.setState({ screen: 1 }), note: off ? 'It isn\u2019t on USB, so it can\u2019t be asked.' : st.note,
         breaking: String(st.breaking), showBreak: st.breaking && ended, toggleBreak: () => this.setState({ breaking: !st.breaking }),

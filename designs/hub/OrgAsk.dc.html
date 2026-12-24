@@ -30,21 +30,6 @@
           </div>
         </sc-if>
 
-        <sc-if value="{{ c.isLine }}" hint-placeholder-val="{{ false }}">
-          <div class="oa-line">
-            <i class="ow-face" data-fam="{{ c.family }}" aria-hidden="true">{{ c.face }}</i>
-            <h3>{{ c.title }}</h3>
-            <p class="oa-lmeta">{{ c.lineMeta }}</p>
-            <sc-if value="{{ c.sentence }}" hint-placeholder-val="{{ false }}"><p>{{ c.sentence }}</p></sc-if>
-            <sc-if value="{{ c.lineWhy }}" hint-placeholder-val="{{ false }}"><p><b>Why, in its words:</b> {{ c.lineWhy }}</p></sc-if>
-            <sc-if value="{{ c.lineFact }}" hint-placeholder-val="{{ false }}"><p class="ow-small ow-soft">{{ c.lineFact }}</p></sc-if>
-            <div class="oa-lfoot">
-              <sc-if value="{{ c.simple }}" hint-placeholder-val="{{ false }}"><div class="oa-go" data-stack="true"><sc-for list="{{ c.buttons }}" as="b" hint-placeholder-count="2"><button class="ow-btn" data-main="{{ b.main }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div><button class="oa-link" onClick="{{ c.openIt }}">{{ c.linkWords }}</button></sc-if>
-              <sc-if value="{{ c.complex }}" hint-placeholder-val="{{ false }}"><p><b>{{ c.shape }}</b>{{ c.recWords }}</p><button class="ow-btn" data-main="true" onClick="{{ c.openIt }}">Answer</button></sc-if>
-            </div>
-          </div>
-        </sc-if>
-
         <sc-if value="{{ c.isFull }}" hint-placeholder-val="{{ true }}">
           <header class="oa-head">
             <i class="ow-face" data-fam="{{ c.family }}" aria-hidden="true">{{ c.face }}</i>
@@ -183,7 +168,7 @@
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"iid":{"editor":"select","options":["revoked-fix","devices-page","keep-branch","push-locks","merge-96","lend","all"],"default":"revoked-fix"},"size":{"editor":"select","options":["full","line"],"default":"full"},"demo":{"editor":"select","options":["","compare","multi","review","askback","denied","sent"],"default":""},"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"alone":{"editor":"boolean","default":true},"$preview":{"width":1000,"height":900},"$states":[{"id":"preview","name":"Options with previews"},{"id":"compare","name":"Previews side by side","props":{"demo":"compare"}},{"id":"steps","name":"Three questions, the first","props":{"iid":"devices-page"}},{"id":"multi","name":"Choose any","props":{"iid":"devices-page","demo":"multi"}},{"id":"review","name":"Review before sending","props":{"iid":"devices-page","demo":"review"}},{"id":"askback","name":"Ask back, its field open","props":{"demo":"askback"}},{"id":"permission","name":"Permission","props":{"iid":"push-locks"}},{"id":"denied","name":"Deny, with the reason field","props":{"iid":"push-locks","demo":"denied"}},{"id":"simple","name":"A simple one","props":{"iid":"keep-branch"}},{"id":"merge","name":"A merge to decide","props":{"iid":"merge-96"}},{"id":"go","name":"A session asks for a device","props":{"iid":"lend"}},{"id":"sent","name":"Sent","props":{"iid":"devices-page","demo":"sent"}},{"id":"line","name":"As lines in a list","props":{"iid":"all","size":"line"}},{"id":"night","name":"Night","props":{"scheme":"night"}},{"id":"eink","name":"E-ink","props":{"scheme":"eink"}}]}'>
+<script type="text/x-dc" data-dc-script data-props='{"iid":{"editor":"select","options":["revoked-fix","devices-page","keep-branch","push-locks","merge-96","lend","all"],"default":"revoked-fix"},"demo":{"editor":"select","options":["","compare","multi","review","askback","denied","sent"],"default":""},"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"alone":{"editor":"boolean","default":true},"$preview":{"width":1000,"height":900},"$states":[{"id":"preview","name":"Options with previews"},{"id":"compare","name":"Previews side by side","props":{"demo":"compare"}},{"id":"steps","name":"Three questions, the first","props":{"iid":"devices-page"}},{"id":"multi","name":"Choose any","props":{"iid":"devices-page","demo":"multi"}},{"id":"review","name":"Review before sending","props":{"iid":"devices-page","demo":"review"}},{"id":"askback","name":"Ask back, its field open","props":{"demo":"askback"}},{"id":"permission","name":"Permission","props":{"iid":"push-locks"}},{"id":"denied","name":"Deny, with the reason field","props":{"iid":"push-locks","demo":"denied"}},{"id":"simple","name":"A simple one","props":{"iid":"keep-branch"}},{"id":"merge","name":"A merge to decide","props":{"iid":"merge-96"}},{"id":"go","name":"A session asks for a device","props":{"iid":"lend"}},{"id":"sent","name":"Sent","props":{"iid":"devices-page","demo":"sent"}},{"id":"night","name":"Night","props":{"scheme":"night"}},{"id":"eink","name":"E-ink","props":{"scheme":"eink"}}]}'>
 const RECOMMENDED = ' (Recommended)';
 // what a device may be asked for, in the words of the Devices page
 const ACTIONS = { reboot: ['Restart it', 'Everything open on it closes'], suspend: ['Put it to sleep', 'It may need its button to wake'], 'close-apps': ['Close apps', 'What isn\u2019t saved there is lost'],
@@ -196,8 +181,6 @@ const answered = (st, q) => !emptyElse(st, q) && (picksOf(st, q).length > 0 || !
 const wordsOf = (st, q) => [...picksOf(st, q).map(shown1), ...(textOf(st, q) ? [textOf(st, q)] : [])].join(', ');
 const recs = (q) => q.options.filter((o) => o.recommended).map((o) => o.label);
 const isDecision = (a) => ['merge', 'device', 'change'].includes(a.kind);
-// a simple question keeps its buttons in a list; anything with more to read opens first
-const isSimple = (a) => a.kind === 'question' && a.questions.length === 1 && !a.questions[0].multi && a.questions[0].options.length <= 3 && a.questions[0].options.every((o) => !o.description && !o.preview);
 
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { by: {} }; }
@@ -282,36 +265,32 @@ class Component extends DCLogic {
       typeNote: (e) => { const t = e.target.value; this.set(a, (c) => ({ notes: { ...c.notes, [q.id]: t } })); },
     };
   }
-  card(a, size) {
+  card(a) {
     const st = this.st(a), sent = st.sent, qs = a.questions, q0 = qs[0], dec = isDecision(a), permission = a.kind === 'permission', steward = a.session === 'steward';
     const many = qs.length > 1, review = many && st.step >= qs.length;
     // a merge or a device is a card of its own; only a drafted workflow change keeps the record's card
     const ruling = a.kind === 'merge' || a.kind === 'device', merge = a.kind === 'merge';
     const title = ruling ? (merge ? 'Merge ' + a.refs[0] + '?' : 'May it use ' + a.decision.device + '?') : dec ? a.decision.says : permission ? 'Run a command?' : many ? qs.length + ' questions' : q0.question;
     const who = steward ? 'The Steward' : a.who;
-    const change = a.kind === 'change', line = !change && !sent && size === 'line';
-    const base = { id: a.id, label: ruling && !line ? 'Decision for ' + a.session + ', waiting' : who + ': ' + title, sent: String(!!sent), isDone: !change && !!sent, isLine: line, lineFact: a.kind === 'merge' ? 'For the commit ' + a.decision.head + ' only. If the pull request changes, this ends.' : '', isFull: !dec && !sent && !line, isRuling: ruling && !sent && !line, isDecision: change,
+    const change = a.kind === 'change';
+    const base = { id: a.id, label: ruling ? 'Decision for ' + a.session + ', waiting' : who + ': ' + title, sent: String(!!sent), isDone: !change && !!sent, isFull: !dec && !sent, isRuling: ruling && !sent, isDecision: change,
       title, family: a.family, face: a.face, session: a.session, sessionHref: 'OrgWork.dc.html?p.open=' + a.session, refs: a.refs };
     if (change) {
       const d = a.decision;
       const set = (k) => (e) => { const v = e.target.value; this.set(a, () => ({ [k]: v })); };
-      return { ...base, d, kindWord: 'WORKFLOW CHANGE', href: d.href || '', openDraft: () => location.assign(d.href), stateWord: sent ? sent.word : 'Waiting for you', decided: String(!!sent), open: !sent,
+      return { ...base, d, kindWord: 'WORKFLOW CHANGE', href: d.href || '', openDraft: () => location.assign(d.href), stateWord: sent ? sent.word : 'Waiting for your answer', decided: String(!!sent), open: !sent,
         words: st.words, typeWords: set('words'), whyNot: st.whyNot, typeWhyNot: set('whyNot'),
         sayNo: () => this.decide(a, 'Say no', 'Said no', 'soft', '', this.st(a).whyNot || 'No') };
     }
     if (ruling && !sent) {
       const d = a.decision, actions = d.actions || [], on = actions.filter((x) => !st.off[x]);
       const yes = merge ? 'Approve the merge' : 'Lend it';
-      const open = () => { if (this.props.onOpen) this.props.onOpen(a.id); else location.assign('OrgAsk.dc.html?p.iid=' + a.id); };
       const approve = () => {
         const s = this.st(a), note = s.words.trim();
         this.finish(a, { word: merge ? '\u2713 Approved' : '\u2713 Lent', tone: 'pass', result: note ? 'Your words: \u201c' + note + '\u201d' : '', answers: [], words: note || yes,
           allow: merge ? null : { actions: actions.filter((x) => !s.off[x]), amount: Number(s.amount), unit: s.unit } });
       };
       const no = (why) => this.finish(a, { word: 'Said no', tone: 'soft', result: why ? 'It was told: \u201c' + why + '\u201d' : '', answers: [], words: why || 'Say no' });
-      if (line) return { ...base, lineMeta: [who, 'waiting ' + a.since, ...a.refs].join(' \u00b7 '), sentence: '', lineWhy: d.why, simple: merge, complex: !merge, linkWords: 'Look closer', openIt: open,
-        buttons: !merge ? [] : [{ label: yes, main: 'true', pick: approve }, { label: 'Say no', main: 'false', pick: () => no('') }],
-        shape: actions.map((x) => ACTIONS[x][0]).join(', '), recWords: '' };
       return { ...base, whoWords: who + (merge ? ' asks to merge' : ' asks for a device'), sinceWords: 'Waiting ' + a.since, why: d.why, yes, approve,
         fact: merge ? 'For the commit ' + d.head + ' only. If the pull request changes, this ends.' : 'Only ' + a.session + ' may use this.',
         go: merge ? null : { actions: actions.map((x) => ({ label: ACTIONS[x][0], what: ACTIONS[x][1], on: !st.off[x], toggle: () => this.set(a, (c) => ({ off: { ...c.off, [x]: !c.off[x] } })) })),
@@ -325,16 +304,6 @@ class Component extends DCLogic {
     if (sent) {
       return { ...base, doneWord: sent.word, doneTone: sent.tone, result: sent.result, refWords: a.refs.map((r) => ' \u00b7 ' + r).join(''),
         done: sent.answers.filter((x) => x.header && !sent.result).map((x) => ({ header: x.header, answer: [...x.labels.map(shown1), ...(x.other ? [x.other] : [])].join(', '), note: x.note, noteWords: 'Note: ' + x.note })) };
-    }
-    if (line) {
-      const withPreview = qs.some((q) => q.options.some((o) => o.preview));
-      const rec = !permission && qs.every((q) => recs(q).length) ? qs.map((q) => recs(q).map(shown1).join(', ')).join('; ') : '';
-      const simple = isSimple(a);
-      return { ...base, lineMeta: [who, 'waiting ' + a.since, ...a.refs].join(' \u00b7 '), sentence: permission ? a.why : '',
-        simple, complex: !simple, linkWords: 'Answer in your own words', buttons: !simple ? [] : q0.options.map((o) => ({ label: shown1(o.label), main: String(!!o.recommended),
-          pick: () => this.finish(a, this.result(a, { ...this.st(a), picks: { [q0.id]: [o.label] }, elseOn: {} })) })),
-        shape: permission ? 'A command to read first' : (many ? qs.map((q) => q.header || q.question).join(', ') : q0.options.length + ' options') + (withPreview ? ', with previews' : ''),
-        recWords: rec ? (steward ? 'Steward\u2019s pick: ' : 'Recommended: ') + rec : '', openIt: () => { if (this.props.onOpen) this.props.onOpen(a.id); else location.assign('OrgAsk.dc.html?p.iid=' + a.id); } };
     }
     const missing = qs.filter((q) => !answered(st, q));
     const typing = qs.filter((q) => emptyElse(st, q));
@@ -380,10 +349,9 @@ class Component extends DCLogic {
   }
   renderVals() {
     const p = this.props, all = window.ORGASKS || [];
-    const size = p.size || 'full';
     // a page that passes `ask` and has none shows nothing, never an example
     const asks = 'ask' in p ? (p.ask ? [p.ask] : []) : p.iid === 'all' ? all : all.filter((a) => a.id === (p.iid || 'revoked-fix'));
-    const cards = asks.map((a) => this.card(a, size));
+    const cards = asks.map((a) => this.card(a));
     const sent = cards.filter((c) => c.isDone);
     return {
       theme: p.scheme === 'night' ? 'white-night' : p.scheme === 'eink' ? 'white-eink' : p.scheme === 'paper' ? 'white-paper' : null,

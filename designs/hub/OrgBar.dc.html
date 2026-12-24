@@ -18,7 +18,7 @@
     <strong>GlassineOS</strong>
     <nav aria-label="Main"><sc-for list="{{ pages }}" as="p" hint-placeholder-count="4"><a href="{{ p.href }}" aria-current="{{ p.on }}">{{ p.label }}</a></sc-for></nav>
     <div class="fr-end">
-      <button class="fr-needs" data-any="{{ any }}" aria-haspopup="dialog" onClick="{{ needs }}">{{ waiting }}</button>
+      <button class="fr-bell" data-any="{{ any }}" aria-haspopup="dialog" aria-label="{{ waiting }}" onClick="{{ needs }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><sc-if value="{{ n }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true">{{ n }}</span></sc-if></button>
       <button class="fr-plain fr-who" onClick="{{ newWork }}">New work</button>
       <div class="fr-more"><button class="fr-plain" aria-expanded="{{ open }}" onClick="{{ toggle }}" onKeyDown="{{ key }}">More</button>
         <sc-if value="{{ shown }}" hint-placeholder-val="{{ false }}">
@@ -32,7 +32,7 @@
         </sc-if></div></div></header>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"here":{"editor":"select","options":["work","roadmap","knowledge","workflows","device"],"default":"work"},"$preview":{"width":1440,"height":560},"$states":[{"id":"closed","name":"The bar"},{"id":"menu","name":"More, opened","props":{"menu":"open"}}],"menu":{"editor":"select","options":["","open"],"default":""}}'>
+<script type="text/x-dc" data-dc-script data-props='{"here":{"editor":"select","options":["work","roadmap","knowledge","workflows","device"],"default":"work"},"$preview":{"width":1440,"height":560},"$states":[{"id":"closed","name":"The bar"},{"id":"menu","name":"More, opened","props":{"menu":"open"}},{"id":"quiet","name":"Nothing waits","props":{"count":"0"}}],"menu":{"editor":"select","options":["","open"],"default":""},"count":{"editor":"text","default":"7"}}'>
 // The pages from before the frame; where the older boards draw one, the entry leads there.
 const MORE = [['Issues and pull requests', 'Work.dc.html'], ['Runs', 'Work.dc.html'], ['Merge queue', 'Work.dc.html'], ['All sessions, side by side', 'Sessions.dc.html'],
   ['Ended sessions and cleanup', 'History.dc.html'], ['Profiles and models', ''], ['Devices', 'OrgDevicePage.dc.html'], ['GitHub Apps', ''], ['Repositories and host checks', '']];
@@ -40,10 +40,10 @@ const PAGES = [['work', 'Work', 'OrgWork.dc.html'], ['roadmap', 'Roadmap', 'OrgR
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { open: props.menu === 'open', said: '' }; }
   renderVals() {
-    const p = this.props, open = this.state.open, n = p.count === undefined ? 6 : Number(p.count);
+    const p = this.props, open = this.state.open, n = p.count === undefined ? 7 : Number(p.count);
     return {
       pages: PAGES.map(([id, label, href]) => ({ label, href, on: (p.here || 'work') === id ? 'page' : null })),
-      any: String(n > 0), waiting: n ? n + (n === 1 ? ' thing waits for you' : ' things wait for you') : 'Nothing waits',
+      any: String(n > 0), n: n || '', waiting: n ? n + (n === 1 ? ' thing waits for you' : ' things wait for you') : 'Nothing waits for you',
       needs: () => { if (p.needs) p.needs(); else location.assign('OrgWork.dc.html?p.needs=open'); },
       newWork: () => location.assign('Launch.dc.html'),
       open: String(open), shown: open, toggle: () => this.setState({ open: !open, said: '' }), key: (e) => { if (e.key === 'Escape') this.setState({ open: false }); },

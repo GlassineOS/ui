@@ -950,6 +950,15 @@
    "page": "work-home",
    "is_interactive": true
   },
+  "OrgNotesAsk.dc.html": {
+   "x": 3960,
+   "y": 9900,
+   "w": 840,
+   "h": 1500,
+   "title": "Needs you · proposed changes to the notes",
+   "page": "work-home",
+   "is_interactive": true
+  },
   "OrgBar.dc.html": {
    "x": 5750,
    "y": 0,
@@ -1060,7 +1069,8 @@
   "OrgRoadmap.dc.html",
   "OrgKnowledge.dc.html",
   "PhoneOrgRoadmap.dc.html",
-  "PhoneOrgKnowledge.dc.html"
+  "PhoneOrgKnowledge.dc.html",
+  "OrgNotesAsk.dc.html"
  ],
  "notes": {
   "s1": {

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Proposed changes to the notes, in Needs you</title>
+<script src="./support.js"></script>
+<script src="data/orgknow.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+<link rel="stylesheet" href="orgknow.css">
+</helmet>
+<div class="ow ok ny-notes" data-theme="{{ theme }}" tabindex="-1" style="min-height: 0; padding: 0; background: transparent">
+  <div style="padding: 16px 20px 12px"><h2 style="margin: 0; font-size: 20px; font-weight: 600">Archivist proposes changes to the notes</h2><p class="ow-soft">Nothing changes until you apply it.</p></div>
+    <div class="ok-ops">
+      <sc-for list="{{ ops }}" as="o" hint-placeholder-count="4">
+        <article class="ok-op" data-verdict="{{ o.verdict }}">
+          <header><h3>{{ o.verb }}</h3><span class="ow-small ow-soft">{{ o.topic }}</span></header>
+          <div class="ok-ba">
+            <div data-side="before"><b>Now</b><sc-for list="{{ o.before }}" as="b" hint-placeholder-count="1"><p>{{ b.text }}<small>{{ b.meta }}</small></p></sc-for></div>
+            <div data-side="after"><b>After</b><p>{{ o.after }}</p></div>
+          </div>
+          <p class="ok-why"><b>Why:</b> {{ o.why }}</p>
+          <p class="ow-mono ow-soft">{{ o.cmd }}</p>
+          <div class="ok-verdict" role="group" aria-label="{{ o.verb }}"><button class="ow-btn" aria-pressed="{{ o.kept }}" onClick="{{ o.keep }}">{{ o.keepWords }}</button><button class="ow-btn" aria-pressed="{{ o.refused }}" onClick="{{ o.refuse }}">{{ o.refuseWords }}</button></div>
+        </article>
+      </sc-for>
+      <div class="ok-apply"><button class="ow-btn" data-main="{{ canApply }}" disabled="{{ cannotApply }}" onClick="{{ apply }}">{{ applyWords }}</button><span class="ow-small">{{ applyNote }}</span></div>
+    </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"demo":{"editor":"select","options":["","judged"],"default":""},"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"$preview":{"width":840,"height":1500},"$states":[{"id":"open","name":"Nothing judged yet"},{"id":"judged","name":"Three kept, one refused","props":{"demo":"judged"}},{"id":"night","name":"At night","props":{"scheme":"night"}}]}'>
+const HOW = { decided: 'decided', user: 'you decided', seen: 'seen on a device', inferred: 'follows from', guess: 'guess', open: 'open question', archive: 'not reviewed' };
+const when = (d) => d ? d.split('-').reverse().map((x, i) => i === 1 ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x - 1] : String(+x)).join(' ') : '';
+const n = (k, one) => k + ' ' + (k === 1 ? one : one + 's');
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { verdict: props.demo === 'judged' ? { p1: 'keep', p2: 'keep', p3: 'keep', p4: 'no' } : {} }; }
+  renderVals() {
+    const K = window.ORGKNOW, verdict = this.state.verdict, scheme = this.props.scheme;
+    const topic = (id) => { for (const [, ts] of K.areas) { const t = ts.find((x) => x[0] === id); if (t) return t[1]; } return id; };
+    const kept = K.ops.filter((o) => verdict[o.id] === 'keep'), refused = K.ops.filter((o) => verdict[o.id] === 'no');
+    const judge = (id, v) => () => this.setState((s) => ({ verdict: { ...s.verdict, [id]: s.verdict[id] === v ? '' : v } }));
+    const done = kept.length ? n(kept.length, 'change') + ' applied.' : 'Set aside. Nothing changed.';
+    return {
+      theme: scheme ? 'white-' + scheme : null,
+      ops: K.ops.map((o) => {
+        const v = verdict[o.id] || '';
+        return { verb: o.verb, topic: topic(o.topic), before: o.before.map((id) => { const c = K.claims.find((x) => x.id === id); return { text: c.text, meta: id + ', ' + HOW[c.how] + ', ' + when(c.date) }; }),
+          after: o.after || 'Nothing: only the id, the date and the reason stay.', why: o.why, cmd: o.cmd, verdict: v, kept: String(v === 'keep'), refused: String(v === 'no'), keep: judge(o.id, 'keep'), refuse: judge(o.id, 'no'),
+          keepWords: v === 'keep' ? '\u2713 Kept' : 'Keep', refuseWords: v === 'no' ? '\u2715 Refused' : 'Refuse' };
+      }),
+      canApply: String(kept.length > 0), cannotApply: false, applyWords: kept.length ? 'Apply ' + n(kept.length, 'change') : 'Set all aside',
+      applyNote: refused.length && kept.length ? n(refused.length, 'refused change') + ' set aside with it.' : 'Nothing is deleted: what is replaced or retracted stays in the topic\u2019s History.',
+      apply: () => { if (this.props.onAnswer) this.props.onAnswer({ word: kept.length ? '\u2713 Applied' : 'Set aside', words: done }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -12,10 +12,10 @@
 <meta name="viewport" content="width=device-width">
 <style>body{margin:0}</style>
 </helmet>
-<dc-import name="OrgWork" tab="work"></dc-import>
+<dc-import name="OrgWork" tab="work" needs="{{ needs }}" demo="{{ demo }}"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2400}}'>
-class Component extends DCLogic { renderVals() { return {}; } }
+<script type="text/x-dc" data-dc-script data-props='{"needs":{"editor":"select","options":["","open"],"default":""},"demo":{"editor":"select","options":["","sent","empty","past"],"default":""},"$preview":{"width":390,"height":2400},"$states":[{"id":"home","name":"Work"},{"id":"needs","name":"Needs you","props":{"needs":"open"}},{"id":"needs-sent","name":"Needs you, after answering one","props":{"needs":"open","demo":"sent"}},{"id":"needs-empty","name":"Needs you, nothing left","props":{"needs":"open","demo":"empty"}},{"id":"needs-past","name":"Needs you: what you allowed and answered","props":{"needs":"open","demo":"past"}}]}'>
+class Component extends DCLogic { renderVals() { return { needs: this.props.needs || '', demo: this.props.demo || '' }; } }
 </script>
 </body>
 </html>

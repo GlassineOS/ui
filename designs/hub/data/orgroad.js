@@ -24,7 +24,7 @@ window.ORGROAD = {
       steps: [
         { id: 'd1', title: 'Device tool', state: 'done', parts: [['workspace#24', 'pr', 'merged', 'Devices by name, commands, files and screenshots under the lock']] },
         { id: 'd2', title: 'Device page and wake-up', state: 'done', after: ['d1'], parts: [['hub#120', 'pr', 'merged', 'Ask, show the screen, wake who waits for the lock']] },
-        { id: 'd3', title: 'How a lent device shows', state: 'waits', who: ['devices-page'], after: ['d2'], note: 'Three questions for you', parts: [['ui#115', 'pr', 'open', 'Hub boards: Work, Workflows and devices']] },
+        { id: 'd3', title: 'How a lent device shows', state: 'waits', who: ['devices-page'], after: ['d2'], note: 'Three questions', parts: [['ui#115', 'pr', 'open', 'Hub boards: Work, Workflows and devices']] },
         { id: 'd4', title: 'The hub runs the tests (proposed)', state: 'open', after: ['d3'], parts: [] },
       ] },
     { id: 'images', ref: 'hub#8', when: 'now', stage: 'progress', title: 'Every image is built from stages, and can be built again',

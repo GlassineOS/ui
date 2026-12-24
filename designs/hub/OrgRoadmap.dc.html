@@ -38,7 +38,7 @@
           </div>
         </div>
         <sc-if value="{{ setup }}" hint-placeholder-val="{{ false }}">
-          <section class="ow-group" data-rank="0"><h2>Needs you</h2><div class="rm-setup"><p><b>{{ setup.title }}</b></p><p>{{ setup.text }}</p>
+          <section class="ow-group"><h2>Set up the board</h2><div class="rm-setup"><p><b>{{ setup.title }}</b></p><p>{{ setup.text }}</p>
             <sc-if value="{{ setup.command }}" hint-placeholder-val="{{ false }}"><pre data-theme="white-night" tabindex="0">{{ setup.command }}</pre></sc-if>
             <sc-if value="{{ setup.go }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" data-main="true" onClick="{{ setup.go }}">{{ setup.label }}</button></sc-if></div></section>
         </sc-if>
@@ -171,7 +171,7 @@
       </main>
     </div>
   </div>
-  <nav class="ow-bar" aria-label="Phone"><button onClick="{{ openWork }}">Work</button><button onClick="{{ openSessions }}">Sessions ({{ nWaits }})</button><button onClick="{{ openSteward }}">Steward</button></nav>
+  <nav class="ow-bar" aria-label="Phone"><button onClick="{{ openWork }}">Work</button><button onClick="{{ openSessions }}">Sessions</button><button onClick="{{ openSteward }}">Steward</button></nav>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"open":{"editor":"text","default":""},"step":{"editor":"text","default":""},"conflict":{"editor":"boolean","default":false},"view":{"editor":"select","options":["goals","board"],"default":"goals"},"setup":{"editor":"select","options":["","first","scope","missing"],"default":""},"$preview":{"width":1440,"height":2300},"$states":[{"id":"home","name":"The goals"},{"id":"goal","name":"A goal opened","props":{"open":"handoff"},"from":[{"state":"home","label":"Open a goal"}]},{"id":"step","name":"A step opened","props":{"open":"epd","step":"e1"}},{"id":"unplanned","name":"A goal with no written plan","props":{"open":"testenv"}},{"id":"conflict","name":"Changed on GitHub while you edited","props":{"open":"handoff","conflict":true}},{"id":"finished","name":"A goal that looks finished","props":{"open":"flatpak"}},{"id":"board","name":"As a board","props":{"view":"board"},"from":[{"state":"home","label":"Board"}]},{"id":"first","name":"Nothing on GitHub yet","props":{"setup":"first"}},{"id":"scope","name":"The login can’t see projects","props":{"setup":"scope"}},{"id":"night","name":"At night","props":{"open":"handoff","scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"open":"handoff","scheme":"eink"}}]}'>
@@ -179,7 +179,7 @@ const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
 const list = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const STAGES = [['planned', 'Planned'], ['progress', 'In progress'], ['review', 'In review'], ['done', 'Done']];
 const WHENS = [['', 'No time set'], ['now', 'Now'], ['next', 'Next'], ['later', 'Later']];
-const WORDS = { done: 'Done', now: 'In work', waits: 'Waits for you', open: 'Nobody on it' };
+const WORDS = { done: 'Done', now: 'In work', waits: 'Waiting for your answer', open: 'Nobody on it' };
 const isDone = (p) => p[2] === 'merged' || p[2] === 'closed';
 const TONE = { merged: 'pass', closed: 'pass', 'checks fail': 'fail', open: 'soft', draft: 'soft' };
 // a plan is written when a step is more than an issue that names the goal: without one, all closed isn't all there is
@@ -234,11 +234,11 @@ class Component extends DCLogic {
     const waits = steps.some((s) => s.state === 'waits') || people.some((x) => x.waits === 'true');
     const unmet = g.done.filter((x) => x[1] !== 'met').length, allClosed = steps.length > 0 && nDone === steps.length, finished = allDone(g);
     const [status, tone] = g.stage === 'done' ? ['Finished', 'pass'] : allClosed && !written(g) ? ['Needs a plan', 'back'] : allClosed ? (unmet ? ['Needs a look', 'back'] : ['Looks finished', 'pass'])
-      : waits ? ['Waits for you', 'ask'] : !steps.length ? ['No plan yet', 'back'] : working ? [working + ' working', 'run'] : steps.some((s) => s.state === 'now') ? ['In work', 'run'] : ['Nobody on it', 'soft'];
+      : waits ? ['Waiting for your answer', 'ask'] : !steps.length ? ['No plan yet', 'back'] : working ? [working + ' working', 'run'] : steps.some((s) => s.state === 'now') ? ['In work', 'run'] : ['Nobody on it', 'soft'];
     const parts = steps.flatMap((s) => s.parts), repos = [...new Set(parts.map((p) => p[0].split('#')[0]))];
     const byRepo = repos.map((r) => { const all = parts.filter((p) => p[0].split('#')[0] === r), n = all.filter(isDone).length; return { repo: r, words: n + ' of ' + all.length, style: { width: Math.round(100 * n / all.length) + '%' } }; });
     const nameOf = (id) => (st.goals.find((x) => x.id === id) || {}).title;
-    const word = (s) => s.state === 'done' ? 'Done' : s.state === 'waits' ? s.note || WORDS.waits : s.state === 'now' ? WORDS.now : (s.after || []).some((a) => (steps.find((x) => x.id === a) || {}).state !== 'done') ? 'Not yet' : WORDS.open;
+    const word = (s) => s.state === 'done' ? 'Done' : s.state === 'waits' ? WORDS.waits : s.state === 'now' ? WORDS.now : (s.after || []).some((a) => (steps.find((x) => x.id === a) || {}).state !== 'done') ? 'Not yet' : WORDS.open;
     const col = group.filter((x) => !x.off), at = col.findIndex((x) => x.id === g.id);
     const swap = (list, d) => this.now((goals) => { const me = goals.findIndex((y) => y.id === g.id), other = goals.findIndex((y) => y.id === list[list.findIndex((x) => x.id === g.id) + d].id); [goals[me], goals[other]] = [goals[other], goals[me]]; });
     const out = { id: g.id, ref: g.ref, title: g.title, why: g.why, when: g.when, stage: g.stage, status, tone, waits: String(waits), finished: String(finished), open: String(open), people, steps, working,
@@ -262,9 +262,9 @@ class Component extends DCLogic {
     const said = draft ? 'Your changes aren’t saved yet.' : g.stage === 'done' ? 'This goal is finished.'
       : finished ? (unmet ? 'Every step is done. ' + plural(unmet, 'sign') + ' under Done when ' + (unmet === 1 ? 'isn’t' : 'aren’t') + ' ticked, so I would have a look before calling it finished.' : 'Every step is done. I would finish it.')
       : allClosed ? 'Every issue that belongs to it is closed, but no plan says if that was all of it.'
-      : needs ? '“' + needs.title + '” waits for you: ' + (needs.note || 'an answer').replace(/^./, (c) => c.toLowerCase()) + '.' : !steps.length ? 'This has no steps yet, so nobody could start on it.'
+      : needs ? '“' + needs.title + '” is waiting for your answer: ' + (needs.note || 'an answer').replace(/^./, (c) => c.toLowerCase()) + '.' : !steps.length ? 'This has no steps yet, so nobody could start on it.'
       : free ? '“' + free.title + '” can start now, and nobody is on it.' : 'The next step is in work.';
-    const offers = [...(needs && g.work ? [{ text: 'Answer it', go: () => go('OrgWork', 'p.open=' + g.work) }] : []), ...(!steps.length ? [{ text: 'Plan it with a session', go: launch }] : []),
+    const offers = [...(needs && g.work ? [{ text: 'Answer it', go: () => go('OrgWork', 'p.needs=open') }] : []), ...(!steps.length ? [{ text: 'Plan it with a session', go: launch }] : []),
       ...(allClosed && !written(g) && g.stage !== 'done' ? [{ text: 'Plan what’s left with a session', go: launch }] : []),
       ...(finished && unmet && g.stage !== 'done' ? [{ text: 'Add a step to check it', go: () => this.edit(g.id, 'New step “Check it” for ' + g.ref, (x) => { x.steps.push({ id: g.id + '-qa', title: 'Check what Done when says', state: 'open', after: [x.steps[x.steps.length - 1].id], parts: [] }); }) }] : []),
       ...(!needs && free ? [{ text: 'Show “' + free.title + '”', go: () => this.setState({ step: free.id }) }] : [])];
@@ -337,7 +337,6 @@ class Component extends DCLogic {
       ['later', 'Later', 'Decided, but not yet'], ['none', 'No time set', 'Not sorted into now, next or later'], ['done', 'Finished', '']];
     const groups = GROUPS.map(([id, name, hint]) => ({ id, name, hint, goals: shown.filter((g) => groupOf(g) === id).map((g, i) => this.goal(g, i, st.goals.filter((x) => groupOf(x) === id))) })).filter((s) => s.goals.length);
     const every = st.goals.map((g, i) => this.goal(g, i, st.goals.filter((x) => x.stage === g.stage)));
-    const waits = window.ORGWORK.sessions.filter((s) => s.ask).length;
     const go = (q1) => () => location.assign('OrgWork.dc.html?' + q1 + (this.props.scheme && this.props.scheme !== 'paper' ? '&p.scheme=' + this.props.scheme : ''));
     const off = st.goals.filter((g) => g.off).length;
     const SETUP = {
@@ -348,13 +347,13 @@ class Component extends DCLogic {
     const repos = [...new Set(st.goals.flatMap(reposOf))].sort();
     const open = st.goals.filter((g) => g.stage !== 'done');
     const finished = open.filter(allDone), unplanned = open.filter((g) => !written(g)), waiting = every.filter((g) => g.waits === 'true');
-    const has = (n) => n === 1 ? 'has' : 'have', waitWord = (n) => n === 1 ? 'waits' : 'wait';
-    const steward = [finished.length ? plural(finished.length, 'goal') + ' ' + has(finished.length) + ' every step done.' : '', waiting.length ? plural(waiting.length, 'goal') + ' ' + waitWord(waiting.length) + ' for you.' : '',
-      unplanned.length ? plural(unplanned.length, 'goal') + ' ' + has(unplanned.length) + ' no plan yet.' : ''].filter(Boolean).join(' ') || 'Nothing here needs you.';
+    const has = (n) => n === 1 ? 'has' : 'have';
+    const steward = [finished.length ? plural(finished.length, 'goal') + ' ' + has(finished.length) + ' every step done.' : '', waiting.length ? plural(waiting.length, 'goal') + ' ' + (waiting.length === 1 ? 'is' : 'are') + ' waiting for your answer.' : '',
+      unplanned.length ? plural(unplanned.length, 'goal') + ' ' + has(unplanned.length) + ' no plan yet.' : ''].filter(Boolean).join(' ') || 'Nothing here waits for your answer.';
     const unmet = (g) => g.done.some((x) => x[1] !== 'met');
     const ideas = [
       finished[0] && { id: finished[0].id, text: 'Look at “' + finished[0].title + '”', why: unmet(finished[0]) ? 'Every step is done, not every sign is ticked.' : 'Every step is done.', go: () => this.show(finished[0].id) },
-      waiting[0] && { id: 'w' + waiting[0].id, text: 'See what waits in “' + waiting[0].title + '”', why: 'Something there needs you.', go: () => this.show(waiting[0].id) },
+      waiting[0] && { id: 'w' + waiting[0].id, text: 'See what waits in “' + waiting[0].title + '”', why: 'Something there is waiting for your answer.', go: () => this.show(waiting[0].id) },
       ...['next', 'now'].map((w) => unplanned.find((g) => g.when === w && !g.steps.length)).filter(Boolean).slice(0, 1).map((g) => ({ id: 'p' + g.id, text: 'Plan “' + g.title + '”', why: 'It is ' + g.when + ', and has no plan.', go: () => location.assign('Launch.dc.html') })),
     ].filter(Boolean).slice(0, 3);
     const h = st.hist, last = h[h.length - 1];
@@ -362,8 +361,8 @@ class Component extends DCLogic {
     const filing = touched.flatMap((g) => g.steps.filter((s) => s.file && !s.parts.length).map((s) => 'an issue “' + s.title + '” in ' + s.file));
     const promoted = touched.some((g) => g.steps.some((s) => s.derived));
     return {
-      theme: 'white-' + (this.props.scheme || 'paper'), nWaits: waits,
-      summary: plural(st.goals.length, 'goal') + '. ' + waiting.length + ' ' + waitWord(waiting.length) + ' for you, ' + finished.length + ' ' + has(finished.length) + ' every step done, ' + unplanned.length + ' ' + has(unplanned.length) + ' no plan yet.',
+      theme: 'white-' + (this.props.scheme || 'paper'), 
+      summary: plural(st.goals.length, 'goal') + '. ' + waiting.length + ' waiting for your answer, ' + finished.length + ' ' + has(finished.length) + ' every step done, ' + unplanned.length + ' ' + has(unplanned.length) + ' no plan yet.',
       goalsOn: String(st.view === 'goals'), boardOn: String(st.view === 'board'), isGoals: st.view === 'goals', isBoard: st.view === 'board', toGoals: () => this.setState({ view: 'goals' }), toBoard: () => this.setState({ view: 'board' }),
       repo: st.repo, repos: [{ v: '', l: 'Every repository', on: String(!st.repo) }, ...repos.map((r) => ({ v: r, l: r, on: String(st.repo === r) }))], setRepo: (e) => this.setState({ repo: e.target.value }),
       find: st.find, setFind: (e) => this.setState({ find: e.target.value }), clear: () => this.setState({ find: '', repo: '' }), filtered, shownWords: plural(shown.length, 'goal') + ' shown.',

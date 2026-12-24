@@ -162,3 +162,10 @@ window.ORGTHREADS = function (sessions) {
 };
 
 // The words for one device, the same on the Work page, in one piece of work and on the device's own page.
+
+// what sessions reported as stopping them needlessly (hub spec 010 FR-009 to FR-016): examples
+window.ORGPROBLEMS = [
+  { id: 'p-41c0a7e2', title: 'The CI fixer can\u2019t rerun the job it fixed', tool: 'rerun', line: 'Holds it up \u00b7 Waits for your answer \u00b7 images-177 \u00b7 24 Dec, 09:12', tried: 'Rerun the failed job of images run 4007 after the fix was pushed.', said: 'this session can\u2019t use rerun', needs: 'To rerun failed jobs of the pull request it works on.', from: 'images-177, in the workflow pr-fix-checks, on images#177' },
+  { id: 'p-9be2115d', title: 'The QA step asks for a check this repository doesn\u2019t have', tool: 'request_move', line: 'Holds it up \u00b7 The Workflow author drafts a change \u00b7 docs-61 \u00b7 24 Dec, 08:40', tried: 'Move on to review with every check green.', said: 'pr.checks is not known: the repository runs no checks', needs: 'A way on for repositories without checks.', from: 'docs-61, in the workflow implementor, at work, on docs#61' },
+  { id: 'p-03d7f6aa', title: 'The code search finds nothing in a repository made today', tool: 'code_search', line: 'The Steward has read it \u00b7 researcher-search \u00b7 24 Dec, 08:02', tried: 'Search for the index format.', said: 'No matches; the repository isn\u2019t in the index.', needs: 'New repositories in the index within the hour, or an answer that says so.', from: 'researcher-search, in the workflow research' },
+];

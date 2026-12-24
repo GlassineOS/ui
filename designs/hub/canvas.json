@@ -829,31 +829,12 @@
    "is_interactive": true,
    "expand": "fill"
   },
-  "OrgWorkflow.dc.html": {
-   "x": 1520,
-   "y": 2900,
-   "w": 1440,
-   "h": 1100,
-   "title": "One workflow · a step in plain sentences, a proposed change",
-   "page": "work-home",
-   "is_interactive": true,
-   "expand": "fill"
-  },
   "PhoneOrgWorkflows.dc.html": {
    "x": 3040,
    "y": 2900,
    "w": 390,
    "h": 2600,
    "title": "Phone · Workflows",
-   "page": "work-home",
-   "is_interactive": true
-  },
-  "PhoneOrgWorkflow.dc.html": {
-   "x": 3510,
-   "y": 2900,
-   "w": 390,
-   "h": 1800,
-   "title": "Phone · one workflow",
    "page": "work-home",
    "is_interactive": true
   },
@@ -885,22 +866,22 @@
    "page": "work-home",
    "is_interactive": true
   },
-  "OrgAuthor.dc.html": {
-   "x": 0,
-   "y": 8000,
+  "OrgEditor.dc.html": {
+   "x": 1520,
+   "y": 2900,
    "w": 1440,
-   "h": 1100,
-   "title": "Writing a workflow · it takes shape beside the conversation",
+   "h": 1300,
+   "title": "The workflow editor · the real definition as rows, its settings, its TOML, its runs, and the author",
    "page": "work-home",
    "is_interactive": true,
    "expand": "fill"
   },
-  "PhoneOrgAuthor.dc.html": {
-   "x": 1520,
-   "y": 8000,
+  "PhoneOrgEditor.dc.html": {
+   "x": 3510,
+   "y": 2900,
    "w": 390,
    "h": 1500,
-   "title": "Phone · writing a workflow",
+   "title": "Phone · the workflow editor",
    "page": "work-home",
    "is_interactive": true
   }
@@ -992,14 +973,12 @@
   "PhoneOrgSessions.dc.html",
   "OrgChat.dc.html",
   "OrgWorkflows.dc.html",
-  "OrgWorkflow.dc.html",
   "PhoneOrgWorkflows.dc.html",
-  "PhoneOrgWorkflow.dc.html",
   "OrgDevicePage.dc.html",
   "PhoneOrgDevice.dc.html",
   "OrgDevice.dc.html",
-  "OrgAuthor.dc.html",
-  "PhoneOrgAuthor.dc.html"
+  "OrgEditor.dc.html",
+  "PhoneOrgEditor.dc.html"
  ],
  "notes": {
   "s1": {
@@ -1174,7 +1153,7 @@
   "w2": {
    "x": 0,
    "y": 2600,
-   "text": "Workflows as lines, with the work standing at its step",
+   "text": "Workflows: the overview, and an editor for the real definition",
    "kind": "title1",
    "maxW": 2960,
    "page": "work-home"
@@ -1183,14 +1162,6 @@
    "x": 0,
    "y": 5700,
    "text": "You lend the device, the hub runs the tests",
-   "kind": "title1",
-   "maxW": 2960,
-   "page": "work-home"
-  },
-  "w4": {
-   "x": 0,
-   "y": 7700,
-   "text": "Write and change workflows with an agent",
    "kind": "title1",
    "maxW": 2960,
    "page": "work-home"

@@ -375,22 +375,32 @@ function diff(x, y) {
   }
   return rows;
 }
-// how many rows differ from the base; a list that only changed its order counts once
+// how many rows differ from the base; a list that only changed its order counts once, and so does a state added or taken away whole
 function changes(a, b) {
   const units = (d) => {
-    const u = new Map(), order = [];
+    const u = new Map(), order = new Map([['start', d.start.map((s) => s._id)], ['state', Object.values(d.state).map((s) => s._id)]]), of = new Map();
     for (const l of toml(d)) u.set(l.row, (u.get(l.row) || '') + l.t + '\n');
-    order.push(d.start.map((s) => s._id), Object.values(d.state).map((s) => s._id));
-    for (const s of Object.values(d.state)) order.push((s.manages || []).map((x) => x._id), (s.exit || []).map((x) => x._id));
-    return { u, order };
+    for (const s of Object.values(d.state)) {
+      const inside = [...(s.manages || []).map((x) => 'ses:' + x._id), ...(s.exit || []).map((x) => 'exit:' + x._id)];
+      order.set('ses:' + s._id, (s.manages || []).map((x) => x._id));
+      order.set('exit:' + s._id, (s.exit || []).map((x) => x._id));
+      ['state:' + s._id, 'grant:' + s._id, ...inside].forEach((row) => of.set(row, s._id));
+    }
+    return { u, order, of };
   };
-  const x = units(a), y = units(b);
+  const x = units(a), y = units(b), states = (o) => new Set(o.order.get('state'));
+  const was = states(x), is = states(y), whole = new Set();
   let n = 0;
-  for (const k of new Set([...x.u.keys(), ...y.u.keys()])) if (x.u.get(k) !== y.u.get(k)) n++;
-  const seq = (o) => new Set(o.flat());
-  const sx = seq(x.order), sy = seq(y.order);
-  x.order.forEach((list, i) => { const other = (y.order[i] || []).filter((k) => sx.has(k)); if (list.filter((k) => sy.has(k)).join() !== other.join()) n++; });
-  return n;
+  for (const k of new Set([...x.u.keys(), ...y.u.keys()])) {
+    if (x.u.get(k) === y.u.get(k)) continue;
+    const id = y.of.get(k) || x.of.get(k);
+    if (id && was.has(id) !== is.has(id)) whole.add(id); else n++;
+  }
+  for (const [k, list] of x.order) {
+    const other = y.order.get(k);
+    if (other && list.filter((id) => other.includes(id)).join() !== other.filter((id) => list.includes(id)).join()) n++;
+  }
+  return n + whole.size;
 }
 
 // ---- requirements -----------------------------------------------------------------------------
@@ -501,7 +511,7 @@ class Component extends DCLogic {
     const drafted = props.draft && E.drafts[props.draft] && E.drafts[props.draft].flow === base.name ? props.draft : '';
     if (drafted) { snap = this.applyDraft(snap, drafted); hist.push(snap); }
     const first = Object.keys(base.state).find((n) => !Object.values(base.state).some((s) => s.parent === n));
-    const open = { [base.state[first] && base.state[first]._id]: true };
+    const open = drafted ? {} : { [base.state[first] && base.state[first]._id]: true };
     Object.keys(snap.marks).forEach((id) => { const f = find(snap.def, id); if (f && f.state) open[f.state._id] = true; });
     const sel = rowOfPath(snap.def, props.select);
     const f = find(snap.def, sel);
@@ -511,13 +521,22 @@ class Component extends DCLogic {
       run: 0, step: 1, tried: false, input: '', about: true, said: props.said ? [['you', props.said], ['agent', PLAYS]] : [], sheet: !!(sel || props.panel === 'author') };
   }
   componentDidMount() {
-    if (this.state.sel && this.state.view === 'editor') this.reveal(this.state.sel);
+    // what a draft changed comes first, unless a row was asked for
+    const id = this.state.sel || Object.keys(this.cur().marks)[0];
+    if (id && this.state.view === 'editor') this.reveal(id);
   }
   componentWillUnmount() { clearTimeout(this.flash); }
 
   applyDraft(snap, key) {
     const dr = window.ORGEDITOR.drafts[key], next = clone(snap);
     for (const [path, value] of dr.edits) {
+      if (path === 'state+') {
+        const added = { ...clone(value.state), _id: uid() };
+        ['manages', 'exit'].forEach((k) => (added[k] || []).forEach((x) => { x._id = uid(); }));
+        next.def.state = Object.fromEntries(Object.entries(next.def.state).flatMap(([n, s]) => n === value.after ? [[n, s], [value.name, added]] : [[n, s]]));
+        next.marks['state:' + added._id] = { by: dr.by, face: dr.face, word: 'Added', was: null };
+        continue;
+      }
       const p = path.split('.');
       const state = next.def.state[p[1]];
       const appendItem = p.length === 3 && p[2].endsWith('+');
@@ -565,7 +584,13 @@ class Component extends DCLogic {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const el = document.querySelector(view === 'toml' ? '[data-toml="' + id + '"][data-first="true"]' : '[data-row="' + id + '"]');
       if (!el) return;
-      const r = el.getBoundingClientRect();
+      const r = el.getBoundingClientRect(), box = el.closest('.oe-flow');
+      // on a wide screen the rows scroll in their own column, under the toolbar
+      if (box && getComputedStyle(box).overflowY === 'auto') {
+        const b = box.getBoundingClientRect();
+        if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - Math.min(90, b.height / 4);
+        return;
+      }
       if (r.top < 0 || r.bottom > innerHeight) window.scrollTo(0, window.scrollY + r.top - Math.min(160, innerHeight / 4));
     }));
   }
@@ -855,7 +880,7 @@ class Component extends DCLogic {
     const facts = hasLive && st.live ? E.live.facts : null;
     const mark = (id) => { const m = marks[id]; return m ? { word: m.word, by: m.by === 'Steward' ? 'the Steward' : 'the workflow author', face: m.face,
       keep: () => this.edit((def, ms) => { delete ms[id]; }),
-      revert: () => this.edit((def, ms) => { const f = find(def, id); if (f) { if (m.was) { Object.keys(f.obj).forEach((k) => delete f.obj[k]); Object.assign(f.obj, clone(m.was)); } else f.list.splice(f.i, 1); } delete ms[id]; }) } : { word: '' }; };
+      revert: () => this.edit((def, ms) => { const f = find(def, id); if (f) { if (m.was) { Object.keys(f.obj).forEach((k) => delete f.obj[k]); Object.assign(f.obj, clone(m.was)); } else if (f.kind === 'state') delete def.state[f.name]; else f.list.splice(f.i, 1); } delete ms[id]; }) } : { word: '' }; };
     const base_ = (id, obj, depth) => ({ id, depth: String(depth), sel: String(st.sel === id), off: String(!!obj._off), hl: String(st.hl.includes(id)), note: obj._note || '', ...mark(id) });
     const menuBits = (id, label) => ({ hasMenu: true, menuLabel: 'Menu of ' + label, menuOpen: String(st.menu === id), menu: st.menu === id ? this.menuFor(id) : null,
       toggleMenu: () => this.setState({ menu: st.menu === id ? '' : id }) });
@@ -1013,7 +1038,7 @@ class Component extends DCLogic {
       const edits = () => {
         const ids = Object.keys(marks);
         if (!ids.length) { sayT('agent', n ? 'Those changes are settled: kept or undone.' : 'Those changes were undone.'); return; }
-        const words = ids.map((id) => { const f = find(d, id); if (!f) return ''; return f.kind === 'ses' ? 'session ' + f.obj.name + ' in ' + f.name : 'exit ' + (f.i + 1) + ' of ' + f.name; }).filter(Boolean);
+        const words = ids.map((id) => { const f = find(d, id); if (!f) return ''; return f.kind === 'state' ? 'state ' + f.name : f.kind === 'ses' ? 'session ' + f.obj.name + ' in ' + f.name : 'exit ' + (f.i + 1) + ' of ' + f.name; }).filter(Boolean);
         log.push({ isEdits: true, isText: false, isTools: false, head: plural(ids.length, 'change') + ':', text: words.join(', ') + '.', show: () => this.show(ids) });
       };
       if (dr) dr.talk.forEach(([from, text, lines_]) => from === 'edits' ? edits() : sayT(from, text, lines_));

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // What the editor plays around the real definitions in data/orgdefs.js. The runs and the talk are examples.
-// An edit is [path, value] on a definition: a path ends in '+' to append, in '-' to remove; undefined deletes the key.
+// An edit is [path, value] on a definition: a path ends in '+' to append;
+// 'state+' adds a state after another.
 window.ORGEDITOR = {
   // versions and runs are examples; the text of the newest is the hub's own
   meta: {
@@ -37,10 +38,18 @@ window.ORGEDITOR = {
       talk: [
         ['agent', 'The Steward proposes to hold a change to boot, kernel or panel code until its tests passed on a device. Today it can merge without ever having run on one.'],
         ['edits'],
-        ['agent', 'It can\u2019t be saved yet: the hub has no fact that says how a device test went. That has to be built first.'],
+        ['agent', 'It can\u2019t be saved yet: the hub has no fact that says how a device test went. That has to be built first. Everything else in it passes the hub\u2019s checks.'],
       ],
-      edits: [['state.qa.exit.2.requires+', 'device.tests == pass']],
-      problems: [['state.qa.exit.2', 'device.tests isn\u2019t a known fact']],
+      edits: [
+        ['state.qa.exit.2.to', 'device'],
+        ['state.qa.exit.3.to', 'device'],
+        ['state+', { name: 'device', after: 'qa', state: { parent: 'work', instructions: 'The hub runs the tests the QA engineer named, once the maintainer lends a device. Wait for their results; managed_status shows how they stand.', exit: [
+          { to: 'escalated', decided_by: 'counter', requires: ['rounds.fix >= 3', 'device.tests == fail'], on: ['hub:decision', 'turn.end'] },
+          { to: 'fix', decided_by: 'facts', requires: ['device.tests == fail'], on: ['hub:decision', 'turn.end'] },
+          { to: 'merge-ready', decided_by: 'facts', requires: ['device.tests == pass', 'pr.checks == pass'], on: ['hub:decision', 'feed:pr.checks', 'turn.end'] },
+        ] } }],
+      ],
+      problems: [['state.device.exit.0', 'device.tests isn\u2019t a known fact']],
     },
   },
   checks: ['Every state can be reached and has a way out', 'Every tool and fact exists', 'A session under another may do no more than its owner', 'Fix rounds are counted and end'],

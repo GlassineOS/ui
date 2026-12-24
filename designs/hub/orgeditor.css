@@ -2,7 +2,7 @@
 /* OrgEditor: the workflow editor. Load after orgwork.css and orgflow.css. */
 
 .oe code { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
-.oe h2, .oe h3, .oe fieldset, .oe ol, .oe legend, .oe pre { margin: 0; padding: 0; }
+.oe-content :is(h2, h3, fieldset, ol, legend, pre) { margin: 0; padding: 0; }
 .oe fieldset { border: 0; }
 .oe-content { min-height: calc(100vh - 62px); }
 .oe-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -22,7 +22,8 @@ textarea.oe-input { resize: vertical; line-height: 1.45; }
 .oe-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .oe-back { display: inline-flex; align-items: center; min-height: 44px; }
 .oe .oe-title h1 { font: 600 20px/1.3 var(--font-mono); letter-spacing: 0; }
-.oe-tools { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 8px; }
+.oe-title .oe-select { max-width: 190px; }
+.oe-tools { margin-left: auto; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 8px; }
 .oe-tools > .oe-btn { min-height: 44px; }
 .oe .oe-tools .ow-seg button { min-height: 41px; }
 .oe-save { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; max-width: 320px; }
@@ -190,6 +191,14 @@ textarea.oe-input { resize: vertical; line-height: 1.45; }
 
 @media (max-width: 1360px) {
   .oe-cols { grid-template-columns: minmax(0, 1fr) 360px; }
+}
+/* wide: the toolbar and the panel stay, the rows scroll */
+@media (min-width: 1101px) {
+  .oe-content { height: calc(100vh - 62px); min-height: 0; display: flex; flex-direction: column; }
+  .oe-bartop { flex: none; }
+  .oe-cols { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .oe-flow { overflow-y: auto; }
+  .oe-panel { position: static; height: auto; min-height: 0; align-self: stretch; }
 }
 /* narrower: the panel lies over the flow and is closed again */
 @media (max-width: 1100px) {

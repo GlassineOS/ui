@@ -60,7 +60,7 @@
             <article class="ow-w">
               <div><h3><button onClick="{{ change.open }}">{{ change.flow }}</button></h3><p class="ow-small ow-soft">{{ change.version }}</p></div>
               <div class="ow-team"><button onClick="{{ openSteward }}"><i class="ow-face" data-live="waits" aria-hidden="true">St</i><span><b>{{ change.by }}</b> · Proposes a change</span></button></div>
-              <div class="ow-ask"><div><b>{{ change.title }}</b><p>{{ change.text }}</p></div><div><button class="ow-btn" data-main="true" onClick="{{ save }}">{{ change.yes }}</button><button class="ow-btn" onClick="{{ discard }}">{{ change.no }}</button><button class="ow-btn" data-plain="true" onClick="{{ else }}">Ask for something else</button></div></div>
+              <div class="ow-ask"><div><b>{{ change.title }}</b><p>{{ change.text }}</p></div><div><button class="ow-btn" data-main="true" onClick="{{ else }}">{{ change.yes }}</button><button class="ow-btn" onClick="{{ discard }}">{{ change.no }}</button></div></div>
             </article>
           </section>
         </sc-if>
@@ -202,7 +202,7 @@ class Component extends DCLogic {
       nothing: !columns.length && !several.length && !single.length,
       change, showChange: pending && hit(change.flow, change.title, change.text),
       decided: (saved ? 'Saved as version 8. The step “On the device” is now part of the workflow.' : st.change === 'discarded' ? 'Discarded. The workflow stays at version 7.' : ''),
-      save: () => this.setState({ change: 'saved' }), discard: () => this.setState({ change: 'discarded' }),
+      discard: () => this.setState({ change: 'discarded' }),
       wish: st.wish, setWish: (e) => this.setState({ wish: e.target.value }), write: (e) => { e.preventDefault(); this.edit({ flow: '', panel: 'author', said: st.wish.trim() }); },
       else: () => this.edit({ flow: changed.id, draft: 'device', panel: 'author' }),
     };

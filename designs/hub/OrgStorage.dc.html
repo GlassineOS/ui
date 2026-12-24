@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Worktrees: what takes the space, and the rules that clear it</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+<script src="data/orgstorage.js"></script>
+<script src="data/orgstoragecalc.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+<link rel="stylesheet" href="orgflow.css">
+<link rel="stylesheet" href="orgagents.css">
+<link rel="stylesheet" href="orgstorage.css">
+</helmet>
+<div class="ow" data-theme="{{ theme }}" data-tab="work">
+  <dc-import name="OrgBar" here="storage"></dc-import>
+  <div class="ow-body">
+    <aside class="ow-rail" aria-label="Sessions"><dc-import name="OrgRail"></dc-import></aside>
+    <div class="ow-content">
+      <main class="ow-main sg-page">
+        <div class="ow-head"><div><h1>Worktrees</h1><p class="ow-soft">{{ summary }} <sc-if value="{{ scanned }}" hint-placeholder-val="{{ true }}"><button class="ow-back" type="button" onClick="{{ look }}">Look again</button></sc-if></p></div>
+          <input class="ow-find" type="search" aria-label="Find by name, repository, or words in a conversation" placeholder="Name or words said" value="{{ words }}" onInput="{{ setWords }}"></div>
+        <sc-if value="{{ told }}" hint-placeholder-val="{{ false }}"><p class="ag-told" role="status">{{ told }}</p></sc-if>
+
+        <section class="ow-group sg-rules" data-on="{{ on }}"><h2>Cleaning up by itself</h2>
+          <div class="sg-lead"><p><b>{{ onWord }}</b> <span class="ow-soft">{{ onNote }}</span></p>
+            <p>{{ what }}</p>
+            <div class="ow-acts">
+              <sc-if value="{{ canSave }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" data-main="true" type="button" onClick="{{ saveOn }}">Save the rules</button></sc-if>
+              <sc-if value="{{ isOn }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" data-plain="true" type="button" onClick="{{ turnOff }}">Turn off</button></sc-if>
+              <sc-if value="{{ isOff }}" hint-placeholder-val="{{ true }}"><button class="ow-btn" data-main="true" type="button" disabled="{{ notScanned }}" onClick="{{ saveOn }}">Turn on with these rules</button></sc-if>
+              <sc-if value="{{ changed }}" hint-placeholder-val="{{ false }}"><button class="ow-back" type="button" onClick="{{ undo }}">Undo changes</button></sc-if>
+              <button class="ow-back" type="button" aria-expanded="{{ rulesOpen }}" onClick="{{ toggleRules }}">{{ rulesWords }}</button></div></div>
+          <sc-if value="{{ rulesShown }}" hint-placeholder-val="{{ false }}">
+            <ul class="sg-rule">
+              <sc-for list="{{ rules }}" as="r" hint-placeholder-count="5"><li><label for="{{ r.id }}"><b>{{ r.name }}</b><span class="ow-small ow-soft">{{ r.have }}</span></label>
+                <span><select id="{{ r.id }}" class="ag-select" value="{{ r.value }}" onChange="{{ r.set }}"><sc-for list="{{ r.options }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select><small>{{ r.after }}</small></span></li></sc-for>
+              <li><label for="sg-max"><b>Size limit</b><span class="ow-small ow-soft">Over it, the longest unused go first, except what is set to Never</span></label><span><input id="sg-max" class="ag-input" type="number" min="1" max="100000" placeholder="No limit" value="{{ max }}" onInput="{{ setMax }}"><small>GB for all worktrees</small></span></li>
+              <li><label for="sg-else"><b>Worktrees outside the work folder</b><span class="ow-small ow-soft">{{ elseHave }}</span></label><span class="sg-check"><input id="sg-else" type="checkbox" checked="{{ elsewhere }}" onChange="{{ setElsewhere }}"><small>The rules count for them too</small></span></li></ul>
+            <p class="ag-foot ow-small ow-soft">{{ floorWords }}</p>
+          </sc-if>
+        </section>
+
+        <sc-if value="{{ scanned }}" hint-placeholder-val="{{ true }}">
+          <section class="sg-charts" aria-label="What takes the space">
+            <figure class="sg-fig"><figcaption><b>The disk</b><span class="ow-small ow-soft">{{ disk.note }}</span></figcaption>
+              <div class="sg-bar" role="img" aria-label="{{ disk.label }}"><sc-for list="{{ disk.parts }}" as="p" hint-placeholder-count="4"><i data-k="{{ p.k }}" style="{{ p.style }}" title="{{ p.title }}">{{ p.inside }}</i></sc-for></div>
+              <ul class="sg-legend"><sc-for list="{{ disk.legend }}" as="k" hint-placeholder-count="3"><li><i data-k="{{ k.k }}" aria-hidden="true"></i>{{ k.l }}</li></sc-for></ul>
+              <details class="sg-table"><summary>As a table</summary><table><thead><tr><sc-for list="{{ disk.table.head }}" as="h" hint-placeholder-count="3"><th>{{ h }}</th></sc-for></tr></thead><tbody><sc-for list="{{ disk.table.rows }}" as="r" hint-placeholder-count="4"><tr><th scope="row">{{ r.h }}</th><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="2"><td>{{ c }}</td></sc-for></tr></sc-for></tbody></table></details></figure>
+            <figure class="sg-fig"><figcaption><b>When they were last used</b><span class="ow-small ow-soft">Choose a column to list only those</span></figcaption>
+              <div class="sg-cols" style="{{ ages.height }}"><sc-for list="{{ ages.axis }}" as="t" hint-placeholder-count="4"><span class="sg-tick" style="{{ t.style }}">{{ t.l }}</span></sc-for>
+                <div class="sg-plot"><sc-for list="{{ ages.cols }}" as="a" hint-placeholder-count="6"><button type="button" aria-pressed="{{ a.on }}" aria-label="{{ a.aria }}" onClick="{{ a.pick }}" onPointerEnter="{{ a.enter }}" onPointerLeave="{{ a.leave }}" onFocus="{{ a.enter }}" onBlur="{{ a.leave }}">
+                  <span class="sg-stack"><sc-for list="{{ a.bars }}" as="b" hint-placeholder-count="3"><i data-k="{{ b.k }}" style="{{ b.style }}"></i></sc-for></span><span>{{ a.label }}</span></button></sc-for></div></div>
+              <p class="sg-tip" aria-live="polite">{{ ages.lead }}<b>{{ ages.size }}</b> {{ ages.rest }} <sc-if value="{{ ages.goes }}" hint-placeholder-val="{{ true }}">· <b>{{ ages.goes }}</b> goes next</sc-if></p>
+              <ul class="sg-legend"><sc-for list="{{ ages.legend }}" as="k" hint-placeholder-count="3"><li><i data-k="{{ k.k }}" aria-hidden="true"></i>{{ k.l }}</li></sc-for></ul>
+              <details class="sg-table"><summary>As a table</summary><table><thead><tr><sc-for list="{{ ages.table.head }}" as="h" hint-placeholder-count="3"><th>{{ h }}</th></sc-for></tr></thead><tbody><sc-for list="{{ ages.table.rows }}" as="r" hint-placeholder-count="4"><tr><th scope="row">{{ r.h }}</th><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="2"><td>{{ c }}</td></sc-for></tr></sc-for></tbody></table></details></figure>
+            <figure class="sg-fig"><figcaption><b>The next 30 days</b><span class="ow-small ow-soft">With the rules as set above, if nothing new came</span></figcaption>
+              <svg class="sg-line" viewBox="{{ trend.box }}" role="img" tabindex="0" aria-label="{{ trend.label }}" onPointerMove="{{ trend.move }}" onPointerLeave="{{ trend.leave }}" onKeyDown="{{ trend.key }}" onBlur="{{ trend.leave }}">
+                <sc-for list="{{ trend.axis }}" as="t" hint-placeholder-count="4"><g><line class="sg-grid" x1="52" x2="{{ trend.right }}" y1="{{ t.y }}" y2="{{ t.y }}"></line><text x="44" y="{{ t.ty }}" text-anchor="end">{{ t.l }}</text></g></sc-for>
+                <sc-if value="{{ trend.limit }}" hint-placeholder-val="{{ false }}"><line class="sg-limit" x1="52" x2="{{ trend.right }}" y1="{{ trend.limit.y }}" y2="{{ trend.limit.y }}"></line><text x="56" y="{{ trend.limit.ty }}">{{ trend.limit.l }}</text></sc-if>
+                <sc-if value="{{ trend.was }}" hint-placeholder-val="{{ true }}"><path class="sg-was" d="{{ trend.was }}"></path></sc-if><path class="sg-will" d="{{ trend.will }}"></path>
+                <circle class="sg-dot" cx="{{ trend.end.x }}" cy="{{ trend.end.y }}" r="4.5"></circle>
+                <sc-for list="{{ trend.days }}" as="d" hint-placeholder-count="3"><text x="{{ d.x }}" y="169" text-anchor="{{ d.anchor }}">{{ d.l }}</text></sc-for>
+                <sc-if value="{{ trend.near }}" hint-placeholder-val="{{ false }}"><line class="sg-cross" x1="{{ trend.near.x }}" x2="{{ trend.near.x }}" y1="8" y2="150"></line><circle class="sg-dot" data-k="{{ trend.near.k }}" cx="{{ trend.near.x }}" cy="{{ trend.near.y }}" r="5"></circle></sc-if>
+              </svg><p class="sg-tip" aria-live="polite"><b>{{ trend.tipSize }}</b> {{ trend.tipRest }}</p>
+              <ul class="sg-legend"><sc-for list="{{ trend.legend }}" as="k" hint-placeholder-count="3"><li><i data-k="{{ k.k }}" aria-hidden="true"></i>{{ k.l }}</li></sc-for></ul>
+              <details class="sg-table"><summary>As a table</summary><table><thead><tr><sc-for list="{{ trend.table.head }}" as="h" hint-placeholder-count="3"><th>{{ h }}</th></sc-for></tr></thead><tbody><sc-for list="{{ trend.table.rows }}" as="r" hint-placeholder-count="4"><tr><th scope="row">{{ r.h }}</th><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="2"><td>{{ c }}</td></sc-for></tr></sc-for></tbody></table></details></figure>
+          </section>
+        </sc-if>
+
+        <section class="ow-group sg-list"><div class="sg-tools"><div role="group" aria-label="Show" class="sg-chips"><sc-for list="{{ chips }}" as="g" hint-placeholder-count="6"><button type="button" data-g="{{ g.k }}" aria-pressed="{{ g.on }}" onClick="{{ g.pick }}">{{ g.l }} <span>{{ g.n }}</span></button></sc-for><sc-if value="{{ aged }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ unage }}">{{ aged }}</button></sc-if></div>
+            <label class="ow-small">Order <select class="ag-select" value="{{ sort }}" onChange="{{ setSort }}"><sc-for list="{{ sorts }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label></div>
+          <div class="sg-do"><label class="sg-pick"><input type="checkbox" aria-label="Choose all in this list" checked="{{ allPicked }}" onChange="{{ pickAll }}"></label>
+            <span>{{ chosenWords }}</span>
+            <sc-if value="{{ anyChosen }}" hint-placeholder-val="{{ false }}"><span class="ow-acts"><button class="ow-btn" data-plain="true" type="button" onClick="{{ keepChosen }}">Keep</button><sc-if value="{{ anyKept }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" data-plain="true" type="button" onClick="{{ unkeepChosen }}">Don’t keep</button></sc-if><button class="ow-btn" type="button" disabled="{{ cantRemove }}" onClick="{{ removeChosen }}">Remove…</button></span></sc-if></div>
+          <sc-if value="{{ above }}" hint-placeholder-val="{{ false }}">
+<section class="sg-confirm" role="alertdialog" aria-label="Remove"><h3 ref="{{ c.head }}" tabindex="-1">{{ c.title }}</h3>
+  <sc-if value="{{ c.running }}" hint-placeholder-val="{{ false }}"><p><b>{{ c.running }}</b> Its session is stopped first.</p></sc-if>
+  <sc-if value="{{ c.stay }}" hint-placeholder-val="{{ false }}"><p>{{ c.stay }}</p></sc-if>
+  <sc-if value="{{ c.works }}" hint-placeholder-val="{{ true }}"><p>{{ c.works }}</p></sc-if>
+  <sc-if value="{{ c.files }}" hint-placeholder-val="{{ false }}"><label class="sg-opt"><input type="checkbox" checked="{{ c.lose }}" onChange="{{ c.setLose }}"><span><b>Also delete files too large to save</b><small>{{ c.files }}</small></span></label></sc-if>
+  <sc-if value="{{ c.talks }}" hint-placeholder-val="{{ false }}"><label class="sg-opt"><input type="checkbox" checked="{{ c.forget }}" disabled="{{ c.only }}" onChange="{{ c.setForget }}"><span><b>{{ c.talks }}</b><small>{{ c.talksWhy }}</small></span></label></sc-if>
+  <div class="ow-acts"><button class="ow-btn" data-main="true" type="button" onClick="{{ c.go }}">Remove</button><button class="ow-btn" data-plain="true" type="button" onClick="{{ c.close }}">Cancel</button></div></section>
+</sc-if>
+          <ul class="sg-items"><sc-for list="{{ items }}" as="x" hint-placeholder-count="8">
+            <li class="sg-item" data-open="{{ x.open }}" data-g="{{ x.g }}">
+              <div class="sg-row"><label class="sg-pick"><input type="checkbox" aria-label="{{ x.choose }}" checked="{{ x.picked }}" onChange="{{ x.pick }}"></label>
+                <button class="sg-main" type="button" aria-expanded="{{ x.open }}" onClick="{{ x.toggle }}">
+                  <span><b>{{ x.name }}</b><small>{{ x.sub }}</small></span>
+                  <span class="sg-when"><span data-g="{{ x.g }}">{{ x.fate }}</span><small>{{ x.used }}</small></span><b class="sg-size">{{ x.size }}</b><i class="ag-chev" aria-hidden="true"></i></button>
+                <button class="ow-btn sg-keep" data-plain="true" type="button" aria-pressed="{{ x.kept }}" onClick="{{ x.keep }}">{{ x.keepWord }}</button></div>
+              <sc-if value="{{ x.d }}" hint-placeholder-val="{{ false }}"><div class="sg-open">
+                <sc-if value="{{ x.d.hasRepos }}" hint-placeholder-val="{{ true }}"><section><h3>{{ x.d.reposHead }}</h3><ul class="ag-runs"><sc-for list="{{ x.d.repos }}" as="r" hint-placeholder-count="1"><li><span><b>{{ r.repo }}</b> <span class="ow-mono">{{ r.branch }}</span></span><small><sc-if value="{{ r.pr }}" hint-placeholder-val="{{ true }}"><a href="{{ r.href }}" target="_blank" rel="noopener">{{ r.pr }}</a></sc-if>{{ r.words }}</small></li></sc-for></ul></section></sc-if>
+                <section><h3>Space</h3><p>{{ x.d.space }}</p><sc-if value="{{ x.d.path }}" hint-placeholder-val="{{ true }}"><p class="ow-mono ow-small sg-path">{{ x.d.path }}</p></sc-if><sc-if value="{{ x.d.only }}" hint-placeholder-val="{{ false }}"><p><b>Only here:</b> {{ x.d.only }}</p></sc-if><sc-if value="{{ x.d.why }}" hint-placeholder-val="{{ false }}"><p><b>Kept because:</b> {{ x.d.why }}</p></sc-if></section>
+                <sc-if value="{{ x.d.hasTalks }}" hint-placeholder-val="{{ true }}"><section class="ag-wide"><h3>Sessions</h3><ul class="sg-talks"><sc-for list="{{ x.d.talks }}" as="s" hint-placeholder-count="1"><li><span><b class="ow-mono">{{ s.name }}</b><small>{{ s.about }}</small><sc-if value="{{ s.said }}" hint-placeholder-val="{{ true }}"><small>{{ s.said }}</small></sc-if></span>
+                  <span class="ow-acts"><sc-if value="{{ s.running }}" hint-placeholder-val="{{ false }}"><a class="ow-btn" data-plain="true" href="OrgWork.dc.html">Open</a></sc-if><sc-if value="{{ s.readable }}" hint-placeholder-val="{{ true }}"><button class="ow-btn" data-plain="true" type="button" onClick="{{ s.read }}">Read</button><button class="ow-btn" data-plain="true" type="button" onClick="{{ s.resume }}">Resume</button></sc-if><sc-if value="{{ s.gone }}" hint-placeholder-val="{{ false }}"><small>Its transcript is gone</small></sc-if></span></li></sc-for></ul></section></sc-if>
+                <sc-if value="{{ x.d.confirm }}" hint-placeholder-val="{{ false }}"><div class="ag-wide"><sc-if value="{{ true }}" hint-placeholder-val="{{ false }}">
+<section class="sg-confirm" role="alertdialog" aria-label="Remove"><h3 ref="{{ c.head }}" tabindex="-1">{{ c.title }}</h3>
+  <sc-if value="{{ c.running }}" hint-placeholder-val="{{ false }}"><p><b>{{ c.running }}</b> Its session is stopped first.</p></sc-if>
+  <sc-if value="{{ c.stay }}" hint-placeholder-val="{{ false }}"><p>{{ c.stay }}</p></sc-if>
+  <sc-if value="{{ c.works }}" hint-placeholder-val="{{ true }}"><p>{{ c.works }}</p></sc-if>
+  <sc-if value="{{ c.files }}" hint-placeholder-val="{{ false }}"><label class="sg-opt"><input type="checkbox" checked="{{ c.lose }}" onChange="{{ c.setLose }}"><span><b>Also delete files too large to save</b><small>{{ c.files }}</small></span></label></sc-if>
+  <sc-if value="{{ c.talks }}" hint-placeholder-val="{{ false }}"><label class="sg-opt"><input type="checkbox" checked="{{ c.forget }}" disabled="{{ c.only }}" onChange="{{ c.setForget }}"><span><b>{{ c.talks }}</b><small>{{ c.talksWhy }}</small></span></label></sc-if>
+  <div class="ow-acts"><button class="ow-btn" data-main="true" type="button" onClick="{{ c.go }}">Remove</button><button class="ow-btn" data-plain="true" type="button" onClick="{{ c.close }}">Cancel</button></div></section>
+</sc-if></div></sc-if>
+                <sc-if value="{{ x.d.noConfirm }}" hint-placeholder-val="{{ true }}"><div class="ow-acts ag-wide"><button class="ow-btn" type="button" disabled="{{ x.d.cant }}" onClick="{{ x.d.remove }}">Remove…</button><sc-if value="{{ x.d.isKept }}" hint-placeholder-val="{{ false }}"><span class="ow-small ow-soft">You keep it. Press Kept to let it go first.</span></sc-if><sc-if value="{{ x.d.stuck }}" hint-placeholder-val="{{ false }}"><span class="ow-small ow-soft">{{ x.d.stuck }}</span></sc-if></div></sc-if>
+              </div></sc-if></li>
+          </sc-for></ul>
+          <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p class="ag-foot ow-soft">Nothing here.</p></sc-if>
+          <sc-if value="{{ more }}" hint-placeholder-val="{{ true }}"><p class="ag-foot"><button class="ow-btn" data-plain="true" type="button" onClick="{{ showMore }}">{{ more }}</button></p></sc-if></section>
+
+        <sc-if value="{{ gone.length }}" hint-placeholder-val="{{ true }}"><details class="ow-loose sg-gone"><summary>{{ goneWords }}</summary><ul><sc-for list="{{ gone }}" as="r" hint-placeholder-count="3"><li><b>{{ r.name }}</b><span class="ow-small ow-soft">{{ r.about }}</span><sc-if value="{{ r.saved }}" hint-placeholder-val="{{ true }}"><button class="ow-btn" data-plain="true" type="button" title="{{ r.until }}" onClick="{{ r.restore }}">Put back</button></sc-if><sc-if value="{{ r.lost }}" hint-placeholder-val="{{ false }}"><span class="ow-small ow-soft">Gone for good</span></sc-if></li></sc-for></ul></details></sc-if>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"rules":{"editor":"select","options":["","open"],"default":""},"on":{"editor":"select","options":["","on"],"default":""},"limit":{"editor":"text","default":""},"group":{"editor":"select","options":["all","now","later","look","kept","inuse"],"default":"all"},"open":{"editor":"text","default":""},"confirm":{"editor":"select","options":["","yes"],"default":""},"pick":{"editor":"text","default":""},"first":{"editor":"select","options":["","yes"],"default":""},"$preview":{"width":1440,"height":3400},"$states":[{"id":"default","name":"Cleaning up is off"},{"id":"rules","name":"The rules opened","props":{"rules":"open"},"from":[{"state":"default","label":"Change the rules"}]},{"id":"limit","name":"On, with a 15 GB limit","props":{"on":"on","limit":"15"}},{"id":"row","name":"One with work only here, and removing it","props":{"group":"look","open":"installer-tokens-16","confirm":"yes"}},{"id":"chosen","name":"Several chosen","props":{"pick":"hub-calm-75 epd-calm-81 images-widget-72 linux-refresh-55"}},{"id":"first","name":"The first look","props":{"first":"yes"}},{"id":"night","name":"At night","props":{"scheme":"night"}},{"id":"eink","name":"On paper-like screens","props":{"scheme":"eink"}}]}'>
+const C = window.STORAGECALC;
+const SHOWN = 40, H = 150, PAD = 52;
+const RULE_WHY = { done: 'its pull request was finished', pushed: 'it’s on GitHub and unused', open: 'it was unused for long', work: 'it was unused for long; its work was saved', files: 'it was unused for long; its large files were lost', session: 'it ended long ago', size: 'the size limit' };
+const PR = { OPEN: 'open', MERGED: 'merged', CLOSED: 'closed' };
+const ENDED = { interrupted: 'Interrupted', you: 'Ended by you', ended: 'Ended by you', finished: 'Finished' };
+const SORTS = [['due', 'What goes first'], ['size', 'Largest'], ['old', 'Longest unused'], ['new', 'Latest used'], ['name', 'Name']];
+// What goes at the next clean-up goes together, so there the largest come first.
+const when = (x) => (!x.due ? 1e12 : x.due.now ? 0 : x.due.at);
+const SORT = { due: (a, b) => when(a) - when(b) || b.size - a.size, size: (a, b) => b.size - a.size, old: (a, b) => a.used - b.used, new: (a, b) => b.used - a.used, name: (a, b) => a.name.localeCompare(b.name) };
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const things = (n) => count(n, 'item');
+// the board's clock stands four minutes after the hub looked, and dates are written the same everywhere
+const NOW = window.ORGSTORAGE.scanned_at + 240;
+const ago = (at) => { const s = NOW - at; return s < 90 ? 'just now' : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; };
+const clock = (t) => new Date(t * 1000).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+const inWords = (at) => { const d = Math.ceil((at - NOW) / C.DAY); return d <= 0 ? 'at the next clean-up' : d === 1 ? 'in 1 day' : `in ${d} days`; };
+const fateWords = (x, on) => (x.group === 'inuse' ? 'In use' : x.group === 'kept' ? 'Kept' : x.group === 'look' ? (x.where === 'elsewhere' && x.state !== 'files' && x.state !== 'unknown' ? 'Stays: outside the work folder' : 'Stays until you decide') : `${on ? 'Goes' : 'Would go'} ${inWords(x.due.at)}${x.due.by === 'size' ? ', for the size limit' : ''}`);
+const onlyHere = (x) => { const w = { commits: 'commit', changes: 'changed file', files: 'other file' }; return x.only_here.map((o) => `${count(o.count, w[o.what] || o.what)}${o.what === 'files' ? ` (${C.gb(o.bytes)})` : ''}`).join(', '); };
+const jobWords = (r, items) => `${r.removed.length} removed, ${C.gb(r.freed)} freed.${r.failed.length ? ` ${r.failed.length} stayed: ${r.failed.slice(0, 3).map((f) => `${(items.find((x) => x.id === f.id) || {}).name || 'one'}, ${f.error}`).join('; ')}${r.failed.length > 3 ? '; and more' : ''}.` : ''}`;
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const d = window.ORGSTORAGE, first = props.first === 'yes';
+    const policy = { ...d.policy, on: props.on === 'on', max_gb: Number(props.limit) || null };
+    const all = first ? [] : d.items;
+    const id = (name) => (all.find((x) => x.name === name) || {}).id;
+    const picked = Object.fromEntries((props.pick || '').split(' ').map(id).filter(Boolean).map((i) => [i, true]));
+    const open = id(props.open) || null;
+    this.phone = window.matchMedia('(max-width: 760px)').matches;
+    this.state = { all, gone: first ? [] : d.removed, kept: {}, policy, draft: null, rulesOpen: props.rules === 'open', group: props.group || 'all', age: null, words: '', sort: 'due', open, picked,
+      asking: open && props.confirm === 'yes' ? [open] : null, forget: false, lose: false, told: '', most: SHOWN, hover: null, at: null };
+    this.first = first;
+  }
+  rows() {
+    const s = this.state, items = s.all.map((x) => (x.id in s.kept ? { ...x, kept: s.kept[x.id], state: s.kept[x.id] ? 'kept' : x.state === 'kept' ? (x.only_here.length ? 'work' : 'pushed') : x.state } : x));
+    return C.planned(items, s.draft || s.policy, NOW);
+  }
+  keep(ids, on) {
+    const kept = { ...this.state.kept };
+    for (const i of ids) kept[i] = on ? { at: NOW, why: null } : null;
+    this.setState({ kept, picked: {} });
+  }
+  ask(rows) {
+    this.focus = true;
+    this.setState({ asking: rows.map((x) => x.id), forget: rows.every((x) => x.where === 'none'), lose: false });
+  }
+  confirm(rows, stay) {
+    const s = this.state, running = rows.filter((x) => x.state === 'inuse'), files = rows.filter((x) => x.state === 'files'), works = rows.filter((x) => x.only_here.length && x.state !== 'files');
+    const talks = rows.reduce((a, x) => a + x.sessions.length, 0), only = rows.every((x) => x.where === 'none'), frees = C.sum(rows.filter((x) => s.lose || x.state !== 'files'));
+    const go = () => {
+      const stays = s.lose ? [] : files, out = rows.filter((x) => !stays.includes(x)), ids = out.map((x) => x.id);
+      const records = out.map((x) => ({ id: `r-${x.id}`, name: x.name, at: NOW, by: 'you', rule: null, size: x.size, repos: x.repos.map((r) => r.repo), saved: x.where === 'none' ? null : {}, until: NOW + 90 * C.DAY, item: x }));
+      this.setState({ all: s.all.filter((x) => !ids.includes(x.id)), gone: [...records, ...s.gone], asking: null, picked: {}, open: ids.includes(s.open) ? null : s.open,
+        told: jobWords({ removed: ids, freed: C.sum(out), failed: stays.map((x) => ({ id: x.id, error: 'files too large to save' })) }, rows) });
+    };
+    return { title: `Remove ${rows.length === 1 ? rows[0].name : things(rows.length)}${frees ? ` and free ${C.gb(frees)}` : ''}?`,
+      running: running.length ? 'It’s in use.' : '',
+      stay: stay ? `${things(stay)} of the chosen ${stay === 1 ? 'stays' : 'stay'}: kept, in use, or with something in it that can’t be saved.` : '',
+      works: works.length ? `${things(works.length)} ${works.length === 1 ? 'has' : 'have'} work that is only here. It’s saved first, and you can put it back for 90 days.` : '',
+      files: files.length ? `${files.map((x) => `${x.name}: ${onlyHere(x)}`).slice(0, 4).join('; ')}. Without this, ${files.length === 1 ? 'it stays' : 'those stay'}.` : '',
+      lose: s.lose, setLose: (e) => this.setState({ lose: e.target.checked }),
+      talks: talks ? `Delete ${count(talks, 'conversation')} for good` : '', forget: s.forget, only, setForget: (e) => this.setState({ forget: e.target.checked }),
+      talksWhy: only ? 'That’s all there is here. It can’t be put back.' : 'Otherwise it can still be read and resumed. Once deleted, it can’t be put back.',
+      head: (el) => { if (el && this.focus) { this.focus = false; el.focus(); } }, go, close: () => this.setState({ asking: null }) };
+  }
+  disk(rows) {
+    const disk = window.ORGSTORAGE.disk, mine = C.sum(rows), goes = C.sum(rows.filter((x) => x.group === 'now')), other = Math.max(0, disk.total - disk.free - mine);
+    const parts = [['now', 'Goes next', goes], ['stays', 'Other worktrees', mine - goes], ['other', 'Everything else on the disk', other], ['free', 'Free', disk.free]];
+    const share = (n) => `${Math.round((n / disk.total) * 100)}%`;
+    return { note: `${C.gb(disk.free)} of ${C.gb(disk.total)} free`, label: parts.map(([, l, n]) => `${l} ${C.gb(n)}, ${share(n)}`).join('; '),
+      parts: parts.filter((p) => p[2] > 0).map(([k, l, n]) => ({ k, style: `flex-grow: ${n / disk.total}`, title: `${C.gb(n)} · ${l}`, inside: n / disk.total > .14 ? C.gb(n) : null })),
+      legend: parts.map(([k, l]) => ({ k, l })), table: { head: ['', 'Size', 'Share'], rows: parts.map(([, l, n]) => ({ h: l, cells: [C.gb(n), share(n)] })) } };
+  }
+  ages(rows) {
+    const s = this.state, data = C.byAge(rows, NOW), axis = C.ticks(Math.max(...data.map((x) => x.goes + x.later + x.stays))), top = axis[axis.length - 1] || 1;
+    const kinds = [['goes', 'now', 'Goes next'], ['later', 'later', 'Goes later'], ['stays', 'stays', 'Stays']];
+    const all = (r) => r.goes + r.later + r.stays, most = data.reduce((a, r) => (all(r) > all(a) ? r : a)), d = s.hover === null ? (s.age === null ? most : data[s.age]) : data[s.hover];
+    return { height: `height: ${H + 26}px`, axis: axis.map((t) => ({ style: `bottom: ${26 + (t / top) * H}px`, l: C.gb(t) })),
+      cols: data.map((r, n) => ({ label: r.label, on: String(s.age === n), aria: `Last used: ${r.label}. ${things(r.count)}, ${C.gb(all(r))}, ${C.gb(r.goes)} goes next`,
+        pick: () => this.setState({ age: s.age === n ? null : n, most: SHOWN }), enter: () => this.setState({ hover: n }), leave: () => this.setState({ hover: null }),
+        bars: kinds.filter(([f]) => r[f] > 0).reverse().map(([f, k]) => ({ k, style: `height: ${Math.max(2, (r[f] / top) * H)}px` })) })),
+      lead: d === most ? 'The most: ' : '', size: C.gb(all(d)), rest: `in ${things(d.count)}, last used ${d.words}`, goes: d.goes ? C.gb(d.goes) : '',
+      legend: kinds.map(([, k, l]) => ({ k, l })), table: { head: ['Last used', 'Items', 'Goes next', 'Goes later', 'Stays'], rows: data.map((r) => ({ h: r.label, cells: [r.count, C.gb(r.goes), C.gb(r.later), C.gb(r.stays)] })) } };
+  }
+  trend(rows, limit) {
+    const W = this.phone ? 330 : 520, ahead = C.forecast(rows, NOW);
+    const old = (this.first ? [] : window.ORGSTORAGE.by_day).map((p) => [Math.round((Date.parse(`${p.day}T12:00:00Z`) / 1000 - NOW) / C.DAY), p.total]).filter(([d]) => d < 0 && d >= -30);
+    const line = [...old, ahead[0]], all = [...line, ...ahead], from = Math.min(line[0][0], -7), to = ahead[ahead.length - 1][0];
+    const axis = C.ticks(Math.max(...all.map((p) => p[1]), limit || 0)), top = axis[axis.length - 1] || 1;
+    const x = (d) => PAD + ((d - from) / (to - from)) * (W - PAD - 10), y = (v) => 10 + (1 - v / top) * (H - 10);
+    const path = (pts) => pts.map(([d, v], n) => `${n ? 'L' : 'M'}${x(d).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+    const points = [...old, ...ahead], at = this.state.at, near = at === null ? null : points.reduce((a, p) => (Math.abs(p[0] - at) < Math.abs(a[0] - at) ? p : a));
+    const day = (d) => (d === 0 ? 'Now' : new Date((NOW + d * C.DAY) * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }));
+    const move = (e) => { const b = e.currentTarget.getBoundingClientRect(); this.setState({ at: from + (((e.clientX - b.left) / b.width * W - PAD) / (W - PAD - 10)) * (to - from) }); };
+    const key = (e) => { const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (step) { e.preventDefault(); this.setState({ at: Math.min(to, Math.max(from, (near ? near[0] : 0) + step)) }); } };
+    const end = ahead[ahead.length - 1];
+    return { box: `0 0 ${W} ${H + 24}`, right: W - 10, label: `${C.gb(ahead[0][1])} now, ${C.gb(end[1])} in 30 days with these rules`, move, key, leave: () => this.setState({ at: null }),
+      axis: axis.map((t) => ({ y: y(t), ty: y(t) + 4, l: C.gb(t) })), limit: limit > 0 ? { y: y(limit), ty: y(limit) - 5, l: `Limit ${C.gb(limit)}` } : null,
+      was: old.length ? path(line) : '', will: path(ahead), end: { x: x(end[0]), y: y(end[1]) },
+      days: [from, 0, to].map((d) => ({ x: x(d), anchor: d === to ? 'end' : d === from ? 'start' : 'middle', l: day(d) })),
+      near: near ? { x: x(near[0]), y: y(near[1]), k: near[0] < 0 ? 'line' : 'later' } : null,
+      tipSize: C.gb(near ? near[1] : end[1]), tipRest: near ? (near[0] === 0 ? 'now' : `on ${day(near[0])}`) : `in 30 days, ${C.gb(ahead[0][1])} now`,
+      legend: [{ k: 'line', l: 'Until now' }, { k: 'later', l: 'With these rules' }], table: { head: ['Day', 'Size'], rows: points.filter((p) => p[0] % 5 === 0).map(([d, v]) => ({ h: day(d), cells: [C.gb(v)] })) } };
+  }
+  item(x, on, matches, asked) {
+    const s = this.state, open = s.open === x.id, inside = open && s.asking && s.asking.length === 1 && s.asking[0] === x.id;
+    const repos = x.repos.length ? [...new Set(x.repos.map((r) => r.repo))].join(', ') : x.where === 'none' ? 'No worktree' : 'Only files';
+    const talk = (t) => ({ name: t.name,
+      about: [t.persona, t.number ? `${t.repo}#${t.number}` : t.repo, t.running ? 'Running' : `${ENDED[t.outcome] || 'Ended'}${t.ended ? ` ${ago(t.ended)}` : ''}`, t.turns ? count(t.turns, 'turn') : ''].filter(Boolean).join(' · '),
+      said: matches[t.id] ? `… ${matches[t.id]}` : t.last ? `“${t.last}”` : '', running: !!t.running, readable: !t.running && !!t.transcript, gone: !t.running && !t.transcript,
+      read: () => this.setState({ told: `On the board there are no transcripts. In the hub, the conversation of ${t.name} opens here.` }),
+      resume: () => this.setState({ told: `On the board nothing is started. In the hub, ${t.name} goes on where it stopped.` }) });
+    return { name: x.name, g: x.group, open: String(open), choose: `Choose ${x.name}`, picked: !!s.picked[x.id], pick: () => this.setState({ picked: { ...s.picked, [x.id]: !s.picked[x.id] } }),
+      toggle: () => this.setState({ open: open ? null : x.id }), sub: `${repos}${x.sessions.length ? ` · ${count(x.sessions.length, 'session')}` : ''} · ${x.blocked ? 'Something in it can’t be saved, so it can’t be removed' : x.why}`,
+      fate: fateWords(x, on), used: `Used ${ago(x.used)}`, size: x.size ? C.gb(x.size) : '–', kept: String(!!x.kept), keepWord: x.kept ? 'Kept' : 'Keep', keep: () => this.keep([x.id], !x.kept),
+      d: open ? { hasRepos: x.repos.length > 0, reposHead: x.repos.length > 1 ? 'Worktrees' : 'Worktree',
+        repos: x.repos.map((r) => ({ repo: r.repo, branch: r.branch === 'HEAD' ? 'no branch' : r.branch, pr: r.pr ? `#${r.pr.number}` : '', href: r.pr ? `https://github.com/GlassineOS/${encodeURIComponent(r.repo)}/pull/${r.pr.number}` : '',
+          words: `${r.pr ? ` ${PR[r.pr.state] || ''}` : 'No pull request'}${r.dirty ? `, ${count(r.dirty, 'changed file')}` : ''}${r.unpushed ? `, ${count(r.unpushed, 'commit')} not on GitHub` : ''}` })),
+        space: x.size ? `${C.gb(x.size)}, ${C.gb(x.rebuildable)} of it can be rebuilt` : 'Only a record and its conversation', path: x.path, only: x.only_here.length ? onlyHere(x) : '', why: (x.kept && x.kept.why) || '',
+        hasTalks: x.sessions.length > 0, talks: x.sessions.map(talk), confirm: inside, noConfirm: !inside, isKept: !!x.kept, cant: !!(x.kept || x.blocked), stuck: x.blocked && !x.kept ? `It can’t be removed here. In the way: ${x.blocked}` : '', remove: () => this.ask([x]) } : null,
+      };
+  }
+  renderVals() {
+    const s = this.state, d = window.ORGSTORAGE, policy = s.draft || s.policy, rows = this.rows(), scanned = !this.first;
+    const typed = s.words.trim().toLowerCase();
+    // the hub searches the transcripts from three letters on; the board has each conversation's last words
+    const matches = typed.length < 3 ? {} : Object.fromEntries(rows.flatMap((x) => x.sessions).filter((t) => t.id && (t.last || '').toLowerCase().includes(typed)).map((t) => [t.id, t.last]));
+    const says = (x) => !typed || [x.name, x.path, x.why, ...x.repos.flatMap((r) => [r.repo, r.branch, r.pr ? `#${r.pr.number}` : '']), ...x.sessions.flatMap((t) => [t.name, t.persona, ENDED[t.outcome]])].join(' ').toLowerCase().includes(typed) || x.sessions.some((t) => matches[t.id]);
+    const base = rows.filter((x) => says(x) && (s.age === null || C.ageOf(x, NOW) === s.age)), list = base.filter((x) => s.group === 'all' || x.group === s.group).sort(SORT[s.sort]);
+    const chosen = list.filter((x) => s.picked[x.id]), changed = !!s.draft && JSON.stringify(s.draft) !== JSON.stringify(s.policy);
+    const goes = rows.filter((x) => x.group === 'now'), risky = goes.filter((x) => x.state === 'work').length, forgets = goes.filter((x) => x.state === 'session').length, loses = goes.filter((x) => x.state === 'files').length;
+    // many at once never stops a session: one in use goes only by itself
+    const goable = chosen.filter((x) => !x.kept && !x.blocked && (x.state !== 'inuse' || chosen.length === 1));
+    const asking = s.asking ? rows.filter((x) => s.asking.includes(x.id)) : [], asked = asking.length ? this.confirm(asking, Math.max(0, chosen.length - asking.length)) : null;
+    const inside = asking.length === 1 && s.open === asking[0].id && list.slice(0, s.most).some((x) => x.id === s.open);
+    const set = (more) => this.setState({ draft: { ...policy, ...more } });
+    const save = (on) => this.setState({ policy: { ...policy, on }, draft: null });
+    const on = s.policy.on;
+    return { theme: 'white-' + (this.props.scheme || 'paper'), scanned, notScanned: !scanned,
+      summary: scanned ? `${C.gb(C.sum(rows))} in ${count(rows.filter((x) => x.where !== 'none').length, 'worktree folder')}, ${C.gb(d.disk.free)} free on the disk. Looked ${ago(d.scanned_at)}.` : 'Looking at every worktree for the first time. This takes a minute or two.',
+      look: () => this.setState({ told: 'On the board nothing is looked at. In the hub, every worktree is read again.' }),
+      words: s.words, setWords: (e) => this.setState({ words: e.target.value, most: SHOWN }), told: s.told,
+      on: String(on), isOn: on, isOff: !on, onWord: on ? 'On' : 'Off', onNote: on ? 'Every 6 hours' : 'Nothing is removed until you turn it on',
+      what: [goes.length ? `${things(goes.length)} and ${C.gb(C.sum(goes))} go at the ${on ? 'next' : 'first'} clean-up` : 'Nothing goes right now', risky ? `${risky} of them with work that is only here, saved first` : '', loses ? `${loses} of them lose files too large to save` : '', forgets ? `${count(forgets, 'conversation')} deleted for good` : ''].filter(Boolean).join(' · '),
+      changed, canSave: on && changed, saveOn: () => save(true), turnOff: () => save(false), undo: () => this.setState({ draft: null }),
+      rulesShown: s.rulesOpen, rulesOpen: String(s.rulesOpen), toggleRules: () => this.setState({ rulesOpen: !s.rulesOpen }), rulesWords: s.rulesOpen ? 'Hide the rules' : 'Change the rules',
+      rules: C.RULES.map(([state, key, name, after]) => { const mine = rows.filter((x) => x.state === state && !x.kept); return { id: `sg-${key}`, name, have: `${things(mine.length)}${mine.some((x) => x.size) ? `, ${C.gb(C.sum(mine))}` : ''}`,
+        value: String(policy[key]), after: policy[key] === null ? 'stays until you remove it' : after, set: (e) => set({ [key]: e.target.value === 'null' ? null : Number(e.target.value) }),
+        options: [...new Set([...C.DAYS, policy[key]])].map((n) => ({ v: String(n), l: C.daysWords(n), on: n === policy[key] })) }; }),
+      max: policy.max_gb ?? '', setMax: (e) => set({ max_gb: Number(e.target.value) > 0 ? Math.min(100000, Math.round(Number(e.target.value))) : null }),
+      elseHave: `${things(rows.filter((x) => x.where === 'elsewhere').length)} you made somewhere else`, elsewhere: policy.elsewhere, setElsewhere: (e) => set({ elsewhere: e.target.checked }),
+      floorWords: `Whatever you keep, whatever is in use and whatever was used in the last ${C.FLOOR} days always stays. Work that is only here is saved before its worktree goes, and you can put it back for 90 days.`,
+      disk: scanned ? this.disk(rows) : null, ages: scanned ? this.ages(rows) : null, trend: scanned ? this.trend(rows, policy.max_gb ? policy.max_gb * 1e9 : 0) : null,
+      chips: [['all', 'All'], ...C.GROUPS].map(([k, l]) => ({ k, l, n: k === 'all' ? base.length : base.filter((x) => x.group === k).length, on: String(s.group === k), pick: () => this.setState({ group: k, most: SHOWN }) })),
+      aged: s.age === null ? '' : `Used: ${C.AGES[s.age][0]} ×`, unage: () => this.setState({ age: null }),
+      sort: s.sort, setSort: (e) => this.setState({ sort: e.target.value }), sorts: SORTS.map(([v, l]) => ({ v, l, on: v === s.sort })),
+      allPicked: list.length > 0 && list.every((x) => s.picked[x.id]), pickAll: (e) => this.setState({ picked: e.target.checked ? Object.fromEntries(list.map((x) => [x.id, true])) : {} }),
+      chosenWords: chosen.length ? `${things(chosen.length)}, ${C.gb(C.sum(chosen))}` : `Choose all ${list.length}`, anyChosen: chosen.length > 0,
+      anyKept: chosen.some((x) => x.kept), cantRemove: !goable.length, keepChosen: () => this.keep(chosen.map((x) => x.id), true), unkeepChosen: () => this.keep(chosen.map((x) => x.id), false),
+      removeChosen: () => this.ask(goable),
+      above: !!asked && !inside, c: asked,
+      items: list.slice(0, s.most).map((x) => this.item(x, on, matches, asked)), empty: list.length === 0,
+      more: list.length > s.most ? `Show ${Math.min(100, list.length - s.most)} more of ${list.length - s.most}` : '', showMore: () => this.setState({ most: s.most + 100 }),
+      goneWords: `Removed lately · ${s.gone.length}`,
+      gone: s.gone.map((r) => ({ name: r.name, about: `${clock(r.at)} · ${r.by === 'you' ? 'by you' : `by the rules: ${RULE_WHY[r.rule] || r.rule}`} · ${C.gb(r.size)}`, saved: !!r.saved, lost: !r.saved, until: `Until ${clock(r.until)}`,
+        restore: () => this.setState({ gone: s.gone.filter((g) => g.id !== r.id), all: r.item ? [...s.all, r.item] : s.all, told: `${r.name} is back where it was.` }) })) };
+  }
+}
+</script>
+</body>
+</html>

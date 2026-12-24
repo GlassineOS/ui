@@ -986,6 +986,25 @@
    "title": "Phone · Agents",
    "page": "work-home",
    "is_interactive": true
+  },
+  "OrgStorage.dc.html": {
+   "x": 0,
+   "y": 15600,
+   "w": 1440,
+   "h": 3400,
+   "title": "Worktrees · what takes the space, and the rules that clear it by themselves",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PhoneOrgStorage.dc.html": {
+   "x": 1520,
+   "y": 15600,
+   "w": 390,
+   "h": 3400,
+   "title": "Phone · Worktrees",
+   "page": "work-home",
+   "is_interactive": true
   }
  },
  "order": [
@@ -1091,7 +1110,9 @@
   "PhoneOrgKnowledge.dc.html",
   "OrgNotesAsk.dc.html",
   "OrgAgents.dc.html",
-  "PhoneOrgAgents.dc.html"
+  "PhoneOrgAgents.dc.html",
+  "OrgStorage.dc.html",
+  "PhoneOrgStorage.dc.html"
  ],
  "notes": {
   "s1": {

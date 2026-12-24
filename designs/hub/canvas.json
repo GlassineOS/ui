@@ -884,6 +884,25 @@
    "title": "OrgDevice · the queue and the results of one device",
    "page": "work-home",
    "is_interactive": true
+  },
+  "OrgAuthor.dc.html": {
+   "x": 0,
+   "y": 8000,
+   "w": 1440,
+   "h": 1100,
+   "title": "Writing a workflow · it takes shape beside the conversation",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PhoneOrgAuthor.dc.html": {
+   "x": 1520,
+   "y": 8000,
+   "w": 390,
+   "h": 1500,
+   "title": "Phone · writing a workflow",
+   "page": "work-home",
+   "is_interactive": true
   }
  },
  "order": [
@@ -978,7 +997,9 @@
   "PhoneOrgWorkflow.dc.html",
   "OrgDevicePage.dc.html",
   "PhoneOrgDevice.dc.html",
-  "OrgDevice.dc.html"
+  "OrgDevice.dc.html",
+  "OrgAuthor.dc.html",
+  "PhoneOrgAuthor.dc.html"
  ],
  "notes": {
   "s1": {
@@ -1162,6 +1183,14 @@
    "x": 0,
    "y": 5700,
    "text": "You lend the device, the hub runs the tests",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "work-home"
+  },
+  "w4": {
+   "x": 0,
+   "y": 7700,
+   "text": "Write and change workflows with an agent",
    "kind": "title1",
    "maxW": 2960,
    "page": "work-home"

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Writing a workflow with the workflow author: two examples, played draft by draft. Nothing runs behind them.
+// Writing a workflow with the workflow author: three examples, played draft by draft. Nothing runs behind them.
 // steps have the shape of data/orgflows.js. A draft names what differs from the draft or version before it:
 //   mark: 'new' | 'changed' | 'gone' on a step; was: the sentences it replaces
 // A turn is [from, text, lines?] as in data/orgwork.js; from 'draft' marks the place where draft n appeared.
@@ -74,13 +74,30 @@
     asks: [null],
   };
 
+  // 3. the Steward's proposal, opened to ask for something else
+  const add = impl.steps.find((s) => s.proposed), qa = impl.steps.find((s) => s.id === 'qa');
+  const held = copy(impl.steps, { [add.id]: { mark: 'new' }, qa: { mark: 'changed', was: 'A tested change was ready to merge.',
+    next: qa.next.map((x) => x[0] === add.next[0][0] ? [add.id, x[1], x[2]] : x) } });
+  const device = {
+    id: 'device', flow: 'implementor', title: impl.title, starts: impl.starts, about: impl.about,
+    save: 'Save as version 8', savedWords: 'Saved as version 8. The 2 pieces of work that run on version 7 finish on it.', asked: '',
+    drafts: [
+      { n: 1, did: 'Adds the step “On the device” after Test', steps: held, rights: ['Run tests on a device you lent'], checks: impl.change.checks.slice(0, 2),
+        past: [['Boot: board keys', 'Would have waited for a device', 'It was merged without a run on one'], ['Accounts: remove sync', 'Nothing would have changed', 'QA found 1 problem'], ['Boards: search', 'Nothing would have changed', 'QA found nothing']] },
+    ],
+    talk: [
+      [['draft', 1], ['agent', 'The Steward asked for this step: ' + impl.change.text[0].toLowerCase() + impl.change.text.slice(1)], ['agent', 'What should be different?']],
+    ],
+    asks: [null],
+  };
+
   window.ORGAUTHOR = {
-    // what the board says around the two examples
+    // what the board says around the examples
     empty: 'Its steps appear here as you describe it.',
     reply: 'Got it. (An example: no workflow author runs behind this board.)',
     played: '(This board plays one example, whatever you type.)',
     declined: 'All right. Draft 1 stays as it is, and you can save it.',
-    examples: { new: fresh, change },
+    examples: { new: fresh, change, device },
     // what you can say when nothing is written yet
     hints: ['When a run fails on main, find out why and fix it if it’s small. Otherwise write it down.', 'Every pull request that changes the panel code gets a look from the designer.'],
     // what the author noticed in how work ran; each opens the conversation it would start

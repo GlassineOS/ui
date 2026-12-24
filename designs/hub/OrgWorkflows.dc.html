@@ -289,7 +289,7 @@ class Component extends DCLogic {
       draft: st.draft, type: (e) => this.setState({ draft: e.target.value }),
       send: (e) => { e.preventDefault(); const said = st.draft.trim(); if (said) this.author({ example: 'change', said }); },
       wish: st.wish, setWish: (e) => this.setState({ wish: e.target.value }), write: (e) => { e.preventDefault(); this.author({ said: st.wish.trim() }); },
-      else: () => this.author({ example: 'change' }),
+      else: () => this.author({ example: 'device' }),
     };
   }
 }

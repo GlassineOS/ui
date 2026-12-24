@@ -24,16 +24,7 @@
     <span class="ow-small ow-soft">{{ waitingWords }}</span>
   </header>
   <div class="ow-body">
-    <aside class="ow-rail" aria-label="Sessions">
-      <button class="ow-s" aria-current="{{ steward.on }}" onClick="{{ steward.open }}"><i class="ow-face" data-live="working" aria-hidden="true">St</i><span><b>Steward</b><span>Ask about anything in the project</span></span></button>
-      <sc-for list="{{ rail }}" as="g" hint-placeholder-count="3">
-        <section><h2>{{ g.name }} · {{ g.n }}</h2>
-          <ul><sc-for list="{{ g.rows }}" as="s" hint-placeholder-count="3">
-            <li><button class="ow-s" aria-current="{{ s.on }}" onClick="{{ s.open }}"><i class="ow-face" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.doing }}</b><span class="ow-on">{{ s.about }}</span><span>{{ s.who }} · {{ s.since }}</span></span></button></li>
-          </sc-for></ul></section>
-      </sc-for>
-      <a class="ow-small" style="padding: 0 10px" href="History.dc.html">Ended sessions</a>
-    </aside>
+    <aside class="ow-rail" aria-label="Sessions"><dc-import name="OrgRail" sessions="{{ all }}" current="{{ current }}" pick="{{ pick }}" folded="{{ folded }}"></dc-import></aside>
 
     <div class="ow-content">
     <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
@@ -64,7 +55,7 @@
                 <div><h3><button onClick="{{ w.open }}">{{ w.title }}</button></h3>
                   <ul class="ow-refs"><sc-for list="{{ w.refs }}" as="i" hint-placeholder-count="2"><li><span class="ow-mono">{{ i.ref }}</span><span class="ow-tag" data-tone="{{ i.tone }}">{{ i.state }}</span></li></sc-for><sc-if value="{{ w.hardware }}" hint-placeholder-val="{{ false }}"><li class="ow-soft">{{ w.hardware }}</li></sc-if></ul></div>
                 <div class="ow-team">
-                  <sc-for list="{{ w.team }}" as="s" hint-placeholder-count="2"><button class="{{ s.cls }}" onClick="{{ s.open }}"><i class="ow-face" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.who }}</b> · {{ s.doing }}</span></button></sc-for>
+                  <sc-for list="{{ w.team }}" as="s" hint-placeholder-count="2"><button class="{{ s.cls }}" onClick="{{ s.open }}"><i class="ow-face" data-fam="{{ s.family }}" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.who }}</b> · {{ s.doing }}</span></button></sc-for>
                   <sc-if value="{{ w.empty }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" style="border: 1.5px solid var(--ink); border-radius: 12px; align-self: start; min-height: 44px; padding: 0 16px" onClick="{{ w.start }}">Start a session</button></sc-if>
                 </div>
                 <sc-for list="{{ w.asks }}" as="a" hint-placeholder-count="0">
@@ -75,7 +66,7 @@
             <sc-if value="{{ g.change }}" hint-placeholder-val="{{ false }}">
               <article class="ow-w">
                 <div><h3><a href="OrgEditor.dc.html" onClick="{{ openChange }}">{{ g.change.title }}</a></h3><p class="ow-small ow-soft">A change to the workflow “{{ g.change.flow }}”</p></div>
-                <div class="ow-team"><button onClick="{{ steward.open }}"><i class="ow-face" data-live="waits" aria-hidden="true">St</i><span><b>{{ g.change.by }}</b> · Proposes a change</span></button></div>
+                <div class="ow-team"><button onClick="{{ steward.open }}"><i class="ow-face" data-fam="steward" data-live="waits" aria-hidden="true">St</i><span><b>{{ g.change.by }}</b> · Proposes a change</span></button></div>
               </article>
             </sc-if></section>
         </sc-for>
@@ -97,7 +88,7 @@
           <div class="ow-things">
             <sc-for list="{{ one.things }}" as="t" hint-placeholder-count="3">
               <div class="ow-thing"><div><a class="ow-mono" href="{{ t.href }}">{{ t.ref }}</a><span class="ow-tag" data-tone="{{ t.tone }}">{{ t.state }}</span></div><p>{{ t.title }}</p>
-                <sc-for list="{{ t.sessions }}" as="s" hint-placeholder-count="1"><button class="ow-s" aria-current="{{ s.on }}" onClick="{{ s.open }}"><i class="ow-face" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.name }}</b><span>{{ s.doing }}</span></span></button></sc-for>
+                <sc-for list="{{ t.sessions }}" as="s" hint-placeholder-count="1"><button class="ow-s" aria-current="{{ s.on }}" onClick="{{ s.open }}"><i class="ow-face" data-fam="{{ s.family }}" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.name }}</b><span>{{ s.doing }}</span></span></button></sc-for>
               </div>
             </sc-for>
             <sc-for list="{{ one.devices }}" as="v" hint-placeholder-count="1">
@@ -130,7 +121,7 @@
   <nav class="ow-bar" aria-label="Phone"><button aria-current="{{ onWork }}" onClick="{{ home }}">Work</button><button aria-current="{{ onSessions }}" onClick="{{ showSessions }}">Sessions ({{ nWaits }})</button><button aria-current="{{ steward.on }}" onClick="{{ steward.open }}">Steward</button></nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"open":{"editor":"text","default":""},"tab":{"editor":"select","options":["work","sessions"],"default":"work"},"mode":{"editor":"select","options":["chat","terminal"],"default":"chat"},"lent":{"editor":"boolean","default":false},"usb":{"editor":"select","options":["usb","none"],"default":"usb"},"run":{"editor":"select","options":["on","off"],"default":"on"},"$preview":{"width":1440,"height":2080},"$states":[{"id":"home","name":"Work, all repositories"},{"id":"one","name":"One piece of work, its team and a conversation","props":{"open":"handoff-lead"},"from":[{"state":"home","label":"Open the work or a session"}]},{"id":"terminal","name":"The same session as a terminal","props":{"open":"handoff-lead","mode":"terminal"},"from":[{"state":"one","label":"Terminal"}]},{"id":"nobody","name":"Work nobody is on","props":{"open":"repro"}},{"id":"steward","name":"The Steward","props":{"open":"steward"}},{"id":"lent","name":"The device is lent, tests run","props":{"lent":true,"run":"off"},"from":[{"state":"home","label":"Lend it"}]},{"id":"device","name":"The device","props":{"open":"note-air"},"from":[{"state":"home","label":"Note Air"}]},{"id":"unplugged","name":"The device is not connected","props":{"open":"note-air","usb":"none"}},{"id":"night","name":"At night","props":{"scheme":"night"}}]}'>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"open":{"editor":"text","default":""},"folded":{"editor":"text","default":""},"tab":{"editor":"select","options":["work","sessions"],"default":"work"},"mode":{"editor":"select","options":["chat","terminal"],"default":"chat"},"lent":{"editor":"boolean","default":false},"usb":{"editor":"select","options":["usb","none"],"default":"usb"},"run":{"editor":"select","options":["on","off"],"default":"on"},"$preview":{"width":1440,"height":2080},"$states":[{"id":"home","name":"Work, all repositories"},{"id":"one","name":"One piece of work, its team and a conversation","props":{"open":"handoff-lead"},"from":[{"state":"home","label":"Open the work or a session"}]},{"id":"terminal","name":"The same session as a terminal","props":{"open":"handoff-lead","mode":"terminal"},"from":[{"state":"one","label":"Terminal"}]},{"id":"nobody","name":"Work nobody is on","props":{"open":"repro"}},{"id":"steward","name":"The Steward","props":{"open":"steward"}},{"id":"lent","name":"The device is lent, tests run","props":{"lent":true,"run":"off"},"from":[{"state":"home","label":"Lend it"}]},{"id":"device","name":"The device","props":{"open":"note-air"},"from":[{"state":"home","label":"Note Air"}]},{"id":"unplugged","name":"The device is not connected","props":{"open":"note-air","usb":"none"}},{"id":"threads","name":"Threads folded","props":{"folded":"images-keeper devices-lead"},"from":[{"state":"home","label":"Hide 4 under images, Repo maintainer"}]},{"id":"night","name":"At night","props":{"scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink"}}]}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -202,7 +193,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     const d = window.ORGWORK, st = this.state;
-    const face = { Implementor: 'Im', 'QA engineer': 'QA', 'Code reviewer': 'Re', Engineer: 'En', 'CI fixer': 'CI', 'Docs writer': 'Do', Steward: 'St' };
+    const face = window.ORGFACES;
     const all = [...d.sessions, ...st.added].map((s) => {
       const l = st.live[s.id], w = d.work.find((x) => x.id === s.work);
       return { ...s, live: l ? l[0] : s.live, doing: l ? l[1] : s.doing, since: l ? 'just now' : s.since, ask: st.done[s.id] || !s.ask ? null : { ...s.ask, answers: this.answers(s), text: s.ask.kind === 'device' && this.props.usb === 'none' ? s.ask.text + ' It isn\u2019t connected now.' : s.ask.text }, log: [...s.log, ...(st.said[s.id] || [])], face: face[s.who], about: w.title,
@@ -214,7 +205,7 @@ class Component extends DCLogic {
       const [a, c] = i[4].split(' ');
       const merged = st.merged[ref];
       const state = merged ? 'Merged' : i[2] === 'issue' ? 'Issue' : (a === 'draft' ? 'Draft PR' : 'PR') + ({ fail: ', checks fail', pass: ', checks pass', run: ', checks run', none: '' })[c];
-      return { ref, repo: i[0], title: i[3], state, tone: !merged && c === 'fail' ? 'fail' : 'soft', href: 'https://github.com/GlassineOS/' + i[0] + (i[2] === 'pr' ? '/pull/' : '/issues/') + i[1] };
+      return { ref, repo: i[0], title: i[3], state, tone: merged ? 'pass' : { fail: 'fail', pass: 'pass', run: 'run' }[c] || 'soft', href: 'https://github.com/GlassineOS/' + i[0] + (i[2] === 'pr' ? '/pull/' : '/issues/') + i[1] };
     };
     // the devices, each with its words and what can be done from a line about it
     const at = (v) => ({ usb: this.props.usb, queue: st.queue[v.id] || [], held: !!st.held[v.id], passed: st.passed });
@@ -241,7 +232,7 @@ class Component extends DCLogic {
       return w.hw ? w.hw[1] : '';
     };
     const works = d.work.map((w) => {
-      const team = all.filter((s) => s.work === w.id).sort((a, b) => (b.id === w.lead) - (a.id === w.lead));
+      const team = all.filter((s) => s.work === w.id && !s.heads).sort((a, b) => (b.id === w.lead) - (a.id === w.lead));
       const branches = (w.branches || []).map(([repo, b]) => ({ key: repo + ':' + b, ref: repo, repo, title: 'Branch ' + b, state: 'Branch, no PR yet', tone: 'soft', href: 'https://github.com/GlassineOS/' + repo }));
       const refs = [...w.refs.map((r) => ({ key: r, ...item(r) })), ...branches];
       return { ...w, team, refs, repos: new Set(refs.map((r) => r.repo)), empty: !team.length, open: () => { const s = team.find((x) => x.ask) || team[0]; this.setState({ work: w.id, sid: s ? s.id : null, steward: false, device: null, conn: false }); },
@@ -257,7 +248,7 @@ class Component extends DCLogic {
       const here = all.filter((s) => s.at.split(/[#:]/)[0] === r), waits = here.filter((s) => s.ask).length, works = here.filter((s) => s.live === 'working').length;
       const bad = waits || works ? 0 : its.filter((i) => i[4].endsWith('fail')).length;
       return { name: r, quiet: String(!its.length && !here.length), on: String(st.repo === r), live: waits ? 'waits' : '', pick: () => this.setState({ repo: st.repo === r ? null : r }),
-        words: waits ? (waits === 1 ? 'waits for you' : waits + ' wait for you') : works ? works + ' working' : '', fails: bad ? bad + ' failing' : '', both: String(!!(waits || works || bad)),
+        words: waits ? (waits === 1 ? 'asks you' : waits + ' ask you') : works ? works + ' working' : '', fails: bad ? bad + ' failing' : '', both: String(!!(waits || works || bad)),
         counts: [prs && prs + (prs === 1 ? ' PR' : ' PRs'), issues && issues + (issues === 1 ? ' issue' : ' issues')].filter(Boolean).join(', ') };
     }) }));
     const flow = window.ORGFLOWS.flows.find((x) => x.change);
@@ -306,11 +297,11 @@ class Component extends DCLogic {
       screen: shot ? { title: 'The ' + shot.name + '’s screen', taken: st.shot === 1 ? 'Taken just now.' : 'Picture ' + st.shot + ', taken just now.',
         again: () => this.setState((s0) => ({ shot: s0.shot + 1 })), close: () => this.setState({ screen: null }), key: (e) => { if (e.key === 'Escape') this.setState({ screen: null }); } } : null,
       theme: 'white-' + (this.props.scheme || 'paper'), tab: st.tab, mode: this.props.mode || 'chat', asOf: d.asOf, steward,
-      isHome: !w1 && !st.steward && !device, isOne: !!w1 && !st.steward, isSteward: st.steward, noChat: !cur, hasChat: !!cur, one,
+      isHome: !w1 && !st.steward && !device, isOne: !!w1 && !st.steward && !(cur && cur.heads), isSteward: st.steward || !!(cur && cur.heads), noChat: !cur, hasChat: !!cur, one,
       onWork: String(st.tab === 'work' && !st.steward), onSessions: String(st.tab === 'sessions'), nWaits: waits.length,
       waitingWords: nWaits + (nWaits === 1 ? ' thing waits for you' : ' things wait for you'),
       summary: working.length + ' sessions working. ' + prs.length + ' open pull requests, ' + failing + ' with failing checks. ' + d.items.filter((i) => i[2] === 'issue').length + ' open issues.',
-      rail: [['Needs you', waits], ['Working', working], ['Idle', idle]].filter((g) => g[1].length).map(([name, rows]) => ({ name, n: rows.length, rows })),
+      all, folded: this.props.folded || '', current: st.steward ? 'steward' : st.sid || '', pick: (id) => this.open(id === 'steward' ? d.steward : all.find((s) => s.id === id)),
       layers, groups: ['Needs you', 'Moving', 'Nobody on it', 'Done'].map((name, i) => ({ name, rank: String(i), rows: shown.filter((w) => w.group === i), change: !i && showChange ? change : null })).filter((g) => g.rows.length || g.change),
       loose, looseN: loose.length, hasLoose: loose.length > 0, filtered: !!(st.repo || q), filterWords: st.repo ? 'Only what touches ' + st.repo + '.' : 'Only what matches.',
       find: st.find, setFind: (e) => this.setState({ find: e.target.value }), clear: () => this.setState({ repo: null, find: '' }),

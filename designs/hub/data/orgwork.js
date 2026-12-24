@@ -105,24 +105,26 @@ window.ORGWORK = {
         { title: 'Normal boot still works', work: 'handoff', ref: 'images#147', outcome: 'Passed', when: 'yesterday', base: '20261213-31290efc', current: false },
       ] },
   ],
-  // live: waits | working | idle. at: the item or branch it works on. A tools message folds its lines.
+  // under: the session that started this one; without it, you did. live: waits | working | idle. at: the item or branch it works on. A tools message folds its lines.
   sessions: [
-    { id: 'handoff-lead', who: 'Implementor', family: 'build', work: 'handoff', at: 'images#147', live: 'waits', since: '4 min', doing: 'Asks for the Note Air',
+    { id: 'images-keeper', who: 'Repo maintainer', family: 'organise', heads: 'images', work: 'handoff', at: 'images:main', live: 'working', since: '1 h', doing: 'Watches two pieces of work',
+      log: [['you', 'Look after images today.'], ['tools', 'Read the open issues and pull requests', ['open_work images']], ['agent', 'Two things can move: the block list needs a boot test, and the locks fail their checks. An implementor has the first, and a CI fixer the second.']] },
+    { id: 'handoff-lead', under: 'images-keeper', who: 'Implementor', family: 'build', work: 'handoff', at: 'images#147', live: 'waits', since: '4 min', doing: 'Asks for the Note Air',
       ask: { kind: 'device', device: 'note-air', title: 'Lend it the Note Air for 2 tests?', text: 'It boots a kernel that can\u2019t start, checks that the bootloader falls back, and boots normally again. About 8 minutes, 2 restarts. If the fallback fails, you hold the power button.', yes: 'Lend it for these', no: 'Not now',
         after: 'Thanks. The hub is running both tests now. I\u2019ll have the results in about 8 minutes.' },
       log: [
-        ['you', 'Get the block-list hand-off to the point where we can merge it.'],
+        ['lead', 'Get the block-list hand-off to the point where it can be merged.'],
         ['agent', 'The board keys are in and the image builds. What\u2019s missing is hub#57: a cold boot with a kernel that can\u2019t start.'],
         ['tools', 'Built the image and read the boot log', ['make image BOARD=onyx-noteair', 'dev take --purpose \u201cread the boot log\u201d --expect 5m', 'dev ssh -- dmesg', 'dev release']],
         ['agent', 'The checks on images#147 fail for a missing key in the test fixture. The QA engineer is fixing that. The boot test needs the device.'],
       ] },
-    { id: 'handoff-qa', who: 'QA engineer', family: 'review', work: 'handoff', at: 'hub#57', live: 'working', since: '11 min', doing: 'Fixes the test fixture',
+    { id: 'handoff-qa', under: 'handoff-lead', who: 'QA engineer', family: 'review', work: 'handoff', at: 'hub#57', live: 'working', since: '11 min', doing: 'Fixes the test fixture',
       log: [
         ['lead', 'images#147 fails its checks. Please fix the fixture and write down the steps for the cold-boot test.'],
         ['tools', 'Ran the board tests', ['make check', 'test_board_keys: missing key \u201cblock_list\u201d']],
         ['agent', 'One fixture predates the new key. I\u2019m adding it and running the tests again.'],
       ] },
-    { id: 'handoff-review', who: 'Code reviewer', family: 'review', work: 'handoff', at: 'images#147', live: 'idle', since: '1 h', doing: 'Reviewed: 2 comments, both answered',
+    { id: 'handoff-review', under: 'handoff-lead', who: 'Code reviewer', family: 'review', work: 'handoff', at: 'images#147', live: 'idle', since: '1 h', doing: 'Reviewed: 2 comments, both answered',
       log: [['lead', 'Please review images#147.'], ['tools', 'Read the diff and the bootloader docs', ['gh pr diff 147', 'docs_search \u201cblock list\u201d']], ['agent', 'Two comments: the offset needs a bounds check, and the key\u2019s name differs from the docs. Both are fixed now. I have nothing else.']] },
     { id: 'boards-review', who: 'Code reviewer', family: 'review', work: 'search-boards', at: 'ui#96', live: 'waits', since: '26 min', doing: 'Ready to merge',
       ask: { kind: 'merge', title: 'Merge ui#96?', text: 'All checks pass, and the review found nothing open. It adds 366 lines to boards only.', yes: 'Merge', no: 'Not yet', after: 'Merged. The boards are on the site in a few minutes.' },
@@ -132,18 +134,31 @@ window.ORGWORK = {
       log: [['you', 'Find out why shell#118 is flaky.'], ['tools', 'Ran the test 200 times', ['pytest test/accounts -k revoked --count 200', '7 failed, 193 passed']], ['agent', 'It fails when the sync takes longer than a second: the account still says \u201cSyncing\u201d. There are two ways to fix it.']] },
     { id: 'devices-lead', who: 'Implementor', family: 'build', work: 'devices', at: 'hub#7', live: 'working', since: '52 min', doing: 'Reviews both halves',
       log: [['you', 'Wire up all tooling to use the device inside the hub.'], ['agent', 'I split it: one engineer extends the device tool, one builds the page and the queue. I review both and test on the device.'], ['tools', 'Reviewed the hub half', ['git diff hubd/', 'pytest tests/test_devicequeue.py']], ['agent', 'Two things to fix in the queue before it goes further.']] },
-    { id: 'devices-tool', who: 'Engineer', family: 'build', work: 'devices', at: 'workspace:device-hub', live: 'working', since: '48 min', doing: 'Runs the tests',
+    { id: 'devices-tool', under: 'devices-lead', who: 'Engineer', family: 'build', work: 'devices', at: 'workspace:device-hub', live: 'working', since: '48 min', doing: 'Runs the tests',
       log: [['lead', 'Extend the device tool: devices by name, commands under the lock.'], ['tools', 'Edited 3 files', ['tools/dev', 'tools/devlib.py', 'tests/test_dev.py']], ['agent', 'The commands are in. I\u2019m running every test file.']] },
-    { id: 'devices-page', who: 'Engineer', family: 'build', work: 'devices', at: 'hub:device-hub', live: 'idle', since: '20 min', doing: 'Done, waits for the review',
+    { id: 'devices-page', under: 'devices-lead', who: 'Engineer', family: 'build', work: 'devices', at: 'hub:device-hub', live: 'idle', since: '20 min', doing: 'Done, waits for the review',
       log: [['lead', 'Build the device card and wake who waits for the lock.'], ['tools', 'Edited 12 files', ['hubd/devicequeue.py', 'hubd/devicetool.py', 'app/hub/static/app.js']], ['agent', 'Built, and the tests pass.']] },
-    { id: 'locks-fix', who: 'CI fixer', family: 'investigate', work: 'locks', at: 'images#177', live: 'working', since: '6 min', doing: 'Reads the failed build',
-      log: [['you', 'Fix the checks on images#177.'], ['tools', 'Read the failed run', ['gh run view --log-failed']], ['agent', 'Some locked versions are gone from the mirror. I\u2019m pinning the ones that replaced them.']] },
+    { id: 'locks-fix', under: 'images-keeper', who: 'CI fixer', family: 'investigate', work: 'locks', at: 'images#177', live: 'working', since: '6 min', doing: 'Reads the failed build',
+      log: [['lead', 'Fix the checks on images#177.'], ['tools', 'Read the failed run', ['gh run view --log-failed']], ['agent', 'Some locked versions are gone from the mirror. I\u2019m pinning the ones that replaced them.']] },
     { id: 'installer-51', who: 'Docs writer', family: 'write', work: 'installer-docs', at: 'installer#51', live: 'working', since: '2 min', doing: 'Reads the command-line help',
       log: [['you', 'Bring the README up to date.'], ['tools', 'Read the code and the help text', ['cargo run -- --help']], ['agent', 'The README says nothing is built yet, but there are working commands. I\u2019m writing them down.']] },
   ],
   steward: { id: 'steward', who: 'Steward', family: 'organise', live: 'idle', since: '', doing: 'Keeps the overview',
     log: [['agent', 'Four things wait for you. ui#96 is the quickest: it\u2019s ready to merge. Lending the Note Air for 8 minutes unblocks images#147. shell#118 needs a choice between two fixes, and I propose a workflow step for device tests.'],
       ['agent', 'Nobody is on the kernel reproducibility work, and it blocks publishing kernels. I\u2019d start there next.']] },
+};
+
+// The sessions as threads: each with those it started under it, what asks for you first.
+window.ORGFACES = { Steward: 'St', 'Workflow author': 'Wa', 'Repo maintainer': 'Ma', Implementor: 'Im', 'QA engineer': 'QA', 'Code reviewer': 'Re', Engineer: 'En', 'CI fixer': 'CI', 'Docs writer': 'Do' };
+window.ORGTHREADS = function (sessions) {
+  const ids = new Set(sessions.map((s) => s.id));
+  const rank = (t) => t.asks ? 0 : t.works ? 1 : 2;
+  const grow = (s) => {
+    const kids = sessions.filter((k) => k.under === s.id).map(grow).sort((a, b) => rank(a) - rank(b));
+    const sum = (k) => kids.reduce((n, t) => n + t[k], 0);
+    return { s, kids, asks: (s.ask ? 1 : 0) + sum('asks'), works: (!s.ask && s.live === 'working' ? 1 : 0) + sum('works'), n: 1 + sum('n') };
+  };
+  return sessions.filter((s) => !s.under || !ids.has(s.under)).map(grow).sort((a, b) => rank(a) - rank(b));
 };
 
 // The words for one device, the same on the Work page, in one piece of work and on the device's own page.

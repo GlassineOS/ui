@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The sessions, as threads</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+</helmet>
+<div class="ow or" style="min-height: 0; background: transparent; padding: 0">
+  <div class="or-pins">
+    <button class="ow-s" aria-current="{{ stewardOn }}" onClick="{{ openSteward }}"><i class="ow-face" data-fam="steward" aria-hidden="true">St</i><span><b>Steward</b><span>Knows all open work</span></span></button>
+    <button class="ow-s" aria-current="{{ authorOn }}" onClick="{{ openAuthor }}"><i class="ow-face" data-fam="author" aria-hidden="true">Wa</i><span><b>Workflow author</b><span>{{ authorWords }}</span></span></button>
+  </div>
+  <div class="or-tools"><h2>Sessions</h2><button class="or-chip" aria-pressed="{{ onlyAsks }}" onClick="{{ toggleAsks }}">{{ asksWords }}</button></div>
+  <ul class="or-list">
+    <sc-for list="{{ threads }}" as="t" hint-placeholder-count="4">
+      <li data-asks="{{ t.asks }}">
+        <sc-for list="{{ t.rows }}" as="r" hint-placeholder-count="3">
+          <div class="or-row" data-deep="{{ r.deep }}" data-live="{{ r.live }}"><sc-for list="{{ r.guides }}" as="g" hint-placeholder-count="0"><i class="or-g" data-at="{{ g.at }}" data-k="{{ g.k }}" aria-hidden="true"></i></sc-for>
+            <button class="ow-s" aria-current="{{ r.on }}" onClick="{{ r.open }}"><i class="ow-face" data-fam="{{ r.family }}" data-live="{{ r.live }}" aria-hidden="true">{{ r.face }}</i><span><b>{{ r.title }}</b><sc-if value="{{ r.said }}" hint-placeholder-val="{{ false }}"><span class="ow-sr">{{ r.said }}</span></sc-if><span class="or-line">{{ r.line }}</span><sc-if value="{{ r.asks }}" hint-placeholder-val="{{ false }}"><span class="or-asks">{{ r.asks }}</span></sc-if></span></button>
+            <sc-if value="{{ r.fold }}" hint-placeholder-val="{{ false }}"><button class="or-fold" aria-expanded="{{ r.expanded }}" aria-label="{{ r.foldLabel }}" onClick="{{ r.fold }}">{{ r.n }}<i aria-hidden="true"></i></button></sc-if>
+          </div>
+          <sc-if value="{{ r.under }}" hint-placeholder-val="{{ false }}"><button class="or-under" onClick="{{ r.fold }}"><span class="or-faces"><sc-for list="{{ r.under.faces }}" as="f" hint-placeholder-count="2"><i class="ow-face" data-fam="{{ f.family }}" data-live="{{ f.live }}" aria-hidden="true">{{ f.face }}</i></sc-for></span><span>{{ r.under.words }}</span><sc-if value="{{ r.under.asks }}" hint-placeholder-val="{{ false }}"><em>{{ r.under.asks }}</em></sc-if></button></sc-if>
+        </sc-for>
+      </li>
+    </sc-for>
+  </ul>
+  <a class="ow-small" style="padding: 0 10px" href="History.dc.html">Ended sessions</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"folded":{"editor":"text","default":""},"$preview":{"width":304,"height":900},"$states":[{"id":"open","name":"Every thread open"},{"id":"folded","name":"Two threads folded","props":{"folded":"images-keeper devices-lead"}}]}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { shut: Object.fromEntries((props.folded || '').split(' ').filter(Boolean).map((id) => [id, true])), only: false };
+  }
+  renderVals() {
+    const p = this.props, st = this.state, d = window.ORGWORK;
+    const sessions = p.sessions || d.sessions;
+    const open = p.pick || ((id) => location.assign('OrgWork.dc.html?p.open=' + id));
+    const threads = window.ORGTHREADS(sessions), nAsks = threads.reduce((n, t) => n + t.asks, 0);
+    const title = (s) => s.heads || (d.work.find((w) => w.id === s.work) || {}).title || s.who;
+    const holds = (t, id) => t.s.id === id || t.kids.some((k) => holds(k, id));
+    // more: for each level above, whether another one follows there
+    const rowsOf = (t, deep, above, more) => {
+      const s = t.s, kids = t.kids;
+      // a thread nobody works in starts folded; the one you are looking at never does
+      const shut = kids.length > 0 && !st.only && (st.shut[s.id] === undefined ? !t.asks && !t.works && !holds(t, p.current) : st.shut[s.id]);
+      // a row is named after its work where the work is new, else after who it is
+      const names = !above || above.heads || above.work !== s.work;
+      const fold = kids.length && !st.only ? () => this.setState({ shut: { ...st.shut, [s.id]: !shut } }) : null;
+      const all = (k) => [k.s, ...k.kids.flatMap(all)], below = kids.flatMap(all), asks = t.asks - (s.ask ? 1 : 0), works = below.filter((x) => !x.ask && x.live === 'working').length;
+      const shown = kids.filter((k) => !st.only || k.asks);
+      const guides = [...more.map((on, i) => ({ at: String(i + 1), k: i === deep - 1 ? (on ? 'tee' : 'end') : on ? 'pass' : '' })), ...(!shut && shown.length && deep < 3 ? [{ at: String(deep + 1), k: 'stem' }] : [])].filter((g) => g.k);
+      return [{ guides, deep: String(Math.min(deep, 3)), live: s.ask ? 'waits' : s.live, face: window.ORGFACES[s.who], family: s.family, on: String(p.current === s.id), open: () => open(s.id),
+        title: names ? title(s) : s.who, line: (names ? s.who + ' · ' : '') + (s.ask ? s.since : s.doing + ' · ' + s.since), asks: s.ask ? s.doing : '', said: s.ask ? 'Waits for you.' : s.live === 'idle' ? 'Idle.' : '',
+        fold, expanded: String(!shut), n: t.n - 1, foldLabel: (shut ? 'Show ' : 'Hide ') + (t.n - 1) + ' under ' + title(s) + ', ' + s.who,
+        under: shut ? { faces: below.map((x) => ({ face: window.ORGFACES[x.who], family: x.family, live: x.live })), words: works ? works + ' working' : 'All idle', asks: asks ? asks + (asks === 1 ? ' asks you' : ' ask you') : '' } : null },
+      ...(shut ? [] : shown.flatMap((k, i) => rowsOf(k, deep + 1, s, [...more, i < shown.length - 1])))];
+    };
+    return {
+      stewardOn: String(p.current === 'steward'), openSteward: () => open('steward'),
+      authorOn: String(p.current === 'author'), authorWords: p.author || 'Writes and changes workflows', openAuthor: () => { if (p.current !== 'author') location.assign('OrgWorkflows.dc.html'); },
+      onlyAsks: String(st.only), asksWords: nAsks ? nAsks + (nAsks === 1 ? ' asks you' : ' ask you') : 'Nobody asks', toggleAsks: () => this.setState({ only: nAsks > 0 && !st.only }),
+      threads: threads.filter((t) => !st.only || t.asks).map((t) => ({ asks: String(t.asks > 0), rows: rowsOf(t, 0, null, []) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

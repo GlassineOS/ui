@@ -39,7 +39,7 @@
     </section>
     <section aria-live="polite"><h2>Results</h2>
       <sc-for list="{{ d.results }}" as="r" hint-placeholder-count="2">
-        <div class="ow-test"><div><h3>{{ r.title }}</h3><p><button class="ow-link" onClick="{{ r.openWork }}">{{ r.work }}</button></p><p class="ow-soft">System {{ r.base }}, {{ r.when }}</p></div><p class="ow-state"><b>{{ r.outcome }}</b><br>{{ r.older }}</p></div>
+        <div class="ow-test"><div><h3>{{ r.title }}</h3><p><button class="ow-link" onClick="{{ r.openWork }}">{{ r.work }}</button></p><p class="ow-soft">System {{ r.base }}, {{ r.when }}</p></div><p class="ow-state"><b class="ow-tag" data-tone="pass">{{ r.outcome }}</b><br>{{ r.older }}</p></div>
       </sc-for>
     </section>
   </div>

@@ -26,16 +26,7 @@
     <span class="ow-small ow-soft">{{ waitingWords }}</span>
   </header>
   <div class="ow-body">
-    <aside class="ow-rail" aria-label="Sessions">
-      <button class="ow-s" onClick="{{ openSteward }}"><i class="ow-face" data-live="working" aria-hidden="true">St</i><span><b>Steward</b><span>Ask about anything in the project</span></span></button>
-      <sc-for list="{{ rail }}" as="g" hint-placeholder-count="3">
-        <section><h2>{{ g.name }} · {{ g.n }}</h2>
-          <ul><sc-for list="{{ g.rows }}" as="s" hint-placeholder-count="3">
-            <li><button class="ow-s" onClick="{{ s.open }}"><i class="ow-face" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.doing }}</b><span class="ow-on">{{ s.about }}</span><span>{{ s.who }} · {{ s.since }}</span></span></button></li>
-          </sc-for></ul></section>
-      </sc-for>
-      <a class="ow-small" style="padding: 0 10px" href="History.dc.html">Ended sessions</a>
-    </aside>
+    <aside class="ow-rail" aria-label="Sessions"><dc-import name="OrgRail"></dc-import></aside>
 
     <div class="ow-content">
       <main class="ow-main">
@@ -43,7 +34,12 @@
           <div><h1>Workflows</h1><p class="ow-soft">{{ summary }}</p></div>
           <input class="ow-find" type="search" aria-label="Find a workflow, a step or the work in it" placeholder="Find" value="{{ find }}" onInput="{{ setFind }}">
         </div>
-        <form class="of-ask-author" onSubmit="{{ write }}"><input aria-label="Say what should happen, and when" placeholder="Say what should happen, and when" autocomplete="off" value="{{ wish }}" onInput="{{ setWish }}"><button class="ow-btn" data-main="true" type="submit">Write it with the author</button></form>
+        <section class="of-buddy" aria-label="Workflow author"><i class="ow-face" data-fam="author" aria-hidden="true">Wa</i>
+          <div><h2>Workflow author</h2>
+            <p>{{ authorSays }}</p>
+            <form class="of-ask-author" onSubmit="{{ write }}"><input aria-label="Say what should happen, and when" placeholder="Say what should happen, and when" autocomplete="off" value="{{ wish }}" onInput="{{ setWish }}"><button class="ow-btn" data-main="true" type="submit">Write it with me</button></form>
+            <div class="of-ideas"><sc-for list="{{ ideas }}" as="i" hint-placeholder-count="3"><button onClick="{{ i.open }}">{{ i.text }}<small>{{ i.why }}</small></button></sc-for></div></div>
+        </section>
         <sc-if value="{{ nothing }}" hint-placeholder-val="{{ false }}"><div>Nothing matches. <button class="ow-back" onClick="{{ clear }}">Show everything</button></div></sc-if>
         <sc-if value="{{ hasStarts }}" hint-placeholder-val="{{ true }}">
           <section class="of-starts" aria-label="Where a workflow starts">
@@ -59,7 +55,7 @@
           <section class="ow-group" data-rank="0"><h2>Needs you</h2>
             <article class="ow-w">
               <div><h3><button onClick="{{ change.open }}">{{ change.flow }}</button></h3><p class="ow-small ow-soft">{{ change.version }}</p></div>
-              <div class="ow-team"><button onClick="{{ openSteward }}"><i class="ow-face" data-live="waits" aria-hidden="true">St</i><span><b>{{ change.by }}</b> · Proposes a change</span></button></div>
+              <div class="ow-team"><button onClick="{{ openSteward }}"><i class="ow-face" data-fam="steward" data-live="waits" aria-hidden="true">St</i><span><b>{{ change.by }}</b> · Proposes a change</span></button></div>
               <div class="ow-ask"><div><b>{{ change.title }}</b><p>{{ change.text }}</p></div><div><button class="ow-btn" data-main="true" onClick="{{ else }}">{{ change.yes }}</button><button class="ow-btn" onClick="{{ discard }}">{{ change.no }}</button></div></div>
             </article>
           </section>
@@ -72,12 +68,12 @@
                 <div><h3><button class="of-title" onClick="{{ f.open }}">{{ f.title }}</button></h3><p class="ow-soft">{{ f.about }}</p></div>
                 <div class="of-pic"><ol class="of-track" aria-label="Steps of {{ f.title }}">
                   <sc-for list="{{ f.track }}" as="p" hint-placeholder-count="5">
-                    <li data-end="{{ p.end }}" data-new="{{ p.isNew }}" data-dash="{{ p.dash }}"><i class="of-dot" aria-hidden="true"></i>
+                    <li data-end="{{ p.end }}" data-bad="{{ p.bad }}" data-new="{{ p.isNew }}" data-dash="{{ p.dash }}"><i class="of-dot" aria-hidden="true"></i>
                       <div class="of-at" data-side="{{ p.hasSide }}"><button class="oe-station" onClick="{{ p.open }}">{{ p.name }}</button><sc-if value="{{ p.note }}" hint-placeholder-val="{{ false }}"><span class="of-note">{{ p.note }}</span></sc-if>
-                        <sc-for list="{{ p.work }}" as="w" hint-placeholder-count="0"><button class="of-work" data-waits="{{ w.waits }}" onClick="{{ w.open }}">{{ w.title }}<span class="ow-sr">{{ w.said }}</span></button></sc-for></div>
+                        <sc-for list="{{ p.work }}" as="w" hint-placeholder-count="0"><button class="of-work" data-waits="{{ w.waits }}" onClick="{{ w.open }}"><i class="ow-face" data-fam="{{ w.family }}" data-live="{{ w.live }}" aria-hidden="true">{{ w.face }}</i><span>{{ w.title }}<span class="ow-sr">{{ w.said }}</span></span></button></sc-for></div>
                       <sc-for list="{{ p.sides }}" as="s" hint-placeholder-count="0">
-                        <div class="of-side" data-end="{{ s.end }}" data-new="{{ s.isNew }}"><i class="of-dot" aria-hidden="true"></i><div><button class="oe-station" onClick="{{ s.open }}">{{ s.name }}</button>
-                          <sc-for list="{{ s.work }}" as="w" hint-placeholder-count="0"><button class="of-work" data-waits="{{ w.waits }}" onClick="{{ w.open }}">{{ w.title }}<span class="ow-sr">{{ w.said }}</span></button></sc-for></div></div>
+                        <div class="of-side" data-end="{{ s.end }}" data-bad="{{ s.bad }}" data-new="{{ s.isNew }}"><i class="of-dot" aria-hidden="true"></i><div><button class="oe-station" onClick="{{ s.open }}">{{ s.name }}</button>
+                          <sc-for list="{{ s.work }}" as="w" hint-placeholder-count="0"><button class="of-work" data-waits="{{ w.waits }}" onClick="{{ w.open }}"><i class="ow-face" data-fam="{{ w.family }}" data-live="{{ w.live }}" aria-hidden="true">{{ w.face }}</i><span>{{ w.title }}<span class="ow-sr">{{ w.said }}</span></span></button></sc-for></div></div>
                       </sc-for>
                     </li>
                   </sc-for>
@@ -91,7 +87,7 @@
             <div class="of-ones">
               <sc-for list="{{ single }}" as="o" hint-placeholder-count="8">
                 <div class="of-one"><div><button class="of-title" onClick="{{ o.open }}">{{ o.label }}</button><span class="ow-small ow-soft">{{ o.from }}: {{ o.out }}</span></div>
-                  <sc-for list="{{ o.work }}" as="w" hint-placeholder-count="0"><button class="of-work" data-waits="{{ w.waits }}" onClick="{{ w.open }}">{{ w.title }}<span class="ow-sr">{{ w.said }}</span></button></sc-for></div>
+                  <sc-for list="{{ o.work }}" as="w" hint-placeholder-count="0"><button class="of-work" data-waits="{{ w.waits }}" onClick="{{ w.open }}"><i class="ow-face" data-fam="{{ w.family }}" data-live="{{ w.live }}" aria-hidden="true">{{ w.face }}</i><span>{{ w.title }}<span class="ow-sr">{{ w.said }}</span></span></button></sc-for></div>
               </sc-for>
             </div>
           </section>
@@ -103,7 +99,7 @@
   <nav class="ow-bar" aria-label="Phone"><button onClick="{{ openWork }}">Work</button><button onClick="{{ openSessions }}">Sessions ({{ nWaits }})</button><button onClick="{{ openSteward }}">Steward</button></nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"saved":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1900},"$states":[{"id":"home","name":"All workflows"},{"id":"night","name":"At night","props":{"scheme":"night"}}]}'>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"saved":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1900},"$states":[{"id":"home","name":"All workflows"},{"id":"night","name":"At night","props":{"scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink"}}]}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -125,7 +121,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     const d = window.ORGWORK, flows = window.ORGFLOWS, st = this.state;
-    const face = { Implementor: 'Im', 'QA engineer': 'QA', 'Code reviewer': 'Re', Engineer: 'En', 'CI fixer': 'CI', 'Docs writer': 'Do' };
+    const face = window.ORGFACES;
     const sessions = d.sessions.map((s) => ({ ...s, face: face[s.who], about: d.work.find((w) => w.id === s.work).title, open: () => this.go('p.open=' + s.id) }));
     const waits = sessions.filter((s) => s.ask), working = sessions.filter((s) => s.live === 'working'), idle = sessions.filter((s) => !s.ask && s.live !== 'working');
     const saved = st.change === 'saved', pending = !st.change;
@@ -136,7 +132,7 @@ class Component extends DCLogic {
       const s = team.find((x) => x.ask) || team.find((x) => x.id === w.lead) || team[0];
       const wait = !!(s && s.ask);
       return { flow, step: saved && after ? after : step, title: w.title, waits: String(wait), said: wait ? ', waits for you' : '',
-        face: s ? s.face : '', live: s ? s.live : 'idle', doing: s ? s.doing : '', open: () => this.go('p.open=' + id) };
+        face: s ? s.face : '', family: s ? s.family : '', live: s ? s.live : 'idle', doing: s ? s.doing : '', open: () => this.go('p.open=' + id) };
     });
 
     // a workflow's steps as they stand: the proposed one is there while it waits or once saved, and then the step before leads to it
@@ -167,7 +163,7 @@ class Component extends DCLogic {
 
     const several = flows.flows.filter((f) => hit(f.title, f.about, f.starts, ...stepsOf(f).map((s) => s.name), titlesOf(f.id))).map((f) => {
       const steps = stepsOf(f), main = steps.filter((s) => !s.side);
-      const station = (s) => ({ name: s.name, open: () => this.station(f.id, s.id), end: String(!!s.end), isNew: String(isNew(s)), work: running.filter((r) => r.flow === f.id && r.step === s.id) });
+      const station = (s) => ({ name: s.name, open: () => this.station(f.id, s.id), end: String(!!s.end), bad: String(s.id === 'stuck' || s.id === 'escalated'), isNew: String(isNew(s)), work: running.filter((r) => r.flow === f.id && r.step === s.id) });
       // a side step hangs under the middle of the steps that lead to it, or the nearest free one before that
       const hung = main.map(() => []);
       // and an end that a side step leads to hangs under that side step
@@ -194,7 +190,6 @@ class Component extends DCLogic {
     return {
       theme: 'white-' + (this.props.scheme || 'paper'),
       waitingWords: nWaits ? nWaits + (nWaits === 1 ? ' thing waits for you' : ' things wait for you') : 'Nothing waits for you',
-      rail: [['Needs you', waits], ['Working', working], ['Idle', idle]].filter((g) => g[1].length).map(([name, rows]) => ({ name, n: rows.length, rows })),
       nWaits: waits.length, openSteward: () => this.go('p.open=steward'), openWork: () => this.go('p.tab=work'), openSessions: () => this.go('p.tab=sessions'),
       summary: starts.length + ' ways to start a workflow. ' + nRun + ' pieces of work run on them now.',
       find: st.find, setFind: (e) => this.setState({ find: e.target.value }), clear: () => this.setState({ find: '' }),
@@ -203,6 +198,7 @@ class Component extends DCLogic {
       change, showChange: pending && hit(change.flow, change.title, change.text),
       decided: (saved ? 'Saved as version 8. The step “On the device” is now part of the workflow.' : st.change === 'discarded' ? 'Discarded. The workflow stays at version 7.' : ''),
       discard: () => this.setState({ change: 'discarded' }),
+      authorSays: flows.author.says, ideas: flows.author.ideas.map((i) => ({ ...i, open: () => this.edit(i.go) })),
       wish: st.wish, setWish: (e) => this.setState({ wish: e.target.value }), write: (e) => { e.preventDefault(); this.edit({ flow: '', panel: 'author', said: st.wish.trim() }); },
       else: () => this.edit({ flow: changed.id, draft: 'device', panel: 'author' }),
     };

@@ -884,6 +884,15 @@
    "title": "Phone · the workflow editor",
    "page": "work-home",
    "is_interactive": true
+  },
+  "OrgRail.dc.html": {
+   "x": 5350,
+   "y": 0,
+   "w": 304,
+   "h": 1200,
+   "title": "The sessions as threads · who started whom, folded or open",
+   "page": "work-home",
+   "is_interactive": true
   }
  },
  "order": [
@@ -978,7 +987,8 @@
   "PhoneOrgDevice.dc.html",
   "OrgDevice.dc.html",
   "OrgEditor.dc.html",
-  "PhoneOrgEditor.dc.html"
+  "PhoneOrgEditor.dc.html",
+  "OrgRail.dc.html"
  ],
  "notes": {
   "s1": {
@@ -1153,7 +1163,7 @@
   "w2": {
    "x": 0,
    "y": 2600,
-   "text": "Workflows: the overview, and an editor for the real definition",
+   "text": "Workflows: the overview, and the editor with the author beside it",
    "kind": "title1",
    "maxW": 2960,
    "page": "work-home"

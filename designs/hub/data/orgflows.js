@@ -2,6 +2,15 @@
 // What OrgWorkflows shows: the hub's own default workflows as of 2026-12-24, in plain words. "On the device" is a proposal of
 // these boards and exists in no workflow yet. Which work sits in which step is an example (data/orgwork.js holds the work).
 window.ORGFLOWS = {
+  // what the workflow author opens with; where each idea leads, as the editor's props. The numbers are examples.
+  author: {
+    says: 'After the last 9 runs, this is what I would change. Pick one, or tell me what you need.',
+    ideas: [
+      { text: 'Have a security auditor read changes to credentials', why: '2 of 9 pull requests touched them', go: { flow: 'implementor', draft: 'security' } },
+      { text: 'Test boot and kernel changes on a device', why: 'The Steward\u2019s proposal, waits for you', go: { flow: 'implementor', draft: 'device' } },
+      { text: 'When a run fails on main, find out why', why: 'You started this by hand 4 times', go: { flow: '', said: 'When a run fails on main, find out why, and fix it if it\u2019s small.' } },
+    ],
+  },
   // Where a workflow starts from: [the place, [[the button there, the workflow, what comes out of it]]]
   starts: [
     ['An issue', [['Work on this', 'implementor', 'A pull request ready to merge'], ['Design it on the boards', 'design', 'Boards in a draft pull request'], ['Draft docs for it', 'issue-docs', 'A docs pull request'], ['Triage', 'issue-triage', 'Labels for you to apply'], ['Open a session', 'issue-session', 'Yours to steer']]],

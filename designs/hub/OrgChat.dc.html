@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="orgwork.css">
 </helmet>
 <section class="ow ow-chat" style="background: transparent; padding: 0" aria-label="{{ label }}">
-  <div class="ow-chathead"><i class="ow-face" data-live="{{ live }}" aria-hidden="true">{{ face }}</i>
+  <div class="ow-chathead"><i class="ow-face" data-fam="{{ family }}" data-live="{{ live }}" aria-hidden="true">{{ face }}</i>
     <div><h2>{{ title }}</h2><p class="ow-small ow-soft">{{ sub }}</p></div>
     <div class="ow-seg" role="group" aria-label="Show as"><button aria-pressed="{{ chatOn }}" onClick="{{ toChat }}">Chat</button><button aria-pressed="{{ termOn }}" onClick="{{ toTerm }}">Terminal</button></div>
   </div>
@@ -40,7 +40,7 @@ class Component extends DCLogic {
     const mode = this.state.mode || this.props.mode || 'chat';
     // opened on its own the board has no page to answer to
     const ask = c.ask && { ...c.ask, answers: c.ask.answers || [c.ask.yes, c.ask.no].map((label, i) => ({ label, main: String(!i) })) };
-    return { label: c.title, title: c.title, sub: c.sub, face: c.face, live: c.live, ask, hasAsk: !!ask,
+    return { label: c.title, title: c.title, sub: c.sub, face: c.face, family: c.id === 'steward' ? 'steward' : c.family, live: c.live, ask, hasAsk: !!ask,
       isChat: mode === 'chat', isTerm: mode === 'terminal', chatOn: String(mode === 'chat'), termOn: String(mode === 'terminal'), toChat: () => this.setState({ mode: 'chat' }), toTerm: () => this.setState({ mode: 'terminal' }),
       log: c.log.map(([from, text, lines]) => ({ from, text, lines: lines || [], isTools: from === 'tools', isText: from !== 'tools', isLead: from === 'lead' })),
       terminal: c.log.map(([from, text, lines]) => from === 'tools' ? lines.map((l) => '$ ' + l).join('\n') : (from === 'agent' ? '' : '> ') + text).join('\n\n') + (ask ? '\n\n? ' + ask.title + ask.answers.map((b, i) => '\n  ' + (i + 1) + '. ' + b.label).join('') : ''),

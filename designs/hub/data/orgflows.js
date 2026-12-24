@@ -4,7 +4,7 @@
 window.ORGFLOWS = {
   // what the workflow author opens with; where each idea leads, as the editor's props. The numbers are examples.
   author: {
-    says: 'Say what should happen, and when. It drafts the change, the hub checks it, and nothing is saved until you save it. It changes the hub\u2019s workflows; it can\u2019t add a new one.',
+    says: 'Say what should happen, and when. It drafts the change, the hub checks it, and nothing is saved until you save it. It can also make a new one.',
     ideas: [
       { text: 'Have a security auditor read changes to credentials', why: '2 of 9 pull requests touched them', go: { flow: 'implementor', draft: 'security' } },
       { text: 'Test boot and kernel changes on a device', why: 'Proposed, not built. The Steward\u2019s change is waiting for your answer', go: { flow: 'implementor', draft: 'device' } },

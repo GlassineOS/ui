@@ -6,6 +6,8 @@
 <script src="./support.js"></script>
 <script src="data/orgwork.js"></script>
 <script src="data/orgflows.js"></script>
+<script src="data/orgdefs.js"></script>
+<script src="data/orgtriggers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -26,16 +28,51 @@
       <main class="ow-main">
         <div class="ow-head">
           <div><h1>Workflows</h1><p class="ow-soft">{{ summary }}</p></div>
-          <input class="ow-find" type="search" aria-label="Find a workflow, a step or the work in it" placeholder="Find" value="{{ find }}" onInput="{{ setFind }}">
+          <div class="fl-headright"><button class="ow-btn" type="button" aria-expanded="{{ making }}" onClick="{{ toggleMaking }}">New workflow</button>
+          <input class="ow-find" type="search" aria-label="Find a workflow, a step or the work in it" placeholder="Find" value="{{ find }}" onInput="{{ setFind }}"></div>
         </div>
+        <sc-if value="{{ isMaking }}" hint-placeholder-val="{{ false }}">
+          <form class="fl-new" aria-label="New workflow" onSubmit="{{ nf.go }}">
+            <label class="oe-field"><span>Name</span><input class="oe-input" data-newname="true" value="{{ nf.name }}" placeholder="for example fix-failed-runs" onInput="{{ nf.setName }}"><small class="oe-help" role="status">{{ nf.help }}</small></label>
+            <label class="oe-field"><span>Starts as</span><select class="oe-select" value="{{ nf.copy }}" onChange="{{ nf.setCopy }}"><sc-for list="{{ nf.options }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label>
+            <span class="fl-newgo"><button class="ow-btn" data-main="true" type="submit" disabled="{{ nf.no }}">Open the editor</button><button class="ow-btn" type="button" onClick="{{ toggleMaking }}">Cancel</button></span></form>
+        </sc-if>
         <section class="of-buddy" aria-label="Workflow author"><i class="ow-face" data-fam="author" aria-hidden="true">Wa</i>
           <div><h2>Workflow author</h2>
             <p>{{ authorSays }}</p>
-            <p class="ow-small"><b>Proposed, not built:</b> writing a new workflow from what you say here.</p>
             <form class="of-ask-author" onSubmit="{{ write }}"><input aria-label="Say what should happen, and when" placeholder="Say what should happen, and when" autocomplete="off" value="{{ wish }}" onInput="{{ setWish }}"><button class="ow-btn" data-main="true" type="submit">Write it with me</button></form>
             <div class="of-ideas"><sc-for list="{{ ideas }}" as="i" hint-placeholder-count="3"><button onClick="{{ i.open }}">{{ i.text }}<small>{{ i.why }}</small></button></sc-for></div></div>
         </section>
         <sc-if value="{{ nothing }}" hint-placeholder-val="{{ false }}"><div>Nothing matches. <button class="ow-back" onClick="{{ clear }}">Show everything</button></div></sc-if>
+        <sc-if value="{{ tr.none }}" hint-placeholder-val="{{ false }}"><p class="ow-soft tr-none">Nothing starts by itself. To change that, add a trigger under “When” in a workflow, or ask the Workflow author.</p></sc-if>
+        <sc-if value="{{ tr.any }}" hint-placeholder-val="{{ true }}">
+          <section class="ow-group tr" aria-label="Starts by itself">
+            <div class="tr-head"><h2>Starts by itself</h2><span class="ow-small ow-soft">{{ tr.line }}</span><button class="oe-btn" type="button" onClick="{{ tr.pauseAll }}">{{ tr.allWords }}</button></div>
+            <ul class="tr-list"><sc-for list="{{ tr.list }}" as="x" hint-placeholder-count="1">
+              <li data-paused="{{ x.paused }}"><i class="oe-ico" data-dest="start" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg></i>
+                <span class="tr-what"><b>{{ x.when }}</b><span class="ow-soft">{{ x.limit }}</span></span>
+                <span class="tr-does"><a class="of-title" href="{{ x.href }}">{{ x.label }}</a><sc-if value="{{ x.off }}" hint-placeholder-val="{{ false }}"><span class="ow-small ow-soft">Paused</span></sc-if></span>
+                <button class="oe-btn" type="button" disabled="{{ x.noPause }}" aria-label="{{ x.pauseLabel }}" onClick="{{ x.pause }}">{{ x.pauseWords }}</button></li>
+            </sc-for></ul>
+            <sc-if value="{{ tr.hasWaiting }}" hint-placeholder-val="{{ true }}">
+              <h3 class="oe-sub">Waiting to start<small>{{ tr.waitingLine }}</small></h3>
+              <ul class="tr-list"><sc-for list="{{ tr.waiting }}" as="x" hint-placeholder-count="1">
+                <li><span class="tr-what"><b>{{ x.label }}</b><span class="ow-soft">{{ x.why }}</span></span>
+                  <span class="tr-does"><a class="ow-mono" href="{{ x.href }}" target="_blank" rel="noopener">{{ x.item }}</a></span>
+                  <span class="tr-acts"><button class="oe-btn" type="button" onClick="{{ x.start }}">Start now</button><button class="oe-btn" type="button" onClick="{{ x.drop }}">Drop</button></span></li>
+              </sc-for></ul>
+            </sc-if>
+            <sc-if value="{{ tr.hasRecent }}" hint-placeholder-val="{{ true }}">
+              <details class="tr-recent"><summary>{{ tr.recentLine }}</summary>
+                <ul class="tr-list"><sc-for list="{{ tr.recent }}" as="x" hint-placeholder-count="2">
+                  <li><span class="ow-tag" data-tone="{{ x.tone }}">{{ x.word }}</span><span class="tr-what"><b>{{ x.workflow }}</b><span class="ow-soft">{{ x.line }}</span></span>
+                    <span class="tr-does"><a class="ow-mono" href="{{ x.href }}" target="_blank" rel="noopener">{{ x.item }}</a><sc-if value="{{ x.session }}" hint-placeholder-val="{{ false }}"><a class="ow-mono" href="{{ x.sessionHref }}">{{ x.session }}</a></sc-if></span></li>
+                </sc-for></ul>
+                <sc-if value="{{ tr.hasMore }}" hint-placeholder-val="{{ false }}"><button class="oe-link" type="button" onClick="{{ tr.toggleMore }}">{{ tr.moreWords }}</button></sc-if>
+              </details>
+            </sc-if>
+          </section>
+        </sc-if>
         <sc-if value="{{ hasStarts }}" hint-placeholder-val="{{ true }}">
           <section class="of-starts" aria-label="Where a workflow starts">
             <sc-for list="{{ columns }}" as="c" hint-placeholder-count="5">
@@ -78,18 +115,19 @@
             </div>
           </section>
         </sc-if>
-        <p class="ow-small ow-soft">These are the hub’s default workflows as of 24 December 2026. The step “On the device” is proposed, not built. Which work is in which step is an example.</p>
+        <p class="ow-small ow-soft">These are the hub’s default workflows as of 24 December 2026, and explain-failed-runs as an example of one of your own, with what its trigger did. The step “On the device” is proposed, not built. Which work is in which step is an example.</p>
       </main>
     </div>
   </div>
   <nav class="ow-bar" aria-label="Phone"><button onClick="{{ openWork }}">Work</button><button onClick="{{ openSessions }}">Sessions</button><button onClick="{{ openSteward }}">Steward</button></nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"saved":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1900},"$states":[{"id":"home","name":"All workflows"},{"id":"night","name":"At night","props":{"scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink"}}]}'>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"saved":{"editor":"boolean","default":false},"triggers":{"editor":"select","options":["","none","paused"],"default":""},"making":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1900},"$states":[{"id":"home","name":"All workflows"},{"id":"night","name":"At night","props":{"scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink"}},{"id":"none","name":"Nothing starts by itself","props":{"triggers":"none"}},{"id":"paused","name":"All triggers paused","props":{"triggers":"paused"}},{"id":"newflow","name":"A new workflow’s name","props":{"making":true},"from":[{"state":"home","label":"New workflow"}]}]}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { change: props.saved ? 'saved' : null, find: '', wish: '' };
+    const q = window.ORGTRIGGERS.queue;
+    this.state = { change: props.saved ? 'saved' : null, find: '', wish: '', making: !!props.making, name: '', copy: '', paused: props.triggers === 'paused', off: [], running: q.running, waiting: q.waiting, recent: q.recent, all: false };
   }
   go(open) {
     const scheme = this.props.scheme && this.props.scheme !== 'paper' ? '&p.scheme=' + this.props.scheme : '';
@@ -104,6 +142,39 @@ class Component extends DCLogic {
   station(flow, step) {
     if (step === 'device') { this.edit({ flow, draft: 'device', select: 'state.qa.exit.2' }); return; }
     this.edit({ flow, select: 'state.' + (step === 'stuck' ? 'escalated' : step) });
+  }
+  // what starts by itself: the triggers of your own workflows, what waits and what they did
+  triggers(hit) {
+    const T = window.ORGTRIGGERS, st = this.state, q = T.queue, none = this.props.triggers === 'none';
+    const rows = Object.values(T.mine).flatMap((w) => (w.trigger || []).map((t) => ({ w, t, label: w.start[0].label })));
+    const item = (x) => ({ item: x.repo + ' ' + (x.event.startsWith('run.') ? 'run ' : '#') + x.number, href: 'https://github.com/GlassineOS/' + x.repo + '/' + (x.event.startsWith('run.') ? 'actions/runs' : x.event.startsWith('pr.') ? 'pull' : 'issues') + '/' + x.number });
+    const DID = { started: ['Started', 'pass'], dropped: ['Dropped', 'soft'], skipped: ['Did nothing', 'soft'] };
+    const scheme = this.props.scheme && this.props.scheme !== 'paper' ? '&p.scheme=' + this.props.scheme : '';
+    const list = none ? [] : rows.filter((x) => hit(x.w.name, x.label, T.eventsWords(x.t.on))).map(({ w, t, label }) => {
+      const off = st.off.includes(w.name);
+      return { paused: String(off || st.paused), when: 'When ' + T.eventsWords(t.on), limit: T.limitWords(t), label, href: 'OrgEditor.dc.html?p.flow=' + w.name + scheme, off,
+        noPause: st.paused, pauseWords: off ? 'Resume' : 'Pause', pauseLabel: (off ? 'Resume' : 'Pause') + ' the triggers of ' + w.name,
+        pause: () => this.setState({ off: off ? st.off.filter((x) => x !== w.name) : [...st.off, w.name] }) };
+    });
+    const answer = (x, outcome) => () => this.setState({ waiting: st.waiting.filter((y) => y.id !== x.id), running: st.running + (outcome === 'started' ? 1 : 0),
+      recent: [{ ...x, outcome, at: 'just now', why: outcome === 'started' ? '' : 'you dropped it' }, ...st.recent] });
+    const waiting = none ? [] : st.waiting.map((x) => ({ label: x.label, why: x.why || 'next in line', ...item(x), start: answer(x, 'started'), drop: answer(x, 'dropped') }));
+    const recent = none ? [] : st.recent.map((x) => ({ word: DID[x.outcome][0], tone: DID[x.outcome][1], workflow: x.workflow, line: [x.at, T.eventsWords([x.event]), x.why].filter(Boolean).join(' · '), ...item(x),
+      session: x.session || '', sessionHref: 'OrgWork.dc.html?p.open=images' + scheme }));
+    return { none, any: !none && (list.length > 0 || waiting.length > 0 || recent.length > 0), list,
+      line: st.paused ? 'All paused. What happens now starts nothing later.' : st.running + ' of at most ' + q.limit + ' running now',
+      allWords: st.paused ? 'Resume all' : 'Pause all', pauseAll: () => this.setState({ paused: !st.paused }),
+      waiting, hasWaiting: waiting.length > 0, waitingLine: waiting.length + (waiting.length === 1 ? ' piece' : ' pieces') + ' of work, in this order',
+      recent: st.all ? recent : recent.slice(0, 5), hasRecent: recent.length > 0, recentLine: 'What they did lately · ' + recent.length,
+      hasMore: recent.length > 5, toggleMore: () => this.setState({ all: !st.all }), moreWords: st.all ? 'Show fewer' : 'Show all ' + recent.length };
+  }
+  newFlow() {
+    const st = this.state, T = window.ORGTRIGGERS, names = [...window.ORGDEFS.vocab.workflows, ...Object.keys(T.mine)];
+    const n = st.name.trim(), taken = names.includes(n), ok = T.NAME.test(n) && !taken;
+    return { name: st.name, copy: st.copy, no: !ok, setName: (e) => this.setState({ name: e.target.value }), setCopy: (e) => this.setState({ copy: e.target.value }),
+      help: taken ? 'There is one of that name.' : n && !ok ? 'Lower-case letters, digits, - and _.' : 'It can’t be changed later.',
+      options: [{ v: '', l: 'One step that only reads', on: !st.copy }, ...names.map((x) => ({ v: x, l: 'A copy of ' + x, on: x === st.copy }))],
+      go: (e) => { e.preventDefault(); if (ok) this.edit({ flow: '', newname: n, ...(st.copy ? { copy: st.copy } : {}) }); } };
   }
   renderVals() {
     const d = window.ORGWORK, flows = window.ORGFLOWS, st = this.state;
@@ -131,7 +202,10 @@ class Component extends DCLogic {
     };
     const isNew = (s) => !!s.proposed && !saved;
 
-    const starts = flows.starts.flatMap(([place, rows]) => rows.map(([label, id, out]) => ({ place: 'From ' + place[0].toLowerCase() + place.slice(1), label, id, out })));
+    // your own workflows’ buttons stand beside the hub’s
+    const T = window.ORGTRIGGERS, PLACE = { issue: 'An issue', pr: 'A pull request', run: 'A run', repo: 'A repository', project: 'The project' };
+    const places = flows.starts.map(([place, rows]) => [place, [...rows, ...Object.values(T.mine).flatMap((w) => w.start.filter((s) => PLACE[s.on] === place).map((s) => [s.label, w.name, 'Yours to steer']))]]);
+    const starts = places.flatMap(([place, rows]) => rows.map(([label, id, out]) => ({ place: 'From ' + place[0].toLowerCase() + place.slice(1), label, id, out })));
     const changed = flows.flows.find((f) => f.change);
         const versionOf = (f) => f.change && saved ? 'Version 8' : f.version;
 
@@ -139,7 +213,7 @@ class Component extends DCLogic {
     const hit = (...words) => !q || words.join(' ').toLowerCase().includes(q);
     const titlesOf = (id) => running.filter((r) => r.flow === id).map((r) => r.title).join(' ');
 
-    const columns = flows.starts.map(([place]) => 'From ' + place[0].toLowerCase() + place.slice(1)).map((name) => ({ name,
+    const columns = places.map(([place]) => 'From ' + place[0].toLowerCase() + place.slice(1)).map((name) => ({ name,
       rows: starts.filter((s) => s.place === name && hit(name, s.label, s.out, titlesOf(s.id))).map((s) => {
         // two buttons can start one workflow: its work and its change are counted at the first
         const first = starts.find((x) => x.id === s.id).label === s.label, n = first ? running.filter((r) => r.flow === s.id).length : 0;
@@ -178,9 +252,11 @@ class Component extends DCLogic {
       nWaitsAll: nWaits,
       openSteward: () => this.go('p.open=steward'), openWork: () => this.go('p.tab=work'), openSessions: () => this.go('p.tab=sessions'),
       summary: starts.length + ' ways to start a workflow. ' + nRun + ' sessions run on them now.',
+      making: String(st.making), isMaking: st.making, nf: this.newFlow(), toggleMaking: () => this.setState({ making: !st.making, name: '', copy: '' }, () => requestAnimationFrame(() => { const el = document.querySelector('[data-newname]'); if (el) el.focus(); })),
+      tr: this.triggers(hit),
       find: st.find, setFind: (e) => this.setState({ find: e.target.value }), clear: () => this.setState({ find: '' }),
       columns, hasStarts: columns.length > 0, several, hasSeveral: several.length > 0, single, hasSingle: single.length > 0,
-      nothing: !columns.length && !several.length && !single.length,
+      nothing: !!q && !columns.length && !several.length && !single.length && !this.triggers(hit).list.length,
       answer: () => this.go('p.needs=open&p.at=change'),
       decided: (saved ? 'Saved as version 8. The step “On the device” is now part of the workflow. On the hub this is proposed, not built: it can’t save the step yet.' : ''),
       authorSays: flows.author.says, ideas: flows.author.ideas.map((i) => ({ ...i, open: () => this.edit(i.go) })),

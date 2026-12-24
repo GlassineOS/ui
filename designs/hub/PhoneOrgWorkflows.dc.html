@@ -6,6 +6,8 @@
 <script src="./support.js"></script>
 <script src="data/orgwork.js"></script>
 <script src="data/orgflows.js"></script>
+<script src="data/orgdefs.js"></script>
+<script src="data/orgtriggers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -13,10 +15,10 @@
 <meta name="viewport" content="width=device-width">
 <style>body{margin:0}</style>
 </helmet>
-<dc-import name="OrgWorkflows"></dc-import>
+<dc-import name="OrgWorkflows" scheme="{{ scheme }}" triggers="{{ triggers }}" making="{{ making }}"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2600}}'>
-class Component extends DCLogic { renderVals() { return {}; } }
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"triggers":{"editor":"select","options":["","none","paused"],"default":""},"making":{"editor":"boolean","default":false},"$preview":{"width":390,"height":3200},"$states":[{"id":"home","name":"All workflows"},{"id":"none","name":"Nothing starts by itself","props":{"triggers":"none"}},{"id":"paused","name":"All triggers paused","props":{"triggers":"paused"}},{"id":"newflow","name":"A new workflow’s name","props":{"making":true},"from":[{"state":"home","label":"New workflow"}]}]}'>
+class Component extends DCLogic { renderVals() { const p = this.props; return { scheme: p.scheme || 'paper', triggers: p.triggers || '', making: !!p.making }; } }
 </script>
 </body>
 </html>

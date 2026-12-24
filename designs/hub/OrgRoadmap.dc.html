@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roadmap: the goals and the way to them</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+<script src="data/orgroad.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+<link rel="stylesheet" href="orgflow.css">
+<link rel="stylesheet" href="orgroad.css">
+</helmet>
+<div class="ow rm" data-theme="{{ theme }}" data-tab="work">
+  <header class="ow-top">
+    <strong>GlassineOS</strong>
+    <nav aria-label="Main"><a href="OrgWork.dc.html">Work</a><a href="OrgRoadmap.dc.html" aria-current="page">Roadmap</a><a href="OrgKnowledge.dc.html">Knowledge</a><a href="OrgWorkflows.dc.html">Workflows</a></nav>
+    <span class="ow-small ow-soft">{{ waitingWords }}</span>
+  </header>
+  <div class="ow-body">
+    <aside class="ow-rail" aria-label="Sessions"><dc-import name="OrgRail"></dc-import></aside>
+    <div class="ow-content">
+      <sc-if value="{{ hasChanges }}" hint-placeholder-val="{{ false }}">
+        <div class="rm-unsaved" role="status"><b>Not on GitHub yet</b><span>{{ changeWords }}</span><button class="ow-btn" data-plain="true" onClick="{{ undo }}">Undo</button><button class="ow-btn" data-main="true" onClick="{{ save }}">Save to GitHub</button>
+          <sc-if value="{{ needsKeep }}" hint-placeholder-val="{{ false }}"><p>Steps you haven’t kept yet are not saved.</p></sc-if></div>
+      </sc-if>
+      <main class="ow-main">
+        <div class="ow-head">
+          <div><h1>Roadmap</h1><p class="ow-soft">{{ summary }}</p></div>
+          <div class="rm-tools">
+            <div class="ow-seg" role="group" aria-label="View"><button aria-pressed="{{ goalsOn }}" onClick="{{ toGoals }}">Goals</button><button aria-pressed="{{ boardOn }}" onClick="{{ toBoard }}">Board</button></div>
+            <select class="rm-select" aria-label="Repository" value="{{ repo }}" onChange="{{ setRepo }}"><sc-for list="{{ repos }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select>
+            <input class="ow-find" type="search" aria-label="Find a goal, a step or an issue" placeholder="Find" value="{{ find }}" onInput="{{ setFind }}">
+          </div>
+        </div>
+        <sc-if value="{{ setup }}" hint-placeholder-val="{{ false }}">
+          <section class="ow-group" data-rank="0"><h2>Needs you</h2><div class="rm-setup"><p><b>{{ setup.title }}</b></p><p>{{ setup.text }}</p>
+            <sc-if value="{{ setup.command }}" hint-placeholder-val="{{ false }}"><pre data-theme="white-night" tabindex="0">{{ setup.command }}</pre></sc-if>
+            <sc-if value="{{ setup.go }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" data-main="true" onClick="{{ setup.go }}">{{ setup.label }}</button></sc-if></div></section>
+        </sc-if>
+        <section class="of-buddy rm-buddy" aria-label="Steward"><i class="ow-face" data-fam="steward" aria-hidden="true">St</i>
+          <div><h2>Steward</h2>
+            <p aria-live="polite">{{ says }}</p>
+            <form class="of-ask-author" onSubmit="{{ plan }}"><input aria-label="Say what should exist, and why" placeholder="Say what should exist, and why" autocomplete="off" value="{{ wish }}" onInput="{{ setWish }}"><button class="ow-btn" data-main="true" type="submit">Plan it with me</button></form>
+            <div class="of-ideas"><sc-for list="{{ ideas }}" as="i" hint-placeholder-count="3"><button data-idea="{{ i.id }}" onClick="{{ i.go }}">{{ i.text }}<small>{{ i.why }}</small></button></sc-for></div></div>
+        </section>
+        <sc-if value="{{ nothing }}" hint-placeholder-val="{{ false }}"><p>No goal matches. <button class="ow-back" onClick="{{ clear }}">Show all goals</button></p></sc-if>
+
+        <sc-if value="{{ isBoard }}" hint-placeholder-val="{{ false }}">
+          <div class="rm-board">
+            <sc-for list="{{ columns }}" as="c" hint-placeholder-count="4">
+              <section aria-label="{{ c.name }}"><h2>{{ c.name }}<span>{{ c.n }}</span></h2>
+                <sc-for list="{{ c.goals }}" as="g" hint-placeholder-count="2">
+                  <article class="rm-tile" data-waits="{{ g.waits }}"><button class="of-title" onClick="{{ g.show }}">{{ g.title }}</button>
+                    <p class="rm-meta"><span class="ow-mono">{{ g.ref }}</span><span class="rm-pill" data-tone="{{ g.tone }}">{{ g.status }}</span></p>
+                    <sc-for list="{{ g.byRepo }}" as="p" hint-placeholder-count="2"><p class="rm-prog"><span class="ow-mono">{{ p.repo }}</span><i aria-hidden="true"><b style="{{ p.style }}"></b></i><span>{{ p.words }}</span></p></sc-for>
+                    <label class="rm-move">Move to <select class="rm-select" aria-label="{{ g.moveLabel }}" value="{{ g.stage }}" onChange="{{ g.setStage }}"><sc-for list="{{ g.stages }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label>
+                  </article>
+                </sc-for>
+                <sc-if value="{{ c.none }}" hint-placeholder-val="{{ false }}"><p class="ow-small ow-soft">Nothing here.</p></sc-if>
+              </section>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isGoals }}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{ groups }}" as="s" hint-placeholder-count="3">
+            <section class="ow-group rm-group" data-when="{{ s.id }}"><h2>{{ s.name }}<small>{{ s.hint }}</small></h2>
+              <sc-for list="{{ s.goals }}" as="g" hint-placeholder-count="3">
+                <article class="rm-goal" data-goal="{{ g.id }}" data-open="{{ g.open }}">
+                  <button class="rm-bar" aria-expanded="{{ g.open }}" onClick="{{ g.toggle }}">
+                    <span class="rm-name"><b>{{ g.title }}</b><span class="rm-meta"><span class="ow-mono">{{ g.ref }}</span><span>{{ g.count }}</span><sc-if value="{{ g.afterWords }}" hint-placeholder-val="{{ false }}"><span>{{ g.afterWords }}</span></sc-if></span></span>
+                    <span class="rm-pill" data-tone="{{ g.tone }}">{{ g.status }}</span><i class="rm-chev" aria-hidden="true"></i>
+                  </button>
+                  <sc-if value="{{ g.showTrack }}" hint-placeholder-val="{{ true }}">
+                    <div class="of-pic"><ol class="of-track rm-track" aria-label="{{ g.trackLabel }}">
+                      <sc-for list="{{ g.track }}" as="p" hint-placeholder-count="4">
+                        <li data-s="{{ p.state }}" data-dash="{{ p.dash }}"><i class="of-dot" aria-hidden="true"></i>
+                          <div class="of-at"><button class="rm-station" onClick="{{ p.go }}">{{ p.title }}</button><span class="of-note" data-s="{{ p.state }}">{{ p.word }}</span>
+                            <sc-for list="{{ p.people }}" as="w" hint-placeholder-count="0"><button class="of-work" data-waits="{{ w.waits }}" onClick="{{ w.go }}"><i class="ow-face" data-fam="{{ w.family }}" data-live="{{ w.live }}" aria-hidden="true">{{ w.face }}</i><span>{{ w.doing }}</span></button></sc-for></div></li>
+                      </sc-for>
+                    </ol></div>
+                  </sc-if>
+                  <sc-if value="{{ g.noPlan }}" hint-placeholder-val="{{ false }}"><div class="rm-noplan"><p>{{ g.why }}</p><button class="ow-btn" data-plain="true" onClick="{{ g.plan }}">Plan it with the Steward</button></div></sc-if>
+                  <sc-if value="{{ g.d }}" hint-placeholder-val="{{ false }}">
+                    <div class="rm-open">
+                      <div class="rm-left">
+                        <p class="rm-why">{{ g.why }}</p>
+                        <div class="rm-here"><i class="ow-face" data-fam="steward" aria-hidden="true">St</i><div><p aria-live="polite">{{ g.d.says }}</p>
+                          <sc-if value="{{ g.d.offers }}" hint-placeholder-val="{{ false }}"><div class="rm-acts"><sc-for list="{{ g.d.offers }}" as="o" hint-placeholder-count="1"><button class="ow-btn" data-plain="true" onClick="{{ o.go }}">{{ o.text }}</button></sc-for></div></sc-if>
+                          <form class="rm-add" onSubmit="{{ g.d.ask }}"><input class="rm-input" aria-label="Ask the Steward about this goal" placeholder="Ask about this goal, or say what should change" value="{{ g.d.askText }}" onInput="{{ g.d.typeAsk }}"><button class="ow-btn" data-plain="true" type="submit">Ask</button></form></div></div>
+                        <section><h3>Done when</h3>
+                          <ul class="rm-done"><sc-for list="{{ g.d.done }}" as="x" hint-placeholder-count="3"><li data-s="{{ x.state }}"><label><input type="checkbox" checked="{{ x.met }}" onChange="{{ x.toggle }}"><span>{{ x.text }}</span></label><sc-if value="{{ x.look }}" hint-placeholder-val="{{ false }}"><em>Needs a look</em></sc-if><button class="rm-x" aria-label="{{ x.removeLabel }}" onClick="{{ x.remove }}">×</button></li></sc-for></ul>
+                          <sc-if value="{{ g.d.noDone }}" hint-placeholder-val="{{ false }}"><p class="ow-soft">Nothing says yet how you would know it’s done.</p></sc-if>
+                          <form class="rm-add" onSubmit="{{ g.d.addDone }}"><input class="rm-input" aria-label="Another sign that it is done" placeholder="Another sign that it’s done" value="{{ g.d.doneText }}" onInput="{{ g.d.typeDone }}"><button class="ow-btn" data-plain="true" type="submit">Add</button></form>
+                        </section>
+                        <section><div class="rm-stephead"><h3>Steps</h3><sc-if value="{{ g.d.proposed }}" hint-placeholder-val="{{ false }}"><span class="rm-keepall"><button class="ow-btn" data-main="true" onClick="{{ g.d.keepAll }}">{{ g.d.keepWords }}</button><button class="ow-btn" data-plain="true" onClick="{{ g.d.dropAll }}">Undo them</button></span></sc-if></div>
+                          <ol class="rm-steps">
+                            <sc-for list="{{ g.d.steps }}" as="t" hint-placeholder-count="4">
+                              <li class="rm-step" data-s="{{ t.state }}" data-new="{{ t.isNew }}" data-open="{{ t.open }}" data-step="{{ t.id }}">
+                                <button class="rm-stepbar" aria-expanded="{{ t.open }}" onClick="{{ t.toggle }}"><i class="of-dot" aria-hidden="true"></i><span class="rm-name"><b>{{ t.n }}. {{ t.title }}</b><span class="rm-meta"><span class="rm-word" data-s="{{ t.state }}">{{ t.word }}</span><sc-if value="{{ t.afterWords }}" hint-placeholder-val="{{ false }}"><span>{{ t.afterWords }}</span></sc-if><sc-for list="{{ t.refs }}" as="r" hint-placeholder-count="1"><span class="ow-mono">{{ r }}</span></sc-for></span><sc-if value="{{ t.words }}" hint-placeholder-val="{{ false }}"><small>{{ t.words }}</small></sc-if></span><i class="rm-chev" aria-hidden="true"></i></button>
+                                <sc-if value="{{ t.isNew }}" hint-placeholder-val="{{ false }}"><div class="rm-mark"><i class="ow-face" data-fam="steward" aria-hidden="true">St</i><span>Proposed by the Steward</span><button class="ow-btn" data-plain="true" onClick="{{ t.keep }}">Keep</button><button class="ow-btn" data-plain="true" onClick="{{ t.remove }}">Undo</button></div></sc-if>
+                                <sc-if value="{{ t.f }}" hint-placeholder-val="{{ false }}">
+                                  <div class="rm-form">
+                                    <label class="rm-field">What it is<input class="rm-input" value="{{ t.title }}" onInput="{{ t.f.setTitle }}"></label>
+                                    <fieldset><legend>Comes after</legend><sc-for list="{{ t.f.after }}" as="o" hint-placeholder-count="2"><label class="rm-check"><input type="checkbox" checked="{{ o.on }}" onChange="{{ o.set }}"><span>{{ o.text }}</span></label></sc-for><sc-if value="{{ t.f.alone }}" hint-placeholder-val="{{ false }}"><p class="ow-soft">There is no other step yet.</p></sc-if></fieldset>
+                                    <fieldset><legend>Issues and pull requests</legend>
+                                      <ul class="rm-parts"><sc-for list="{{ t.f.parts }}" as="p" hint-placeholder-count="2"><li><a class="ow-mono" href="{{ p.href }}">{{ p.ref }}</a><span class="ow-tag" data-tone="{{ p.tone }}">{{ p.state }}</span><span>{{ p.title }}</span><button class="rm-x" aria-label="{{ p.removeLabel }}" onClick="{{ p.remove }}">×</button></li></sc-for></ul>
+                                      <sc-if value="{{ t.f.noParts }}" hint-placeholder-val="{{ false }}"><p class="ow-soft">{{ t.f.noPartsWords }}</p></sc-if>
+                                      <form class="rm-add" onSubmit="{{ t.f.addPart }}"><input class="rm-input" aria-label="An issue or pull request that belongs here" placeholder="Such as epd#6" value="{{ t.f.partText }}" onInput="{{ t.f.typePart }}"><button class="ow-btn" data-plain="true" type="submit">Link it</button></form>
+                                      <sc-if value="{{ t.f.partError }}" hint-placeholder-val="{{ false }}"><p class="rm-error" role="alert">{{ t.f.partError }}</p></sc-if>
+                                    </fieldset>
+                                    <div class="rm-acts"><button class="ow-btn" data-plain="true" disabled="{{ t.f.first }}" onClick="{{ t.f.up }}">Move up</button><button class="ow-btn" data-plain="true" disabled="{{ t.f.last }}" onClick="{{ t.f.down }}">Move down</button><button class="ow-btn" data-plain="true" onClick="{{ t.remove }}">Remove the step</button><sc-if value="{{ t.f.start }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" data-main="true" onClick="{{ t.f.start }}">Start a session on it</button></sc-if></div>
+                                  </div>
+                                </sc-if>
+                              </li>
+                            </sc-for>
+                          </ol>
+                          <sc-if value="{{ g.d.noSteps }}" hint-placeholder-val="{{ false }}"><p class="ow-soft">No steps yet, so nobody could start on it.</p></sc-if>
+                          <div class="rm-acts"><button class="ow-btn" data-plain="true" onClick="{{ g.d.addStep }}">+ Add a step</button><sc-if value="{{ g.d.canPlan }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" data-main="true" onClick="{{ g.plan }}">Plan it with the Steward</button></sc-if></div>
+                        </section>
+                      </div>
+                      <div class="rm-side">
+                        <label class="rm-field">When<select class="rm-select" value="{{ g.when }}" onChange="{{ g.d.setWhen }}"><sc-for list="{{ g.d.whens }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label>
+                        <label class="rm-field">Stage on GitHub<select class="rm-select" value="{{ g.stage }}" onChange="{{ g.setStage }}"><sc-for list="{{ g.stages }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label>
+                        <label class="rm-field">Comes after<select class="rm-select" value="{{ g.d.afterValue }}" onChange="{{ g.d.setAfter }}"><sc-for list="{{ g.d.afters }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label>
+                        <sc-if value="{{ g.d.holds }}" hint-placeholder-val="{{ false }}"><p class="ow-small">{{ g.d.holds }}</p></sc-if>
+                        <div class="rm-acts"><button class="ow-btn" data-plain="true" disabled="{{ g.d.first }}" onClick="{{ g.d.earlier }}">Earlier</button><button class="ow-btn" data-plain="true" disabled="{{ g.d.last }}" onClick="{{ g.d.later }}">Later</button></div>
+                        <sc-if value="{{ g.hasProg }}" hint-placeholder-val="{{ true }}"><div><h3>By repository</h3><sc-for list="{{ g.byRepo }}" as="p" hint-placeholder-count="2"><p class="rm-prog"><span class="ow-mono">{{ p.repo }}</span><i aria-hidden="true"><b style="{{ p.style }}"></b></i><span>{{ p.words }}</span></p></sc-for></div></sc-if>
+                        <div class="rm-links"><a href="{{ g.href }}">{{ g.d.refWords }}</a><sc-if value="{{ g.d.work }}" hint-placeholder-val="{{ false }}"><button class="ow-link" onClick="{{ g.d.work }}">Open the work and its sessions</button></sc-if></div>
+                        <button class="ow-btn" data-main="{{ g.finished }}" disabled="{{ g.d.cantFinish }}" onClick="{{ g.d.finish }}">Finish this goal</button>
+                        <p class="ow-small ow-soft">{{ g.d.finishWords }}</p>
+                      </div>
+                    </div>
+                  </sc-if>
+                </article>
+              </sc-for>
+            </section>
+          </sc-for>
+          <sc-if value="{{ hasLoose }}" hint-placeholder-val="{{ true }}">
+            <section class="ow-group"><h2>Belongs to no goal<small>Open issues in hub</small></h2>
+              <ul class="rm-loose"><sc-for list="{{ loose }}" as="l" hint-placeholder-count="3"><li><span><span class="ow-mono">{{ l.ref }}</span> {{ l.title }}</span><select class="rm-select" aria-label="{{ l.label }}" value="" onChange="{{ l.put }}"><sc-for list="{{ l.goals }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></li></sc-for></ul>
+            </section>
+          </sc-if>
+        </sc-if>
+        <p class="ow-small ow-soft">The goals are the open issues of hub as of 24 December 2026, with the issues and pull requests that name them. Their order, the split into steps, what counts as met and what the sessions do are examples. The Steward’s plans are prepared, no agent runs behind this board.</p>
+      </main>
+    </div>
+  </div>
+  <nav class="ow-bar" aria-label="Phone"><button onClick="{{ openWork }}">Work</button><button onClick="{{ openSessions }}">Sessions ({{ nWaits }})</button><button onClick="{{ openSteward }}">Steward</button></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"open":{"editor":"text","default":""},"step":{"editor":"text","default":""},"planned":{"editor":"boolean","default":false},"view":{"editor":"select","options":["goals","board"],"default":"goals"},"setup":{"editor":"select","options":["","first","scope","missing"],"default":""},"$preview":{"width":1440,"height":2300},"$states":[{"id":"home","name":"The goals"},{"id":"goal","name":"A goal opened","props":{"open":"handoff"},"from":[{"state":"home","label":"Open a goal"}]},{"id":"step","name":"A step opened","props":{"open":"epd","step":"e1"}},{"id":"plan","name":"A plan from the Steward","props":{"open":"unlock","planned":true},"from":[{"state":"home","label":"Plan the unlock with me"}]},{"id":"finished","name":"A goal that looks finished","props":{"open":"flatpak"}},{"id":"board","name":"As a board","props":{"view":"board"},"from":[{"state":"home","label":"Board"}]},{"id":"first","name":"Nothing on GitHub yet","props":{"setup":"first"}},{"id":"scope","name":"The login can’t see projects","props":{"setup":"scope"}},{"id":"night","name":"At night","props":{"open":"handoff","scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"open":"handoff","scheme":"eink"}}]}'>
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+const list = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const STAGES = [['planned', 'Planned'], ['progress', 'In progress'], ['review', 'In review'], ['done', 'Done']];
+const WHENS = [['now', 'Now'], ['next', 'Next'], ['later', 'Later']];
+const WORDS = { done: 'Done', now: 'In work', waits: 'Waits for you', open: 'Nobody on it', draft: 'Proposed' };
+const isDone = (p) => p[2] === 'merged' || p[2] === 'closed';
+const TONE = { merged: 'pass', closed: 'pass', 'checks fail': 'fail', open: 'soft', draft: 'soft' };
+const kept = (g) => g.steps.filter((s) => !s.isNew);
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const goals = JSON.parse(JSON.stringify(window.ORGROAD.goals));
+    this.serial = 0;
+    this.state = { goals, hist: [], open: props.open || '', step: props.step || '', view: props.view || 'goals', find: '', repo: '', wish: '', says: '', text: {}, error: '', loose: window.ORGROAD.loose.slice(), setup: props.setup || '', used: [], told: {} };
+    if (props.planned) Object.assign(this.state, this.planned(this.state, props.open));
+  }
+  // one change, in words, that can be undone; typing in one field counts as one change
+  edit(words, fn, key) {
+    this.setState((st) => {
+      const goals = JSON.parse(JSON.stringify(st.goals)), last = st.hist[st.hist.length - 1];
+      const extra = fn(goals) || {};
+      const same = key && last && last.key === key;
+      return { goals, hist: same ? [...st.hist.slice(0, -1), { ...last, words }] : [...st.hist, { words, key, goals: st.goals, loose: st.loose }], ...extra };
+    });
+  }
+  goalEdit(id, words, fn, key) { this.edit(words, (goals) => fn(goals.find((g) => g.id === id), goals), key); }
+  // the Steward's plan for a goal: steps to keep or undo; nothing is filed by it
+  planned(st, id) {
+    const goals = JSON.parse(JSON.stringify(st.goals)), g = goals.find((x) => x.id === id), plan = g.plan;
+    if (!plan || g.steps.some((s) => s.isNew)) return { open: id, says: plan ? plan.says : 'I can’t plan that one on this board: only the unlock and the new-device goal have a prepared plan.' };
+    const ids = plan.steps.map((_, i) => id + '-p' + i);
+    g.steps.push(...plan.steps.map((s, i) => ({ id: ids[i], title: s.title, words: s.words, repo: s.repo, state: 'draft', isNew: true, after: (s.after || []).map((n) => ids[n]), parts: [] })));
+    return { goals, open: id, step: '', view: 'goals' };
+  }
+  // the bar that was pressed stays where it is, whatever opens or closes above it
+  hold(sel, change) {
+    const at = () => { const el = document.querySelector(sel); return el && el.getBoundingClientRect().top; };
+    const y = at();
+    this.setState(change, () => {
+      const move = () => { const now = at(); if (y !== null && now !== null && Math.abs(now - y) > 1) window.scrollBy(0, now - y); };
+      move(); requestAnimationFrame(move);
+    });
+  }
+  show(id, step) { this.setState({ view: 'goals', open: id, step: step || '', find: '', repo: '' }, () => requestAnimationFrame(() => { const el = document.querySelector('[data-goal="' + id + '"]'); if (el) window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 72); })); }
+  goal(g, i, group) {
+    const st = this.state, W = window.ORGWORK, open = st.open === g.id, scheme = this.props.scheme;
+    const go = (board, q) => location.assign(board + '.dc.html?' + q + (scheme && scheme !== 'paper' ? '&p.scheme=' + scheme : ''));
+    const steps = g.steps, own = kept(g), nDone = own.filter((s) => s.state === 'done').length;
+    const peopleOf = (s) => W.sessions.filter((x) => s.state !== 'done' && (s.who ? s.who.includes(x.id) : s.parts.some((p) => p[0] === x.at)) && (x.ask || x.live !== 'idle'))
+      .map((x) => ({ face: window.ORGFACES[x.who], family: x.family, live: x.ask ? 'waits' : x.live, waits: String(!!x.ask), doing: x.doing, go: () => go('OrgWork', 'p.open=' + x.id) }));
+    const people = steps.flatMap(peopleOf), working = people.filter((x) => x.waits !== 'true').length;
+    const waits = steps.some((s) => s.state === 'waits') || people.some((x) => x.waits === 'true');
+    const finished = own.length > 0 && nDone === own.length && steps.length === own.length;
+    const [status, tone] = g.stage === 'done' ? ['Finished', 'pass'] : finished ? ['Looks finished', 'pass'] : waits ? ['Waits for you', 'ask'] : !steps.length ? ['No plan yet', 'back'] : steps.length > own.length ? ['Plan to look at', 'ask'] : working ? [working + ' working', 'run'] : steps.some((s) => s.state === 'now') ? ['In work', 'run'] : ['Nobody on it', 'soft'];
+    const parts = own.flatMap((s) => s.parts), repos = [...new Set(parts.map((p) => p[0].split('#')[0]))];
+    const byRepo = repos.map((r) => { const all = parts.filter((p) => p[0].split('#')[0] === r), n = all.filter(isDone).length; return { repo: r, words: n + ' of ' + all.length, style: { width: Math.round(100 * n / all.length) + '%' } }; });
+    const nameOf = (id) => (st.goals.find((x) => x.id === id) || {}).title;
+    const word = (s) => s.state === 'done' ? 'Done' : s.state === 'waits' ? s.note || WORDS.waits : s.state === 'now' ? WORDS.now : s.state === 'draft' ? WORDS.draft : (s.after || []).some((a) => (steps.find((x) => x.id === a) || {}).state !== 'done') ? 'Not yet' : WORDS.open;
+    const stageOf = (e) => { const v = e.target.value; this.goalEdit(g.id, g.ref + ' moves to ' + STAGES.find((x) => x[0] === v)[1], (x) => { x.stage = v; }); };
+    const out = { id: g.id, ref: g.ref, title: g.title, why: g.why, when: g.when, stage: g.stage, status, tone, waits: String(waits), finished: String(finished), open: String(open), people, steps, working,
+      href: 'https://github.com/GlassineOS/' + g.ref.replace('#', '/issues/'), count: own.length ? nDone + ' of ' + plural(own.length, 'step') : plural(g.done.length, 'sign') + ' that it’s done',
+      afterWords: g.after ? 'After: ' + list(g.after.map(nameOf)) : '', byRepo, hasProg: byRepo.length > 0,
+      toggle: () => this.hold('[data-goal="' + g.id + '"]', { open: open ? '' : g.id, step: '' }), show: () => this.show(g.id),
+      showTrack: !open && steps.length > 0, noPlan: !open && !steps.length, trackLabel: 'Steps of ' + g.title,
+      track: steps.map((s) => ({ title: s.title, state: s.state, word: word(s), dash: String(s.state !== 'done'), people: peopleOf(s), go: () => this.hold('[data-goal="' + g.id + '"]', { open: g.id, step: s.id }) })),
+      plan: () => { const id = g.id; this.hold('[data-goal="' + id + '"]', (st0) => this.planned(st0, id)); },
+      stages: STAGES.map(([v, l]) => ({ v, l, on: String(v === g.stage) })), setStage: stageOf, moveLabel: 'Stage of ' + g.title, d: null };
+    if (!open) return out;
+    const field = (k) => st.text[g.id + k] || '', type = (k) => (e) => { const v = e.target.value; this.setState((s0) => ({ text: { ...s0.text, [g.id + k]: v }, error: '' })); };
+    const others = st.goals.filter((x) => x.id !== g.id);
+    const holds = st.goals.filter((x) => (x.after || []).includes(g.id)).map((x) => x.title);
+    const news = steps.filter((s) => s.isNew);
+    const swap = (d) => this.goalEdit(g.id, g.ref + ' moves ' + (d < 0 ? 'earlier' : 'later'), (x, goals) => {
+      const other = goals.findIndex((y) => y.id === group[i + d].id), me = goals.indexOf(x);
+      goals[me] = goals[other]; goals[other] = x;
+    });
+    const stepEdit = (sid, words, fn, key) => this.goalEdit(g.id, words, (x) => fn(x.steps.find((y) => y.id === sid), x), key);
+    const open1 = g.done.filter((x) => x[1] !== 'met').length;
+    // the Steward speaks inside the goal that is open, about what it needs next
+    const free = steps.find((s) => word(s) === WORDS.open), look = g.done.filter((x) => x[1] === 'check').length, needs = steps.find((s) => s.state === 'waits');
+    const said = st.told[g.id] || (news.length ? g.plan.says : g.stage === 'done' ? 'Finished. Saving closes ' + g.ref + '.' : finished ? 'Every step is done.' + (look ? ' ' + plural(look, 'sign') + ' above still ' + (look === 1 ? 'needs' : 'need') + ' a look on a device before I would call it finished.' : ' I would finish it.')
+      : needs ? '“' + needs.title + '” waits for you: ' + (needs.note || 'an answer').replace(/^./, (c) => c.toLowerCase()) + '.' : !steps.length ? (g.plan ? 'Nobody can start on this yet. I can split it into steps for you to look at.' : 'This has no steps yet. It is for later, so I would leave it until it moves up.')
+      : free ? '“' + free.title + '” can start now, and nobody is on it.' : 'The next step is in work.');
+    const offers = [...(needs && g.work ? [{ text: 'Answer it', go: () => go('OrgWork', 'p.open=' + g.work) }] : []), ...(!steps.length && g.plan ? [{ text: 'Plan it with me', go: out.plan }] : []),
+      ...(finished && look && g.stage !== 'done' ? [{ text: 'Have it checked on the device', go: () => this.goalEdit(g.id, 'New step “Check on the device” for ' + g.ref, (x) => { x.steps.push({ id: g.id + '-qa', title: 'Check on the device', state: 'open', after: [x.steps[x.steps.length - 1].id], parts: [] }); return { told: { ...st.told, [g.id]: 'I added a step for the QA engineer. It asks you before it uses the device.' } }; }) }] : []),
+      ...(free && !news.length ? [{ text: 'Show “' + free.title + '”', go: () => this.setState({ step: free.id }) }] : [])];
+    out.d = {
+      says: said, offers: offers.length ? offers : null, askText: field('ask'), typeAsk: type('ask'),
+      ask: (e) => { e.preventDefault(); if (!field('ask').trim()) return; this.setState((s0) => ({ text: {}, told: { ...s0.told, [g.id]: 'In the hub I would answer that here. On this board I only know the prepared steps.' } })); },
+      done: g.done.map(([text, state], n) => ({ text, state, met: state === 'met', look: state === 'check', toggle: (e) => { const on = e.target.checked; this.goalEdit(g.id, g.ref + ': “' + text + '” is ' + (on ? 'met' : 'open'), (x) => { x.done[n][1] = on ? 'met' : 'open'; }); },
+        removeLabel: 'Remove: ' + text, remove: () => this.goalEdit(g.id, g.ref + ': no longer needs “' + text + '”', (x) => { x.done.splice(n, 1); }) })),
+      noDone: !g.done.length, doneText: field('done'), typeDone: type('done'),
+      addDone: (e) => { e.preventDefault(); const t = field('done').trim(); if (!t) return; this.goalEdit(g.id, g.ref + ' is done when: ' + t, (x) => { x.done.push([t, 'open']); return { text: {} }; }); },
+      proposed: news.length > 0, keepWords: 'Keep ' + (news.length === 1 ? 'it' : 'all ' + news.length),
+      keepAll: () => this.goalEdit(g.id, plural(news.length, 'new step') + ' for ' + g.ref, (x) => { x.steps.forEach((s) => { if (s.isNew) { s.isNew = false; s.state = 'open'; } }); return { told: { ...st.told, [g.id]: 'Good. Saving files one issue for each step under ' + g.ref + '.' } }; }),
+      dropAll: () => this.setState((s0) => ({ goals: s0.goals.map((x) => x.id === g.id ? { ...x, steps: kept(x) } : x), told: { ...s0.told, [g.id]: 'All right, I took them out again.' } })),
+      noSteps: !steps.length, canPlan: false,
+      addStep: () => { const id = g.id + '-n' + (++this.serial); this.goalEdit(g.id, 'New step for ' + g.ref, (x) => { x.steps.push({ id, title: 'New step', state: 'open', after: [], parts: [] }); return { step: id }; }); },
+      steps: steps.map((s, n) => {
+        const on = st.step === s.id;
+        const row = { id: s.id, n: n + 1, title: s.title, state: s.state, isNew: s.isNew || '', open: String(on), word: word(s), words: s.words || '', refs: s.parts.map((p) => p[0]),
+          afterWords: (s.after || []).length ? 'after ' + list(s.after.map((a) => String(steps.findIndex((x) => x.id === a) + 1))) : '',
+          toggle: () => this.hold('[data-step="' + s.id + '"]', { step: on ? '' : s.id, error: '' }),
+          keep: () => stepEdit(s.id, 'New step “' + s.title + '” for ' + g.ref, (x) => { x.isNew = false; x.state = 'open'; }),
+          remove: () => { const cut = (x) => { x.steps = x.steps.filter((y) => y.id !== s.id).map((y) => ({ ...y, after: (y.after || []).filter((a) => a !== s.id) })); };
+            if (s.isNew) this.setState((s0) => { const goals = JSON.parse(JSON.stringify(s0.goals)); cut(goals.find((x) => x.id === g.id)); return { goals }; }); else this.goalEdit(g.id, 'Step “' + s.title + '” leaves ' + g.ref, (x) => { cut(x); return { step: '' }; }); }, f: null };
+        if (!on) return row;
+        // a step can't come after one that already comes after it
+        const later = (id, seen = []) => steps.filter((x) => (x.after || []).includes(id) && !seen.includes(x.id)).flatMap((x) => [x.id, ...later(x.id, [...seen, x.id])]);
+        const cant = later(s.id), rest = steps.filter((x) => x.id !== s.id && !cant.includes(x.id));
+        const move = (d) => this.goalEdit(g.id, 'Steps of ' + g.ref + ' in another order', (x) => { const [y] = x.steps.splice(n, 1); x.steps.splice(n + d, 0, y); });
+        row.f = {
+          setTitle: (e) => { const v = e.target.value; stepEdit(s.id, 'Step “' + v + '” of ' + g.ref, (x) => { x.title = v; }, 'title' + s.id); },
+          after: rest.map((x) => ({ text: (steps.indexOf(x) + 1) + '. ' + x.title, on: (s.after || []).includes(x.id), set: (e) => { const yes = e.target.checked; stepEdit(s.id, '“' + s.title + '” comes ' + (yes ? 'after “' : 'no longer after “') + x.title + '”', (y) => { y.after = yes ? [...(y.after || []), x.id] : y.after.filter((a) => a !== x.id); }); } })), alone: !rest.length,
+          parts: s.parts.map((p, k) => ({ ref: p[0], title: p[3], state: p[2], tone: TONE[p[2]], href: 'https://github.com/GlassineOS/' + p[0].replace('#', p[1] === 'pr' ? '/pull/' : '/issues/'), removeLabel: 'Unlink ' + p[0], remove: () => stepEdit(s.id, p[0] + ' no longer belongs to ' + g.ref, (x) => { x.parts.splice(k, 1); }) })),
+          noParts: !s.parts.length, noPartsWords: s.repo ? 'Saving files an issue for it in ' + s.repo + '.' : 'None yet. Link one, or saving files an issue for it.',
+          partText: field('part' + s.id), typePart: type('part' + s.id), partError: st.error,
+          addPart: (e) => { e.preventDefault(); const t = field('part' + s.id).trim(); const hit = W.items.find((x) => x[0] + '#' + x[1] === t);
+            if (st.goals.some((x) => x.steps.some((y) => y.parts.some((p) => p[0] === t)))) return this.setState({ error: t + ' already belongs to a goal.' });
+            if (!hit) return this.setState({ error: (/^[\w.-]+#\d+$/.test(t) ? t + ' isn’t among the open issues and pull requests.' : 'Write it as repository#number, such as epd#6.') });
+            stepEdit(s.id, t + ' belongs to ' + g.ref, (x) => { x.parts.push([t, hit[2], hit[2] === 'issue' ? 'open' : /fail/.test(hit[4]) ? 'checks fail' : /draft/.test(hit[4]) ? 'draft' : 'open', hit[3]]); return { text: {}, loose: st.loose.filter((l) => l[0] !== t) }; }); },
+          first: n === 0, last: n === steps.length - 1, up: () => move(-1), down: () => move(1),
+          start: word(s) === WORDS.open && s.parts.length ? () => go('OrgWork', '') : null };
+        return row;
+      }),
+      whens: WHENS.map(([v, l]) => ({ v, l, on: String(v === g.when) })), setWhen: (e) => { const v = e.target.value; this.goalEdit(g.id, g.ref + ' is for ' + v, (x) => { x.when = v; }); },
+      afterValue: (g.after || [''])[0], afters: [{ v: '', l: 'Nothing', on: String(!g.after) }, ...others.filter((x) => !(x.after || []).includes(g.id)).map((x) => ({ v: x.id, l: x.title, on: String((g.after || []).includes(x.id)) }))],
+      setAfter: (e) => { const v = e.target.value; this.goalEdit(g.id, g.ref + (v ? ' comes after ' + st.goals.find((x) => x.id === v).ref : ' waits for no other goal'), (x) => { if (v) x.after = [v]; else delete x.after; }); },
+      holds: holds.length ? 'Waits for this one: ' + list(holds) + '.' : '', first: i === 0, last: i === group.length - 1, earlier: () => swap(-1), later: () => swap(1),
+      refWords: 'Open ' + g.ref + ' on GitHub', work: g.work ? () => go('OrgWork', 'p.open=' + g.work) : null,
+      cantFinish: !finished || g.stage === 'done', finish: () => this.goalEdit(g.id, g.ref + ' is finished and closes', (x) => { x.stage = 'done'; return { open: '' }; }),
+      finishWords: g.stage === 'done' ? 'It closes when you save.' : !finished ? 'Possible once every step is done.' : open1 ? plural(open1, 'sign') + ' above ' + (open1 === 1 ? 'isn’t' : 'aren’t') + ' met yet. You can still finish it.' : 'Everything above is met.',
+    };
+    return out;
+  }
+  renderVals() {
+    const st = this.state, R = window.ORGROAD, q = st.find.trim().toLowerCase();
+    const looks = (g) => kept(g).length > 0 && g.steps.every((s) => s.state === 'done');
+    const reposOf = (g) => [...new Set([...g.steps.flatMap((s) => [...s.parts.map((p) => p[0].split('#')[0]), ...(s.repo ? [s.repo] : [])])])];
+    const hit = (g) => (!st.repo || reposOf(g).includes(st.repo)) && (!q || [g.title, g.ref, g.why, ...g.steps.flatMap((s) => [s.title, ...s.parts.flatMap((p) => [p[0], p[3]])])].join(' ').toLowerCase().includes(q));
+    const shown = st.goals.filter(hit);
+    const build = (id, name, hint, all) => ({ id, name, hint, goals: all.map((g, i) => this.goal(g, i, all)) });
+    const live = shown.filter((g) => g.stage !== 'done' && !looks(g));
+    const groups = [build('now', 'Now', 'Being worked on', live.filter((g) => g.when === 'now')), build('finished', 'Looks finished', 'Every step is done. You decide if the goal is', shown.filter((g) => g.stage !== 'done' && looks(g))),
+      build('next', 'Next', 'Ready to be planned or started', live.filter((g) => g.when === 'next')), build('later', 'Later', 'Decided, but not yet', live.filter((g) => g.when === 'later')), build('done', 'Finished', '', shown.filter((g) => g.stage === 'done'))].filter((s) => s.goals.length);
+    const every = st.goals.map((g, i) => this.goal(g, i, st.goals));
+    const waits = window.ORGWORK.sessions.filter((s) => s.ask).length, nWaits = waits + 1;
+    const n = (f) => every.filter(f).length;
+    const h = st.hist;
+    const go = (q1) => () => location.assign('OrgWork.dc.html?' + q1 + (this.props.scheme && this.props.scheme !== 'paper' ? '&p.scheme=' + this.props.scheme : ''));
+    const SETUP = {
+      first: { title: 'None of these goals is on the GitHub roadmap yet.', text: 'I found them as open issues in hub. Adding them puts all ' + st.goals.length + ' on the project “GlassineOS roadmap” in this order. You can change the order first.', label: 'Add all ' + st.goals.length, go: () => this.edit(st.goals.length + ' goals go on the GitHub roadmap', () => ({ setup: '' })) },
+      scope: { title: 'The hub’s GitHub login can’t see projects.', text: 'You can read the goals, but not save their order or stage. Run this on the computer the hub runs on, then reload:', command: 'gh auth refresh -h github.com -s project' },
+      missing: { title: 'There is no project called “GlassineOS roadmap”.', text: 'Create it once on the computer the hub runs on, then reload:', command: 'gh project create --owner GlassineOS --title "GlassineOS roadmap"' },
+    };
+    const repos = [...new Set(st.goals.flatMap(reposOf))].sort();
+    return {
+      theme: 'white-' + (this.props.scheme || 'paper'), waitingWords: nWaits + ' things wait for you', nWaits: waits,
+      summary: plural(st.goals.length, 'goal') + '. ' + n((g) => g.tone === 'ask') + ' wait for you, ' + n((g) => g.status === 'Looks finished') + ' look finished, ' + n((g) => !g.steps.length) + ' have no plan yet.',
+      goalsOn: String(st.view === 'goals'), boardOn: String(st.view === 'board'), isGoals: st.view === 'goals', isBoard: st.view === 'board', toGoals: () => this.setState({ view: 'goals' }), toBoard: () => this.setState({ view: 'board' }),
+      repo: st.repo, repos: [{ v: '', l: 'Every repository', on: String(!st.repo) }, ...repos.map((r) => ({ v: r, l: r, on: String(st.repo === r) }))], setRepo: (e) => this.setState({ repo: e.target.value }),
+      find: st.find, setFind: (e) => this.setState({ find: e.target.value }), clear: () => this.setState({ find: '', repo: '' }), nothing: !shown.length,
+      setup: SETUP[st.setup] || null,
+      says: st.says || R.steward.says, wish: st.wish, setWish: (e) => this.setState({ wish: e.target.value }),
+      plan: (e) => { e.preventDefault(); const t = st.wish.trim(); if (!t) return; const id = 'new-' + (++this.serial);
+        this.edit('New goal: ' + t, (goals) => { goals.unshift({ id, ref: 'hub#new', when: 'next', stage: 'planned', title: t, why: 'Your words. The Steward asks what is unclear and splits it into steps.', done: [], steps: [] }); return { wish: '', open: id, view: 'goals', says: 'I put it under Next. In the hub I would ask you now how you’d know it is done, and propose steps. On this board only the prepared goals have a plan.' }; }); },
+      ideas: R.steward.ideas.filter((i) => !st.used.includes(i.goal)).map((i) => ({ id: i.goal, text: i.text, why: i.why, go: () => { if (i.plan) this.setState((s0) => ({ ...this.planned(s0, i.goal), used: [...s0.used, i.goal] }), () => this.show(i.goal)); else this.show(i.goal); } })),
+      groups, columns: STAGES.map(([id, name]) => { const goals = every.filter((g) => g.stage === id && shown.some((x) => x.id === g.id)); return { name, n: goals.length, goals, none: !goals.length }; }),
+      hasChanges: h.length > 0, changeWords: h.length ? (h.length > 1 ? plural(h.length, 'change') + '. Last: ' : '') + h[h.length - 1].words + '.' : '', needsKeep: st.goals.some((g) => g.steps.some((s) => s.isNew)),
+      undo: () => this.setState((s0) => { const last = s0.hist[s0.hist.length - 1]; return { goals: last.goals, loose: last.loose, hist: s0.hist.slice(0, -1) }; }),
+      save: () => this.setState({ hist: [], says: 'Saved. (An example: this board writes nothing to GitHub.)' }),
+      hasLoose: !q && !st.repo && st.loose.length > 0, loose: st.loose.map(([ref, title]) => ({ ref, title, label: 'Goal for ' + ref, goals: [{ v: '', l: 'Put it under a goal', on: 'true' }, ...st.goals.filter((g) => g.stage !== 'done').map((g) => ({ v: g.id, l: g.title, on: 'false' }))],
+        put: (e) => { const id = e.target.value; if (!id) return; this.goalEdit(id, ref + ' belongs to ' + st.goals.find((g) => g.id === id).ref, (g) => { g.steps.push({ id: g.id + '-l' + ref, title, state: 'open', after: [], parts: [[ref, 'issue', 'open', title]] }); return { loose: st.loose.filter((l) => l[0] !== ref) }; }); } })),
+      openWork: go(''), openSessions: go('p.tab=sessions'), openSteward: go('p.open=steward'),
+    };
+  }
+}
+</script>
+</body>
+</html>

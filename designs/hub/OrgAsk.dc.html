@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <script src="data/orgwork.js"></script>
 <script src="data/orgasks.js"></script>
+<script src="data/orgtriggers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -26,7 +27,7 @@
             <header><b>{{ c.title }}</b><span data-tone="{{ c.doneTone }}">{{ c.doneWord }}</span></header>
             <ul><sc-for list="{{ c.done }}" as="d" hint-placeholder-count="1"><li><span>{{ d.header }}:</span><b>{{ d.answer }}</b><sc-if value="{{ d.note }}" hint-placeholder-val="{{ false }}"><em>{{ d.noteWords }}</em></sc-if></li></sc-for></ul>
             <sc-if value="{{ c.result }}" hint-placeholder-val="{{ false }}"><p>{{ c.result }}</p></sc-if>
-            <p class="ow-small ow-soft"><a href="{{ c.sessionHref }}">{{ c.session }}</a>{{ c.refWords }}</p>
+            <p class="ow-small ow-soft"><sc-if value="{{ c.session }}" hint-placeholder-val="{{ true }}"><a href="{{ c.sessionHref }}">{{ c.session }}</a></sc-if>{{ c.refWords }}</p>
           </div>
         </sc-if>
 
@@ -128,21 +129,22 @@
           <header class="oa-head">
             <i class="ow-face" data-fam="{{ c.family }}" aria-hidden="true">{{ c.face }}</i>
             <span class="oa-who">{{ c.whoWords }}</span>
-            <span class="oa-meta"><span>{{ c.sinceWords }}</span><a class="ow-mono" href="{{ c.sessionHref }}">{{ c.session }}</a><sc-for list="{{ c.refs }}" as="r" hint-placeholder-count="1"><span class="ow-mono">{{ r }}</span></sc-for></span>
+            <span class="oa-meta"><span>{{ c.sinceWords }}</span><sc-if value="{{ c.session }}" hint-placeholder-val="{{ true }}"><a class="ow-mono" href="{{ c.sessionHref }}">{{ c.session }}</a></sc-if><sc-for list="{{ c.refs }}" as="r" hint-placeholder-count="1"><span class="ow-mono">{{ r }}</span></sc-for></span>
           </header>
           <div class="oa-body">
-            <div class="oa-title"><h2>{{ c.title }}</h2><div class="oa-why"><p><b>Why, in its words:</b> {{ c.why }}</p></div></div>
+            <div class="oa-title"><h2>{{ c.title }}</h2><div class="oa-why"><p><sc-if value="{{ c.whyLead }}" hint-placeholder-val="{{ true }}"><b>{{ c.whyLead }}</b> </sc-if>{{ c.why }}</p></div></div>
             <sc-if value="{{ c.go }}" hint-placeholder-val="{{ false }}">
               <fieldset class="oa-plain"><legend>It may</legend><div class="dv-acts"><sc-for list="{{ c.go.actions }}" as="x" hint-placeholder-count="2"><label class="dv-act"><input type="checkbox" checked="{{ x.on }}" onChange="{{ x.toggle }}"><span><b>{{ x.label }}</b><span>{{ x.what }}</span></span></label></sc-for></div></fieldset>
               <p class="dv-row"><label>For <input class="oa-num" type="number" min="1" value="{{ c.go.amount }}" onInput="{{ c.go.setAmount }}"></label> <select class="oa-num" aria-label="Runs or hours" value="{{ c.go.unit }}" onChange="{{ c.go.setUnit }}"><option value="runs">runs</option><option value="hours">hours</option></select></p>
             </sc-if>
             <p class="ow-small ow-soft">{{ c.fact }}</p>
+            <sc-if value="{{ c.fact2 }}" hint-placeholder-val="{{ false }}"><p class="ow-small ow-soft">{{ c.fact2 }}</p></sc-if>
             <div class="oa-note"><button class="oa-link oa-addnote" aria-expanded="{{ c.noteOpen }}" onClick="{{ c.toggleNote }}">Add a note</button>
               <sc-if value="{{ c.noteShown }}" hint-placeholder-val="{{ false }}"><label>Kept with your decision, as your words<input class="oa-field oa-kept" type="text" autocomplete="off" value="{{ c.words }}" onInput="{{ c.typeWords }}"></label></sc-if></div>
           </div>
           <footer class="oa-foot">
             <div class="oa-bar"><div class="oa-go" data-stack="true"><button class="ow-btn" data-main="true" disabled="{{ c.cannotApprove }}" onClick="{{ c.approve }}">{{ c.yes }}</button><button class="ow-btn oa-deny" aria-expanded="{{ c.denyWords }}" onClick="{{ c.toggleDeny }}">Say no</button></div></div>
-            <sc-if value="{{ c.denyOpen }}" hint-placeholder-val="{{ false }}"><form class="oa-open" onSubmit="{{ c.sendDeny }}"><label>Tell it why, or what to do instead<textarea class="oa-field oa-denytext" rows="2" onInput="{{ c.typeDeny }}">{{ c.denyText }}</textarea></label><button class="ow-btn" type="submit">Say no and send</button><small>You can send it without a reason.</small></form></sc-if>
+            <sc-if value="{{ c.denyOpen }}" hint-placeholder-val="{{ false }}"><form class="oa-open" onSubmit="{{ c.sendDeny }}"><label>{{ c.denyLabel }}<textarea class="oa-field oa-denytext" rows="2" onInput="{{ c.typeDeny }}">{{ c.denyText }}</textarea></label><button class="ow-btn" type="submit">{{ c.denySend }}</button><small>{{ c.denyNote }}</small></form></sc-if>
           </footer>
         </sc-if>
 
@@ -168,7 +170,7 @@
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"iid":{"editor":"select","options":["revoked-fix","devices-page","keep-branch","push-locks","merge-96","lend","all"],"default":"revoked-fix"},"demo":{"editor":"select","options":["","compare","multi","review","askback","denied","sent"],"default":""},"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"alone":{"editor":"boolean","default":true},"$preview":{"width":1000,"height":900},"$states":[{"id":"preview","name":"Options with previews"},{"id":"compare","name":"Previews side by side","props":{"demo":"compare"}},{"id":"steps","name":"Three questions, the first","props":{"iid":"devices-page"}},{"id":"multi","name":"Choose any","props":{"iid":"devices-page","demo":"multi"}},{"id":"review","name":"Review before sending","props":{"iid":"devices-page","demo":"review"}},{"id":"askback","name":"Ask back, its field open","props":{"demo":"askback"}},{"id":"permission","name":"Permission","props":{"iid":"push-locks"}},{"id":"denied","name":"Deny, with the reason field","props":{"iid":"push-locks","demo":"denied"}},{"id":"simple","name":"A simple one","props":{"iid":"keep-branch"}},{"id":"merge","name":"A merge to decide","props":{"iid":"merge-96"}},{"id":"go","name":"A session asks for a device","props":{"iid":"lend"}},{"id":"sent","name":"Sent","props":{"iid":"devices-page","demo":"sent"}},{"id":"night","name":"Night","props":{"scheme":"night"}},{"id":"eink","name":"E-ink","props":{"scheme":"eink"}}]}'>
+<script type="text/x-dc" data-dc-script data-props='{"iid":{"editor":"select","options":["revoked-fix","devices-page","keep-branch","push-locks","merge-96","lend","start-4033","all"],"default":"revoked-fix"},"demo":{"editor":"select","options":["","compare","multi","review","askback","denied","sent"],"default":""},"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"alone":{"editor":"boolean","default":true},"$preview":{"width":1000,"height":900},"$states":[{"id":"preview","name":"Options with previews"},{"id":"compare","name":"Previews side by side","props":{"demo":"compare"}},{"id":"steps","name":"Three questions, the first","props":{"iid":"devices-page"}},{"id":"multi","name":"Choose any","props":{"iid":"devices-page","demo":"multi"}},{"id":"review","name":"Review before sending","props":{"iid":"devices-page","demo":"review"}},{"id":"askback","name":"Ask back, its field open","props":{"demo":"askback"}},{"id":"permission","name":"Permission","props":{"iid":"push-locks"}},{"id":"denied","name":"Deny, with the reason field","props":{"iid":"push-locks","demo":"denied"}},{"id":"simple","name":"A simple one","props":{"iid":"keep-branch"}},{"id":"merge","name":"A merge to decide","props":{"iid":"merge-96"}},{"id":"go","name":"A session asks for a device","props":{"iid":"lend"}},{"id":"trigger","name":"A trigger asks first","props":{"iid":"start-4033"}},{"id":"sent","name":"Sent","props":{"iid":"devices-page","demo":"sent"}},{"id":"night","name":"Night","props":{"scheme":"night"}},{"id":"eink","name":"E-ink","props":{"scheme":"eink"}}]}'>
 const RECOMMENDED = ' (Recommended)';
 // what a device may be asked for, in the words of the Devices page
 const ACTIONS = { reboot: ['Restart it', 'Everything open on it closes'], suspend: ['Put it to sleep', 'It may need its button to wake'], 'close-apps': ['Close apps', 'What isn\u2019t saved there is lost'],
@@ -180,7 +182,7 @@ const emptyElse = (st, q) => !!st.elseOn[q.id] && !textOf(st, q);
 const answered = (st, q) => !emptyElse(st, q) && (picksOf(st, q).length > 0 || !!textOf(st, q));
 const wordsOf = (st, q) => [...picksOf(st, q).map(shown1), ...(textOf(st, q) ? [textOf(st, q)] : [])].join(', ');
 const recs = (q) => q.options.filter((o) => o.recommended).map((o) => o.label);
-const isDecision = (a) => ['merge', 'device', 'change'].includes(a.kind);
+const isDecision = (a) => ['merge', 'device', 'change', 'trigger'].includes(a.kind);
 
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { by: {} }; }
@@ -269,11 +271,11 @@ class Component extends DCLogic {
     const st = this.st(a), sent = st.sent, qs = a.questions, q0 = qs[0], dec = isDecision(a), permission = a.kind === 'permission', steward = a.session === 'steward';
     const many = qs.length > 1, review = many && st.step >= qs.length;
     // a merge or a device is a card of its own; only a drafted workflow change keeps the record's card
-    const ruling = a.kind === 'merge' || a.kind === 'device', merge = a.kind === 'merge';
-    const title = ruling ? (merge ? 'Merge ' + a.refs[0] + '?' : 'May it use ' + a.decision.device + '?') : dec ? a.decision.says : permission ? 'Run a command?' : many ? qs.length + ' questions' : q0.question;
+    const ruling = a.kind === 'merge' || a.kind === 'device' || a.kind === 'trigger', merge = a.kind === 'merge', trigger = a.kind === 'trigger';
+    const title = trigger ? window.ORGASKED(a) : ruling ? (merge ? 'Merge ' + a.refs[0] + '?' : 'May it use ' + a.decision.device + '?') : dec ? a.decision.says : permission ? 'Run a command?' : many ? qs.length + ' questions' : q0.question;
     const who = steward ? 'The Steward' : a.who;
     const change = a.kind === 'change';
-    const base = { id: a.id, label: ruling ? 'Decision for ' + a.session + ', waiting' : who + ': ' + title, sent: String(!!sent), isDone: !change && !!sent, isFull: !dec && !sent, isRuling: ruling && !sent, isDecision: change,
+    const base = { id: a.id, label: ruling ? 'Decision for ' + (a.session || 'a hub shell') + ', waiting' : who + ': ' + title, sent: String(!!sent), isDone: !change && !!sent, isFull: !dec && !sent, isRuling: ruling && !sent, isDecision: change,
       title, family: a.family, face: a.face, session: a.session, sessionHref: 'OrgWork.dc.html?p.open=' + a.session, refs: a.refs };
     if (change) {
       const d = a.decision;
@@ -284,18 +286,22 @@ class Component extends DCLogic {
     }
     if (ruling && !sent) {
       const d = a.decision, actions = d.actions || [], on = actions.filter((x) => !st.off[x]);
-      const yes = merge ? 'Approve the merge' : 'Lend it';
+      const yes = trigger ? 'Start it' : merge ? 'Approve the merge' : 'Lend it';
       const approve = () => {
         const s = this.st(a), note = s.words.trim();
-        this.finish(a, { word: merge ? '\u2713 Approved' : '\u2713 Lent', tone: 'pass', result: note ? 'Your words: \u201c' + note + '\u201d' : '', answers: [], words: note || yes,
-          allow: merge ? null : { actions: actions.filter((x) => !s.off[x]), amount: Number(s.amount), unit: s.unit } });
+        this.finish(a, { word: merge || trigger ? '\u2713 Approved' : '\u2713 Lent', tone: 'pass', result: note ? 'Your words: \u201c' + note + '\u201d' : '', answers: [], words: note || yes,
+          allow: merge || trigger ? null : { actions: actions.filter((x) => !s.off[x]), amount: Number(s.amount), unit: s.unit } });
       };
-      const no = (why) => this.finish(a, { word: 'Said no', tone: 'soft', result: why ? 'It was told: \u201c' + why + '\u201d' : '', answers: [], words: why || 'Say no' });
-      return { ...base, whoWords: who + (merge ? ' asks to merge' : ' asks for a device'), sinceWords: 'Waiting ' + a.since, why: d.why, yes, approve,
-        fact: merge ? 'For the commit ' + d.head + ' only. If the pull request changes, this ends.' : 'Only ' + a.session + ' may use this.',
-        go: merge ? null : { actions: actions.map((x) => ({ label: ACTIONS[x][0], what: ACTIONS[x][1], on: !st.off[x], toggle: () => this.set(a, (c) => ({ off: { ...c.off, [x]: !c.off[x] } })) })),
+      const no = (why) => this.finish(a, { word: 'Said no', tone: 'soft', result: why ? (trigger ? 'Your words: \u201c' : 'It was told: \u201c') + why + '\u201d' : '', answers: [], words: why || 'Say no' });
+      const T = window.ORGTRIGGERS;
+      return { ...base, whoWords: trigger ? d.workflow + ' would start by itself' : who + (merge ? ' asks to merge' : ' asks for a device'), sinceWords: 'Waiting ' + a.since, yes, approve,
+        whyLead: trigger ? '' : 'Why, in its words:', why: trigger ? 'It asks you first because ' + T.listWords(d.reasons) + '.' : d.why,
+        fact2: trigger ? 'Starting it runs the workflow with the rights it has. Saying no starts nothing, and a later event asks again.' : '',
+        denyLabel: trigger ? 'Why not, kept with your decision' : 'Tell it why, or what to do instead', denySend: trigger ? 'Start nothing' : 'Say no and send', denyNote: trigger ? 'You can do so without a reason.' : 'You can send it without a reason.',
+        fact: trigger ? 'What happened: ' + T.eventWords(d.event) + '.' + (d.author ? ' It is by ' + d.author + '.' : ' The hub can\u2019t tell whose it is.') : merge ? 'For the commit ' + d.head + ' only. If the pull request changes, this ends.' : 'Only ' + a.session + ' may use this.',
+        go: merge || trigger ? null : { actions: actions.map((x) => ({ label: ACTIONS[x][0], what: ACTIONS[x][1], on: !st.off[x], toggle: () => this.set(a, (c) => ({ off: { ...c.off, [x]: !c.off[x] } })) })),
           amount: st.amount, setAmount: (e) => { const v = e.target.value; this.set(a, () => ({ amount: v })); }, unit: st.unit, setUnit: (e) => { const v = e.target.value; this.set(a, () => ({ unit: v })); } },
-        cannotApprove: !merge && (!on.length || !(Number(st.amount) > 0)),
+        cannotApprove: !merge && !trigger && (!on.length || !(Number(st.amount) > 0)),
         noteOpen: String(!!st.ruleNote), noteShown: !!st.ruleNote, toggleNote: () => { if (!this.st(a).ruleNote) this.focusIn(a, '.oa-kept'); this.set(a, (c) => ({ ruleNote: !c.ruleNote })); },
         words: st.words, typeWords: (e) => { const t = e.target.value; this.set(a, () => ({ words: t })); },
         denyOpen: st.deny, denyWords: String(st.deny), toggleDeny: () => { if (!this.st(a).deny) this.focusIn(a, '.oa-denytext'); this.set(a, (c) => ({ deny: !c.deny })); },

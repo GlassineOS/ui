@@ -7,6 +7,7 @@
 <script src="data/orgwork.js"></script>
 <script src="data/orgdefs.js"></script>
 <script src="data/orgeditor.js"></script>
+<script src="data/orgtriggers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -14,6 +15,7 @@
 <meta name="viewport" content="width=device-width">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="ds/web/bundle.css">
 <link rel="stylesheet" href="orgwork.css">
 <link rel="stylesheet" href="orgflow.css">
 <link rel="stylesheet" href="orgeditor.css">
@@ -28,8 +30,14 @@
         <div class="oe-title">
           <a class="oe-back" href="OrgWorkflows.dc.html">Workflows</a>
           <h1>{{ name }}</h1>
+          <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}"><span class="ow-small ow-soft">New. It doesn’t exist until you create it.</span></sc-if>
+          <sc-if value="{{ isKept }}" hint-placeholder-val="{{ true }}">
           <select class="oe-select" aria-label="Version" value="{{ versionSel }}" onChange="{{ setVersion }}"><sc-for list="{{ versions }}" as="v" hint-placeholder-count="3"><option value="{{ v.v }}">{{ v.label }}</option></sc-for></select>
           <select class="oe-select" aria-label="Where it applies" value="{{ scope }}" onChange="{{ setScope }}"><sc-for list="{{ scopes }}" as="v" hint-placeholder-count="2"><option value="{{ v }}">{{ v }}</option></sc-for></select>
+          <span style="position: relative"><button class="oe-icon" type="button" aria-label="{{ flowMenu.label }}" aria-haspopup="true" aria-expanded="{{ flowMenu.open }}" onClick="{{ flowMenu.toggle }}">⋮</button>
+            <sc-if value="{{ flowMenu.items }}" hint-placeholder-val="{{ false }}"><ul class="oe-menu" style="left: 0; right: auto"><sc-for list="{{ flowMenu.items }}" as="m" hint-placeholder-count="2"><li><button type="button" data-menu="{{ m.label }}" disabled="{{ m.no }}" onClick="{{ m.go }}">{{ m.label }}</button></li></sc-for></ul></sc-if></span>
+          <span class="ow-small ow-soft">{{ runningWords }}</span>
+          </sc-if>
         </div>
         <div class="oe-tools">
           <div class="oe-history" role="group" aria-label="History"><button onClick="{{ undo }}" disabled="{{ noUndo }}"><i aria-hidden="true">↶</i>Undo</button><button onClick="{{ redo }}" disabled="{{ noRedo }}"><i aria-hidden="true">↷</i>Redo</button></div>
@@ -38,6 +46,13 @@
             <button class="ow-btn" data-main="{{ canSave }}" disabled="{{ noSave }}" aria-describedby="oe-why" title="{{ whyTitle }}" onClick="{{ save }}">{{ saveWords }}</button>
           </div>
         </div>
+        <sc-if value="{{ copying }}" hint-placeholder-val="{{ false }}">
+          <form class="fl-new" aria-label="New workflow" onSubmit="{{ nf.go }}">
+            <label class="oe-field"><span>Name</span><input class="oe-input" data-newname="true" value="{{ nf.name }}" placeholder="for example fix-failed-runs" onInput="{{ nf.setName }}"><small class="oe-help" role="status">{{ nf.help }}</small></label>
+            <label class="oe-field"><span>Starts as</span><select class="oe-select" value="{{ nf.copy }}" onChange="{{ nf.setCopy }}"><sc-for list="{{ nf.options }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label>
+            <span class="fl-newgo"><button class="ow-btn" data-main="true" type="submit" disabled="{{ nf.no }}">Open the editor</button><button class="ow-btn" type="button" onClick="{{ closeAside }}">Cancel</button></span></form>
+        </sc-if>
+        <sc-if value="{{ removing }}" hint-placeholder-val="{{ false }}"><div class="oe-dirty" role="alertdialog" aria-label="Remove {{ name }}"><b>Remove {{ name }}?</b><span>Its buttons and triggers go. The hub keeps its versions aside.</span><button class="oe-btn" type="button" data-revert="true" onClick="{{ removeIt }}">Remove it</button><button class="oe-btn" type="button" onClick="{{ closeAside }}">Keep it</button></div></sc-if>
         <sc-if value="{{ dirty }}" hint-placeholder-val="{{ false }}"><div class="oe-dirty" role="status"><b>Unsaved changes</b><span>{{ nChanges }}</span><button class="oe-btn" onClick="{{ discard }}">Discard</button><sc-if value="{{ why }}" hint-placeholder-val="{{ true }}"><p class="oe-why" id="oe-why" data-blocked="{{ blocked }}">{{ why }} <sc-if value="{{ whyGo }}" hint-placeholder-val="{{ false }}"><button class="oe-link" onClick="{{ whyGo }}">Show it</button></sc-if></p></sc-if></div></sc-if>
         <sc-if value="{{ proposal }}" hint-placeholder-val="{{ false }}"><div class="oe-dirty"><b>Proposed, not built:</b><span>{{ proposal }}</span></div></sc-if>
         <sc-if value="{{ notice }}" hint-placeholder-val="{{ false }}"><div class="oe-dirty" role="status">{{ notice }}</div></sc-if>
@@ -59,7 +74,8 @@
                 <sc-if value="{{ r.isFold }}" hint-placeholder-val="{{ false }}"><button class="oe-fold" aria-expanded="{{ r.expanded }}" onClick="{{ r.toggle }}"><b>{{ r.title }}</b><small>{{ r.sub }}</small><i aria-hidden="true">{{ r.caret }}</i></button></sc-if>
                 <sc-if value="{{ r.isSection }}" hint-placeholder-val="{{ false }}"><h2 class="oe-section">{{ r.title }}<small>{{ r.sub }}</small></h2></sc-if>
                 <sc-if value="{{ r.isGroup }}" hint-placeholder-val="{{ false }}"><p class="oe-group">Inside <code>{{ r.title }}</code></p></sc-if>
-                <sc-if value="{{ r.isSub }}" hint-placeholder-val="{{ false }}"><h3 class="oe-sub">{{ r.title }}<small>{{ r.sub }}</small></h3></sc-if>
+                <sc-if value="{{ r.isSub }}" hint-placeholder-val="{{ false }}"><h3 class="oe-sub">{{ r.title }}<small>{{ r.sub }}</small><sc-if value="{{ r.link }}" hint-placeholder-val="{{ false }}"><button class="oe-link" type="button" onClick="{{ r.go }}">{{ r.link }}</button></sc-if></h3></sc-if>
+                <sc-if value="{{ r.isPara }}" hint-placeholder-val="{{ false }}"><p class="oe-add ow-small">{{ r.title }}</p></sc-if>
                 <sc-if value="{{ r.isHead }}" hint-placeholder-val="{{ false }}">
                   <div class="oe-head" data-row="{{ r.id }}" data-dest="{{ r.dest }}" data-sel="{{ r.sel }}" data-off="{{ r.off }}" data-hl="{{ r.hl }}" data-open="{{ r.expanded }}" onDragOver="{{ r.over }}" onDrop="{{ r.drop }}">
                     <span class="oe-drag" draggable="true" title="Drag to reorder" aria-hidden="true" onDragStart="{{ r.drag }}">⠿</span>
@@ -78,6 +94,7 @@
   <button class="oe-main" aria-expanded="{{ r.formOpen }}" onClick="{{ r.pick }}">
     <sc-if value="{{ r.iconFace }}" hint-placeholder-val="{{ false }}"><i class="oe-ico ow-face" data-fam="{{ r.fam }}" aria-hidden="true">{{ r.iconFace }}</i></sc-if>
 <sc-if value="{{ r.iconGlyph }}" hint-placeholder-val="{{ false }}"><i class="oe-ico" data-dest="{{ r.dest }}" aria-hidden="true">{{ r.iconGlyph }}</i></sc-if>
+<sc-if value="{{ r.iconBolt }}" hint-placeholder-val="{{ false }}"><i class="oe-ico" data-dest="start" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg></i></sc-if>
 <sc-if value="{{ r.iconInstr }}" hint-placeholder-val="{{ false }}"><i class="oe-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"></path></svg></i></sc-if>
 <sc-if value="{{ r.iconGrant }}" hint-placeholder-val="{{ false }}"><i class="oe-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l8-8M16 7l3 3"></path></svg></i></sc-if>
 <sc-if value="{{ r.iconWf }}" hint-placeholder-val="{{ false }}"><i class="oe-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"></path><circle cx="15" cy="7" r="2.5"></circle><circle cx="9" cy="17" r="2.5"></circle></svg></i></sc-if>
@@ -117,7 +134,13 @@
   </sc-if>
   <div class="oe-fields">
   <sc-for list="{{ r.form.fields }}" as="f" hint-placeholder-count="6">
-                <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ false }}"><label class="oe-field"><span>{{ f.label }} <code>{{ f.key }}</code></span><input class="oe-input" data-key="{{ f.key }}" value="{{ f.value }}" onInput="{{ f.set }}"></label></sc-if>
+                <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ false }}"><label class="oe-field"><span>{{ f.label }} <code>{{ f.key }}</code></span><input class="oe-input" data-key="{{ f.key }}" value="{{ f.value }}" onInput="{{ f.set }}"><sc-if value="{{ f.help }}" hint-placeholder-val="{{ false }}"><small class="oe-help">{{ f.help }}</small></sc-if></label></sc-if>
+                <sc-if value="{{ f.isEvents }}" hint-placeholder-val="{{ false }}">
+                  <fieldset class="oe-checks" data-key="on"><legend>When <code>on</code></legend><p class="ow-small ow-soft">Any one of these starts it.</p>
+                    <sc-for list="{{ f.groups }}" as="g" hint-placeholder-count="4"><div class="oe-events"><b>{{ g.title }}</b><div class="oe-checkgrid"><sc-for list="{{ g.options }}" as="o" hint-placeholder-count="4"><label class="oe-box"><input type="checkbox" checked="{{ o.on }}" onChange="{{ o.set }}"><span>{{ o.words }} <code>{{ o.v }}</code></span></label></sc-for></div></div></sc-for>
+                    <sc-if value="{{ f.fits }}" hint-placeholder-val="{{ false }}"><p class="ow-small ow-soft">{{ f.fits }}</p></sc-if>
+                  </fieldset>
+                </sc-if>
                 <sc-if value="{{ f.isArea }}" hint-placeholder-val="{{ false }}"><label class="oe-field oe-wide"><span>{{ f.label }} <code>{{ f.key }}</code></span><textarea class="oe-input" rows="{{ f.rows }}" value="{{ f.value }}" onInput="{{ f.set }}"></textarea></label></sc-if>
                 <sc-if value="{{ f.isSelect }}" hint-placeholder-val="{{ false }}"><label class="oe-field"><span>{{ f.label }} <code>{{ f.key }}</code></span><select class="oe-select" value="{{ f.value }}" onChange="{{ f.set }}"><sc-for list="{{ f.options }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select><sc-if value="{{ f.help }}" hint-placeholder-val="{{ false }}"><small class="oe-help">{{ f.help }}</small></sc-if></label></sc-if>
                 <sc-if value="{{ f.isFixed }}" hint-placeholder-val="{{ false }}"><div class="oe-field oe-fixed"><span>{{ f.label }} <code>{{ f.key }}</code></span><p>{{ f.value }}</p></div></sc-if>
@@ -266,13 +289,33 @@
             <textarea class="oe-input" rows="2" aria-label="Message the workflow author" placeholder="{{ author.hint }}" value="{{ author.draft }}" onInput="{{ author.type }}"></textarea>
             <button class="ow-btn" data-main="true" type="submit">Ask</button>
           </form>
+          <sc-if value="{{ author.writenote }}" hint-placeholder-val="{{ false }}"><p class="fr-writenote" role="status">{{ author.writenote }}</p></sc-if>
         </aside>
       </div>
     </div>
   </div>
+  <sc-if value="{{ confirm }}" hint-placeholder-val="{{ false }}">
+    <div class="il-dialog-scrim">
+      <section class="il-dialog" role="dialog" aria-modal="true" aria-labelledby="oe-cf-t">
+        <div class="il-dialog__head"><span class="il-label">{{ confirm.kicker }}</span><h2 class="il-dialog__title" id="oe-cf-t">{{ confirm.title }}</h2></div>
+        <div class="il-dialog__body">
+          <p class="ow-small">{{ confirm.what }}</p>
+          <sc-if value="{{ confirm.hasMarks }}" hint-placeholder-val="{{ true }}">
+            <aside class="il-admonition il-admonition--danger"><span class="il-admonition__label"><span class="il-admonition__seal" aria-hidden="true">!</span>Sensitive</span>
+              <p class="il-admonition__title">{{ confirm.intro }}</p>
+              <sc-for list="{{ confirm.marks }}" as="m" hint-placeholder-count="1"><p class="ow-small"><strong>Will start by itself</strong>: {{ m.text }} <code>{{ m.where }}</code></p></sc-for>
+              <p class="ow-small">The mark only shows it: it adds no rule, and saving takes it as written. <strong>Way out:</strong> take it out of the text, or don’t save.</p></aside>
+          </sc-if>
+          <sc-if value="{{ confirm.after }}" hint-placeholder-val="{{ false }}"><p class="ow-small">{{ confirm.after }}</p></sc-if>
+          <label class="oe-field">What it’s for (kept with the version)<input class="oe-input" data-note="true" value="{{ confirm.note }}" onInput="{{ confirm.setNote }}"></label>
+        </div>
+        <div class="il-dialog__actions"><button type="button" class="il-btn" onClick="{{ confirm.close }}">Keep editing</button><button type="button" class="il-btn il-btn--primary" onClick="{{ confirm.go }}">{{ confirm.yes }}</button></div>
+      </section>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"flow":{"editor":"text","default":"implementor"},"draft":{"editor":"select","options":["","security","device"],"default":""},"select":{"editor":"text","default":""},"view":{"editor":"select","options":["editor","toml","runs"],"default":"editor"},"panel":{"editor":"select","options":["","author"],"default":""},"said":{"editor":"text","default":""},"live":{"editor":"select","options":["on","off"],"default":"on"},"$preview":{"width":1440,"height":1300},"$states":[{"id":"editor","name":"The editor"},{"id":"exit","name":"An exit selected","props":{"select":"state.review.exit.2"},"from":[{"state":"editor","label":"Choose an exit"}]},{"id":"session","name":"A session selected","props":{"select":"state.review.manages.0"},"from":[{"state":"editor","label":"Choose a session"}]},{"id":"grant","name":"A grant selected","props":{"select":"state.implement.grant"},"from":[{"state":"editor","label":"Choose a grant"}]},{"id":"author","name":"Changes by the workflow author","props":{"draft":"security","panel":"author"}},{"id":"removed","name":"A session removed by hand","props":{"draft":"security","did":"remove-security","panel":"author"}},{"id":"blocked","name":"A change that can’t be saved yet","props":{"draft":"device"}},{"id":"toml","name":"As TOML","props":{"view":"toml"},"from":[{"state":"editor","label":"TOML"}]},{"id":"runs","name":"Runs, step by step","props":{"view":"runs"},"from":[{"state":"editor","label":"Runs"}]},{"id":"new","name":"A new workflow","props":{"flow":""}},{"id":"night","name":"At night","props":{"scheme":"night","select":"state.review.exit.2"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink","select":"state.review.exit.2"}}],"did":{"editor":"select","options":["","remove-security"],"default":""}}'>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"flow":{"editor":"text","default":"implementor"},"draft":{"editor":"select","options":["","security","device"],"default":""},"select":{"editor":"text","default":""},"view":{"editor":"select","options":["editor","toml","runs"],"default":"editor"},"panel":{"editor":"select","options":["","author"],"default":""},"said":{"editor":"text","default":""},"live":{"editor":"select","options":["on","off"],"default":"on"},"$preview":{"width":1440,"height":1300},"$states":[{"id":"editor","name":"The editor"},{"id":"exit","name":"An exit selected","props":{"select":"state.review.exit.2"},"from":[{"state":"editor","label":"Choose an exit"}]},{"id":"session","name":"A session selected","props":{"select":"state.review.manages.0"},"from":[{"state":"editor","label":"Choose a session"}]},{"id":"grant","name":"A grant selected","props":{"select":"state.implement.grant"},"from":[{"state":"editor","label":"Choose a grant"}]},{"id":"author","name":"Changes by the workflow author","props":{"draft":"security","panel":"author"}},{"id":"removed","name":"A session removed by hand","props":{"draft":"security","did":"remove-security","panel":"author"}},{"id":"blocked","name":"A change that can’t be saved yet","props":{"draft":"device"}},{"id":"toml","name":"As TOML","props":{"view":"toml"},"from":[{"state":"editor","label":"TOML"}]},{"id":"runs","name":"Runs, step by step","props":{"view":"runs"},"from":[{"state":"editor","label":"Runs"}]},{"id":"new","name":"A new workflow","props":{"flow":""}},{"id":"trigger","name":"A trigger selected","props":{"flow":"explain-failed-runs","select":"trigger.0"}},{"id":"newtrigger","name":"A new workflow with a trigger","props":{"flow":"","newname":"explain-red-runs","copy":"explain-failed-runs","select":"trigger.0"}},{"id":"create","name":"Creating it: what will start by itself","props":{"flow":"","newname":"explain-red-runs","copy":"explain-failed-runs","ask":true},"from":[{"state":"newtrigger","label":"Create it…"}]},{"id":"night","name":"At night","props":{"scheme":"night","select":"state.review.exit.2"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink","select":"state.review.exit.2"}}],"did":{"editor":"select","options":["","remove-security"],"default":""},"newname":{"editor":"text","default":""},"copy":{"editor":"text","default":""},"ask":{"editor":"boolean","default":false}}'>
 const clone = (x) => JSON.parse(JSON.stringify(x));
 let serial = 0;
 const uid = () => 'r' + (++serial);
@@ -286,6 +329,7 @@ function tag(def) {
   const d = clone(def);
   d.start = d.start || [];
   d.start.forEach((s) => { s._id = uid(); });
+  if (d.trigger) d.trigger.forEach((x) => { x._id = uid(); });
   for (const s of Object.values(d.state)) {
     s._id = uid();
     (s.manages || []).forEach((m) => { m._id = uid(); });
@@ -299,6 +343,7 @@ function find(d, id) {
   if (!id) return null;
   const [kind, key] = id.split(':');
   if (kind === 'start') { const i = d.start.findIndex((x) => x._id === key); return i < 0 ? null : { kind, obj: d.start[i], list: d.start, i, path: 'start.' + i }; }
+  if (kind === 'trg') { const l = d.trigger || [], i = l.findIndex((x) => x._id === key); return i < 0 ? null : { kind, obj: l[i], list: l, i, path: 'trigger.' + (i + 1) }; }
   for (const [name, s] of Object.entries(d.state)) {
     if (s._id === key && (kind === 'state' || kind === 'grant')) return { kind, name, state: s, obj: kind === 'state' ? s : (s.grant || {}), path: 'state.' + name + (kind === 'grant' ? '.grant' : '') };
     const list = kind === 'ses' ? s.manages : kind === 'exit' ? s.exit : null;
@@ -310,6 +355,7 @@ function find(d, id) {
 function rowOfPath(d, path) {
   const p = (path || '').split('.');
   if (p[0] === 'start') return d.start[p[1]] ? 'start:' + d.start[p[1]]._id : '';
+  if (p[0] === 'trigger') return (d.trigger || [])[p[1]] ? 'trg:' + d.trigger[p[1]]._id : '';
   const s = d.state[p[1]];
   if (p[0] !== 'state' || !s) return '';
   if (!p[2]) return 'state:' + s._id;
@@ -343,12 +389,15 @@ function block(header, obj, skip) {
   if (obj._note) lines = ['# ' + obj._note.replace(/\n/g, ' '), ...lines];
   return lines;
 }
+// a trigger's keys in the hub's order, whatever order they were set in
+const ordered = (x) => Object.fromEntries(['on', 'start', 'repos', 'labels', ...Object.keys(x)].filter((k) => x[k] !== undefined).map((k) => [k, x[k]]));
 function toml(d) {
   const out = [];
   const add = (row, lines) => { if (out.length) out.push({ t: '', row }); lines.forEach((t, i) => out.push({ t, row, first: !i })); };
   add('wf', pairs({ schema: d.schema, name: d.name, initial: d.initial }));
   if (d.launch) add('wf', ['[launch]', ...pairs(d.launch)]);
   d.start.forEach((s) => add('start:' + s._id, block('[[start]]', s)));
+  (d.trigger || []).forEach((x) => add('trg:' + x._id, block('[[trigger]]', ordered(x))));
   for (const [name, s] of Object.entries(d.state)) {
     const head = block('[state.' + name + ']', s, ['grant', 'manages', 'exit']);
     add('state:' + s._id, head);
@@ -397,7 +446,7 @@ function diff(x, y) {
 // how many rows differ from the base; a list that only changed its order counts once, and so does a state added or taken away whole
 function changes(a, b) {
   const units = (d) => {
-    const u = new Map(), order = new Map([['start', d.start.map((s) => s._id)], ['state', Object.values(d.state).map((s) => s._id)]]), of = new Map();
+    const u = new Map(), order = new Map([['start', d.start.map((s) => s._id)], ['state', Object.values(d.state).map((s) => s._id)], ['trigger', (d.trigger || []).map((x) => x._id)]]), of = new Map();
     for (const l of toml(d)) u.set(l.row, (u.get(l.row) || '') + l.t + '\n');
     for (const s of Object.values(d.state)) {
       const inside = [...(s.manages || []).map((x) => 'ses:' + x._id), ...(s.exit || []).map((x) => 'exit:' + x._id)];
@@ -513,7 +562,7 @@ function problems(d) {
       if (e.to === 'fix' && target && s.exit.length > 1 && e.decided_by === 'facts' && e.move === 'on-request' && !(e.requires || []).some((r) => r.startsWith('rounds.'))) out.push({ check: 3, row, text: 'Nothing limits the rounds' + at });
     });
   }
-  return out;
+  return [...out, ...triggerProblems(d)];
 }
 
 // ---- who and where -----------------------------------------------------------------------------
@@ -525,6 +574,41 @@ const PERSONA = {
   'repo-maintainer': ['Ma', 'organise'], steward: ['St', 'organise'], 'release-steward': ['RS', 'organise'], archivist: ['Ac', 'organise'], triager: ['Tr', 'organise'], 'workflow-author': ['Wa', 'author'],
 };
 const who = (p) => PERSONA[p] || [String(p || '?').slice(0, 2), 'organise'];
+// a persona as the hub writes its name; the first of a workflow's own is its usual one
+const named = (p) => p === 'reviewer' ? 'Code reviewer' : cap(spoken(p || '?')).replace(/^Qa /, 'QA ').replace(/^Ci /, 'CI ');
+const runsOf = () => Object.fromEntries(Object.entries({ ...window.ORGDEFS.defs, ...window.ORGTRIGGERS.mine }).map(([n, x]) => [n, (x.launch || {}).personas || []]));
+const carrier = (m) => m.persona || (runsOf()[m.workflow] || [])[0];
+// ---- triggers (hubd/machine.py, trigger_start and check_triggers) ------------------------------
+const liveStarts = (d) => d.start.filter((s) => !s._off);
+const startId = (d, s) => s.id || d.name;
+const usesStart = (d, x) => {
+  const on = liveStarts(d), fit = on.filter((s) => (x.on || []).length && x.on.every((e) => window.ORGTRIGGERS.fitsStart(e, s.on)));
+  return x.start ? on.find((s) => startId(d, s) === x.start) || null : fit.length === 1 ? fit[0] : null;
+};
+function triggerProblems(d) {
+  const T = window.ORGTRIGGERS, out = [], seen = new Map();
+  (d.trigger || []).filter((x) => !x._off).forEach((x, i) => {
+    const bad = (text) => out.push({ check: 1, row: 'trg:' + x._id, text: 'Trigger ' + (i + 1) + ': ' + text });
+    const events = x.on || [], s = usesStart(d, x);
+    if (!events.length) return bad('a trigger names at least one event');
+    if (!s) return bad(x.start ? 'there is no start ' + x.start : liveStarts(d).filter((y) => events.every((e) => T.fitsStart(e, y.on))).length > 1 ? 'more than one start fits, name one' : 'no start fits every one of its events');
+    events.filter((e) => !T.fitsStart(e, s.on)).forEach((e) => bad(e + ' is about another kind of item: ' + s.label + ' starts on ' + s.on));
+    const key = JSON.stringify([events.slice().sort(), startId(d, s), x.repos || [], x.labels || []]);
+    if (seen.has(key)) bad('it is the same as trigger ' + seen.get(key)); else seen.set(key, i + 1);
+  });
+  return out;
+}
+// what a save would start by itself that the version before didn't (hubd/machinestore.py, trigger_marks)
+const CONFIRM = { 'issue.labelled': 'an issue is labelled', 'pr.labelled': 'a pull request is labelled', 'pr.changes_requested': 'changes are requested on a pull request', 'pr.closed': 'a pull request is closed', 'run.failed': 'a workflow run fails', 'run.succeeded': 'a workflow run succeeds' };
+function triggerMarks(a, b) {
+  const uses = (d, x) => { const s = usesStart(d, x); return s ? [startId(d, s), s.label] : [x.start, x.start || 'a start']; };
+  const covers = (old, x) => (!(old.repos || []).length || ((x.repos || []).length && x.repos.every((r) => old.repos.includes(r)))) && (!(old.labels || []).length || ((x.labels || []).length && x.labels.every((l) => old.labels.includes(l))));
+  return (b.trigger || []).filter((x) => !x._off).flatMap((x, i) => {
+    const [id, label] = uses(b, x);
+    const fresh = (x.on || []).filter((e) => !((a && a.trigger) || []).some((old) => !old._off && (old.on || []).includes(e) && uses(a, old)[0] === id && covers(old, x)));
+    return fresh.length ? [{ where: 'trigger.' + (i + 1), text: label + ', when ' + fresh.map((e) => CONFIRM[e] || window.ORGTRIGGERS.eventWords(e)).join(' or ') + ', in ' + ((x.repos || []).length ? x.repos.join(', ') : 'any repository') + ((x.labels || []).length ? ', on an item labelled ' + x.labels.join(' or ') : '') }] : [];
+  });
+}
 const WORDS = { go: 'onward', back: 'back', pass: 'ends well', fail: 'stuck' };
 // where a destination leads, from the definition: onward, back, an end that is good, or one that isn't
 function destKind(d, from, to) {
@@ -702,11 +786,16 @@ function notices(base, before, d, marks) {
 function looking(d, f) {
   if (!f) {
     const ends = leavesOf(d).filter((n) => d.state[n].final);
-    return { name: 'the whole workflow', text: d.name + ' starts in ' + d.initial + '. It has ' + plural(live(d).length, 'state') + (ends.length ? ', and ends in ' + list(ends) : '') + '. ' + (d.start.length ? 'It is offered on ' + list([...new Set(d.start.map((s) => ON(s.on)))]) + '.' : 'Nothing offers it yet.') };
+    const by = [...new Set((d.trigger || []).filter((x) => !x._off).flatMap((x) => x.on || []))];
+    return { name: 'the whole workflow', text: d.name + ' starts in ' + d.initial + '. It has ' + plural(live(d).length, 'state') + (ends.length ? ', and ends in ' + list(ends) : '') + '. ' + (by.length ? 'It starts by itself when ' + window.ORGTRIGGERS.eventsWords(by) + '. ' : '') + (d.start.length ? 'It is offered on ' + list([...new Set(d.start.map((s) => ON(s.on)))]) + '.' : 'Nothing offers it yet.') };
   }
   if (f.kind === 'start') {
     const s = f.obj, to = s.state || d.initial;
     return { name: 'start ' + (f.i + 1), text: 'A button on ' + ON(s.on) + ', “' + (s.label || 'no label') + '”. It puts the work in ' + to + (s.lead ? ' and leads it.' : '.') + (s.when ? ' Offered only when ' + s.when + '.' : '') };
+  }
+  if (f.kind === 'trg') {
+    const s = usesStart(d, f.obj);
+    return { name: 'trigger ' + (f.i + 1), text: 'When ' + window.ORGTRIGGERS.eventsWords(f.obj.on || []) + ', ' + window.ORGTRIGGERS.limitWords(f.obj) + ', ' + (s ? 'the hub does what the button “' + s.label + '” does' : 'nothing fits yet: choose which button it presses') + '. Someone outside the organization causes nothing by themselves: it asks you first.' };
   }
   const n = f.name, s = f.state;
   if (f.kind === 'state') {
@@ -722,7 +811,8 @@ function looking(d, f) {
   if (f.kind === 'ses') {
     const m = f.obj, read = [];
     for (const k of live(d)) liveExits(d.state[k]).forEach((e) => { if ((e.requires || []).some((r) => terms(r).some((t) => t.fact.split('.')[1] === m.name && ['managed', 'started', 'when'].includes(t.fact.split('.')[0])))) read.push(k); });
-    return { name: 'session ' + m.name + ' in ' + n, text: (m.start === 'auto' ? 'Starts ' + a_(spoken(m.persona)) + ' on entering ' + n + (m.when ? ', if the judge agrees' : '') : 'Starts ' + a_(spoken(m.persona)) + ' only when asked for') + (m.max > 1 ? ', at most ' + m.max + ' at once' : '') + '. ' + (read.length ? plural(read.length, 'exit') + ' of ' + list([...new Set(read)]) + ' ' + (read.length === 1 ? 'depends' : 'depend') + ' on it.' : 'No exit waits for what it returns.') };
+    const runs = 'Runs ' + (m.workflow || 'a session') + (m.persona ? ', by ' + a_(spoken(m.persona)) + ',' : '');
+    return { name: 'step ' + m.name + ' in ' + n, text: (f.obj._off ? 'Disabled. ' : '') + ((m.start || 'auto') === 'auto' ? runs + ' on entering ' + n + (m.when ? ', if the judge agrees' : '') : runs + ' only when asked for') + (m.max > 1 ? ', at most ' + m.max + ' at once' : '') + '. ' + (read.length ? plural(read.length, 'exit') + ' of ' + list([...new Set(read)]) + ' ' + (read.length === 1 ? 'depends' : 'depend') + ' on it.' : 'No exit waits for what it returns.') };
   }
   const e = f.obj, reqs = e.requires || [], deps = [...new Set(reqs.flatMap((r) => terms(r).filter((t) => ['managed', 'started', 'when'].includes(t.fact.split('.')[0])).map((t) => t.fact.split('.')[1])))];
   const words = reqs.map((r) => terms(r).map(say).join(' or '));
@@ -784,7 +874,7 @@ function suggestions(d, f) {
 const ex = (title, o) => ({ title, ...o });
 const EXAMPLES = [
   ex('When a run fails on main, find out why, and fix it if it’s small', {
-    name: 'fix-failed-runs', initial: 'diagnose', launch: ['repo-maintainer'],
+    name: 'fix-failed-runs', initial: 'diagnose', launch: ['repo-maintainer'], result: 'pr', trigger: [{ on: ['run.failed'] }],
     start: { on: 'run', label: 'Find out why and fix', when: 'failing', summary: 'Reads the failed run, and fixes it when the cause is small.' },
     state: {
       diagnose: { instructions: 'Read the failed run and say why it failed, and whether the fix is small.', grant: { hub_tools: ['get_run', 'get_run_log', 'docs_search'], checkout: 'default' },
@@ -795,10 +885,10 @@ const EXAMPLES = [
         exit: [{ to: 'done', decided_by: 'facts', requires: ['managed.fix.status == done', 'pr.checks == pass'], on: ['hub:managed.return', 'feed:pr.checks'] }, { to: 'escalated', decided_by: 'facts', requires: ['managed.fix.status == blocked'], on: ['hub:managed.return'] }] },
       done: { final: true }, escalated: { final: true },
     },
-    said: 'I drafted it: a button on a failing run, a diagnostician that says whether the fix is small, and a CI fixer only if it is. A large cause ends in escalated, for you. The hub has no fact for the branch, so the button shows on every failing run, not only on main.',
+    said: 'I drafted it: it starts by itself when a run fails, and the same button is on a failing run. A diagnostician says whether the fix is small, and a CI fixer starts only if it is. A large cause ends in escalated, for you. A trigger can’t be limited to a branch, so it starts on every branch, not only main. A run from a fork, or one caused from outside the organization, asks you first.',
   }),
   ex('Investigate an issue and report back to me', {
-    name: 'investigate-issue', initial: 'investigate', launch: ['researcher'],
+    name: 'investigate-issue', initial: 'investigate', launch: ['researcher'], result: 'report',
     start: { on: 'issue', label: 'Investigate', summary: 'Reads the issue and the code, and reports what it found.' },
     state: {
       investigate: { instructions: 'Find out what is behind the issue and report it, with what you are unsure of.', grant: { tools: ['Read', 'Grep', 'Glob'], hub_tools: ['get_issue', 'docs_search', 'code_search'], checkout: 'default' },
@@ -808,7 +898,7 @@ const EXAMPLES = [
     said: 'I drafted it: one state that investigates, and ends when you have answered its report. It gets no right to write anything.',
   }),
   ex('Have every new pull request checked for security', {
-    name: 'security-check', initial: 'audit', launch: ['security-auditor'],
+    name: 'security-check', initial: 'audit', launch: ['security-auditor'], result: 'report', trigger: [{ on: ['pr.opened'] }],
     start: { on: 'pr', label: 'Check for security', summary: 'A security auditor reads the change.' },
     state: {
       audit: { instructions: 'Have the change audited and pass on what was found.', grant: { hub_tools: ['get_pr', 'get_pr_diff', 'docs_search'], checkout: 'pr' },
@@ -816,12 +906,15 @@ const EXAMPLES = [
         exit: [{ to: 'done', decided_by: 'facts', requires: ['managed.audit.verdict == pass'], on: ['hub:managed.return'] }, { to: 'escalated', decided_by: 'facts', requires: ['managed.audit.verdict == fail'], on: ['hub:managed.return'] }] },
       done: { final: true }, escalated: { final: true },
     },
-    said: 'I drafted it: a button on a pull request, an auditor, and two ends. The hub offers buttons, so someone presses it; it does not start by itself on every new pull request.',
+    said: 'I drafted it: a button on a pull request, an auditor and two ends, and a trigger that does what the button does when a pull request is opened. One from a fork, or by someone outside the organization, asks you first. New commits don’t start it again.',
   }),
 ];
 function build(d, marks, x) {
   mine(marks, 'wf', 'Changed', { head: { name: d.name, initial: d.initial, launch: clone(d.launch || {}) }, states: clone(d.state) });
-  d.name = x.name; d.initial = x.initial; d.launch = { personas: x.launch.slice() };
+  if (d.name === 'new-workflow') d.name = x.name;
+  d.initial = x.initial; d.launch = { personas: x.launch.slice(), result: x.result };
+  d.trigger = (x.trigger || []).map((v) => ({ ...clone(v), _id: uid() }));
+  d.trigger.forEach((v) => mine(marks, 'trg:' + v._id, 'Added', null));
   const start = { ...clone(x.start), _id: uid() };
   d.start = [start]; mine(marks, 'start:' + start._id, 'Added', null);
   d.state = {};
@@ -831,9 +924,11 @@ function build(d, marks, x) {
     (st.manages || []).forEach((m) => { m._id = uid(); mine(marks, 'ses:' + m._id, 'Added', null); });
     (st.exit || []).forEach((e) => { e._id = uid(); mine(marks, 'exit:' + e._id, 'Added', null); });
   }
-  return { touched: ['start:' + start._id, ...Object.values(d.state).map((v) => 'state:' + v._id)], said: x.said };
+  return { touched: [...d.trigger.map((v) => 'trg:' + v._id), 'start:' + start._id, ...Object.values(d.state).map((v) => 'state:' + v._id)], said: x.said };
 }
 
+// what a workflow hands in, as the list of workflows says it
+const OUT = { pr: 'A draft pull request', comment: 'A comment', labels: 'Labels for you to apply', findings: 'Findings', drafts: 'Draft issues', report: 'A report', notes: 'Note changes for you to apply', none: 'Yours to steer' };
 // what a workflow may end with: hubd's list (agents.py RESULTS), nothing else is accepted
 const RESULTS = { pr: 'a draft pull request', comment: 'a comment', labels: 'labels', findings: 'findings', drafts: 'draft issues', report: 'a report', notes: 'proposed note changes', none: 'nothing handed in, it only talks' };
 // what your press may write to apply a result (results.py APPLY_TOOLS)
@@ -846,9 +941,11 @@ class Component extends DCLogic {
     super(props);
     const E = window.ORGEDITOR;
     const flow = props.flow === undefined ? 'implementor' : props.flow;
-    const found = window.ORGDEFS.defs[flow] || (Array.isArray(window.ORGDEFS.defs) && window.ORGDEFS.defs.find((x) => x.name === flow));
+    const T = window.ORGTRIGGERS, found = window.ORGDEFS.defs[flow] || T.mine[flow];
+    // a new one: a name, and one step that only reads or a copy of another
+    const source = window.ORGDEFS.defs[props.copy] || T.mine[props.copy];
     serial = 0;
-    const base = tag(found || { schema: 1, name: 'new-workflow', initial: 'work', launch: { personas: [] }, start: [], state: { work: {} } });
+    const base = tag(found || (source ? T.copy(source, props.newname || props.copy + '-copy') : T.blank(props.newname || 'new-workflow')));
     this.ran = base; // what the runs ran, whatever is saved later
     const meta = found ? (E.meta[flow] || { v: 1, versions: [[1, 'The file', '']], scopes: ['Every repository'] }) : { v: 0, versions: [], scopes: ['Every repository'] };
     let snap = { def: base, marks: {} };
@@ -878,9 +975,9 @@ class Component extends DCLogic {
       if (x) { snap = clone(snap); const r = build(snap.def, snap.marks, x); hist.push(snap); Object.values(snap.def.state).forEach((v) => { open[v._id] = true; }); said.push(['agent', r.said]); }
       else said.push(['agent', PLAYS]);
     }
-    this.state = { base, hist, at: hist.length - 1, version: meta.v, meta, open, sel, formAt: sel, menu: '', picker: null, q: '', filter: '', all: {}, raw: null,
+    this.state = { isNew: !found, confirm: !!props.ask, note: '', aside: '', newName: '', newCopy: '', paused: false, base, hist, at: hist.length - 1, version: meta.v, meta, open, sel, formAt: sel, menu: '', picker: null, q: '', filter: '', all: {}, raw: null,
       view: props.view || 'editor', drafted, live: props.live !== 'off', clip: null, hl: [], notice: '', scope: meta.scopes[0], wfOpen: true,
-      run: 0, step: 1, stepOpen: true, tried: false, input: '', said, dock: props.panel === 'author' || !found }; // a new workflow starts with the conversation open
+      run: 0, step: 1, stepOpen: true, tried: false, input: '', said, dock: props.panel === 'author' || (!found && !props.select && !props.ask) }; // a new workflow starts with the conversation open
   }
   componentDidMount() {
     // what a draft changed comes first, unless a row was asked for
@@ -1094,7 +1191,7 @@ class Component extends DCLogic {
     } }));
   }
   rawOf(f) {
-    const header = { start: '[[start]]', state: '[state.' + f.name + ']', grant: '[state.' + f.name + '.grant]', ses: '[[state.' + f.name + '.manages]]', exit: '[[state.' + f.name + '.exit]]' }[f.kind];
+    const header = { trg: '[[trigger]]', start: '[[start]]', state: '[state.' + f.name + ']', grant: '[state.' + f.name + '.grant]', ses: '[[state.' + f.name + '.manages]]', exit: '[[state.' + f.name + '.exit]]' }[f.kind];
     return [header, ...pairs(f.obj, f.kind === 'state' ? ['grant', 'manages', 'exit'] : [])].join('\n');
   }
   editRaw(id) { this.pick(id, { raw: { id, text: this.rawOf(find(this.cur().def, id)), error: '' } }); }
@@ -1148,31 +1245,36 @@ class Component extends DCLogic {
         options: shown.map((v) => ({ v, on: !!inh[v] || own.includes(v), locked: !!inh[v], from: inh[v] || '', sensitive: o.risk ? V.sensitive[v] || '' : '',
           set: (e) => setKey(key, e.target.checked ? [...own, v] : own.filter((x) => x !== v), sub) })) };
     };
+    const words = (label, key, help) => ({ ...list(label, key), help });
     const note = { isText: true, label: 'Note', key: '# note', value: obj._note || '', set: (e) => setKey('_note', e.target.value) };
     const states = Object.keys(d.state);
     let title, path, hint = '', fields;
     if (!f) {
       title = 'The workflow'; path = d.name;
-      const result = (d.launch || {}).result || '', known = Object.keys(RESULTS);
-      const ends = { ...select('Ends with', 'result', known, result ? null : 'Not set', 'launch'), help: 'What you get to look at when it is done. The hub knows only these. A session\u2019s own data goes under Returns, on the session.',
-        options: opts([...(result ? [] : [['', 'Not set']]), ...known.map((k) => [k, k + ': ' + RESULTS[k]]), ...(result && !RESULTS[result] ? [[result, result + ' (the hub refuses this)']] : [])], result),
-        set: (e) => { const v = e.target.value; this.edit((def) => { const l = def.launch = def.launch || {}; l.result = v; if (l.result_tools) { l.result_tools = l.result_tools.filter((t) => (APPLY[v] || []).includes(t)); if (!l.result_tools.length) delete l.result_tools; } }, 'wfresult'); } };
-      const yes = (k) => ({ isBool: true, label: cap(k.replace(/_/g, ' ')), key: k, value: d.launch[k], set: (e) => setKey(k, e.target.checked, 'launch') });
-      fields = [{ ...text('Name', 'name') }, select('First state', 'initial', states, null),
-        checks('Who may run it', 'personas', V.personas, { sub: 'launch', fold: true }), ends,
-        ...Object.keys(d.launch || {}).filter((k) => !['personas', 'result'].includes(k)).map((k) => typeof d.launch[k] === 'boolean' ? yes(k) : k === 'result_tools' ? checks('Your press may write with', k, APPLY[result] || [], { sub: 'launch' }) : Array.isArray(d.launch[k]) ? list(cap(k.replace(/_/g, ' ')), k, 'launch') : area(cap(k.replace(/_/g, ' ')), k, String(d.launch[k]).length > 60 ? 4 : 1, 'launch'))];
+      const l = d.launch || {}, say = (v) => v === true ? 'yes' : v === false ? 'no' : Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? Object.entries(v).map(([a, b]) => a + ': ' + b).join(', ') : String(v);
+      const fixed = (label, key, value) => ({ isFixed: true, label, key, value });
       // a shipped workflow's name and [launch] are its file's: hubd refuses a saved version that changes them
-      const file = this.cur().def.name;
-      if (V.workflows.includes(file)) {
-        const l = d.launch || {}, say = (v) => v === true ? 'yes' : v === false ? 'no' : Array.isArray(v) ? v.join(', ') : String(v);
-        const fixed = (label, key, value) => ({ isFixed: true, label, key, value });
-        hint = 'This workflow comes with the hub. Only its first state can be changed here; the rest is set in its file, agents/workflows/' + file + '.toml.';
-        fields = [select('First state', 'initial', states, null), fixed('Name', 'name', d.name), fixed('Who may run it', 'personas', say(l.personas || [])),
-          fixed('Ends with', 'result', result ? result + ': ' + (RESULTS[result] || 'not known to the hub') : 'Not set'),
-          ...Object.keys(l).filter((k) => !['personas', 'result'].includes(k)).map((k) => fixed(cap(k.replace(/_/g, ' ')), k, say(l[k])))];
-      }
+      const own = !V.workflows.includes(d.name);
+      hint = own ? 'You made this workflow: who may run it and what it ends with are yours to change.' : 'This workflow comes with the hub. Its name and [launch] are set in agents/workflows/' + d.name + '.toml: who may run it and what it ends with are shown here, not changed.';
+      const result = l.result || '';
+      fields = [select('First state', 'initial', states, null), fixed('Name', 'name', d.name),
+        ...(own ? [{ ...checks('Who may run it', 'personas', V.personas, { sub: 'launch', fold: true }), help: 'The first is its usual one: who carries it out where a step names nobody.' },
+          { isSelect: true, label: 'Ends with', key: 'launch.result', value: result, help: 'What a session of it hands in at the end.', options: opts([...(result ? [] : [['', 'Not set']]), ...Object.entries(OUT)], result), set: (e) => setKey('result', e.target.value, 'launch') }]
+          : [fixed('Who may run it', 'launch.personas', say(l.personas || [])), fixed('Ends with', 'launch.result', result ? result + ': ' + (OUT[result] || 'not known') : 'Not set')]),
+        ...Object.keys(l).filter((k) => !['personas', 'result'].includes(k)).map((k) => fixed(cap(k.replace(/_/g, ' ')), 'launch.' + k, say(l[k])))];
+    } else if (f.kind === 'trg') {
+      title = 'Trigger'; path = f.path;
+      const T = window.ORGTRIGGERS, own = obj.on || [];
+      const buttons = liveStarts(d).map((s) => ({ id: startId(d, s), on: s.on, label: s.label }));
+      const auto = usesStart(d, obj), start = buttons.find((x) => x.id === obj.start) || (buttons.length === 1 ? buttons[0] : undefined);
+      hint = 'It does what one of this workflow’s buttons does, without anyone pressing it. What someone outside the organization causes, and what comes from a fork, asks you first. A session of this workflow never starts it again.';
+      const does = { isSelect: true, label: 'Does what this button does', key: 'start', value: obj.start || '', options: opts([['', auto && !obj.start ? 'The only one that fits: ' + auto.label : 'The only one that fits'], ...buttons.map((x) => [x.id, x.label + ' (' + (x.on === 'pr' ? 'pull request' : x.on) + ')'])], obj.start || ''), set: (e) => setKey('start', e.target.value) };
+      const groups = [['issue', 'Issues'], ['pr', 'Pull requests'], ['run', 'Runs'], ['', 'Agents']].map(([kind, title]) => ({ title, options: T.events.filter((e) => e.kind === kind && (own.includes(e.id) || !start || T.fitsStart(e.id, start.on)))
+        .map((e) => ({ v: e.id, words: cap(e.words), on: own.includes(e.id), set: (x) => setKey('on', x.target.checked ? [...own, e.id] : own.filter((o) => o !== e.id)) })) })).filter((g) => g.options.length);
+      fields = [does, { isEvents: true, groups, fits: start ? 'Its button “' + start.label + '” is for ' + (start.on === 'pr' ? 'pull requests' : start.on + 's') + ': these are the events that fit. For others, choose or add another button.' : '' },
+        words('Only in these repositories', 'repos', 'Names with commas between. Empty: every repository.'), words('Only with one of these labels', 'labels', 'Names with commas between. Empty: with any or none.'), note];
     } else if (f.kind === 'start') {
-      title = 'Start'; path = f.path;
+      title = 'Button'; path = f.path;
       fields = [select('When it is offered on', 'on', V.start_on, null), text('Button label', 'label'), text('Id', 'id'), area('Summary', 'summary', 3), area('Most it may do', 'ceiling', 3), select('State it starts in', 'state', states, 'The first state (' + d.initial + ')'),
         bool('Leads the work', 'lead'), select('When the work is already held', 'when_held', V.when_held, 'Not set'), list('Models', 'models'), list('Efforts', 'efforts'), number('Order', 'order'), text('Verb', 'verb'), text('Offered only when', 'when'), text('Needs', 'needs'), bool('Asks for paths', 'asks_paths'), text('Asks you to describe', 'asks_describe'), bool('Asks before it moves', 'ask_move'), area('Prompt', 'prompt', 12), note];
     } else if (f.kind === 'state') {
@@ -1195,7 +1297,7 @@ class Component extends DCLogic {
       fields = [{ isFilter: true, value: st.filter, set: (e) => this.setState({ filter: e.target.value }) }, c('Tools', 'tools', V.tools), c('Hub tools', 'hub_tools', V.hub_tools), c('GitHub', 'github', V.github), c('Asks you first', 'asks_first', V.hub_tools),
         select('Checkout', 'checkout', V.checkouts.map(String), 'Not set'), select('Access', 'access', V.access, 'Not set'), select('Permission mode', 'permission_mode', V.permission_modes, 'Not set'), bool('All repositories', 'all_repos'), note];
     } else if (f.kind === 'ses') {
-      title = 'Session'; path = f.path;
+      title = 'Run a workflow'; path = f.path;
       // an empty or taken name is only typed, not applied, so the requirements that name the session stay right
       const name = { ...text('Name', 'name'), value: st.nameDraft && st.nameDraft.id === id ? st.nameDraft.v : obj.name, set: (e) => {
         const v = e.target.value;
@@ -1213,8 +1315,9 @@ class Component extends DCLogic {
           setKind: (e) => swap(n, [k, e.target.value === 'values' ? ['yes', 'no'] : 'text-list'], 'kind'),
           setValues: (e) => { const w = e.target.value.split(',').map((x) => x.trim()).filter(Boolean); if (w.length) swap(n, [k, w], 'values'); else e.target.value = v.join(', '); },
           removeLabel: 'Remove ' + k, remove: () => setReturns(entries.filter((_, m) => m !== n), 'del' + k) })) };
-      fields = [name, select('Persona', 'persona', V.personas, null), select('Workflow it runs', 'workflow', V.workflows, 'None'), select('On a pull request, instead', 'on_pr', V.workflows, 'The same'), select('Starts', 'start', V.starts, null), area('When the judge should start it', 'when', 3), number('At most at once', 'max'),
-        select('Next round', 'reuse', V.reuses, null), select('When the state is left', 'on_exit', V.on_exit, null), checks('Is handed', 'with', V.with), returns, area('Prompt', 'prompt', 12), note];
+      const usual = (runsOf()[obj.workflow] || [])[0];
+      fields = [name, select('Workflow it runs', 'workflow', [...V.workflows, ...Object.keys(window.ORGTRIGGERS.mine)].filter((w) => w !== d.name), 'None'), select('Who carries it out', 'persona', [...new Set([...(runsOf()[obj.workflow] || []), ...V.personas])], usual ? 'Its usual one: ' + usual : null), select('On a pull request, instead', 'on_pr', V.workflows, 'The same'), select('Starts', 'start', V.starts, 'Not set (auto)'), area('When the judge should start it', 'when', 3), number('At most at once', 'max'),
+        select('Next round', 'reuse', V.reuses, 'Not set (resume)'), select('When the state is left', 'on_exit', V.on_exit, 'Not set (stop)'), checks('Is handed', 'with', V.with), returns, area('Prompt', 'prompt', 12), note];
     } else {
       title = 'Exit ' + (f.i + 1) + ' of ' + f.name; path = f.path;
       hint = 'Exits are tried in order. The first whose requirements all hold moves the work.';
@@ -1330,14 +1433,15 @@ class Component extends DCLogic {
       if (r.sel !== undefined && r.formAt === true) { r.isForm = true; r.form = this.form(); r.unitOpen = 'true'; }
     };
     const row = (id, obj, extra) => {
-      const r = { isRow: true, ...base_(id, obj), offWord: !!obj._off, hasMenu: false, menu: null, num: '', title: '', to: '', dest: '', destWord: '', sub: '', right: '', right2: '', iconFace: '', iconGlyph: '', iconInstr: false, iconGrant: false, iconWf: false, formOpen: 'false', pick: () => this.tap(id), ...extra };
+      const r = { isRow: true, ...base_(id, obj), offWord: !!obj._off, hasMenu: false, menu: null, num: '', title: '', to: '', dest: '', destWord: '', sub: '', right: '', right2: '', iconFace: '', iconGlyph: '', iconBolt: false, iconInstr: false, iconGrant: false, iconWf: false, formOpen: 'false', pick: () => this.tap(id), ...extra };
       r.formAt = !!st.sel && r.id === formAt;
       r.formOpen = String(r.formAt);
       if (r.formAt) r.sel = 'true';
       put(r);
     };
     const addRow = (title, picker) => {
-      const open = st.picker && st.picker.type === picker.type && st.picker.state === picker.state;
+      // choosing who carries a workflow out is the second half of the same list
+      const open = st.picker && (st.picker.type === 'who' ? 'run' : st.picker.type) === picker.type && st.picker.state === picker.state;
       // the button that opens the list closes it too
       items.push({ isAdd: true, isPicker: !!open, picker: null, unitOpen: String(!!open), title, go: open ? () => this.setState({ picker: null }) : () => this.setState({ picker, q: '', menu: '' }, () => requestAnimationFrame(() => { const el = document.querySelector('[data-pick]'); if (el) el.focus(); })) });
     };
@@ -1349,13 +1453,33 @@ class Component extends DCLogic {
       row('wf', {}, { kind: 'wf', iconWf: true, title: d.name + ' starts in ' + d.initial, sub: (may.length ? 'May be run by ' + may.map(spoken).join(', ') : 'Nobody is named to run it') + ((d.launch || {}).result ? '. Ends with ' + (RESULTS[d.launch.result] || d.launch.result + ', which the hub doesn\u2019t know') : ''), right: 'name, initial' });
     }
 
+    const T = window.ORGTRIGGERS;
+    const added = (fn) => () => {
+      let id = '';
+      this.edit((def) => { id = fn(def); });
+      this.setState({ picker: null, sel: id, formAt: id, raw: null }, () => this.reveal(id));
+    };
     card('starts');
-    items.push({ isSection: true, title: 'Starts', sub: 'When' });
-    d.start.forEach((s, i) => {
-      const id = 'start:' + s._id;
-      row(id, s, { kind: 'start', iconGlyph: '▶︎', dest: 'start', title: 'On ' + ON(s.on) + ': ' + (s.label || '(no label)'), right: (s.id || d.name) + ' → ' + (s.state || d.initial), right2: s.lead ? 'lead' : '', ...menuBits(id, 'start ' + s.label) });
+    items.push({ isSection: true, title: 'When', sub: 'what starts this workflow' });
+    const triggers = d.trigger || [];
+    items.push({ isSub: true, title: 'By itself', sub: st.paused ? 'paused' : 'an event, or an agent that asks', link: !st.isNew && triggers.length ? (st.paused ? 'Resume' : 'Pause') : '', go: () => this.setState({ paused: !st.paused }) });
+    triggers.forEach((x, i) => {
+      const id = 'trg:' + x._id, s = usesStart(d, x);
+      row(id, x, { kind: 'trigger', iconBolt: true, title: 'When ' + T.eventsWords(x.on || []), sub: T.limitWords(x) + ' · ' + (s ? 'does “' + s.label + '”' : 'choose what it does'), right: (x.on || []).join(', '), ...menuBits(id, 'trigger ' + (i + 1)) });
     });
-    addRow('Add a start', { type: 'start' });
+    if (!triggers.length) items.push({ isPara: true, title: 'Nothing starts it by itself.' });
+    items.push({ isAdd: true, unitOpen: 'false', title: 'Add a trigger', go: added((def) => {
+      const on = liveStarts(def), first = on.find((s) => ['issue', 'pr', 'run'].includes(s.on)) || on[0], kind = first ? first.on : 'issue';
+      const x = { on: [kind === 'run' ? 'run.failed' : kind === 'pr' ? 'pr.opened' : 'issue.opened'], ...(on.length > 1 ? { start: startId(def, first) } : {}), _id: uid() };
+      (def.trigger = def.trigger || []).push(x); return 'trg:' + x._id;
+    }) });
+    items.push({ isSub: true, title: 'When you press a button', sub: 'each stands on its kind of item' });
+    d.start.forEach((s) => {
+      const id = 'start:' + s._id;
+      row(id, s, { kind: 'start', iconGlyph: '▶︎', dest: 'start', title: s.label || 'No label', sub: 'On ' + ON(s.on) + (s.lead ? ' · leads the work' : '') + (s.summary ? ' · ' + s.summary : ''), right: 'state ' + (s.state || d.initial), ...menuBits(id, 'the start ' + s.label) });
+    });
+    if (!d.start.length) items.push({ isPara: true, title: 'No buttons: it runs only under another workflow. A trigger needs one too, as it does what a button does.' });
+    items.push({ isAdd: true, unitOpen: 'false', title: 'Add a button', go: added((def) => { const x = { on: 'issue', label: 'A new start', ...(def.start.length ? { id: def.name + '-' + (def.start.length + 1) } : {}), _id: uid() }; def.start.push(x); return 'start:' + x._id; }) });
 
     const names = Object.keys(d.state);
     const parents = names.filter((p) => names.some((c) => d.state[c].parent === p));
@@ -1391,28 +1515,30 @@ class Component extends DCLogic {
       row('instr:' + sid, {}, { kind: 'instr', iconInstr: true, title: first || 'No instructions yet', right: 'instructions', pick: () => this.tap('state:' + sid, 'instr:' + sid) });
       items.push({ isSub: true, title: 'Grant', sub: child ? 'what this state adds' : 'what may be done' });
       grantRow(name);
-      items.push({ isSub: true, title: 'Sessions', sub: 'manages' });
+      const steps = !parents.includes(name) && !s.final;
+      if (steps || (s.manages || []).length) items.push({ isSub: true, title: 'Runs', sub: '' });
       (s.manages || []).forEach((m) => {
-        const id = 'ses:' + m._id, [initials, fam] = who(m.persona);
-        row(id, m, { kind: 'ses', iconFace: initials, fam, title: 'Starts ' + m.name + ', persona ' + m.persona + ', ' + (m.start === 'auto' ? 'by itself' : 'on request') + ', ' + (m.reuse === 'resume' ? 'resumed each round' : 'a fresh one each round'),
-          sub: m.when ? 'The judge decides: “' + m.when + '”' : '', right: m.workflow || '', right2: m.max > 1 ? 'at most ' + m.max : '', ...menuBits(id, 'session ' + m.name) });
+        const id = 'ses:' + m._id, p = carrier(m), [initials, fam] = who(p);
+        row(id, m, { kind: 'ses', iconFace: initials, fam, title: m.workflow ? 'Run ' + m.workflow : m.name,
+          sub: 'by ' + named(p) + (m.persona ? '' : ', its usual one') + ' · ' + ((m.start || 'auto') === 'auto' ? (m.when ? 'starts if the judge agrees' : 'starts on entry') : 'starts when asked for') + (m.max > 1 ? ' · at most ' + m.max : ''),
+          right: m.name, right2: m.returns ? 'returns ' + Object.keys(m.returns).join(', ') : '', ...menuBits(id, 'the step ' + m.name) });
       });
-      addRow('Add a session', { type: 'ses', state: sid });
-      items.push({ isSub: true, title: 'Exits', sub: (s.exit || []).length ? 'tried in this order, the first that holds moves' : '' });
+      if (steps) addRow('Run a workflow', { type: 'run', state: sid });
+      if (!s.final || (s.exit || []).length) items.push({ isSub: true, title: 'Exits', sub: (s.exit || []).length ? 'tried in this order, the first that holds moves' : '' });
       (s.exit || []).forEach((e, i) => {
         const id = 'exit:' + e._id, dest = destKind(d, name, e.to);
         const conds = (e.requires || []).map((r) => { const l = lightFor(name, r); return l.alts.length > 1 ? { isAny: 'true', alts: l.alts, one: null, ...l.c } : { isAny: 'false', alts: null, one: l.alts[0], ...l.c }; });
         row(id, e, { kind: 'exit', iconGlyph: { go: '→', back: '↩︎', pass: '✓', fail: '!' }[dest], num: String(i + 1), to: e.to, dest, destWord: wordFor(e.to, dest), sub: e.when ? 'The judge decides: “' + e.when + '”' : (e.requires || []).length ? '' : 'No requirement', right: [e.decided_by, e.move === 'on-request' ? 'on request' : ''].filter(Boolean).join(', '), right2: e.approve && e.approve !== 'none' ? 'approved by ' + e.approve : '',
           conds, signals: (e.on || []).join(', '), ...menuBits(id, 'exit ' + (i + 1) + ' of ' + name) });
       });
-      addRow('Add an exit', { type: 'exit', state: sid });
+      if (!s.final) addRow('Add an exit', { type: 'exit', state: sid });
     };
     const headFor = (name) => {
       const s = d.state[name], id = 'state:' + s._id, open = !!st.open[s._id];
       const leaf = !parents.includes(name), sib = leaf ? this.siblings(d, name) : [name], i = sib.indexOf(name);
       const kind = stateKind(d, name);
       const flags = [d.initial === name || Object.values(d.state).some((p) => p.initial === name) ? '▶︎ first state' : '', s.final ? (/closed/.test(name) ? '■ ends, closed' : kind === 'fail' ? '■ ends stuck' : '■ ends well') : '', s._off ? 'Disabled' : ''].filter(Boolean).join('  ');
-      put({ isHead: true, ...base_(id, s), formAt: !!st.sel && id === formAt, dest: kind, title: name, expanded: String(open), caret: open ? '−' : '+', flags, summary: open ? '' : [plural((s.manages || []).length, 'session'), plural((s.exit || []).length, 'exit')].join(', '),
+      put({ isHead: true, ...base_(id, s), formAt: !!st.sel && id === formAt, dest: kind, title: name, expanded: String(open), caret: open ? '−' : '+', flags, summary: open ? '' : [(s.manages || []).length ? 'runs ' + s.manages.map((m) => m.name).join(', ') : '', (s.exit || []).length ? plural(s.exit.length, 'exit') : ''].filter(Boolean).join(' · ') || (s.final ? 'final' : 'nothing yet'),
         toggle: () => this.hold(id, { open: { ...st.open, [s._id]: !open } }), pick: () => this.hold(id, st.sel && id === formAt ? SHUT : { open: { ...st.open, [s._id]: !open } }),
         upLabel: 'Move ' + name + ' up', downLabel: 'Move ' + name + ' down', noUp: i <= 0, noDown: i >= sib.length - 1, up: () => this.move(id, -1), down: () => this.move(id, 1),
         ...menuBits(id, 'state ' + name),
@@ -1461,13 +1587,19 @@ class Component extends DCLogic {
       };
       const stateOf = (def) => Object.values(def.state).find((s) => s._id === p.state);
       let title, options;
-      if (p.type === 'start') { title = 'Add a start'; options = V.start_on.map((on) => [on, 'A button on ' + (/^[aeiou]/.test(on) ? 'an ' : 'a ') + on, add((def) => { const x = { on, label: 'New button', summary: '', _id: uid() }; def.start.push(x); return 'start:' + x._id; })]); }
       if (p.type === 'state') {
         title = 'Add a state';
         const make = (nm, extra) => add((def) => { let name = nm, k = 2; while (def.state[name]) name = nm + '-' + k++; const x = { ...extra, _id: uid() }; def.state[name] = x; return 'state:' + x._id; });
         options = [['state', 'A state where work happens', make('new-state', parents.length ? { parent: parents[0] } : {})], ['final', 'A state where the work ends', make('done', { final: true })]];
       }
-      if (p.type === 'ses') { title = 'Add a session: who?'; options = V.personas.map((x) => [x, 'Starts ' + a_(spoken(x)), add((def) => { const s = stateOf(def); const m = { name: x, persona: x, ...(V.workflows.includes(x) ? { workflow: x } : {}), start: 'auto', max: 1, reuse: 'fresh', on_exit: 'stop', prompt: 'Work for {owner} on this state: ' + (s.instructions || 'say here what it should do.'), _id: uid() }; (s.manages = s.manages || []).push(m); return 'ses:' + m._id; })]); }
+      const runs = runsOf();
+      const step = (workflow, persona) => add((def) => {
+        const s = stateOf(def), taken = (s.manages || []).map((x) => x.name), stem = persona || workflow;
+        let nm = stem, k = 2; while (taken.includes(nm)) nm = stem + '-' + k++;
+        const m = { name: nm, ...(persona ? { persona } : {}), workflow, _id: uid() }; (s.manages = s.manages || []).push(m); return 'ses:' + m._id;
+      });
+      if (p.type === 'run') { title = 'What should it run?'; options = [...V.workflows, ...Object.keys(window.ORGTRIGGERS.mine)].filter((w) => w !== d.name && (runs[w] || []).length).map((w) => [w, 'by ' + named(runs[w][0]) + (runs[w].length > 1 ? ', or ' + plural(runs[w].length - 1, 'other') : ''), runs[w].length > 1 ? () => this.setState({ picker: { type: 'who', state: p.state, workflow: w }, q: '' }) : step(w)]); }
+      if (p.type === 'who') { title = 'Who should carry out ' + p.workflow + '?'; options = runs[p.workflow].map((x, i) => [x, named(x) + (i ? '' : ', its usual one'), step(p.workflow, i ? x : undefined)]); }
       if (p.type === 'exit') { title = 'Add an exit: to where?'; options = names.map((x) => [x, d.state[x].final ? 'ends the work' : '', add((def) => { const s = stateOf(def); const e = { to: x, decided_by: 'facts', requires: [], _id: uid() }; (s.exit = s.exit || []).push(e); return 'exit:' + e._id; })]); }
       const q = st.q.trim().toLowerCase();
       const picker = { title, q: st.q, setQ: (e) => this.setState({ q: e.target.value }), cancel: done, options: options.filter((o) => !q || (o[0] + ' ' + o[1]).toLowerCase().includes(q)).map(([id, text, go]) => ({ id, text, go })) };
@@ -1511,10 +1643,10 @@ class Component extends DCLogic {
     const isRuns = st.view === 'runs';
     const dr = st.drafted ? E.drafts[st.drafted] : null;
     const marked = Object.keys(marks), f = find(d, st.sel);
-    const isNew = base.name === 'new-workflow';
+    const isNew = st.isNew;
     const log = [];
     const sayT = (from, text, lines_) => log.push({ from, text, lines: lines_ || [], isText: from !== 'tools', isTools: from === 'tools', isEdits: false });
-    const nameOf = (id) => { if (id === 'wf') return 'the workflow itself'; const x = find(d, id); if (!x) return ''; return x.kind === 'state' ? 'state ' + x.name : x.kind === 'ses' ? 'session ' + x.obj.name + ' in ' + x.name : x.kind === 'start' ? 'start ' + (x.i + 1) : x.kind === 'grant' ? 'what ' + x.name + ' may do' : 'exit ' + (x.i + 1) + ' of ' + x.name; };
+    const nameOf = (id) => { if (id === 'wf') return 'the workflow itself'; const x = find(d, id); if (!x) return ''; return x.kind === 'state' ? 'state ' + x.name : x.kind === 'trg' ? 'trigger ' + (x.i + 1) : x.kind === 'ses' ? 'session ' + x.obj.name + ' in ' + x.name : x.kind === 'start' ? 'start ' + (x.i + 1) : x.kind === 'grant' ? 'what ' + x.name + ' may do' : 'exit ' + (x.i + 1) + ' of ' + x.name; };
     const showMarks = () => this.show(marked.slice().sort((a, b) => (a === 'wf') - (b === 'wf')));
     const edits = () => {
       if (!marked.length) { sayT('agent', 'Those changes are settled: kept or undone.'); return; }
@@ -1533,7 +1665,7 @@ class Component extends DCLogic {
       this.setState((s) => ({ hist: [...s.hist.slice(0, s.at + 1), next], at: s.at + 1, drafted: 'security', input: '', open, said: [] }));
     };
     const buildExample = (x) => () => this.act(x.title, (def, ms) => { return build(def, ms, x); });
-    const examples = isNew && !n ? EXAMPLES.map((x, i) => ({ n: i, text: x.title, go: buildExample(x) })) : [];
+    const fromNothing = isNew && !this.props.copy, examples = fromNothing && !n ? EXAMPLES.map((x, i) => ({ n: i, text: x.title, go: buildExample(x) })) : [];
 
     const seen = notices(base, st.hist.slice(0, st.at + 1).map((h) => h.def), d, marks).map((o) => ({ tone: 'fix', text: o.text,
       acts: o.acts ? o.acts.map((a) => ({ fix: a.fix, label: a.label, go: () => this.act(a.label, a.run) })) : o.show !== undefined ? [{ fix: 'show', label: 'Show it', go: () => this.show([o.show || 'wf'], true) }] : null }));
@@ -1555,7 +1687,7 @@ class Component extends DCLogic {
     const lastSaid = [...log].reverse().find((m) => m.isText && m.from !== 'you');
     const about = f ? lk.name : '';
     const author = {
-      log, examples, notices: seen, looking: lk.name, explain: lk.text, suggestions: sugg,
+      log, examples, notices: seen, writenote: isNew && st.input ? 'The author can’t see your edits here until you create the workflow.' : '', looking: lk.name, explain: lk.text, suggestions: sugg,
       drop: f && !isRuns ? () => this.setState({ sel: '', raw: null }) : null,
       live: marked.length ? 'waits' : 'idle',
       doing: seen.some((o) => o.tone === 'fix') ? dr && dr.by === 'Steward' ? 'Something keeps this from being saved' : 'Found something your change broke' : marked.length ? 'Waiting for you to keep or undo' : f ? 'Looking at ' + lk.name : n ? 'Checking your changes' : 'Reading along',
@@ -1570,14 +1702,37 @@ class Component extends DCLogic {
         e.preventDefault();
         const t = st.input.trim();
         if (!t) return;
-        const x = isNew && !n && EXAMPLES.find((v) => v.title === t);
+        const x = fromNothing && !n && EXAMPLES.find((v) => v.title === t);
         if (x) { this.setState({ input: '', dock: true }); buildExample(x)(); return; }
         if (secReady && t === E.drafts.security.asked) { secure(); this.setState({ dock: true }); return; }
         this.setState((s) => ({ input: '', dock: true, said: [...s.said, ['you', (about ? 'About ' + about + ': ' : '') + t], ['agent', PLAYS]] }));
       } };
 
     const whyProblem = probs[0];
-    const noSave = !n || probs.length > 0;
+    const noSave = (!n && !isNew) || probs.length > 0;
+    const starts = triggerMarks(isNew ? null : base, d);
+    const commit = () => {
+      const v = isNew ? 1 : nextV, meta = isNew ? { v: 1, versions: [[1, 'The file', '']], scopes: ['Every repository'] } : st.meta;
+      this.setState({ base: clone(d), hist: [{ def: clone(d), marks: {} }], at: 0, version: v, meta, isNew: false, confirm: false, note: '', drafted: '', said: isNew ? [] : [['agent', 'Saved as version ' + v + '.']], notice: isNew ? '' : 'Saved as version ' + v + '.' });
+    };
+    const saveWords = isNew ? 'Create it…' : 'Save as version ' + nextV;
+    const confirm = st.confirm && !noSave ? { kicker: isNew ? 'New workflow' : 'Save a workflow', title: isNew ? 'Create ' + d.name + '?' : 'Save ' + d.name + ' as v' + nextV + ' for ' + st.scope.replace(/^Every repository$/, 'every repository') + '?',
+      what: isNew ? 'Its buttons and triggers work in every repository as soon as you create it.' : 'It replaces v' + st.version + ' for every repository without its own override. v' + st.version + ' stays as it was: a version never changes.',
+      hasMarks: starts.length > 0, marks: starts, intro: 'It grants or starts ' + plural(starts.length, 'sensitive item'),
+      after: isNew ? '' : plural(st.meta.running || 0, 'session') + ' run ' + d.name + ' now. Each takes v' + nextV + ' at its next move. Saving it is the approval: nothing asks again.',
+      note: st.note, setNote: (e) => this.setState({ note: e.target.value }), close: () => this.setState({ confirm: false }), go: commit,
+      yes: (isNew ? 'Create it' : 'Save v' + nextV) + (starts.length ? ', with ' + plural(starts.length, 'marked item') : '') } : null;
+    const save = () => { if (noSave) return; if (isNew || starts.length) this.setState({ confirm: true, menu: '', aside: '' }, () => requestAnimationFrame(() => { const el = document.querySelector('[data-note]'); if (el) el.focus(); })); else commit(); };
+    const shipped = V.workflows.includes(d.name), allNames = [...V.workflows, ...Object.keys(window.ORGTRIGGERS.mine)];
+    const flowMenu = { label: 'Copy or remove ' + d.name, open: String(st.menu === 'flow'), toggle: () => this.setState({ menu: st.menu === 'flow' ? '' : 'flow' }),
+      items: st.menu === 'flow' ? [{ label: 'Make a copy…', no: false, go: () => this.setState({ menu: '', aside: 'copy', newName: d.name.slice(0, 58) + '-copy', newCopy: d.name }, () => requestAnimationFrame(() => { const el = document.querySelector('[data-newname]'); if (el) el.focus(); })) },
+        { label: shipped ? 'Remove it (it comes with the hub)' : 'Remove it…', no: shipped, go: () => this.setState({ menu: '', aside: 'remove' }) }] : null };
+    const newName = st.newName.trim(), taken = allNames.includes(newName), ok = window.ORGTRIGGERS.NAME.test(newName) && !taken;
+    const nf = { name: st.newName, copy: st.newCopy, no: !ok, setName: (e) => this.setState({ newName: e.target.value }), setCopy: (e) => this.setState({ newCopy: e.target.value }),
+      help: taken ? 'There is one of that name.' : newName && !ok ? 'Lower-case letters, digits, - and _.' : 'It can’t be changed later.',
+      options: [{ v: '', l: 'One step that only reads', on: !st.newCopy }, ...allNames.map((x) => ({ v: x, l: 'A copy of ' + x, on: x === st.newCopy }))],
+      go: (e) => { e.preventDefault(); if (ok) location.assign('OrgEditor.dc.html?p.flow=&p.newname=' + encodeURIComponent(newName) + (st.newCopy ? '&p.copy=' + encodeURIComponent(st.newCopy) : '') + (this.scheme() ? '&' + this.scheme() : '')); } };
+    const running = st.meta.running || 0;
     const setView = (view) => () => this.setState({ view, menu: '', picker: null }, () => { if (st.sel && view !== 'runs') this.reveal(st.sel, view); else window.scrollTo(0, 0); });
     const versions = st.meta.versions.map(([v, what, when]) => ({ v: String(v), label: 'Version ' + v + (v === st.version ? '' : ': ' + what) }));
     if (st.version > st.meta.v) versions.unshift({ v: String(st.version), label: 'Version ' + st.version });
@@ -1591,19 +1746,22 @@ class Component extends DCLogic {
       railWords: author.doing, close,
       waitingCount: nWaits,
       // what the board draws and the hub can't do yet is said on the page
-      proposal: isNew ? 'a new workflow. The hub’s Workflow author changes the hub’s workflows; it can’t add one yet.' : d.state.device ? 'the step “On the device”. The hub can’t run tests on a device or record how one went.' : '',
+      isNew, isKept: !isNew, flowMenu, confirm, copying: st.aside === 'copy', removing: st.aside === 'remove', nf, closeAside: () => this.setState({ aside: '' }),
+      removeIt: () => location.assign('OrgWorkflows.dc.html' + (this.scheme() ? '?' + this.scheme() : '')),
+      runningWords: (st.version === st.meta.v ? 'In use. ' : '') + plural(running, 'session') + (running === 1 ? ' runs' : ' run') + ' it now.',
+      proposal: d.state.device ? 'the step “On the device”. The hub can’t run tests on a device or record how one went.' : '',
       openSteward: () => this.go('p.open=steward'),
       name: d.name, versions, versionSel: String(st.version), setVersion: (e) => { const v = Number(e.target.value); e.target.value = String(st.version); if (v !== st.version) this.setState({ notice: 'This board holds only the text of the newest version.' }); },
       scopes: st.meta.scopes, scope: st.scope, setScope: (e) => this.setState({ scope: e.target.value }),
       undo: () => this.setState((s) => ({ at: Math.max(0, s.at - 1), menu: '', tried: false, nameDraft: null })), redo: () => this.setState((s) => ({ at: Math.min(s.hist.length - 1, s.at + 1), tried: false, nameDraft: null })),
       noUndo: st.at === 0, noRedo: st.at >= st.hist.length - 1,
       isEditor: st.view === 'editor', isToml: st.view === 'toml', isRuns, notRuns: !isRuns, edOn: String(st.view === 'editor'), tomlOn: String(st.view === 'toml'), runsOn: String(isRuns), toEditor: setView('editor'), toToml: setView('toml'), toRuns: setView('runs'),
-      saveWords: 'Save as version ' + nextV, noSave, canSave: String(!noSave),
+      saveWords, noSave, canSave: String(!noSave),
       blocked: String(!!(n && whyProblem)),
-      whyTitle: !n ? 'Nothing changed' : '',
+      whyTitle: !n && !isNew ? 'Nothing changed' : '',
       why: n && whyProblem ? 'Can’t save: ' + whyProblem.text + (probs.length > 1 ? ', and ' + (probs.length - 1) + ' more' : '') + '.' : '',
       whyGo: n && whyProblem && whyProblem.row ? () => this.show([whyProblem.row], true) : null,
-      save: () => { if (noSave) return; this.setState({ base: clone(d), hist: [{ def: clone(d), marks: {} }], at: 0, version: nextV, drafted: '', said: [['agent', 'Saved as version ' + nextV + '.']], notice: 'Saved as version ' + nextV + '.' }); },
+      save,
       dirty: n > 0, nChanges: plural(n, 'change'),
       discard: () => this.setState({ hist: [{ def: clone(base), marks: {} }], at: 0, drafted: '', said: [], sel: '', picker: null, raw: null, nameDraft: null, notice: 'Discarded.' }),
       notice: st.notice,
@@ -1613,7 +1771,9 @@ class Component extends DCLogic {
       tryDraft: () => this.setState({ tried: true }), tried: st.tried && r ? this.tryRun(r) : null,
       key: (e) => {
         if (e.key !== 'Escape') return;
-        if (st.menu) this.setState({ menu: '' });
+        if (st.confirm) this.setState({ confirm: false });
+        else if (st.menu) this.setState({ menu: '' });
+        else if (st.aside) this.setState({ aside: '' });
         else if (st.picker) this.setState({ picker: null });
         else if (st.dock && this.narrow()) this.setState({ dock: false }, () => { const el = document.querySelector('.oe-dockbtn'); if (el) el.focus(); });
         else if (st.view === 'runs') this.setState({ stepOpen: false });

@@ -842,8 +842,8 @@
    "x": 0,
    "y": 6000,
    "w": 1440,
-   "h": 1100,
-   "title": "A device · what runs, what waits, the results",
+   "h": 1700,
+   "title": "Devices · what each last said, what may be done with it, what is allowed now",
    "page": "work-home",
    "is_interactive": true,
    "expand": "fill"
@@ -852,8 +852,8 @@
    "x": 1520,
    "y": 6000,
    "w": 390,
-   "h": 1500,
-   "title": "Phone · a device",
+   "h": 2600,
+   "title": "Phone · Devices",
    "page": "work-home",
    "is_interactive": true
   },
@@ -861,8 +861,8 @@
    "x": 1990,
    "y": 6000,
    "w": 1150,
-   "h": 900,
-   "title": "OrgDevice · the queue and the results of one device",
+   "h": 1700,
+   "title": "OrgDevice · the Devices page by itself",
    "page": "work-home",
    "is_interactive": true
   },
@@ -947,6 +947,15 @@
    "w": 390,
    "h": 2400,
    "title": "Phone · Knowledge",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgBar.dc.html": {
+   "x": 5750,
+   "y": 0,
+   "w": 1440,
+   "h": 560,
+   "title": "The bar on top · what waits for you, new work, the other pages",
    "page": "work-home",
    "is_interactive": true
   }
@@ -1045,6 +1054,7 @@
   "OrgEditor.dc.html",
   "PhoneOrgEditor.dc.html",
   "OrgRail.dc.html",
+  "OrgBar.dc.html",
   "OrgAsk.dc.html",
   "PhoneOrgAsk.dc.html",
   "OrgRoadmap.dc.html",

@@ -4,10 +4,10 @@
 window.ORGFLOWS = {
   // what the workflow author opens with; where each idea leads, as the editor's props. The numbers are examples.
   author: {
-    says: 'After the last 9 runs, this is what I would change. Pick one, or tell me what you need.',
+    says: 'Say what should happen, and when. It drafts the change, the hub checks it, and nothing is saved until you save it. It changes the hub\u2019s workflows; it can\u2019t add a new one.',
     ideas: [
       { text: 'Have a security auditor read changes to credentials', why: '2 of 9 pull requests touched them', go: { flow: 'implementor', draft: 'security' } },
-      { text: 'Test boot and kernel changes on a device', why: 'The Steward\u2019s proposal, waits for you', go: { flow: 'implementor', draft: 'device' } },
+      { text: 'Test boot and kernel changes on a device', why: 'Proposed, not built. The Steward\u2019s change waits for you', go: { flow: 'implementor', draft: 'device' } },
       { text: 'When a run fails on main, find out why', why: 'You started this by hand 4 times', go: { flow: '', said: 'When a run fails on main, find out why, and fix it if it\u2019s small.' } },
     ],
   },
@@ -30,7 +30,7 @@ window.ORGFLOWS = {
           next: [['qa', 'The review and the checks pass'], ['fix', 'The review or the checks fail', 'back'], ['stuck', 'It has been fixed 3 times and still fails']], device: null },
         { id: 'qa', name: 'Test', who: ['QA engineer, when a person sees or uses the change', 'Designer, when a board covers it'], says: 'The QA engineer runs the change and checks that its tests cover what matters.', may: ['Read code, issues and docs', 'Run commands in a sandbox', 'Use the development hub'], asks: [],
           next: [['merge-ready', 'The tests and the checks pass'], ['fix', 'Something fails', 'back'], ['stuck', 'It has been fixed 3 times and still fails']], device: 'It runs in a sandbox and can\u2019t reach a device.' },
-        { id: 'device', proposed: true, name: 'On the device', who: ['The hub runs the tests', 'QA engineer reads the results'], says: 'The QA engineer names the tests. The hub runs them once you lend a device, and records the commit, the device and the system it ran on.', may: ['Name tests that the repository already holds', 'Read their results'], asks: ['Lending a device, when a test restarts it, closes apps or changes its screen'],
+        { id: 'device', proposed: true, name: 'On the device', who: ['The hub runs the tests', 'QA engineer reads the results'], says: 'Proposed, not built. The QA engineer names the tests. The hub runs them once you lend a device, and records the commit, the device and the system it ran on.', may: ['Name tests that the repository already holds', 'Read their results'], asks: ['Lending a device, when a test restarts it, closes apps or changes its screen'],
           next: [['merge-ready', 'Every test passed for the latest commit'], ['fix', 'A test failed', 'back'], ['stuck', 'It has been fixed 3 times and still fails']],
           device: 'Needed when the change touches boot, loader, linux, images, packages, epd or sway. Otherwise this step is skipped, and the work says so.' },
         { id: 'fix', name: 'Fix', side: true, who: ['The same engineer, resumed'], says: 'The engineer fixes what the review, the tests or the checks found. At most 3 rounds.', may: ['Read code, issues and docs', 'Run commands in a sandbox', 'Push to its own branch'], asks: [],
@@ -40,7 +40,7 @@ window.ORGFLOWS = {
           next: [['merged', 'You merge it'], ['fix', 'The checks start to fail', 'back']], device: null },
         { id: 'merged', name: 'Merged', end: true, who: [], says: 'The work is done.', may: [], asks: [], next: [], device: null },
       ],
-      change: { by: 'Steward', title: 'Add a step: On the device', text: 'A change to boot, kernel or panel code can merge today without ever having run on a device, because the QA engineer works in a sandbox. It can\u2019t be saved yet: the hub doesn\u2019t know how a device test went.', yes: 'Open it in the editor', no: 'Discard', checks: ['Every step can be reached and left', 'The way back is limited to 3 rounds', 'Replayed on 3 past pull requests: 1 would have waited for a device'] } },
+      change: { by: 'Steward', title: 'Add a step: On the device', text: 'Proposed, not built. A change to boot, kernel or panel code can merge today without ever having run on a device, because the QA engineer works in a sandbox. It can\u2019t be saved yet: the hub doesn\u2019t know how a device test went.', yes: 'Open it in the editor', no: 'Discard', checks: ['Every step can be reached and left', 'The way back is limited to 3 rounds', 'Replayed on 3 past pull requests: 1 would have waited for a device'] } },
     { id: 'repo-maintainer', title: 'Maintain a repository', starts: 'Maintain this repository', version: 'Version 2', about: 'A maintainer keeps a repository\u2019s work moving and starts an implementor for each issue that is ready, at most 3 at once.',
       steps: [
         { id: 'track', name: 'Track', who: ['Repository maintainer', 'Implementors, at most 3'], says: 'Sorts open issues and pull requests by how far they are, and starts an implementor for an issue that is ready.', may: ['Read issues, pull requests and runs', 'Start implementors'], asks: ['The first implementor it starts'], next: [['stalled', 'Something hasn\u2019t moved for days'], ['spent', 'Its token budget is used up']], device: null },

@@ -19,13 +19,7 @@
 <link rel="stylesheet" href="orgeditor.css">
 </helmet>
 <div class="ow oe" data-theme="{{ theme }}" data-tab="work" data-dock="{{ dock }}" onKeyDown="{{ key }}">
-  <header class="ow-top">
-    <strong>GlassineOS</strong>
-    <nav aria-label="Main">
-      <a href="OrgWork.dc.html">Work</a><a href="OrgRoadmap.dc.html">Roadmap</a><a href="OrgKnowledge.dc.html">Knowledge</a><a href="OrgWorkflows.dc.html" aria-current="page">Workflows</a>
-    </nav>
-    <span class="ow-small ow-soft">{{ waitingWords }}</span>
-  </header>
+  <dc-import name="OrgBar" here="workflows" count="{{ waitingCount }}"></dc-import>
   <div class="ow-body">
     <aside class="ow-rail" aria-label="Sessions"><dc-import name="OrgRail" current="author" author="{{ railWords }}"></dc-import></aside>
 
@@ -45,6 +39,7 @@
           </div>
         </div>
         <sc-if value="{{ dirty }}" hint-placeholder-val="{{ false }}"><div class="oe-dirty" role="status"><b>Unsaved changes</b><span>{{ nChanges }}</span><button class="oe-btn" onClick="{{ discard }}">Discard</button><sc-if value="{{ why }}" hint-placeholder-val="{{ true }}"><p class="oe-why" id="oe-why" data-blocked="{{ blocked }}">{{ why }} <sc-if value="{{ whyGo }}" hint-placeholder-val="{{ false }}"><button class="oe-link" onClick="{{ whyGo }}">Show it</button></sc-if></p></sc-if></div></sc-if>
+        <sc-if value="{{ proposal }}" hint-placeholder-val="{{ false }}"><div class="oe-dirty"><b>Proposed, not built:</b><span>{{ proposal }}</span></div></sc-if>
         <sc-if value="{{ notice }}" hint-placeholder-val="{{ false }}"><div class="oe-dirty" role="status">{{ notice }}</div></sc-if>
       </div>
 
@@ -1593,7 +1588,9 @@ class Component extends DCLogic {
       theme: 'white-' + (this.props.scheme || 'paper'),
       dock: String(st.dock),
       railWords: author.doing, close,
-      waitingWords: nWaits + (nWaits === 1 ? ' thing waits for you' : ' things wait for you'),
+      waitingCount: nWaits,
+      // what the board draws and the hub can't do yet is said on the page
+      proposal: isNew ? 'a new workflow. The hub’s Workflow author changes the hub’s workflows; it can’t add one yet.' : d.state.device ? 'the step “On the device”. The hub can’t run tests on a device or record how one went.' : '',
       openSteward: () => this.go('p.open=steward'),
       name: d.name, versions, versionSel: String(st.version), setVersion: (e) => { const v = Number(e.target.value); e.target.value = String(st.version); if (v !== st.version) this.setState({ notice: 'This board holds only the text of the newest version.' }); },
       scopes: st.meta.scopes, scope: st.scope, setScope: (e) => this.setState({ scope: e.target.value }),

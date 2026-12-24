@@ -79,37 +79,35 @@ window.ORGWORK = {
     ["sway", 1, "issue", "Port the host tests to run from this repository", "open"]
   ],
   // A piece of work: what it's about, and everything in any repository that belongs to it
+  bumps: [{ title: 'Update the build actions', refs: ['loader#46', 'loader#47', 'loader#48'] }],
+  // goal: the roadmap goal this piece is part of
   work: [
-    { id: 'handoff', hw: ['waits', 'Waits for the Note Air'], title: 'Note Air: cold boot through the block list', refs: ['hub#53', 'hub#57', 'images#147'], device: 'Note Air', lead: 'handoff-lead' },
-    { id: 'search-boards', hw: null, title: 'Settings search and the planner\u2019s \u201cLooking\u2026\u201d state', refs: ['ui#96'] },
-    { id: 'revoked', hw: null, title: 'Accounts: the revoked password test is flaky', refs: ['shell#118'] },
-    { id: 'devices', hw: ['waits', 'One test left on the Note Air'], title: 'Test on devices from the hub', refs: ['hub#7'], branches: [['workspace', 'device-hub'], ['hub', 'device-hub']], device: 'Note Air', lead: 'devices-lead' },
-    { id: 'locks', hw: ['needs', 'Needs a run on a device'], title: 'Refresh the image locks', refs: ['images#177'] },
-    { id: 'installer-docs', hw: null, title: 'Installer: the README is out of date', refs: ['installer#51'] },
-    { id: 'panel', hw: ['needs', 'Needs a run on a device'], title: 'Make the panel engine device-agnostic', refs: ['hub#3', 'epd#2', 'epd#5', 'epd#6'] },
-    { id: 'repro', hw: ['needs', 'Needs a run on a device'], title: 'Reproducible kernel images', refs: ['images#32', 'images#33'] },
-    { id: 'emergency', hw: ['needs', 'Needs a run on a device'], title: 'Installer: backup and recovery over USB', refs: ['installer#18', 'installer#31', 'installer#39'] },
-    { id: 'loader-deps', hw: null, title: 'Loader: update the build actions', refs: ['loader#46', 'loader#47', 'loader#48'] },
+    { id: 'handoff', goal: 'Try a new kernel on the Note Air without risking the only boot', title: 'Note Air: cold boot through the block list', refs: ['hub#53', 'hub#57', 'images#147'], lead: 'handoff-lead' },
+    { id: 'search-boards', title: 'Settings search and the planner\u2019s \u201cLooking\u2026\u201d state', refs: ['ui#96'] },
+    { id: 'revoked', title: 'Accounts: the revoked password test is flaky', refs: ['shell#118'] },
+    { id: 'devices', goal: 'Sessions test on real devices from the hub', title: 'Test on devices from the hub', refs: ['hub#7'], branches: [['workspace', 'device-hub'], ['hub', 'device-hub']], lead: 'devices-lead' },
+    { id: 'locks', title: 'Refresh the image locks', refs: ['images#177'] },
+    { id: 'installer-docs', title: 'Installer: the README is out of date', refs: ['installer#51'] },
+    { id: 'panel', goal: 'The e-ink engine runs on a second panel', title: 'Make the panel engine device-agnostic', refs: ['hub#3', 'epd#2', 'epd#5', 'epd#6'] },
+    { id: 'repro', goal: 'Every image is built from stages, and can be built again', title: 'Reproducible kernel images', refs: ['images#32', 'images#33'] },
+    { id: 'emergency', title: 'Installer: backup and recovery over USB', refs: ['installer#18', 'installer#31', 'installer#39'] },
   ],
   // A device belongs to the person, who lends it. A test belongs to a piece of work and to one commit; the hub runs it, not the
   // session. needs: what it does beyond reading and running its own program (empty: it only needs the lock).
+  // a device as the hub lists it: what it last reported, in sentences. results is proposed, not built: the hub runs no test.
   devices: [
-    { id: 'note-air', name: 'Note Air', usb: 'On USB', battery: '85%, charging', base: '20261213-31290efc', state: 'Free',
-      tests: [
-        { id: 't-coldboot', title: 'Cold boot with a kernel that can\u2019t start', work: 'handoff', ref: 'images#147', commit: 'latest commit', by: 'QA engineer', minutes: 5, needs: ['Restarts it once'], hands: 'If the fallback fails, you hold the power button.' },
-        { id: 't-normal', title: 'Normal boot still works', work: 'handoff', ref: 'images#147', commit: 'latest commit', by: 'QA engineer', minutes: 3, needs: ['Restarts it once'], hands: '' },
-        { id: 't-queue', title: 'A waiting session is woken when the lock is free', work: 'devices', ref: 'hub', commit: 'latest commit', by: 'Implementor', minutes: 4, needs: [], hands: '' },
-      ],
+    { id: 'note-air', name: 'note-air', lines: ['On USB now, in its system mode', 'Free when last reported, 2 min ago. A by-hand `mkdir` doesn\u2019t report', 'Disk space left: 12 GB', 'Bases on the device: 20261213-31290efc'],
+      offLines: ['Not on USB', 'Free when last reported, 3 h ago. A by-hand `mkdir` doesn\u2019t report'],
       results: [
-        { title: 'Commands, file copies and a screenshot under the lock', work: 'devices', ref: 'workspace', outcome: 'Passed', when: 'an hour ago', base: '20261213-31290efc', current: true },
-        { title: 'Normal boot still works', work: 'handoff', ref: 'images#147', outcome: 'Passed', when: 'yesterday', base: '20261213-31290efc', current: false },
+        { title: 'Commands, file copies and a screenshot under the lock', ref: 'workspace', outcome: 'Passed', when: 'an hour ago', base: '20261213-31290efc' },
+        { title: 'Normal boot still works', ref: 'images#147', outcome: 'Passed, for an older commit', when: 'yesterday', base: '20261213-31290efc' },
       ] },
   ],
   // under: the session that started this one; without it, you did. live: waits | working | idle. at: the item or branch it works on. A tools message folds its lines.
   sessions: [
     { id: 'images-keeper', who: 'Repo maintainer', family: 'organise', heads: 'images', work: 'handoff', at: 'images:main', live: 'working', since: '1 h', doing: 'Watches two pieces of work',
       log: [['you', 'Look after images today.'], ['tools', 'Read the open issues and pull requests', ['open_work images']], ['agent', 'Two things can move: the block list needs a boot test, and the locks fail their checks. An implementor has the first, and a CI fixer the second.']] },
-    { id: 'handoff-lead', under: 'images-keeper', who: 'Implementor', family: 'build', work: 'handoff', at: 'images#147', live: 'waits', since: '4 min', doing: 'Asks for the Note Air',
+    { id: 'handoff-lead', under: 'images-keeper', who: 'Implementor', family: 'build', work: 'handoff', at: 'images#147', live: 'waits', since: '4 min', doing: 'Asks for a decision',
       ask: { id: 'lend', device: 'note-air' },
       log: [
         ['lead', 'Get the block-list hand-off to the point where it can be merged.'],
@@ -125,26 +123,27 @@ window.ORGWORK = {
       ] },
     { id: 'handoff-review', under: 'handoff-lead', who: 'Code reviewer', family: 'review', work: 'handoff', at: 'images#147', live: 'idle', since: '1 h', doing: 'Reviewed: 2 comments, both answered',
       log: [['lead', 'Please review images#147.'], ['tools', 'Read the diff and the bootloader docs', ['gh pr diff 147', 'docs_search \u201cblock list\u201d']], ['agent', 'Two comments: the offset needs a bounds check, and the key\u2019s name differs from the docs. Both are fixed now. I have nothing else.']] },
-    { id: 'boards-review', who: 'Code reviewer', family: 'review', work: 'search-boards', at: 'ui#96', live: 'waits', since: '26 min', doing: 'Ready to merge',
+    { id: 'boards-review', who: 'Code reviewer', family: 'review', work: 'search-boards', at: 'ui#96', live: 'waits', since: '26 min', doing: 'Asks for a decision',
       ask: { id: 'merge-96' },
       log: [['you', 'Review ui#96.'], ['tools', 'Rendered the changed boards', ['boards check designs/planner', 'boards check designs/shell']], ['agent', 'Both boards render cleanly in every voice. I found nothing to change.']] },
-    { id: 'revoked-fix', who: 'Engineer', family: 'build', work: 'revoked', at: 'shell#118', live: 'waits', since: '38 min', doing: 'Asks which fix you want',
+    { id: 'revoked-fix', who: 'Engineer', family: 'build', work: 'revoked', at: 'shell#118', live: 'waits', since: '38 min', doing: 'Has a question',
       ask: { id: 'revoked-fix' },
       log: [['you', 'Find out why shell#118 is flaky.'], ['tools', 'Ran the test 200 times', ['pytest test/accounts -k revoked --count 200', '7 failed, 193 passed']], ['agent', 'It fails when the sync takes longer than a second: the account still says \u201cSyncing\u201d. There are two ways to fix it.']] },
     { id: 'devices-lead', who: 'Implementor', family: 'build', work: 'devices', at: 'hub#7', live: 'working', since: '52 min', doing: 'Reviews both halves',
-      log: [['you', 'Wire up all tooling to use the device inside the hub.'], ['agent', 'I split it: one engineer extends the device tool, one builds the page and the queue. I review both and test on the device.'], ['tools', 'Reviewed the hub half', ['git diff hubd/', 'pytest tests/test_devicequeue.py']], ['agent', 'Two things to fix in the queue before it goes further.']] },
+      log: [['you', 'Wire up all tooling to use the device inside the hub. A session should find a device by its name, take its lock, run commands and copy files under it, take a picture of the screen when I ask, and give it back. What needs my word waits for it. Keep the tool usable by hand over ssh, and test on the Note Air only with a go from me.'], ['agent', 'I split it: one engineer extends the device tool, one builds the page and the queue. I review both and test on the device.'], ['hub', 'devices-tool finished: the commands are in and its tests pass.'], ['tools', 'Reviewed the hub half', ['git diff hubd/', 'pytest tests/test_devicequeue.py']], ['agent', 'Two things to fix in the queue before it goes further.']] },
     { id: 'devices-tool', under: 'devices-lead', who: 'Engineer', family: 'build', work: 'devices', at: 'workspace:device-hub', live: 'working', since: '48 min', doing: 'Runs the tests',
       log: [['lead', 'Extend the device tool: devices by name, commands under the lock.'], ['tools', 'Edited 3 files', ['tools/dev', 'tools/devlib.py', 'tests/test_dev.py']], ['agent', 'The commands are in. I\u2019m running every test file.']] },
     { id: 'devices-page', under: 'devices-lead', who: 'Engineer', family: 'build', work: 'devices', at: 'hub:device-hub', live: 'waits', since: '6 min', doing: 'Has 3 questions',
       ask: { id: 'devices-page' },
       log: [['lead', 'Build the device card and wake who waits for the lock.'], ['tools', 'Edited 12 files', ['hubd/devicequeue.py', 'hubd/devicetool.py', 'app/hub/static/app.js']], ['agent', 'The queue and the wake-up are built, and the tests pass. Before I build the page I need three choices from you.']] },
-    { id: 'locks-fix', under: 'images-keeper', who: 'CI fixer', family: 'investigate', work: 'locks', at: 'images#177', live: 'working', since: '6 min', doing: 'Reads the failed build',
-      log: [['lead', 'Fix the checks on images#177.'], ['tools', 'Read the failed run', ['gh run view --log-failed']], ['agent', 'Some locked versions are gone from the mirror. I\u2019m pinning the ones that replaced them.']] },
+    { id: 'locks-fix', under: 'images-keeper', who: 'CI fixer', family: 'investigate', work: 'locks', at: 'images#177', live: 'waits', since: '2 min', doing: 'Asks for permission',
+      ask: { id: 'push-locks' },
+      log: [['lead', 'Fix the checks on images#177.'], ['tools', 'Read the failed run', ['gh run view --log-failed']], ['agent', 'Some locked versions are gone from the mirror. I\u2019ve pinned the ones that replaced them, and the checks run again once it\u2019s pushed.']] },
     { id: 'installer-51', who: 'Docs writer', family: 'write', work: 'installer-docs', at: 'installer#51', live: 'working', since: '2 min', doing: 'Reads the command-line help',
       log: [['you', 'Bring the README up to date.'], ['tools', 'Read the code and the help text', ['cargo run -- --help']], ['agent', 'The README says nothing is built yet, but there are working commands. I\u2019m writing them down.']] },
   ],
-  steward: { id: 'steward', who: 'Steward', family: 'organise', live: 'idle', since: '', doing: 'Keeps the overview',
-    log: [['agent', 'Five things wait for you. ui#96 is the quickest: it\u2019s ready to merge. Lending the Note Air for 8 minutes unblocks images#147. shell#118 needs a choice between three fixes, the device page has three questions, and I propose a workflow step for device tests.'],
+  steward: { id: 'steward', who: 'Steward', family: 'organise', live: 'idle', since: '', doing: 'Idle', asks: 'Asks for a decision',
+    log: [['agent', 'Six things wait for you. ui#96 is the quickest: it\u2019s ready to merge. A go for one restart of the Note Air unblocks images#147. shell#118 needs a choice between three fixes, the device page has three questions, images#177 wants to push, and I propose a workflow step for device tests.'],
       ['agent', 'Nobody is on the kernel reproducibility work, and it blocks publishing kernels. I\u2019d start there next.']] },
 };
 
@@ -162,25 +161,3 @@ window.ORGTHREADS = function (sessions) {
 };
 
 // The words for one device, the same on the Work page, in one piece of work and on the device's own page.
-// at: { usb, queue (test ids lent to the hub, the first one runs), held, passed (test ids, newest first), asked }
-window.ORGDEVICE = function (dev, at) {
-  const minutes = (ts) => ts.reduce((n, t) => n + t.minutes, 0);
-  const restarts = (ts) => ts.filter((t) => t.needs.some((n) => n.startsWith('Restarts'))).length;
-  const count = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
-  const cost = (ts) => 'about ' + minutes(ts) + ' min' + (restarts(ts) ? ', ' + count(restarts(ts), 'restart') : '');
-  const on = at.usb !== 'none';
-  const byId = (id) => dev.tests.find((t) => t.id === id);
-  const running = on && at.queue.length ? byId(at.queue[0]) : null;
-  const left = running ? at.queue.slice(1).map(byId) : [];
-  const waiting = dev.tests.filter((t) => !at.passed.includes(t.id) && t !== running);
-  const status = (t) => at.passed.includes(t.id) ? 'Passed' : t === running ? 'Runs now' : !on ? 'Waits for the device to be connected' : at.held ? 'Waits while you have it'
-    : at.queue.includes(t.id) ? 'Next' : t.needs.length ? 'Waits for you to lend it' : 'Runs by itself when it is free and you aren\u2019t using it';
-  const results = [...at.passed.map((id) => ({ ...byId(id), outcome: 'Passed', when: 'just now', base: dev.base, current: true })), ...dev.results];
-  const battery = dev.battery.split(',')[0];
-  return {
-    on, running, left, waiting, status, results, minutes, restarts, cost, count,
-    stateWords: !on ? 'Not connected' : at.held ? (running ? 'You have it, after this test' : 'You have it') : running ? 'Lent to the hub' : dev.usb + ', ' + dev.state.toLowerCase() + ', ' + battery,
-    workWords: running ? 'Runs: ' + running.title + '. ' + (left.length ? left.length + ' left, about ' + minutes(left) + ' min' : 'The last one')
-      : waiting.length ? count(waiting.length, 'test') + (waiting.length === 1 ? ' waits, ' : ' wait, ') + cost(waiting) : 'No tests wait',
-  };
-};

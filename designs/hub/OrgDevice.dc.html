@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>A device: what runs, what waits, what came out</title>
+<title>Devices: what may be done, and for how long</title>
 <script src="./support.js"></script>
 <script src="data/orgwork.js"></script>
 </head>
@@ -14,48 +14,93 @@
 <link rel="stylesheet" href="ds/web/tokens.css">
 <link rel="stylesheet" href="orgwork.css">
 </helmet>
-<div class="ow ow-one" style="min-height: 0; padding: 0">
-  <section class="ow-conn" aria-label="The device">
-    <button class="ow-back" onClick="{{ d.home }}">All work</button>
-    <h1>{{ d.name }}</h1>
-    <ul class="ow-facts"><sc-for list="{{ d.facts }}" as="f" hint-placeholder-count="4"><li>{{ f }}</li></sc-for></ul>
-    <div class="ow-acts"><sc-for list="{{ d.buttons }}" as="b" hint-placeholder-count="2"><button class="ow-btn" data-main="{{ b.main }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div>
-    <p class="ow-small" role="status">{{ d.heldWords }}</p>
+<div class="ow" style="min-height: 0; padding-bottom: 0"><main class="ow-dmain dv">
+  <div><h1>Devices</h1><p class="ow-soft">Sessions share a device by its lock: one at a time, and only with what you allow here.</p></div>
+  <sc-if value="{{ wants }}" hint-placeholder-val="{{ true }}"><div class="ow-ask"><div><b>1 session asks for a device</b><p>Cold boot with a kernel that can’t start, then a normal boot again. About 8 minutes; if the fallback fails, you hold the power button.</p></div><div><button class="ow-btn" data-main="true" onClick="{{ answer }}">Answer</button></div></div></sc-if>
+  <sc-for list="{{ devices }}" as="d" hint-placeholder-count="1">
+    <section aria-label="{{ d.name }}"><h2>{{ d.name }}</h2>
+      <ul class="ow-facts"><sc-for list="{{ d.lines }}" as="l" hint-placeholder-count="4"><li>{{ l }}.</li></sc-for>
+        <sc-if value="{{ d.ended }}" hint-placeholder-val="{{ false }}"><li>Held by <a href="OrgWork.dc.html?p.open=devices-tool">devices-tool</a>, which has ended.</li></sc-if></ul>
+      <div class="ow-acts"><button class="ow-btn" disabled="{{ d.off }}" onClick="{{ d.ask }}">Ask it now</button><button class="ow-btn" disabled="{{ d.off }}" onClick="{{ d.look }}">Show its screen</button><sc-if value="{{ d.ended }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" disabled="{{ d.off }}" aria-expanded="{{ d.breaking }}" onClick="{{ d.toggleBreak }}">Break its lock…</button></sc-if></div>
+      <p role="status" class="ow-small ow-soft">{{ d.note }}</p>
+      <sc-if value="{{ d.showBreak }}" hint-placeholder-val="{{ false }}"><form class="ow-tools" onSubmit="{{ d.breakIt }}"><h3>Break the lock on {{ d.name }}?</h3><p>Its holder’s session has ended. Breaking it frees the lock and keeps the old record on the device. Anything the holder left running or bound stays, and the next take checks for it.</p><label class="dv-field">Why, for the record<input value="{{ why }}" onInput="{{ typeWhy }}"></label><div class="ow-acts"><button class="ow-btn" type="submit" disabled="{{ noWhy }}">Break the lock</button><button class="ow-btn" data-plain="true" type="button" onClick="{{ d.toggleBreak }}">Cancel</button></div></form></sc-if>
+    </section>
+  </sc-for>
+  <section aria-label="Lend it"><h2>Lend it</h2>
+    <p class="ow-soft">Looking at a device and copying files needs no permission. These do:</p>
+    <div class="dv-acts" role="group" aria-label="What may be done"><sc-for list="{{ actions }}" as="a" hint-placeholder-count="5"><label class="dv-act"><input type="checkbox" checked="{{ a.on }}" onChange="{{ a.toggle }}"><span><b>{{ a.label }}</b><span>{{ a.what }}</span></span></label></sc-for></div>
+    <div class="dv-row" role="radiogroup" aria-label="For how long"><sc-for list="{{ lengths }}" as="l" hint-placeholder-count="4"><label class="dv-pick"><input type="radio" name="dv-length" checked="{{ l.on }}" onChange="{{ l.pick }}">{{ l.label }}</label></sc-for></div>
+    <div class="dv-row"><label>Device <select value="{{ device }}" onChange="{{ setDevice }}"><option value="note-air">note-air</option><option value="any">Any device</option></select></label>
+      <label>To <select value="{{ to }}" onChange="{{ setTo }}"><option value="any">Any session</option><sc-for list="{{ sessions }}" as="s" hint-placeholder-count="5"><option value="{{ s }}">{{ s }}</option></sc-for></select></label></div>
+    <details class="ow-tools"><summary>Another action, or your own words</summary>
+      <label class="dv-field">Other actions, with commas between them<input class="ow-mono" value="{{ more }}" onInput="{{ setMore }}"></label>
+      <label class="dv-field">What you allow, in your words<textarea rows="2" value="{{ words }}" placeholder="{{ preview }}" onInput="{{ setWords }}"></textarea></label></details>
+    <div class="ow-acts"><button class="ow-btn" data-main="true" disabled="{{ cannotLend }}" onClick="{{ lend }}">Lend it</button><p role="status" class="ow-small ow-soft">{{ lendNote }}</p></div>
   </section>
-  <div class="ow-dmain">
-    <sc-if value="{{ d.off }}" hint-placeholder-val="{{ false }}"><section><h2>Not connected</h2><p>Connect it with a USB cable to the computer that runs the hub. It shows up here by itself. Its tests wait until then.</p></section></sc-if>
-    <sc-for list="{{ d.running }}" as="t" hint-placeholder-count="0">
-      <section aria-live="polite"><h2>Runs now</h2>
-        <div class="ow-test"><div><h3>{{ t.title }}</h3><p><button class="ow-link" onClick="{{ t.openWork }}">{{ t.work }}</button></p><p class="ow-soft">{{ t.commit }}</p><p>{{ t.does }}</p><p>{{ t.hands }}</p></div><p class="ow-state">Runs now</p></div>
-      </section>
-    </sc-for>
-    <section><h2>Waiting</h2>
-      <sc-if value="{{ d.ask }}" hint-placeholder-val="{{ true }}"><div class="ow-ask"><div><b>{{ d.ask.title }}</b><p>{{ d.ask.text }}</p></div><div><sc-for list="{{ d.ask.answers }}" as="b" hint-placeholder-count="3"><button class="ow-btn" data-main="{{ b.main }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div></div></sc-if>
-      <div class="ow-acts"><sc-for list="{{ d.lend }}" as="b" hint-placeholder-count="0"><button class="ow-btn" data-main="{{ b.main }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div>
-      <sc-if value="{{ d.none }}" hint-placeholder-val="{{ false }}"><p class="ow-soft">Nothing waits.</p></sc-if>
-      <sc-for list="{{ d.waiting }}" as="t" hint-placeholder-count="3">
-        <div class="ow-test"><div><h3>{{ t.title }}</h3><p><button class="ow-link" onClick="{{ t.openWork }}">{{ t.work }}</button></p><p class="ow-soft">{{ t.commit }}</p><p>{{ t.does }}</p><p>{{ t.hands }}</p></div><p class="ow-state">{{ t.status }}</p></div>
-      </sc-for>
-    </section>
-    <section aria-live="polite"><h2>Results</h2>
-      <sc-for list="{{ d.results }}" as="r" hint-placeholder-count="2">
-        <div class="ow-test"><div><h3>{{ r.title }}</h3><p><button class="ow-link" onClick="{{ r.openWork }}">{{ r.work }}</button></p><p class="ow-soft">System {{ r.base }}, {{ r.when }}</p></div><p class="ow-state"><b class="ow-tag" data-tone="pass">{{ r.outcome }}</b><br>{{ r.older }}</p></div>
-      </sc-for>
-    </section>
-  </div>
+  <section aria-label="Allowed now"><h2>Allowed now</h2>
+    <sc-for list="{{ allowed }}" as="g" hint-placeholder-count="1"><div class="ow-test"><div><h3>{{ g.words }}</h3><p class="ow-soft">{{ g.sub }}</p></div><p class="ow-state"><button class="ow-btn" data-plain="true" onClick="{{ g.back }}">Take it back</button></p></div></sc-for>
+    <sc-if value="{{ nothing }}" hint-placeholder-val="{{ false }}"><p class="ow-soft">Nothing. Sessions may look, and have to ask for the rest.</p></sc-if>
+  </section>
+  <section aria-label="You have it in your hands?"><h2>You have it in your hands?</h2><p>{{ holdingText }}</p>
+    <div class="ow-acts"><button class="ow-btn" onClick="{{ toggleHold }}">{{ holdingLabel }}</button></div></section>
+  <section class="ow-tools dv-proposed" aria-label="Proposed, not built: results of device tests"><h2>Proposed, not built: results of device tests</h2>
+    <p class="ow-soft">The hub runs no test itself, and keeps no result. This is how results could show once it does.</p>
+    <sc-for list="{{ results }}" as="r" hint-placeholder-count="2"><div class="ow-test"><div><h3>{{ r.title }}</h3><p class="ow-soft"><span class="ow-mono">{{ r.ref }}</span> · system <span class="ow-mono">{{ r.base }}</span> · {{ r.when }}</p></div><p class="ow-state">{{ r.outcome }}</p></div></sc-for>
+  </section>
+</main>
+  <sc-if value="{{ screen }}" hint-placeholder-val="{{ false }}">
+    <div class="ow-veil"><div class="ow-screen" role="dialog" aria-modal="true" aria-label="Screen of note-air" onKeyDown="{{ screen.key }}">
+      <h2>Screen of note-air</h2>
+      <div class="ow-tablet" role="img" aria-label="A drawing that stands for the screen"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <p>It may show what’s private. It goes to this page only and isn’t stored.</p>
+      <p class="ow-small ow-soft" role="status">{{ screen.taken }}</p>
+      <div class="ow-acts"><button class="ow-btn" onClick="{{ screen.again }}">Take another</button><button class="ow-btn" data-main="true" onClick="{{ screen.close }}">Close</button></div>
+    </div></div>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1150,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"usb":{"editor":"select","options":["usb","none"],"default":"usb"},"lent":{"editor":"boolean","default":false},"holder":{"editor":"select","options":["","ended"],"default":""},"$preview":{"width":1150,"height":1700},"$states":[{"id":"free","name":"A session asks for the device"},{"id":"lent","name":"A session may use the device","props":{"lent":true}},{"id":"unplugged","name":"The device is not on USB","props":{"usb":"none"}},{"id":"ended","name":"The holder’s session has ended","props":{"holder":"ended"}}]}'>
+const ACTIONS = [['reboot', 'Restart it', 'Everything open on it closes'], ['suspend', 'Put it to sleep', 'It may need its button to wake'], ['close-apps', 'Close apps', 'What isn\u2019t saved there is lost'],
+  ['load-test', 'Load it heavily', 'It gets slow and warm for a while'], ['eye-test', 'Ask you to look', 'You say what you see on its screen']];
+const LENGTHS = [['runs', 1, 'One run'], ['runs', 5, 'Five runs'], ['hours', 1, 'An hour'], ['hours', 4, 'Four hours']];
+const LENT = { words: 'handoff-lead may use note-air for five runs: restart it.', sub: 'reboot · 4 runs left' };
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { actions: [], length: 0, device: 'note-air', to: 'any', more: '', words: '', said: '', allowed: props.lent ? [LENT] : [], holding: false, screen: 0, note: '', breaking: false, why: '', broken: false };
+  }
   renderVals() {
-    if (this.props.device) return { d: this.props.device };
-    // opened on its own: the device as the data has it, with nothing to press
-    const v = window.ORGWORK.devices[0];
-    const work = (id) => window.ORGWORK.work.find((w) => w.id === id).title;
-    const view = window.ORGDEVICE(v, { queue: [], passed: [] });
-    return { d: { name: v.name, facts: [v.usb, 'Battery ' + v.battery, 'System ' + v.base, 'Nobody holds it'], buttons: [], running: [], lend: [],
-      waiting: view.waiting.map((t) => ({ title: t.title, work: work(t.work), commit: 'For the ' + t.commit + ' of ' + t.ref + ', ' + t.by, does: 'About ' + t.minutes + ' min.', hands: t.hands, status: view.status(t) })),
-      results: v.results.map((r) => ({ title: r.title, outcome: r.outcome, work: work(r.work), when: r.when, base: r.base, older: r.current ? '' : 'For an older commit' })) } };
+    const p = this.props, st = this.state, off = p.usb === 'none';
+    // inside the Work board the board keeps what is allowed, so that it survives a look elsewhere
+    const allowed = p.allowed || st.allowed, holding = p.holding === undefined ? st.holding : !!p.holding;
+    const keep = (next, hold) => { if (p.onKeep) p.onKeep(next, hold); else this.setState({ allowed: next, holding: hold }); };
+    const others = st.more.split(',').map((a) => a.trim()).filter(Boolean), all = [...st.actions, ...others];
+    const length = LENGTHS[st.length];
+    const names = [...ACTIONS.filter(([id]) => st.actions.includes(id)).map(([, label]) => label.toLowerCase()), ...others];
+    const preview = (st.to === 'any' ? 'Any session' : st.to) + ' may use ' + (st.device === 'any' ? 'any device' : st.device) + ' for ' + length[2].toLowerCase() + ': ' + names.join(', ') + '.';
+    const said = st.words.trim() || preview;
+    const d = window.ORGWORK.devices[0];
+    const ended = p.holder === 'ended' && !st.broken;
+    return {
+      wants: p.asking === undefined ? !st.allowed.length : !!p.asking,
+      answer: () => { if (p.onNeeds) p.onNeeds(); else location.assign('OrgWork.dc.html?p.needs=open'); },
+      devices: window.ORGWORK.devices.map((v) => ({ name: v.name, lines: off ? v.offLines : ended ? [v.lines[0], 'Held by devices-tool: a screenshot test. Since 09:12. Reported 2 min ago', ...v.lines.slice(2)] : v.lines, off, ended,
+        ask: () => this.setState({ note: 'Asked ' + v.name + '. Its report is below.' }), look: () => this.setState({ screen: 1 }), note: off ? 'It isn\u2019t on USB, so it can\u2019t be asked.' : st.note,
+        breaking: String(st.breaking), showBreak: st.breaking && ended, toggleBreak: () => this.setState({ breaking: !st.breaking }),
+        breakIt: (e) => { e.preventDefault(); this.setState({ broken: true, breaking: false, note: 'The lock on ' + v.name + ' is broken. Its old record is kept on the device.' }); } })),
+      why: st.why, noWhy: !st.why.trim(), typeWhy: (e) => this.setState({ why: e.target.value }),
+      actions: ACTIONS.map(([id, label, what]) => ({ label, what, on: st.actions.includes(id), toggle: () => this.setState({ said: '', actions: st.actions.includes(id) ? st.actions.filter((a) => a !== id) : [...st.actions, id] }) })),
+      lengths: LENGTHS.map((l, i) => ({ label: l[2], on: st.length === i, pick: () => this.setState({ length: i }) })),
+      device: st.device, setDevice: (e) => this.setState({ device: e.target.value }), to: st.to, setTo: (e) => this.setState({ to: e.target.value }),
+      sessions: window.ORGWORK.sessions.map((s) => s.id), more: st.more, setMore: (e) => this.setState({ more: e.target.value }), words: st.words, setWords: (e) => this.setState({ words: e.target.value }), preview,
+      cannotLend: !all.length, lendNote: st.said || (all.length ? said : 'Choose what may be done.'),
+      lend: () => { keep([...allowed, { words: said, sub: all.join(', ') + ' \u00b7 ' + (length[0] === 'runs' ? length[1] + (length[1] === 1 ? ' run left' : ' runs left') : length[1] + ' h left') }], false); this.setState({ said: 'Allowed. ' + said, actions: [], more: '', words: '' }); },
+      allowed: allowed.map((g, i) => ({ ...g, back: () => keep(allowed.filter((x, j) => j !== i), holding) })), nothing: !allowed.length,
+      holdingText: holding ? 'Sessions keep off: nothing that needs your permission starts until you press Done.' : 'Say so, and what you allowed ends, apart from looking at the screen with you. A command that already runs isn\u2019t stopped.',
+      holdingLabel: holding ? 'Done, sessions may use it' : 'I have the device', toggleHold: () => keep(holding ? allowed : [], !holding),
+      results: d.results,
+      screen: st.screen ? { taken: st.screen === 1 ? 'Taken just now.' : 'Picture ' + st.screen + ', taken just now.', again: () => this.setState({ screen: st.screen + 1 }), close: () => this.setState({ screen: 0 }), key: (e) => { if (e.key === 'Escape') this.setState({ screen: 0 }); } } : null,
+    };
   }
 }
 </script>

@@ -73,17 +73,16 @@
 .ok-bar b { display: block; font-size: 17px; font-weight: 600; line-height: 1.35; }
 .ok-bar small { display: block; font-size: 13.5px; color: var(--ink-soft); }
 .ok-needs > .ok-bar + .ok-bar, .ok-needs > :is(div, p) + .ok-bar { border-top: 1px solid var(--line); }
-.ok-ops, .ok-clashes { display: flex; flex-direction: column; gap: 12px; padding: 0 20px 16px; }
-.ok-op, .ok-clash { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
-.ok-op header, .ok-clash header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
-.ok-op h3, .ok-clash h3 { font-size: 16px; font-weight: 600; }
+.ok-ops { display: flex; flex-direction: column; gap: 12px; padding: 0 20px 16px; }
+.ok-op { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ok-op header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.ok-op h3 { font-size: 16px; font-weight: 600; }
 .ok-ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ok-ba > div { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border-radius: 12px; background: var(--ground); }
 .ok-ba > div > b { font-size: 13px; color: var(--ink-soft); }
 .ok-ba small { display: block; font-size: 13px; color: var(--ink-soft); }
 .ok-ba [data-side="after"] { background: var(--pass-bg); }
 .ok-ba [data-side="after"] > b { color: var(--pass); }
-.ok-clash .ok-claim { font-weight: 600; font-size: 16px; }
 .ok-why { font-size: 14.5px; }
 .ok-op[data-verdict="no"] [data-side="after"] { background: var(--ground); text-decoration: line-through; }
 .ok-verdict, .ok-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -233,7 +232,7 @@
   .ok-detail, .ok-main[data-view="topic"] .ok-detail { padding: 14px; }
   .ok dl > div { grid-template-columns: minmax(0, 1fr); }
   .ok-bar, .ok-form { padding-inline: 14px; }
-  .ok-ops, .ok-clashes { padding-inline: 14px; }
+  .ok-ops { padding-inline: 14px; }
   .ok-legend li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .ok-trayopen li { grid-template-columns: minmax(0, 1fr) auto; }
   .ok-trayopen li > span:first-child { grid-column: 1 / -1; }
@@ -259,3 +258,7 @@
   .ok-main[data-view="results"] .ok-says, .ok-main[data-view="results"] .ok-ideas { display: none; }
   .ok-main[data-view="results"] .ok-filebtn { grid-column: 2; }
 }
+
+/* a topic with what can be done with all of its notes */
+.kn-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.kn-line > span { flex: 1 1 260px; }

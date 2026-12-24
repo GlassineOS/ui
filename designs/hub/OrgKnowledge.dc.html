@@ -17,13 +17,7 @@
 <link rel="stylesheet" href="orgknow.css">
 </helmet>
 <div class="ow ok" data-theme="{{ theme }}" data-tab="work" data-view="{{ view }}" data-pins="{{ hasPins }}">
-  <header class="ow-top">
-    <strong>GlassineOS</strong>
-    <nav aria-label="Main">
-      <a href="OrgWork.dc.html">Work</a><a href="OrgRoadmap.dc.html">Roadmap</a><a href="OrgKnowledge.dc.html" aria-current="page">Knowledge</a><a href="OrgWorkflows.dc.html">Workflows</a>
-    </nav>
-    <span class="ow-small ow-soft">{{ waitingWords }}</span>
-  </header>
+  <dc-import name="OrgBar" here="knowledge"></dc-import>
   <div class="ow-body">
     <aside class="ow-rail" aria-label="Sessions"><dc-import name="OrgRail"></dc-import></aside>
 
@@ -64,7 +58,8 @@
         <section class="ok-buddy" aria-label="Archivist" data-dock="{{ isTopic }}">
           <div class="ok-bhead"><i class="ow-face" data-fam="organise" aria-hidden="true">AV</i><div><h2>Archivist</h2><p class="ow-small ow-soft">{{ buddy.at }}</p></div></div>
           <p class="ok-says">{{ buddy.says }}</p>
-          <form class="ok-ask" onSubmit="{{ ask }}"><input aria-label="Ask, or tell me something to remember" placeholder="Ask, or tell me something to remember" autocomplete="off" maxlength="500" value="{{ wish }}" onInput="{{ setWish }}"><button class="ow-btn" type="submit">Ask</button></form>
+          <form class="ok-ask" onSubmit="{{ ask }}"><input aria-label="Ask, or tell me something to remember" placeholder="Ask, or tell me something to remember" autocomplete="off" maxlength="500" value="{{ wish }}" onInput="{{ setWish }}"><button class="ow-btn" type="submit">{{ buddy.button }}</button></form>
+          <p class="ow-small ow-soft">{{ buddy.goes }}</p>
           <div class="ok-ideas"><sc-for list="{{ buddy.ideas }}" as="i" hint-placeholder-count="3"><button onClick="{{ i.go }}">{{ i.text }}<small>{{ i.why }}</small></button></sc-for></div>
           <p class="ok-says ok-reply" role="status">{{ buddy.reply }}</p>
           <sc-if value="{{ buddy.file }}" hint-placeholder-val="{{ false }}"><button class="ow-btn ok-filebtn" onClick="{{ buddy.file }}">Put my words in a new note</button></sc-if>
@@ -96,25 +91,20 @@
                 </div>
               </sc-if>
             </sc-if>
-            <sc-if value="{{ applied }}" hint-placeholder-val="{{ false }}"><p class="ok-done" role="status">{{ applied }}</p></sc-if>
-            <sc-if value="{{ hasClash }}" hint-placeholder-val="{{ true }}">
-              <button class="ok-bar" aria-expanded="{{ clashOpen }}" onClick="{{ toggleClash }}"><span><b>{{ clashTitle }}</b><small>{{ clashSub }}</small></span><i class="ok-chev" aria-hidden="true"></i></button>
-              <sc-if value="{{ clashShown }}" hint-placeholder-val="{{ false }}">
-                <div class="ok-clashes">
-                  <sc-for list="{{ clashes }}" as="g" hint-placeholder-count="2">
-                    <article class="ok-clash"><header><h3>{{ g.about }}</h3><span class="ow-small ow-soft">{{ g.topic }}</span></header>
-                      <div class="ok-ba"><sc-for list="{{ g.sides }}" as="s" hint-placeholder-count="2"><div><b>{{ s.who }}</b><p class="ok-claim">{{ s.text }}</p><p class="ow-small">{{ s.evidence }}</p><p class="ow-small ow-soft">{{ s.date }}</p><span class="ok-where" data-pub="{{ s.pub }}">{{ s.where }}</span></div></sc-for></div>
-                      <div class="ok-acts"><sc-for list="{{ g.acts }}" as="a" hint-placeholder-count="3"><button class="ow-btn" aria-expanded="{{ a.on }}" onClick="{{ a.go }}">{{ a.label }}</button></sc-for></div>
-                      <sc-if value="{{ g.then }}" hint-placeholder-val="{{ false }}"><div class="ok-panel"><sc-for list="{{ g.then.lines }}" as="l" hint-placeholder-count="2"><p>{{ l }}</p></sc-for><sc-if value="{{ g.then.go }}" hint-placeholder-val="{{ true }}"><button class="ow-btn" data-main="true" onClick="{{ g.then.go }}">{{ g.then.yes }}</button></sc-if></div></sc-if>
-                    </article>
-                  </sc-for>
-                </div>
-              </sc-if>
-            </sc-if>
+            <sc-if value="{{ applied }}" hint-placeholder-val="{{ false }}"><div class="ok-done" role="status"><p>{{ applied }}</p><div class="ok-acts"><sc-for list="{{ appliedTopics }}" as="t" hint-placeholder-count="2"><button class="ok-link" onClick="{{ t.go }}">Open topic {{ t.name }}</button></sc-for></div></div></sc-if>
           </section>
         </sc-if>
 
         <sc-if value="{{ showAdd }}" hint-placeholder-val="{{ true }}">
+          <section class="ok-add"><button class="ok-bar" aria-expanded="{{ upkeepOpen }}" onClick="{{ toggleUpkeep }}"><span><b>Keep notes useful</b><small>Compact them, or sweep them for the docs and issues</small></span><i class="ok-chev" aria-hidden="true"></i></button>
+            <sc-if value="{{ upkeep }}" hint-placeholder-val="{{ false }}">
+              <div class="ok-form">
+                <p class="ow-small">Compact: an Archivist proposes changes (merge, distil, supersede, answer), each with its exact command, and you apply them. Nothing is deleted. Sweep: a docs writer drafts issues for what belongs in the docs.</p>
+                <ul class="ok-legend"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><li><span class="ok-sure" data-tone="{{ l.tone }}"><i aria-hidden="true">{{ l.mark }}</i>{{ l.word }}</span><span>{{ l.what }}</span></li></sc-for></ul>
+                <sc-for list="{{ upkeep.rows }}" as="u" hint-placeholder-count="4"><div class="kn-line"><span>{{ u.words }}</span><button class="ow-btn" aria-label="{{ u.compactLabel }}" onClick="{{ u.compact }}">Compact</button><button class="ow-btn" aria-label="{{ u.sweepLabel }}" onClick="{{ u.sweep }}">Sweep</button></div></sc-for>
+              </div>
+            </sc-if>
+          </section>
           <section class="ok-add" data-on="{{ addOpen }}">
             <button class="ok-bar" aria-expanded="{{ addOpen }}" onClick="{{ toggleAdd }}"><span><b>Add a note</b><small>Stays on this computer. Say how you know it.</small></span><i class="ok-chev" aria-hidden="true"></i></button>
             <sc-if value="{{ add }}" hint-placeholder-val="{{ false }}">
@@ -191,7 +181,7 @@
                             <sc-if value="{{ r.detail.panel.by }}" hint-placeholder-val="{{ false }}"><label class="ok-field">{{ r.detail.panel.by.label }}<select value="{{ r.detail.panel.by.value }}" onChange="{{ r.detail.panel.by.set }}"><sc-for list="{{ r.detail.panel.by.options }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label></sc-if>
                             <sc-if value="{{ r.detail.panel.why }}" hint-placeholder-val="{{ false }}"><label class="ok-field">{{ r.detail.panel.why.label }}<input maxlength="200" value="{{ r.detail.panel.why.value }}" onInput="{{ r.detail.panel.why.set }}"></label></sc-if>
                             <sc-if value="{{ r.detail.panel.cmd }}" hint-placeholder-val="{{ false }}"><div class="ok-cmd"><code>{{ r.detail.panel.cmd }}</code><button class="ow-btn" data-plain="true" onClick="{{ r.detail.panel.copy }}">{{ r.detail.panel.copyWords }}</button></div></sc-if>
-                            <sc-if value="{{ r.detail.panel.go }}" hint-placeholder-val="{{ false }}"><div class="ok-acts"><button class="ow-btn" data-main="{{ r.detail.panel.ready }}" data-confirm="true" disabled="{{ r.detail.panel.notReady }}" onClick="{{ r.detail.panel.go }}">{{ r.detail.panel.yes }}</button><span class="ow-small">{{ r.detail.panel.missing }}</span></div></sc-if>
+                            <sc-if value="{{ r.detail.panel.go }}" hint-placeholder-val="{{ false }}"><div class="ok-acts"><button class="ow-btn" data-main="{{ r.detail.panel.ready }}" data-confirm="true" disabled="{{ r.detail.panel.notReady }}" onClick="{{ r.detail.panel.go }}">{{ r.detail.panel.yes }}</button><button class="ow-btn" data-plain="true" onClick="{{ r.detail.panel.cancel }}">Cancel</button><span class="ow-small">{{ r.detail.panel.missing }}</span></div></sc-if>
                           </div>
                         </sc-if>
                         <sc-if value="{{ r.detail.done }}" hint-placeholder-val="{{ false }}"><p class="ok-done" role="status">{{ r.detail.done }}</p></sc-if>
@@ -211,7 +201,7 @@
               </section>
             </sc-if>
           </sc-if>
-          <p class="ow-small ow-soft ok-fine">What the docs say is shortened from docs.glassine.org as of commit {{ commit }}, with its real dates. The notes, research reports, proposals and sessions are examples: there are no notes yet. Saving, publishing and research are played on this board.</p>
+          <p class="ow-small ow-soft ok-fine">What the docs say is shortened from docs.glassine.org as of commit {{ commit }}, with its real dates. The notes, research reports, proposals and sessions are examples: there are no notes yet. Saving and research are played on this board.</p>
         </div>
 
         <sc-if value="{{ tray }}" hint-placeholder-val="{{ false }}">
@@ -237,7 +227,7 @@
   <nav class="ow-bar" aria-label="Phone"><button onClick="{{ openWork }}">Work</button><button onClick="{{ openSessions }}">Sessions</button><button onClick="{{ openSteward }}">Steward</button></nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"text","default":""},"row":{"editor":"text","default":""},"demo":{"editor":"select","options":["","propose","disagree","results","nothing","limit","add","pins","report"],"default":""},"notes":{"editor":"select","options":["ok","empty","missing","failed"],"default":"ok"},"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"$preview":{"width":1440,"height":1900},"$states":[{"id":"home","name":"Topics and what waits"},{"id":"topic","name":"A topic","props":{"open":"storage"}},{"id":"claim","name":"A note opened","props":{"open":"storage","row":"c10"}},{"id":"disagree","name":"Claims that disagree","props":{"demo":"disagree"}},{"id":"propose","name":"Proposed changes under review","props":{"demo":"propose"}},{"id":"results","name":"Search results","props":{"demo":"results"}},{"id":"nothing","name":"Nothing found","props":{"demo":"nothing"}},{"id":"limit","name":"More than 100 notes match","props":{"demo":"limit"}},{"id":"add","name":"Add a note, a guess refused","props":{"demo":"add"}},{"id":"pins","name":"Pinned, a posting session refused","props":{"open":"storage","demo":"pins"}},{"id":"report","name":"A research report","props":{"demo":"report"}},{"id":"empty","name":"No notes yet","props":{"notes":"empty"}},{"id":"broken","name":"The notes tool failed","props":{"notes":"failed"}},{"id":"missing","name":"The notes tool is missing","props":{"notes":"missing"}},{"id":"night","name":"At night","props":{"scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink"}}]}'>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"text","default":""},"row":{"editor":"text","default":""},"archivist":{"editor":"select","options":["","running"],"default":""},"demo":{"editor":"select","options":["","propose","results","nothing","limit","add","pins","report"],"default":""},"notes":{"editor":"select","options":["ok","empty","missing","failed"],"default":"ok"},"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"$preview":{"width":1440,"height":1900},"$states":[{"id":"home","name":"Topics and what waits"},{"id":"topic","name":"A topic","props":{"open":"storage"}},{"id":"claim","name":"A note opened","props":{"open":"storage","row":"c10"}},{"id":"propose","name":"Proposed changes under review","props":{"demo":"propose"}},{"id":"results","name":"Search results","props":{"demo":"results"}},{"id":"nothing","name":"Nothing found","props":{"demo":"nothing"}},{"id":"limit","name":"More than 100 notes match","props":{"demo":"limit"}},{"id":"add","name":"Add a note, a guess refused","props":{"demo":"add"}},{"id":"pins","name":"Pinned, a posting session refused","props":{"open":"storage","demo":"pins"}},{"id":"report","name":"A research report","props":{"demo":"report"}},{"id":"empty","name":"No notes yet","props":{"notes":"empty"}},{"id":"broken","name":"The notes tool failed","props":{"notes":"failed"}},{"id":"missing","name":"The notes tool is missing","props":{"notes":"missing"}},{"id":"night","name":"At night","props":{"scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink"}}]}'>
 const HOW = {
   decided: ['◆', 'Decided', 'go'], user: ['◆', 'You decided', 'go'], seen: ['✓', 'Seen on a device', 'pass'],
   inferred: ['∴', 'Follows from', 'run'], guess: ['?', 'Guess', 'back'], open: ['?', 'Open question', 'back'], archive: ['≈', 'Not reviewed', 'soft'],
@@ -272,7 +262,7 @@ class Component extends DCLogic {
     const K = window.ORGKNOW, demo = props.demo || '';
     const q = demo === 'results' ? 'storage' : demo === 'nothing' ? 'why LUT version 3' : demo === 'limit' ? 'storage' : '';
     const st = {
-      open: props.open || '', rows: {}, sel: '', panel: null, gone: {}, added: [], verdict: {}, applied: '', opsOpen: demo === 'propose', clashOpen: demo === 'disagree', clashAct: {},
+      open: props.open || '', rows: {}, sel: '', panel: null, gone: {}, added: [], verdict: {}, applied: '', opsOpen: demo === 'propose', appliedTopics: [], upkeep: false,
       typed: q, q, where: { docs: true, notes: true, work: true }, more: false, mode: 'meaning', repos: {}, openOnly: true, layout: 'ranked', fresh: false, freshDone: {}, updating: false,
       pins: {}, tray: '', useKind: '', started: '', research: '', planned: '', weakOpen: false, folds: {}, add: null, addedMsg: '', wish: '', reply: '', done: {}, copied: '', retried: false, limit: demo === 'limit',
     };
@@ -310,7 +300,6 @@ class Component extends DCLogic {
     lost.delete(id);
     return [...lost];
   }
-  clashes() { const cur = this.currentSet(); return window.ORGKNOW.disagree.filter((g) => cur.has(g.a) && cur.has(g.b)); }
   opsLeft() { return this.noNotes() || this.state.applied ? [] : window.ORGKNOW.ops; }
   topicName(id) { for (const [, ts] of window.ORGKNOW.areas) { const t = ts.find((x) => x[0] === id); if (t) return t[1]; } return id; }
   // AREA/TOPIC, as the notes tool names it
@@ -343,17 +332,15 @@ class Component extends DCLogic {
   // ---- rows ----
   claimRow(c, cur, marks, why) {
     const st = this.state, [mark, word, tone, label] = this.status(c, cur), gone = st.gone[c.id];
-    const clash = this.clashes().some((g) => g.a === c.id || g.b === c.id);
     const tags = [];
-    if (clash) tags.push({ tone: 'fail', text: 'Disagrees' });
-    if (c.stale && !gone) tags.push({ tone: 'back', text: 'May be out of date' });
-    if (c.track) tags.push({ tone: 'run', text: 'Tracked in ' + c.track });
+    const under = c.doc || gone ? 0 : this.wouldLose(c.id).length;
+    if (under) tags.push({ tone: 'soft', text: under + ' rest on it' });
     if (why) tags.push({ tone: 'soft', text: why });
-    const src = c.doc ? 'Docs' : c.how === 'seen' ? 'Note, seen on a system' : c.how === 'user' ? 'Note, your word' : c.how === 'archive' ? 'Note from an old archive' : 'Note';
+    const src = c.doc ? (c.how === 'seen' && c.date ? 'Says it was verified on ' + when(c.date) : 'Gives no date') : c.how === 'seen' ? 'Note, seen on a system' : c.how === 'user' ? 'Note, your word' : c.how === 'archive' ? 'Note from an old archive' : 'Note';
     const open = !!st.rows[c.id];
     const text = gone && gone.kind === 'deleted' ? c.id + ': text removed' : c.text;
     return {
-      id: c.id, mark, word, tone, parts: marked(text, marks), tags, meta: src + (c.date ? ', ' + when(c.date) : '') + (why ? ', ' + this.topicName(c.topic) : ''),
+      id: c.id, mark: c.doc && !gone ? '¶' : mark, word: c.doc && !gone ? 'Docs say' : word, tone: c.doc && !gone ? 'soft' : tone, parts: marked(text, marks), tags, meta: src + (c.date && !c.doc ? ', ' + when(c.date) : '') + (why ? ', ' + this.topicName(c.topic) : ''),
       where: c.doc ? 'Published' : 'Only on this computer', pub: String(!!c.doc), dim: String(!!gone || label === 'HISTORY'),
       expanded: String(open), toggle: () => this.setState((s) => ({ rows: { ...s.rows, [c.id]: !s.rows[c.id] }, sel: s.rows[c.id] ? '' : c.id, panel: null, reply: '' })),
       detail: open ? this.detail(c, cur, label) : null,
@@ -381,9 +368,11 @@ class Component extends DCLogic {
     const pinned = !!st.pins[c.id];
     const acts = [{ key: 'pin', label: pinned ? 'Pinned ✓' : 'Pin for a session', main: 'false', on: null, pressed: String(pinned), go: () => this.togglePin(c.id) }];
     if (c.how === 'open' || c.how === 'guess') acts.push(act('research', 'Research this', true));
-    if (!gone) {
-      if (c.doc) acts.push(act('correct', 'Propose a correction'));
-      else acts.push(act('correct', 'Correct'), act('retract', 'Retract'), act('delete', 'Delete'), act('publish', 'Publish to the docs'));
+    if (c.doc) acts.push(...this.docActs(c.page));
+    else if (!gone) {
+      acts.push(act('correct', 'Correct'));
+      if (c.how === 'open' || c.how === 'guess') acts.push(act('close', 'Close'));
+      acts.push(act('retract', 'Retract'), act('delete', 'Delete'));
     }
     if (!c.doc) acts.push(act('command', 'Copy the command'));
     return { pairs, links, raw, sessions: null, acts, panel: p ? this.panel(c, cur, p) : null, done: st.done[c.id] || '' };
@@ -405,11 +394,11 @@ class Component extends DCLogic {
     } else if (p.kind === 'delete') {
       if (!p.why.trim()) need.push('a reason');
       out = { title: 'Delete ' + c.id + ': the words are taken out', lines: ['Only the id, the date and your reason stay. The notes’ own history on this computer still has the words.', ...losing], why: { label: 'Reason', value: p.why, set: set('why') },
-        cmd: 'tools/notes set ' + topic + ' --delete ' + c.id + ' --why ' + quote(p.why || '…'), yes: 'Delete', go: () => this.drop(c.id, 'deleted', p.why.trim()) };
-    } else if (p.kind === 'correct' && c.doc) {
-      if (!p.text.trim() || p.text.trim() === c.text) need.push('the new words');
-      out = { title: 'Propose a correction to the docs', lines: ['This opens a pull request on the docs for you to review. The published page does not change until you merge it.'], words: { label: 'What it should say', value: p.text, set: set('text') },
-        yes: 'Draft the pull request', go: () => done('Drafted (played on this board): a pull request on the docs waits for your review.') };
+        cmd: 'tools/notes set ' + topic + ' --delete ' + c.id + ' --why ' + quote(p.why || '…'), yes: 'Delete for good', go: () => this.drop(c.id, 'deleted', p.why.trim()) };
+    } else if (p.kind === 'close') {
+      if (!p.why.trim()) need.push('a reason');
+      out = { title: 'Close ' + c.id + ': it moves to History', why: { label: 'Reason', value: p.why, set: set('why') },
+        cmd: 'tools/notes set ' + topic + ' --close ' + c.id + ' --why ' + quote(p.why || '…'), yes: 'Close it', go: () => this.drop(c.id, 'replaced', p.why.trim()) };
     } else if (p.kind === 'correct') {
       if (!p.text.trim() || p.text.trim() === c.text) need.push('the new words');
       out = { title: 'Correct ' + c.id + ': the new words replace it, marked as your decision', lines: ['The old words move to History.', ...losing], words: { label: 'What it should say', value: p.text, set: set('text') },
@@ -418,12 +407,6 @@ class Component extends DCLogic {
           this.setState((s) => ({ added: [...s.added, { id, topic: here, how: 'user', text: p.text.trim(), date: '2026-12-24', doc: false }] }));
           this.drop(c.id, 'replaced', 'Replaced by ' + id);
         } };
-    } else if (p.kind === 'publish') {
-      const local = (c.rests || []).filter((r) => !this.claim(r).doc);
-      const stop = !cur.has(c.id) ? 'Only a current claim can be published.' : this.clashes().some((g) => g.a === c.id || g.b === c.id) ? 'It disagrees with another claim. Settle that first.' : local.length ? 'It rests on ' + local.join(', ') + ', which is only on this computer. Publish that first.' : '';
-      out = stop ? { title: 'This can’t be published yet', lines: [stop] }
-        : { title: 'Publish to the docs: it becomes a pull request you review', lines: ['Checked before: it is current, and nothing it rests on is private.', 'Checked before: the scan for serial numbers, addresses and home paths. It catches patterns, not sentences, so read the words yourself.', 'The docs are public. Once merged, anyone can read it.'],
-          yes: 'Draft the pull request', go: () => done('Drafted (played on this board). The note stays only on this computer until you merge the pull request.') };
     } else if (p.kind === 'research') {
       if (!p.text.trim()) need.push('a question');
       out = { title: 'Research this', lines: ['The session reads only, hands in a report and posts nothing.'], words: { label: 'Question', value: p.text, set: set('text') },
@@ -434,6 +417,7 @@ class Component extends DCLogic {
     }
     const full = { ...base, ...out };
     full.hasLines = full.lines.length > 0;
+    full.cancel = () => this.setState({ panel: null });
     full.copy = () => this.copy(full.cmd, c.id + p.kind);
     full.ready = String(!need.length); full.notReady = need.length > 0; full.missing = need.length ? 'Still needed: ' + need.join(' and ') + '.' : '';
     return full;
@@ -445,15 +429,20 @@ class Component extends DCLogic {
       expanded: String(open), toggle: () => this.setState((s) => ({ rows: { ...s.rows, [id]: !s.rows[id] }, sel: '', panel: null })),
       detail: open ? { pairs, links: (more && more.links) || [], raw: (more && more.raw) || '', sessions: (more && more.sessions) || null, acts: (more && more.acts) || [], panel: null, done: this.state.done[id] || '' } : null };
   }
+  docActs(page) {
+    const plain = (key, label, go) => ({ key, label, main: 'false', on: null, pressed: null, go });
+    return [plain('open', 'Open on docs.glassine.org', () => location.assign('https://docs.glassine.org/' + page)),
+      plain('report', 'Report it as wrong', () => location.assign('Launch.dc.html'))];
+  }
   pinAct(id) { const on = !!this.state.pins[id]; return { key: 'pin', label: on ? 'Pinned ✓' : 'Pin for a session', main: 'false', on: null, pressed: String(on), go: () => this.togglePin(id) }; }
   decisionRow(d, marks, why) {
     const proposed = d.status.startsWith('Proposed');
     return this.plainRow(d.id, proposed ? '○' : '◆', proposed ? 'Proposed' : 'Decided', proposed ? 'back' : 'go', d.n + ': ' + d.title, d.status + (why ? ', ' + why : ''), true,
-      [{ k: 'What it means', v: d.text }, { k: 'Page', v: 'docs.glassine.org/' + d.page }], { marks, raw: d.id + ' · docs@' + window.ORGKNOW.commit + ' · ' + d.page, acts: [this.pinAct(d.id)] });
+      [{ k: 'What it means', v: d.text }, { k: 'Page', v: 'docs.glassine.org/' + d.page }], { marks, raw: d.id + ' · docs@' + window.ORGKNOW.commit + ' · ' + d.page, acts: [this.pinAct(d.id), ...this.docActs(d.page)] });
   }
   deadRow(x, marks, why) {
     return this.plainRow(x.id, '✕', 'Didn’t work', 'fail', x.title, 'Dead end, ' + when(x.date) + (why ? ', ' + why : ''), true,
-      [{ k: 'Tried', v: x.tried }, { k: 'Why it stopped', v: x.why }, { k: 'What we do instead', v: x.instead }], { marks, raw: 'docs@' + window.ORGKNOW.commit + ' · ' + x.page, acts: [this.pinAct(x.id)] });
+      [{ k: 'Tried', v: x.tried }, { k: 'Why it stopped', v: x.why }, { k: 'What we do instead', v: x.instead }], { marks, raw: 'docs@' + window.ORGKNOW.commit + ' · ' + x.page, acts: [this.pinAct(x.id), ...this.docActs(x.page)] });
   }
   sessionsOf(work) {
     return window.ORGWORK.sessions.filter((s) => s.work === work).map((s) => ({ who: s.who, doing: s.doing, family: s.family, live: s.ask ? 'waits' : s.live, face: window.ORGFACES[s.who], href: 'OrgWork.dc.html?p.open=' + s.id }));
@@ -492,7 +481,7 @@ class Component extends DCLogic {
   counts(topic, cur) {
     const mine = this.claims().filter((c) => c.topic === topic && !this.state.gone[c.id]);
     return { known: mine.filter((c) => cur.has(c.id)).length, open: mine.filter((c) => ['open', 'guess', 'archive'].includes(c.how)).length,
-      clash: this.clashes().some((g) => g.topic === topic), stale: mine.some((c) => c.stale) };
+ };
   }
   topicBlocks(id, cur) {
     const K = window.ORGKNOW, st = this.state, mine = this.claims().filter((c) => c.topic === id);
@@ -521,50 +510,35 @@ class Component extends DCLogic {
     const rows = K.reports.map((r) => this.plainRow(r.id, '▤', 'Report', 'run', r.q, 'Researcher, ' + r.when, false,
       [{ k: 'Answer', v: r.answer }, { k: 'Not settled', v: r.open }, { k: 'Sources', v: r.sources.join(', ') }], { acts: [
         { key: 'follow', label: 'Follow up', main: 'true', on: null, pressed: null, go: () => this.setState((s) => ({ done: { ...s.done, [r.id]: 'Planned (played): a research session gets this report by its id, not its text.' } })) },
-        { key: 'keep', label: 'Keep as notes', main: 'false', on: null, pressed: null, go: () => {
-          if (this.state.added.some((c) => c.from === r.id)) return;
-          const id = this.newId();
-          this.setState((s) => ({ added: [...s.added, { id, topic: r.keep.topic, how: 'open', text: r.keep.text, date: '2026-12-24', doc: false, from: r.id, docsay: 'From the research report of ' + r.when + '.' }],
-            done: { ...s.done, [r.id]: 'Kept as an open question in ' + this.topicName(r.keep.topic) + '. Nothing became current: a report is not a check.' } }));
-        } },
+        { key: 'keep', label: 'Keep as a note', main: 'false', on: null, pressed: null, go: () => this.setState({ add: { text: r.keep.text, topic: r.keep.topic, under: 'open', how: 'guess', base: '', cmd: '', from: {} }, addedMsg: '' }) },
       ] }));
     return { title: 'Research reports', sub: 'What a Researcher session handed in and you kept', tone: 'soft', plain: true, fold: null, expanded: null, groups: [{ name: '', rows }] };
   }
   // ---- the Archivist ----
   buddy(cur) {
-    const st = this.state, K = window.ORGKNOW;
+    const st = this.state;
     const idea = (text, why, go) => ({ text, why, go });
-    const file = st.reply && st.asked ? () => this.setState({ add: { text: st.asked, topic: st.open || 'storage', under: 'open', how: 'guess', base: '', cmd: '', from: {} }, reply: '', addedMsg: '' }) : null;
-    const clashes = this.clashes(), ops = this.opsLeft();
-    let at, says, ideas = [];
-    const sel = st.sel && this.claim(st.sel);
+    const launch = () => location.assign('Launch.dc.html');
+    const running = this.props.archivist === 'running';
+    const live = this.claims().filter((c) => !c.doc && !st.gone[c.id]);
+    const known = live.filter((c) => cur.has(c.id)).length, openN = live.filter((c) => ['open', 'guess'].includes(c.how)).length;
+    const topics = new Set(live.map((c) => c.topic)).size;
+    let at = 'Keeps the notes tidy', says, ideas = [];
     if (this.noNotes()) {
-      at = 'Nothing to tidy'; says = this.props.notes === 'empty' ? 'There are no notes yet. Tell me something worth keeping and say how you know it.' : 'I can’t read the notes right now, so I only have the public docs.';
-    } else if (st.open && sel) {
-      const [, word] = this.status(sel, cur), clash = clashes.find((g) => g.a === sel.id || g.b === sel.id), under = this.wouldLose(sel.id).length;
-      at = 'Looking at “' + (sel.text.length > 44 ? sel.text.slice(0, 44).replace(/\s+\S*$/, '') + '…' : sel.text) + '”';
-      says = word + '. ' + (clash ? 'It disagrees with another claim.' : sel.stale ? 'It was seen on an older system and may be out of date.' : sel.doc ? 'It is published, so a change goes through a pull request.' : under ? n(under, 'claim') + ' rest on it.' : 'Nothing rests on it.');
-      if (clash) ideas.push(idea('Compare the two', 'They cannot both hold', () => this.go({ open: '', q: '', typed: '', clashOpen: true })));
-      if (sel.how === 'open' || sel.how === 'guess') ideas.push(idea('Research it', 'Nobody has settled it', () => this.openClaim(sel.id, 'research')));
-      if (sel.doc) ideas.push(idea('Propose a correction', 'If a device shows otherwise', () => this.openClaim(sel.id, 'correct')));
-      else if (!st.gone[sel.id]) { if (cur.has(sel.id)) ideas.push(idea('Publish it to the docs', 'You review it first', () => this.openClaim(sel.id, 'publish'))); ideas.push(idea('Retract it', under ? n(under, 'claim') + ' would go with it' : 'If it turned out wrong', () => this.openClaim(sel.id, 'retract'))); }
+      says = this.props.notes === 'empty' ? 'There are no notes yet. Tell me something worth keeping and say how you know it.' : 'I can\u2019t read the notes, so I only have the public docs.';
     } else if (st.open) {
-      const c = this.counts(st.open, cur), open = this.claims().find((x) => x.topic === st.open && ['open', 'guess'].includes(x.how) && !st.gone[x.id]);
+      const first = live.find((x) => x.topic === st.open && ['open', 'guess'].includes(x.how));
       at = 'Looking at ' + this.topicName(st.open);
-      says = c.clash ? 'Two claims here cannot both hold.' : c.stale ? 'One note here may be out of date.' : 'Choose a row and I’ll say what rests on it.';
-      if (c.clash) ideas.push(idea('Settle the disagreement', 'Both count as current', () => this.go({ open: '', q: '', typed: '', clashOpen: true })));
-      if (open) ideas.push(idea('Research the open question', open.text, () => this.openClaim(open.id, 'research')));
-      if (K.history.some((h) => h.topic === st.open)) ideas.push(idea('Compact this topic', 'It has old lines in History', () => this.setState({ reply: 'A compaction is its own session: it proposes changes under Needs you, and nothing changes until you apply them. (Played on this board.)', asked: '' })));
+      says = first ? 'There is an open question here.' : 'Open a note and I can tell you what rests on it.';
+      if (first) ideas.push(idea('Research the open question', first.text, () => this.openClaim(first.id, 'research')));
+      ideas.push(idea('Compact this topic', 'Proposes changes you apply', launch), idea('Sweep this topic', 'Drafts issues for what belongs in the docs', launch));
     } else {
-      at = 'Keeps the notes tidy';
-      says = clashes.length ? 'I found ' + n(clashes.length, 'pair') + ' of claims that cannot both hold' + (ops.length ? ', and ' + n(ops.length, 'change') + ' to propose.' : '.') : ops.length ? 'I have ' + n(ops.length, 'change') + ' to propose.' : 'Nothing is in conflict. I’m watching for notes that age.';
-      const g = clashes.find((x) => x.id === 'g1');
-      if (g) ideas.push(idea('A note says HS400, the docs say HS200', 'One of them is wrong', () => this.setState({ clashOpen: true, reply: '' })));
-      if (ops.length) ideas.push(idea('Close the question about the stray tap', 'A device run answers it', () => this.setState({ opsOpen: true, reply: '' })));
-      if (cur.has('c13')) ideas.push(idea('Publish the note about /home', 'It has held for over three weeks', () => this.openClaim('c13', 'publish')));
-      ideas.push(idea('Compact Display and e-ink engine', 'Old and doubtful lines sit there', () => this.openTopic('display')));
+      says = n(known, 'thing') + ' known and ' + n(openN, 'open question') + ' in ' + n(topics, 'topic') + '.';
+      if (this.opsLeft().length) ideas.push(idea('Look at the proposed changes', 'Nothing changes until you apply them', () => this.setState({ opsOpen: true, reply: '' })));
+      ideas.push(idea('Compact all notes', 'Proposes changes you apply', launch), idea('Sweep all notes', 'Drafts issues for what belongs in the docs', launch));
     }
-    return { at, says, reply: st.reply, ideas: ideas.slice(0, 3), file };
+    return { at, says, reply: st.reply, ideas: ideas.slice(0, 3), file: null, button: running ? 'Send' : 'Start',
+      goes: running ? 'Goes to the Archivist session that is running (Idle).' : 'No Archivist is running. What you type starts one: Launch opens first, and you read it before it runs.' };
   }
   // ---- adding ----
   addVals(cur) {
@@ -608,8 +582,7 @@ class Component extends DCLogic {
     const topicIds = K.areas.flatMap(([, ts]) => ts.map((t) => t[0]));
     const all = this.claims(), known = all.filter((c) => cur.has(c.id)).length;
     const openN = all.filter((c) => !st.gone[c.id] && ['open', 'guess', 'archive'].includes(c.how)).length;
-    const clashes = this.clashes(), ops = this.opsLeft();
-    const waiting = window.ORGWORK.sessions.filter((s) => s.ask).length + (ops.length ? 1 : 0) + (clashes.length ? 1 : 0);
+    const ops = this.opsLeft();
 
     // proposals
     const kept = ops.filter((o) => st.verdict[o.id] === 'keep'), refused = ops.filter((o) => st.verdict[o.id] === 'no'), left = ops.length - kept.length - refused.length;
@@ -623,7 +596,7 @@ class Component extends DCLogic {
         if (o.id === 'p2') fresh(o.topic, o.after, 'seen', { base: '20261222-example', cmd: 'suspend, resume, watch for a tap' });
         if (o.id === 'p4') fresh(o.topic, o.after, 'user');
       });
-      this.setState({ gone, added, opsOpen: false, applied: 'Applied ' + n(kept.length, 'change') + '.' + (refused.length ? ' ' + n(refused.length, 'refused one stays', 'refused ones stay') + ' as ' + (refused.length === 1 ? 'it was.' : 'they were.') : '') });
+      this.setState({ gone, added, opsOpen: false, applied: kept.length ? n(kept.length, 'change') + ' applied.' : 'Set aside. Nothing changed.', appliedTopics: [...new Set(kept.map((o) => o.topic))] });
     };
     const opVals = ops.map((o) => {
       const v = st.verdict[o.id] || '';
@@ -632,28 +605,11 @@ class Component extends DCLogic {
         keepWords: v === 'keep' ? '✓ Kept' : 'Keep', refuseWords: v === 'no' ? '✕ Refused' : 'Refuse' };
     });
 
-    // disagreements
-    const clashVals = clashes.map((g) => {
-      const a = this.claim(g.a), b = this.claim(g.b), chosen = st.clashAct[g.id] || '';
-      const side = (c) => ({ who: c.doc ? 'The docs say' : 'Your note ' + c.id + ' says', text: c.text, evidence: c.doc ? 'From docs.glassine.org/' + c.page : 'Seen on system ' + c.base + ', by “' + c.cmd + '”.', date: when(c.date), pub: String(!!c.doc), where: c.doc ? 'Published' : 'Only on this computer' });
-      const act = (key, label) => ({ label, on: String(chosen === key), go: () => this.setState((s) => ({ clashAct: { ...s.clashAct, [g.id]: chosen === key ? '' : key } })) });
-      const older = a.date < b.date ? a : b, newer = older === a ? b : a, lose = this.wouldLose(older.id);
-      const acts = b.doc ? [act('docs', 'Correct the docs'), act('retract', 'Retract my note'), act('research', 'Research it')] : [act('newer', 'Keep the newer, retract the older'), act('research', 'Research it')];
-      const say = (words) => () => this.setState((s) => ({ clashAct: { ...s.clashAct, [g.id]: words } }));
-      let then = null;
-      if (chosen === 'docs') then = { lines: ['A pull request on the docs for you to review. The page stays as it is until you merge it.', 'It would publish what your note says, from system ' + a.base + '.'], yes: 'Draft the pull request', go: say('drafted') };
-      if (chosen === 'retract') then = { lines: ['Retracting ' + a.id + ' also takes these out of what we know:', ...this.wouldLose(a.id).map((id) => id + ': ' + this.claim(id).text)], yes: 'Retract ' + a.id, go: () => this.drop(a.id, 'retracted', 'The docs say otherwise') };
-      if (chosen === 'newer') then = { lines: ['Keeps ' + newer.id + ' (' + when(newer.date) + ') and retracts ' + older.id + ' (' + when(older.date) + ').', lose.length ? 'Also loses its standing: ' + lose.join(', ') : 'Nothing rests on ' + older.id + '.'], yes: 'Retract ' + older.id, go: () => this.drop(older.id, 'retracted', 'Newer observation ' + newer.id) };
-      if (chosen === 'research') then = { lines: ['The session reads only, hands in a report and posts nothing.'], yes: 'Plan a research session', go: say('planned') };
-      if (chosen === 'drafted') then = { lines: ['Drafted (played on this board). It waits for your review.'], go: null };
-      if (chosen === 'planned') then = { lines: ['Planned (played on this board).'], go: null };
-      return { about: g.about, topic: this.topicName(g.topic), sides: [side(a), side(b)], acts, then };
-    });
 
     // topics
     const areas = K.areas.map(([name, ts]) => ({ name, topics: ts.map(([id, label]) => {
       const c = this.counts(id, cur);
-      return { name: label, open: () => this.openTopic(id), words: c.known + ' known' + (c.open ? ', ' + n(c.open, 'open question') : ''), tag: c.clash ? 'disagrees' : c.stale ? 'may be out of date' : '', tone: c.clash ? 'fail' : 'back' };
+      return { name: label, open: () => this.openTopic(id), words: c.known + ' known' + (c.open ? ', ' + n(c.open, 'open question') : ''), tag: '', tone: 'soft' };
     }) }));
 
     // results
@@ -692,12 +648,12 @@ class Component extends DCLogic {
       const locals = items.filter((i) => i.local).length, bad = st.useKind === 'post' && locals > 0;
       const tog = (k) => () => this.setState((s) => ({ tray: s.tray === k ? '' : k, research: s.research || 'What do these pins not settle?', planned: '', started: '' }));
       tray = {
-        count: pinIds.length + ' pinned', panel: !!st.tray, isList: st.tray === 'list', isUse: st.tray === 'use', isResearch: st.tray === 'research',
+        count: n(pinIds.length, 'pin'), panel: !!st.tray, isList: st.tray === 'list', isUse: st.tray === 'use', isResearch: st.tray === 'research',
         listOn: String(st.tray === 'list'), useOn: String(st.tray === 'use'), researchOn: String(st.tray === 'research'), toggleList: tog('list'), toggleUse: tog('use'), toggleResearch: tog('research'),
         clear: () => this.setState({ pins: {}, tray: '', useKind: '', started: '' }), items,
-        kinds: [['post', 'An Implementor', 'Changes code and can post on GitHub, where anyone may read it.', 'Im'], ['read', 'A Researcher', 'Reads only, hands in a report, posts nothing.', 'RE']].map(([k, label, what, mark]) => ({ label, what, mark, on: String(st.useKind === k), pick: () => this.setState({ useKind: k, started: '' }) })),
-        bad: String(bad), landWord: !st.useKind ? 'Choose a session' : bad ? '✕ Refused' : '✓ Allowed',
-        lands: !st.useKind ? 'Notes are only handed to sessions that cannot post.' : bad ? n(locals, 'pin is a note', 'pins are notes') + ' that stays on this computer, and this session can post publicly. Unpin ' + (locals === 1 ? 'it' : 'them') + ', or choose the Researcher.' : 'It gets ' + n(pinIds.length, 'pin') + ' as context.',
+        kinds: [['read', 'A session that only reads', 'Research: it hands in a report and posts nothing.', '◇'], ['post', 'A session that can post', 'Any other action. You choose it in Launch.', '✎']].map(([k, label, what, mark]) => ({ label, what, mark, on: String(st.useKind === k), pick: () => this.setState({ useKind: k, started: '' }) })),
+        bad: String(bad), landWord: !st.useKind ? 'Choose a session' : bad ? '✕ Refused' : '✓ They can go',
+        lands: !st.useKind ? 'Notes are only handed to sessions that cannot post.' : bad ? 'A pinned note is only on this computer and never goes to a session that can post. Unpin the notes, or use a session that only reads.' : 'It gets ' + n(pinIds.length, 'pin') + ' as context.',
         ready: String(!!st.useKind && !bad), notReady: !st.useKind || bad, start: () => this.setState({ started: 'Opens Launch with the pins (played on this board).' }), started: st.started,
       };
     }
@@ -715,10 +671,11 @@ class Component extends DCLogic {
     const tog = (k, v) => () => this.setState((s) => ({ [k]: v === undefined ? !s[k] : v }));
     const freshShort = (i) => freshRows[i].state.replace(/^Read /, '').replace(/^./, (ch) => ch.toLowerCase());
 
+    const mine = this.claims().filter((c) => !c.doc && !st.gone[c.id]);
+    const notesKnown = mine.filter((c) => cur.has(c.id)).length, notesOpen = mine.filter((c) => ['open', 'guess'].includes(c.how)).length, notesTopics = new Set(mine.map((c) => c.topic)).size;
     return {
       theme: 'white-' + scheme, view, isLead: view !== 'topic', isHome: view === 'home', isResults: view === 'results', isTopic: view === 'topic', commit: K.commit,
-      waitingWords: waiting ? n(waiting, 'thing waits', 'things wait') + ' for you' : 'Nothing waits for you',
-      summary: known + ' things known in ' + topicIds.length + ' topics. ' + n(openN, 'open question') + (clashes.length ? ', ' + n(clashes.length, 'disagreement') : '') + (!noNotes ? '.' : this.props.notes === 'empty' ? '. No notes yet: all of it is from the docs.' : '. The notes can’t be read: this is only the docs.'),
+      summary: n(notesKnown, 'thing') + ' known in ' + notesTopics + ' notes topics, ' + n(notesOpen, 'open question') + '. ' + n(new Set(this.claims().filter((c) => c.doc).map((c) => c.page)).size, 'page') + ' in the docs' + (!noNotes ? '. Notes are only on this computer.' : this.props.notes === 'empty' ? '. No notes yet: all of it is from the docs.' : '. The notes can’t be read: this is only the docs.'),
       typed: st.typed, setTyped: (e) => this.setState({ typed: e.target.value.slice(0, 500) }),
       search: (e) => {
         e.preventDefault();
@@ -739,13 +696,18 @@ class Component extends DCLogic {
         scope: 'Looks in ' + [st.where.docs && 'the docs', st.where.work && 'issues and pull requests', st.where.notes && 'your notes'].filter(Boolean).join(', ') + '. It reads only and posts nothing.',
         plan: () => this.setState({ planned: 'Planned (played on this board). The report will be listed under Research reports.' }) },
       buddy: this.buddy(cur), wish: st.wish, setWish: (e) => this.setState({ wish: e.target.value }),
-      ask: (e) => { e.preventDefault(); const t = this.state.wish.trim(); if (t) this.setState({ wish: '', asked: t, reply: 'On this board I only answer through my suggestions. The real Archivist would reply to “' + t + '” here.' }); },
+      ask: (e) => { e.preventDefault(); const t = this.state.wish.trim(); if (!t) return; if (this.props.archivist !== 'running') { location.assign('Launch.dc.html'); return; } this.setState({ wish: '', reply: 'Sent. Its answer shows here. (No session runs behind this board.)' }); },
       broken: broken && view !== 'topic' ? { ...broken, retry: () => this.setState({ retried: true }) } : null,
-      showNeeds: view === 'home' && !noNotes && !!(ops.length || clashes.length || st.applied),
-      hasOps: ops.length > 0, opsOpen: String(st.opsOpen), opsShown: st.opsOpen && ops.length > 0, toggleOps: tog('opsOpen'), opsTitle: 'The Archivist proposes ' + n(ops.length, 'change'), opsSub: 'Nothing changes until you apply it.', ops: opVals,
-      canApply: String(kept.length > 0), cannotApply: !kept.length, apply, applyWords: 'Apply the ' + kept.length + ' you kept',
-      applyNote: left ? n(left, 'change') + ' still to keep or refuse; those stay proposed only until you apply.' : refused.length ? n(refused.length, 'refused', 'refused') + ': left as it is.' : '', applied: st.applied,
-      hasClash: clashes.length > 0, clashOpen: String(st.clashOpen), clashShown: st.clashOpen, toggleClash: tog('clashOpen'), clashTitle: clashes.length === 1 ? 'Two claims disagree' : clashes.length + ' pairs of claims disagree', clashSub: clashes.map((g) => g.about).join(' · '), clashes: clashVals,
+      showNeeds: view === 'home' && !noNotes && !!(ops.length || st.applied),
+      hasOps: ops.length > 0, opsOpen: String(st.opsOpen), opsShown: st.opsOpen && ops.length > 0, toggleOps: tog('opsOpen'), opsTitle: 'notes-compact proposes ' + n(ops.length, 'change') + ' to the notes', opsSub: 'Nothing changes until you apply it.', ops: opVals,
+      canApply: String(kept.length > 0), cannotApply: false, appliedTopics: st.appliedTopics.map((id) => ({ name: this.topicName(id), go: () => this.openTopic(id) })), apply, applyWords: kept.length ? 'Apply ' + n(kept.length, 'change') : 'Set all aside',
+      applyNote: refused.length && kept.length ? n(refused.length, 'refused change') + ' set aside with it.' : 'Nothing is deleted: what is replaced or retracted stays in the topic\u2019s History.', applied: st.applied,
+      upkeepOpen: String(st.upkeep), toggleUpkeep: tog('upkeep'), upkeep: !st.upkeep ? null : { rows: [['', 'All notes'], ...topicIds.map((id) => [id, this.topicName(id)])].map(([id, name]) => {
+        const mine = noNotes ? [] : this.claims().filter((c) => !c.doc && !st.gone[c.id] && (!id || c.topic === id));
+        const old = window.ORGKNOW.history.filter((x) => !id || x.topic === id).length;
+        const go = () => location.assign('Launch.dc.html');
+        return { words: name + ': ' + mine.filter((c) => cur.has(c.id)).length + ' current, ' + mine.filter((c) => ['open', 'guess'].includes(c.how)).length + ' open, ' + old + ' in History', compact: go, sweep: go, compactLabel: 'Compact ' + (id ? name : 'all notes'), sweepLabel: 'Sweep ' + (id ? name : 'all notes') + ' for the docs and issues' };
+      }) },
       showAdd: view !== 'results' && !broken, addOpen: String(!!st.add), add: this.addVals(cur), addedMsg: st.addedMsg,
       toggleAdd: () => this.setState((s) => ({ add: s.add ? null : { text: '', topic: s.open || 'storage', under: 'known', how: 'seen', base: '', cmd: '', from: {} }, addedMsg: '' })),
       noNotes: view === 'home' && this.props.notes === 'empty',

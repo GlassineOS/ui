@@ -16,7 +16,7 @@
 </helmet>
 <div class="ow or" style="min-height: 0; background: transparent; padding: 0">
   <div class="or-pins">
-    <button class="ow-s" aria-current="{{ stewardOn }}" onClick="{{ openSteward }}"><i class="ow-face" data-fam="steward" aria-hidden="true">St</i><span><b>Steward</b><span>Knows all open work</span></span></button>
+    <button class="ow-s" aria-current="{{ stewardOn }}" onClick="{{ openSteward }}"><i class="ow-face" data-fam="steward" aria-hidden="true">St</i><span><b>Steward</b><span>{{ stewardWords }}</span><sc-if value="{{ stewardAsks }}" hint-placeholder-val="{{ false }}"><span class="or-asks">{{ stewardAsks }}</span></sc-if></span></button>
     <button class="ow-s" aria-current="{{ authorOn }}" onClick="{{ openAuthor }}"><i class="ow-face" data-fam="author" aria-hidden="true">Wa</i><span><b>Workflow author</b><span>{{ authorWords }}</span></span></button>
   </div>
   <div class="or-tools"><h2>Sessions</h2><button class="or-chip" aria-pressed="{{ onlyAsks }}" onClick="{{ toggleAsks }}">{{ asksWords }}</button></div>
@@ -33,7 +33,7 @@
       </li>
     </sc-for>
   </ul>
-  <a class="ow-small" style="padding: 0 10px" href="History.dc.html">Ended sessions</a>
+  <p class="or-foot ow-small"><a href="History.dc.html">Ended sessions</a><a href="Sessions.dc.html">Side by side</a><a href="Launch.dc.html">New terminal</a></p>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"folded":{"editor":"text","default":""},"$preview":{"width":304,"height":900},"$states":[{"id":"open","name":"Every thread open"},{"id":"folded","name":"Two threads folded","props":{"folded":"images-keeper devices-lead"}}]}'>
@@ -63,11 +63,11 @@ class Component extends DCLogic {
       return [{ guides, deep: String(Math.min(deep, 3)), live: s.ask ? 'waits' : s.live, face: window.ORGFACES[s.who], family: s.family, on: String(p.current === s.id), open: () => open(s.id),
         title: names ? title(s) : s.who, line: (names ? s.who + ' · ' : '') + (s.ask ? s.since : s.doing + ' · ' + s.since), asks: s.ask ? s.doing : '', said: s.ask ? 'Waits for you.' : s.live === 'idle' ? 'Idle.' : '',
         fold, expanded: String(!shut), n: t.n - 1, foldLabel: (shut ? 'Show ' : 'Hide ') + (t.n - 1) + ' under ' + title(s) + ', ' + s.who,
-        under: shut ? { faces: below.map((x) => ({ face: window.ORGFACES[x.who], family: x.family, live: x.live })), words: works ? works + ' working' : 'All idle', asks: asks ? asks + (asks === 1 ? ' asks you' : ' ask you') : '' } : null },
+        under: shut ? { faces: below.map((x) => ({ face: window.ORGFACES[x.who], family: x.family, live: x.live })), words: works ? works + ' working' : 'Nobody works', asks: asks ? asks + (asks === 1 ? ' asks you' : ' ask you') : '' } : null },
       ...(shut ? [] : shown.flatMap((k, i) => rowsOf(k, deep + 1, s, [...more, i < shown.length - 1])))];
     };
     return {
-      stewardOn: String(p.current === 'steward'), openSteward: () => open('steward'),
+      stewardOn: String(p.current === 'steward'), stewardWords: d.steward.asks ? '' : 'Knows all open work \u00b7 Idle', stewardAsks: d.steward.asks || '', openSteward: () => open('steward'),
       authorOn: String(p.current === 'author'), authorWords: p.author || 'Writes and changes workflows', openAuthor: () => { if (p.current !== 'author') location.assign('OrgWorkflows.dc.html'); },
       onlyAsks: String(st.only), asksWords: nAsks ? nAsks + (nAsks === 1 ? ' asks you' : ' ask you') : 'Nobody asks', toggleAsks: () => this.setState({ only: nAsks > 0 && !st.only }),
       threads: threads.filter((t) => !st.only || t.asks).map((t) => ({ asks: String(t.asks > 0), rows: rowsOf(t, 0, null, []) })),

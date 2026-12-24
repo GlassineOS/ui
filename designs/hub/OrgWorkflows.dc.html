@@ -18,13 +18,7 @@
 <link rel="stylesheet" href="orgeditor.css">
 </helmet>
 <div class="ow" data-theme="{{ theme }}" data-tab="work">
-  <header class="ow-top">
-    <strong>GlassineOS</strong>
-    <nav aria-label="Main">
-      <a href="OrgWork.dc.html">Work</a><a href="OrgRoadmap.dc.html">Roadmap</a><a href="OrgKnowledge.dc.html">Knowledge</a><a href="OrgWorkflows.dc.html" aria-current="page">Workflows</a>
-    </nav>
-    <span class="ow-small ow-soft">{{ waitingWords }}</span>
-  </header>
+  <dc-import name="OrgBar" here="workflows" count="{{ nWaitsAll }}"></dc-import>
   <div class="ow-body">
     <aside class="ow-rail" aria-label="Sessions"><dc-import name="OrgRail"></dc-import></aside>
 
@@ -37,6 +31,7 @@
         <section class="of-buddy" aria-label="Workflow author"><i class="ow-face" data-fam="author" aria-hidden="true">Wa</i>
           <div><h2>Workflow author</h2>
             <p>{{ authorSays }}</p>
+            <p class="ow-small"><b>Proposed, not built:</b> writing a new workflow from what you say here.</p>
             <form class="of-ask-author" onSubmit="{{ write }}"><input aria-label="Say what should happen, and when" placeholder="Say what should happen, and when" autocomplete="off" value="{{ wish }}" onInput="{{ setWish }}"><button class="ow-btn" data-main="true" type="submit">Write it with me</button></form>
             <div class="of-ideas"><sc-for list="{{ ideas }}" as="i" hint-placeholder-count="3"><button onClick="{{ i.open }}">{{ i.text }}<small>{{ i.why }}</small></button></sc-for></div></div>
         </section>
@@ -92,7 +87,7 @@
             </div>
           </section>
         </sc-if>
-        <p class="ow-small ow-soft">These are the hub’s default workflows as of 24 December 2026. The step “On the device” is a proposal. Which work is in which step is an example.</p>
+        <p class="ow-small ow-soft">These are the hub’s default workflows as of 24 December 2026. The step “On the device” is proposed, not built. Which work is in which step is an example.</p>
       </main>
     </div>
   </div>
@@ -177,7 +172,7 @@ class Component extends DCLogic {
         at[s.id] = i;
         hung[i].push(station(s));
       });
-      return { title: f.title, about: f.about, open: () => this.edit({ flow: f.id }), track: main.map((s, i) => ({ ...station(s), note: isNew(s) ? 'Proposed' : '',
+      return { title: f.title, about: f.about, open: () => this.edit({ flow: f.id }), track: main.map((s, i) => ({ ...station(s), note: isNew(s) ? 'Proposed, not built' : '',
         dash: String(isNew(s) || !!(main[i + 1] && isNew(main[i + 1]))), sides: hung[i], hasSide: String(hung[i].length > 0) })) };
     });
 
@@ -189,14 +184,14 @@ class Component extends DCLogic {
     const nRun = running.length;
     return {
       theme: 'white-' + (this.props.scheme || 'paper'),
-      waitingWords: nWaits ? nWaits + (nWaits === 1 ? ' thing waits for you' : ' things wait for you') : 'Nothing waits for you',
+      nWaitsAll: nWaits,
       nWaits: waits.length, openSteward: () => this.go('p.open=steward'), openWork: () => this.go('p.tab=work'), openSessions: () => this.go('p.tab=sessions'),
-      summary: starts.length + ' ways to start a workflow. ' + nRun + ' pieces of work run on them now.',
+      summary: starts.length + ' ways to start a workflow. ' + nRun + ' sessions run on them now.',
       find: st.find, setFind: (e) => this.setState({ find: e.target.value }), clear: () => this.setState({ find: '' }),
       columns, hasStarts: columns.length > 0, several, hasSeveral: several.length > 0, single, hasSingle: single.length > 0,
       nothing: !columns.length && !several.length && !single.length,
       change, showChange: pending && hit(change.flow, change.title, change.text),
-      decided: (saved ? 'Saved as version 8. The step “On the device” is now part of the workflow.' : st.change === 'discarded' ? 'Discarded. The workflow stays at version 7.' : ''),
+      decided: (saved ? 'Saved as version 8. The step “On the device” is now part of the workflow. On the hub this is proposed, not built: it can’t save the step yet.' : st.change === 'discarded' ? 'Discarded. The workflow stays at version 7.' : ''),
       discard: () => this.setState({ change: 'discarded' }),
       authorSays: flows.author.says, ideas: flows.author.ideas.map((i) => ({ ...i, open: () => this.edit(i.go) })),
       wish: st.wish, setWish: (e) => this.setState({ wish: e.target.value }), write: (e) => { e.preventDefault(); this.edit({ flow: '', panel: 'author', said: st.wish.trim() }); },

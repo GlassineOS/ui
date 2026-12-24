@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // What OrgRoadmap shows. The goals are the open issues of GlassineOS/hub as of 2026-12-24 (public), with the issues and
 // pull requests that name them. Their order, the split into steps and what the sessions do are one reading: examples.
-// goal: { id, ref, title, why, when: 'now'|'next'|'later', stage: 'planned'|'progress'|'review'|'done', work?: a piece of work in ORGWORK,
-//   after?: [goal ids], done: [[words, 'met'|'open'|'check']], steps: [{ id, title, state, after?: [step ids], parts: [[ref, kind, state, title]], note? }], more?: words }
+// A goal whose steps are all derived has no written plan, so it never looks finished.
+// goal: { id, ref, title, why, when: 'now'|'next'|'later'|'' (no time set), off?: not on the GitHub roadmap, stage: 'planned'|'progress'|'review'|'done', work?: a piece of work in ORGWORK,
+//   after?: [goal ids], done: [[words, 'met'|'open'|'check']], steps: [{ id, title, state, after?: [step ids], parts: [[ref, kind, state, title]], note?, derived?: taken from an issue that belongs to the goal, not written in the plan }] }
 // a step's state: done | now (somebody works on it) | waits (for you) | open (nobody on it)
 window.ORGROAD = {
   asOf: '24 December 2026',
@@ -18,13 +19,13 @@ window.ORGROAD = {
         { id: 'h5', title: 'Test on the device', state: 'waits', after: ['h2', 'h4'], note: 'Needs the Note Air for about 8 minutes', parts: [['hub#57', 'issue', 'open', 'On-device test with a deliberately broken kernel']] },
       ] },
     { id: 'devices', ref: 'hub#7', when: 'now', stage: 'progress', work: 'devices', title: 'Sessions test on real devices from the hub',
-      why: 'Today a session has to ask you to try things by hand. You lend the device, the hub runs what waits and gives it back.',
-      done: [['A session finds a device by its name', 'met'], ['A waiting session is woken when the device is free', 'met'], ['The hub runs a test and records the result itself', 'open']],
+      why: 'Today a session has to ask you to try things by hand. You say what may be done with the device, and a session takes its lock. That the hub runs tests itself is proposed, not built.',
+      done: [['A session finds a device by its name', 'met'], ['A waiting session is woken when the device is free', 'met'], ['The hub runs a test and records the result itself (proposed, not built)', 'open']],
       steps: [
         { id: 'd1', title: 'Device tool', state: 'done', parts: [['workspace#24', 'pr', 'merged', 'Devices by name, commands, files and screenshots under the lock']] },
         { id: 'd2', title: 'Device page and wake-up', state: 'done', after: ['d1'], parts: [['hub#120', 'pr', 'merged', 'Ask, show the screen, wake who waits for the lock']] },
         { id: 'd3', title: 'How a lent device shows', state: 'waits', who: ['devices-page'], after: ['d2'], note: 'Three questions for you', parts: [['ui#115', 'pr', 'open', 'Hub boards: Work, Workflows and devices']] },
-        { id: 'd4', title: 'The hub runs the tests', state: 'open', after: ['d3'], parts: [] },
+        { id: 'd4', title: 'The hub runs the tests (proposed)', state: 'open', after: ['d3'], parts: [] },
       ] },
     { id: 'images', ref: 'hub#8', when: 'now', stage: 'progress', title: 'Every image is built from stages, and can be built again',
       why: 'A small change should rebuild only what follows it, and two builds of the same source should give the same kernel.',
@@ -45,21 +46,10 @@ window.ORGROAD = {
       ] },
     { id: 'unlock', ref: 'hub#107', when: 'next', stage: 'planned', title: 'Unlock with a pattern or a PIN',
       why: 'One strong key per person. A pattern or a PIN checks you and releases it, so other ways to unlock can follow.',
-      done: [['A pattern unlocks the device and the keyring', 'open'], ['A PIN works when the pattern doesn’t', 'open'], ['Wrong guesses are counted and slowed down', 'open']], steps: [],
-      plan: { says: 'I read hub#107 and split it into four steps. The key store comes first, because the other three depend on where the key lives. Nothing is filed until you save.', steps: [
-        { title: 'Key store', repo: 'packages', words: 'One strong key per person, sealed by the TPM or kept in a file only the system reads' },
-        { title: 'Check a pattern and a PIN', repo: 'packages', words: 'Count wrong guesses and slow them down', after: [0] },
-        { title: 'Lock screen', repo: 'shell', words: 'Draw the pattern with a finger or the pen, PIN as the other way', after: [1] },
-        { title: 'Set it up in Settings', repo: 'shell', words: 'Choose, change and remove a way to unlock', after: [1] },
-      ] } },
+      done: [['A pattern unlocks the device and the keyring', 'open'], ['A PIN works when the pattern doesn’t', 'open'], ['Wrong guesses are counted and slowed down', 'open']], steps: [] },
     { id: 'handheld', ref: 'hub#50', when: 'next', stage: 'planned', after: ['images'], title: 'A new device needs only its values',
       why: 'Much of what sits in the Note Air’s package is true of any tablet, or of a whole chip family. It moves to layers of its own.',
-      done: [['The device package holds only values', 'open'], ['The tablet layer builds without a device', 'open']], steps: [],
-      plan: { says: 'hub#50 lists each piece and where it belongs. I made one step per layer. The clock fix (packages#22, packages#23) fits the second one.', steps: [
-        { title: 'Tablet layer', repo: 'images', words: 'What is true of any battery-powered touch device' },
-        { title: 'Chip family package', repo: 'packages', words: 'The clock and memory pieces that depend on the chip', after: [0] },
-        { title: 'Note Air down to values', repo: 'packages', words: 'Only what no other device shares stays', after: [0, 1] },
-      ] } },
+      done: [['The device package holds only values', 'open'], ['The tablet layer builds without a device', 'open']], steps: [] },
     { id: 'workflows', ref: 'hub#52', when: 'now', stage: 'progress', title: 'Work follows workflows you can read and change',
       why: 'A workflow decides who works, what they may do and when the work moves on. You can see it and edit it.',
       done: [['Every action runs as a workflow', 'met'], ['A session can start others and gets their results', 'met'], ['You edit one in the hub, with an agent beside you', 'open']],
@@ -69,7 +59,7 @@ window.ORGROAD = {
         { id: 'w3', title: 'Design of the editor', state: 'now', after: ['w2'], parts: [['ui#115', 'pr', 'open', 'Hub boards: Work, Workflows and devices']] },
         { id: 'w4', title: 'The editor in the hub', state: 'open', after: ['w3'], parts: [] },
       ] },
-    { id: 'layout', ref: 'hub#9', when: 'later', stage: 'planned', after: ['workspace'], title: 'Room for more than one organization',
+    { id: 'layout', ref: 'hub#9', when: '', off: true, stage: 'planned', after: ['workspace'], title: 'Room for more than one organization',
       why: 'Checkouts move under the name of their organization. It touches nearly everything, so it waits until the open work has merged.', done: [], steps: [] },
     { id: 'workspace', ref: 'hub#2', when: 'later', stage: 'progress', title: 'One workspace for lab work, with its own tools',
       why: 'Dumps, notes, device runs and benchmarks each get a tool, and results stay out of the repositories.',
@@ -78,29 +68,21 @@ window.ORGROAD = {
         { id: 'k1', title: 'Tools', state: 'done', parts: [['workspace#2', 'pr', 'merged', 'art: index, find, verify and remove'], ['workspace#5', 'pr', 'merged', 'notes: claims with where they come from'], ['workspace#9', 'pr', 'merged', 'loop: try a build on the device']] },
         { id: 'k2', title: 'Lab notes move in', state: 'open', after: ['k1'], parts: [] },
       ] },
-    { id: 'flatpak', ref: 'hub#25', when: 'now', stage: 'review', finished: true, title: 'You decide when Flatpak apps update',
+    { id: 'flatpak', ref: 'hub#25', when: 'now', stage: 'review', title: 'You decide when Flatpak apps update',
       why: 'Automatic, only a notice, or off.',
       done: [['A fresh install updates apps by itself', 'check'], ['Settings switches between automatic, notice and off', 'met'], ['The choice survives an update and a rollback', 'check']],
       steps: [
         { id: 'f1', title: 'Update job follows the choice', state: 'done', parts: [['images#154', 'pr', 'merged', 'Flatpak update job follows a policy']] },
         { id: 'f2', title: 'Settings', state: 'done', after: ['f1'], parts: [['shell#111', 'pr', 'merged', 'Settings: Flatpak updates policy']] },
       ] },
-    { id: 'testenv', ref: 'hub#10', when: 'now', stage: 'review', finished: true, title: 'Sessions can run the tests of a repository',
+    { id: 'testenv', ref: 'hub#10', when: 'now', stage: 'review', title: 'Sessions can run the tests of a repository',
       why: 'The hub prepares the test environment before a session starts.',
       done: [['Every session finds its test environment ready', 'met'], ['A slow or failed setup never stops a session', 'check']],
       steps: [
-        { id: 't1', title: 'In the workspace', state: 'done', parts: [['workspace#23', 'pr', 'merged', 'make test-env']] },
-        { id: 't2', title: 'In the hub', state: 'done', after: ['t1'], parts: [['hub#109', 'pr', 'merged', 'Sessions get a test environment']] },
+        { id: 't1', derived: true, title: 'make test-env', state: 'done', parts: [['workspace#23', 'pr', 'merged', 'make test-env']] },
+        { id: 't2', derived: true, title: 'Sessions get a test environment', state: 'done', parts: [['hub#109', 'pr', 'merged', 'Sessions get a test environment']] },
       ] },
   ],
   // open issues of hub that belong to no goal
   loose: [['hub#5', 'N64 controller gets no input device on a fresh Bluetooth connect'], ['hub#113', 'Containers pack calls a program that doesn’t exist'], ['hub#114', 'Kernel release check: table growth']],
-  steward: {
-    says: 'Two goals look finished, and the new unlock has no plan yet. Two goals wait for something only you can give.',
-    ideas: [
-      { goal: 'flatpak', text: 'Finish “You decide when Flatpak apps update”', why: 'Both parts are merged. Two points still need a look on a device.' },
-      { goal: 'unlock', plan: true, text: 'Plan the unlock with me', why: 'It is next, and nobody could start on it today.' },
-      { goal: 'epd', text: 'Start on the second panel', why: 'Two steps don’t depend on anything, and nobody is on them.' },
-    ],
-  },
 };

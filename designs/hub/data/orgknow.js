@@ -121,10 +121,6 @@
       { topic: 'storage', text: 'Deleted c7 on 2026-12-01: shown wrong by the factory partition table. Its text is gone.', date: '2026-12-01' },
     ],
     // claims that cannot both hold
-    disagree: [
-      { id: 'g1', topic: 'storage', a: 'c10', b: 'd50', about: 'How fast the storage runs' },
-      { id: 'g2', topic: 'display', a: 'c1', b: 'c2', about: 'Whether a full refresh is needed after resume' },
-    ],
     // what the Archivist proposes; nothing changes until the person applies it
     ops: [
       { id: 'p1', topic: 'radios', verb: 'Merge two notes into one', before: ['c21', 'c22'], after: 'One speaker, mono: Settings offers no left and right balance.', why: 'Both say the same thing, a week apart.', cmd: "tools/notes set noteair/radios 'One speaker, mono: no balance in Settings.' --user --replaces c21 && tools/notes set noteair/radios --retract c22 --by c100 --why merged" },

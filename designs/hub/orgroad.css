@@ -150,3 +150,22 @@
 .rm-here > div { display: flex; flex-direction: column; gap: 8px; }
 .rm-here p { max-width: 70ch; padding-top: 6px; }
 .rm-here .rm-add { max-width: none; padding: 0; }
+
+/* goals off the board, a change made meanwhile on GitHub, adding an issue, and what a goal comes after */
+.rm-off, .rm-conflict, .rm-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.rm-off { padding: 0 20px 14px; color: var(--ink-soft); font-size: 14px; }
+.rm-conflict, .rm-confirm { flex-direction: column; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--back-bg); }
+.rm-existing { display: flex; flex-direction: column; gap: 10px; }
+.rm-existing .rm-add .rm-input { max-width: 160px; }
+.ow .rm-existing a.ow-btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
+.rm-afterrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ow textarea.rm-input { flex: none; padding: 10px 12px; }
+.rm-parts li[data-fixed] > span:nth-child(3) { grid-column: 3 / -1; }
+.rm-goal { scroll-margin-top: 8px; }
+.ow.rm .rm-tile a.of-title, .ow.rm .rm-tile .rm-meta a, .ow.rm .rm-loose a { display: inline-flex; align-items: center; min-height: 32px; }
+.ow.rm .rm-tile button.of-title { min-height: 32px; }
+.ow.rm a.ow-mono { color: inherit; }
+.ow.rm .rm-parts a.ow-mono { display: inline-flex; align-items: center; min-height: 32px; }
+@media (max-width: 760px) { .rm-off { padding-inline: 14px; } .rm-parts li[data-fixed] > span:nth-child(3) { grid-column: 1 / -1; } }
+/* in a field that stacks, the input keeps its own height */
+.rm-field .rm-input { flex: none; }

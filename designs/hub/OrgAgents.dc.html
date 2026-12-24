@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agents: who they are, what they run on, who they are on GitHub</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+<script src="data/orgagents.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+<link rel="stylesheet" href="orgflow.css">
+<link rel="stylesheet" href="orgagents.css">
+</helmet>
+<div class="ow" data-theme="{{ theme }}" data-tab="work">
+  <dc-import name="OrgBar" here="agents"></dc-import>
+  <div class="ow-body">
+    <aside class="ow-rail" aria-label="Sessions"><dc-import name="OrgRail"></dc-import></aside>
+    <div class="ow-content">
+      <main class="ow-main">
+        <div class="ow-head">
+          <div><h1>Agents</h1><p class="ow-soft">{{ summary }}</p></div>
+          <input class="ow-find" type="search" aria-label="Find an agent or a workflow it carries out" placeholder="Find" value="{{ find }}" onInput="{{ setFind }}">
+        </div>
+        <sc-if value="{{ told }}" hint-placeholder-val="{{ false }}"><p class="ag-told" role="status">{{ told }}</p></sc-if>
+        <sc-if value="{{ whole }}" hint-placeholder-val="{{ true }}">
+          <section class="ow-group ag-models"><h2>What they run on</h2>
+            <div class="ag-levels">
+              <sc-for list="{{ levels }}" as="l" hint-placeholder-count="3">
+                <div class="ag-level"><b>{{ l.name }}</b><p>{{ l.hint }}</p>
+                  <select class="ag-select" aria-label="{{ l.label }}" value="{{ l.value }}" onChange="{{ l.set }}"><sc-for list="{{ l.options }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select>
+                  <p>{{ l.what }}</p></div>
+              </sc-for>
+            </div>
+            <div class="ag-item"><button class="ag-bar" data-plain="true" aria-expanded="{{ listOpen }}" onClick="{{ toggleList }}"><span><b>Model settings</b></span><span class="ag-on"><small>{{ listWords }}</small></span><i class="ag-chev" aria-hidden="true"></i></button></div>
+            <sc-if value="{{ listShown }}" hint-placeholder-val="{{ false }}"><div class="ag-list">
+            <sc-for list="{{ profiles }}" as="p" hint-placeholder-count="4">
+              <div class="ag-item" data-open="{{ p.open }}">
+                <button class="ag-bar" data-plain="true" aria-expanded="{{ p.open }}" onClick="{{ p.toggle }}"><span><b>{{ p.name }}</b><small>{{ p.used }}</small></span><span class="ag-on">{{ p.words }}</span><i class="ag-chev" aria-hidden="true"></i></button>
+                <sc-if value="{{ p.f }}" hint-placeholder-val="{{ false }}">
+                  <form class="ag-form" onSubmit="{{ p.f.save }}">
+                    <label class="ag-field">Name<input class="ag-input" value="{{ p.f.name }}" onInput="{{ p.f.setName }}"></label>
+                    <label class="ag-field">Runs in<select class="ag-select" value="{{ p.f.harness }}" onChange="{{ p.f.setHarness }}"><sc-for list="{{ p.f.harnesses }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label>
+                    <label class="ag-field">Model<select class="ag-select" value="{{ p.f.model }}" onChange="{{ p.f.setModel }}"><sc-for list="{{ p.f.models }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label>
+                    <label class="ag-field">Effort<select class="ag-select" value="{{ p.f.effort }}" onChange="{{ p.f.setEffort }}"><sc-for list="{{ p.f.efforts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label>
+                    <label class="ag-field">For work that is<select class="ag-select" value="{{ p.f.level }}" onChange="{{ p.f.setLevel }}"><sc-for list="{{ p.f.levels }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label>
+                    <sc-if value="{{ p.f.error }}" hint-placeholder-val="{{ false }}"><p class="ag-error" role="alert">{{ p.f.error }}</p></sc-if>
+                    <div class="ag-acts"><button class="ow-btn" data-main="true" type="submit" disabled="{{ p.f.cant }}">{{ p.f.saveWords }}</button><sc-if value="{{ p.f.old }}" hint-placeholder-val="{{ true }}"><button class="ow-btn" data-plain="true" type="button" onClick="{{ p.f.remove }}">Remove</button><span class="ow-small ow-soft">{{ p.f.after }}</span></sc-if></div>
+                  </form>
+                </sc-if>
+              </div>
+            </sc-for></div></sc-if>
+            <p class="ag-foot ow-small ow-soft">A change applies to sessions started from now on. A choice you make when you start work comes first, then the agent’s own, then the one for the kind of work.</p>
+          </section>
+        </sc-if>
+        <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+          <section class="ow-group ag-group" data-fam="{{ g.id }}"><h2>{{ g.name }}</h2>
+            <sc-for list="{{ g.agents }}" as="a" hint-placeholder-count="4">
+              <article class="ag-item" data-open="{{ a.open }}">
+                <button class="ag-bar" aria-expanded="{{ a.open }}" onClick="{{ a.toggle }}"><i class="ow-face" data-fam="{{ a.face }}" aria-hidden="true">{{ a.initials }}</i>
+                  <span><b>{{ a.name }}</b><small>{{ a.does }}</small></span>
+                  <span class="ag-on"><span class="{{ a.onClass }}">{{ a.on }}</span><small>{{ a.onWhy }}</small></span>
+                  <span class="ag-git"><span class="{{ a.asClass }}">{{ a.as }}</span></span><i class="ag-chev" aria-hidden="true"></i></button>
+                <sc-if value="{{ a.d }}" hint-placeholder-val="{{ false }}">
+                  <div class="ag-open">
+                    <section><h3>Runs on</h3>
+                      <label class="ag-field">{{ a.d.modelLabel }}<select class="ag-select" value="{{ a.d.value }}" onChange="{{ a.d.set }}"><sc-for list="{{ a.d.options }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label>
+                      <sc-if value="{{ a.d.passed }}" hint-placeholder-val="{{ false }}"><p class="ow-small">{{ a.d.passed }}</p></sc-if>
+                      <sc-if value="{{ a.d.steward }}" hint-placeholder-val="{{ false }}"><label class="ag-field">On Claude Code without a setting<select class="ag-select" value="{{ a.d.claude }}" onChange="{{ a.d.setClaude }}"><option value="sonnet">sonnet</option><option value="opus">opus</option><option value="fable">fable</option></select></label><p class="ow-small ow-soft">A change takes effect the next time the Steward starts or resumes.</p></sc-if>
+                    </section>
+                    <section><h3>On GitHub</h3><p>{{ a.d.github }}</p>
+                      <div class="ag-acts">
+                        <sc-if value="{{ a.d.noApp }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" onClick="{{ a.d.create }}">Create its GitHub App</button></sc-if>
+                        <sc-if value="{{ a.d.hasApp }}" hint-placeholder-val="{{ true }}"><button class="ow-btn" data-plain="true" onClick="{{ a.d.install }}">Change its repositories</button><button class="ow-btn" data-plain="true" aria-expanded="{{ a.d.replacing }}" onClick="{{ a.d.replace }}">Replace the App</button></sc-if></div>
+                      <sc-if value="{{ a.d.replaceShown }}" hint-placeholder-val="{{ false }}"><p class="ow-small">A new App takes over once GitHub creates it. The old one stays on GitHub until you delete it there, and its name is taken: choose another in GitHub’s form.</p><div class="ag-acts"><button class="ow-btn" data-main="true" onClick="{{ a.d.create }}">Create a new App on GitHub</button></div></sc-if>
+                      <p class="ow-small ow-soft">What its workflows need there:</p>
+                      <ul class="ag-can"><sc-for list="{{ a.d.can }}" as="c" hint-placeholder-count="3"><li data-write="{{ c.write }}">{{ c.words }}</li></sc-for></ul>
+                    </section>
+                    <section class="ag-wide"><h3>Carries out</h3>
+                      <ul class="ag-runs"><sc-for list="{{ a.d.runs }}" as="r" hint-placeholder-count="3"><li><button onClick="{{ r.go }}">{{ r.title }}</button><span>{{ r.on }}<br><small>{{ r.why }}</small></span></li></sc-for></ul>
+                    </section>
+                    <section class="ag-wide"><h3>What it is told about itself</h3><pre class="ag-text" tabindex="0">{{ a.d.text }}</pre><p class="ow-small ow-soft">Part of the hub’s own files. A workflow adds what to do in each step.</p></section>
+                  </div>
+                </sc-if>
+              </article>
+            </sc-for>
+          </section>
+        </sc-for>
+        <sc-if value="{{ nothing }}" hint-placeholder-val="{{ false }}"><p>No agent matches. <button class="ow-back" onClick="{{ clear }}">Show all agents</button></p></sc-if>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"open":{"editor":"text","default":""},"profile":{"editor":"text","default":""},"$preview":{"width":1440,"height":2300},"$states":[{"id":"home","name":"The agents"},{"id":"agent","name":"An agent opened","props":{"open":"reviewer"},"from":[{"state":"home","label":"Open an agent"}]},{"id":"noapp","name":"One without a GitHub App","props":{"open":"engineer"}},{"id":"profile","name":"A model setting opened","props":{"profile":"muse"}},{"id":"new","name":"A new model setting","props":{"profile":"+"}},{"id":"night","name":"At night","props":{"scheme":"night","open":"reviewer"}},{"id":"eink","name":"On paper-like screens","props":{"scheme":"eink"}}]}'>
+const LEVELS = [['deep', 'Deep', 'Architecture, security and the Steward'], ['standard', 'Standard', 'Building, reviewing, most workflows'], ['light', 'Light', 'Quick looks and summaries']];
+const FAMILIES = [['organise', 'Keep the work in order'], ['build', 'Build and fix'], ['review', 'Review'], ['investigate', 'Investigate'], ['write', 'Write']];
+const HARNESS = { pi: 'pi', claude: 'Claude Code' };
+const EFFORTS = { pi: ['low', 'medium', 'high'], claude: ['low', 'medium', 'high'] };
+const CAN = { contents: 'code', metadata: 'repository details', issues: 'issues', pull_requests: 'pull requests', actions: 'workflow runs', administration: 'repository settings', organization_projects: 'project boards' };
+const short = (m) => m.split('/').pop();
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const d = window.ORGAGENTS;
+    this.state = { open: props.open || '', list: !!props.profile, profile: props.profile || '', find: '', told: '', replacing: '', profiles: d.profiles, personas: { ...d.personas }, levels: { ...d.levels }, form: null };
+  }
+  words(p) { return p ? `${short(p.model)}, ${p.effort} effort, in ${HARNESS[p.harness]}` : ''; }
+  // what a session of this action starts with, as the hub decides it: the agent's own, the level's, the workflow's
+  resolve(agent, run) {
+    const s = this.state, by = Object.fromEntries(s.profiles.map((p) => [p.name, p]));
+    const own = by[s.personas[agent.id]], level = by[s.levels[run.levels[0]]];
+    if (own && run.levels.includes(own.level)) return { p: own, why: 'its own choice', own: true };
+    const passed = own ? `${own.name} is for ${own.level} work, and this takes ${run.levels.join(' or ')}` : '';
+    if (level) return { p: level, why: passed || `the choice for ${run.levels[0]} work`, passed };
+    return { p: { harness: 'claude', model: run.levels[0] === 'deep' ? 'opus' : 'sonnet', effort: 'medium' }, why: passed || 'the workflow’s own', passed };
+  }
+  options(list, value, none) { return [...(none ? [{ v: '', l: none }] : []), ...list.map((x) => (Array.isArray(x) ? { v: x[0], l: x[1] } : { v: x, l: x }))].map((o) => ({ ...o, on: o.v === (value || '') })); }
+  form(p) {
+    const blank = { name: '', harness: 'pi', model: '', effort: 'medium', level: 'standard' };
+    const f = this.state.form || p || blank, set = (k) => (e) => this.setState({ form: { ...f, [k]: e.target.value, ...(k === 'harness' ? { model: '' } : {}) } });
+    const taken = this.state.profiles.some((x) => x.name === f.name.trim() && x !== p);
+    const used = p ? this.usedBy(p.name) : [];
+    const close = (more) => this.setState({ profile: '', form: null, ...more });
+    return { ...f, old: !!p, setName: set('name'), setHarness: set('harness'), setModel: set('model'), setEffort: set('effort'), setLevel: set('level'),
+      harnesses: this.options(Object.entries(HARNESS), f.harness), models: this.options(window.ORGAGENTS.models[f.harness].map((m) => [m, short(m)]), f.model, 'Choose a model'),
+      efforts: this.options(EFFORTS[f.harness], f.effort), levels: this.options(LEVELS.map(([v, l]) => [v, l]), f.level),
+      error: taken ? 'Another one has this name.' : '', cant: taken || !f.name.trim() || !f.model, saveWords: p ? 'Save' : 'Add it',
+      after: used.length ? `Used by ${used.join(', ')}. Without it they take the next choice.` : 'Nothing uses it.',
+      save: (e) => { e.preventDefault(); const ren = (t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, p && v === p.name ? f.name : v]));
+        close({ profiles: p ? this.state.profiles.map((x) => (x === p ? f : x)) : [...this.state.profiles, f], personas: ren(this.state.personas), levels: ren(this.state.levels), told: `Saved ${f.name}.` }); },
+      remove: () => { const drop = (t) => Object.fromEntries(Object.entries(t).filter(([, v]) => v !== p.name)); close({ profiles: this.state.profiles.filter((x) => x !== p), personas: drop(this.state.personas), levels: drop(this.state.levels), told: `Removed ${p.name}.` }); } };
+  }
+  usedBy(name) {
+    const s = this.state, d = window.ORGAGENTS;
+    return [...LEVELS.filter(([id]) => s.levels[id] === name).map(([id]) => `${id} work`), ...[...d.agents, ...d.helpers].filter((a) => s.personas[a.id] === name).map((a) => `the ${a.name}`)];
+  }
+  agent(a) {
+    const s = this.state, open = s.open === a.id;
+    const runs = a.runs.map((r) => ({ r, got: this.resolve(a, r) }));
+    const kinds = [...new Set(runs.map((x) => this.words(x.got.p)))], own = s.personas[a.id];
+    const uses = runs.filter((x) => x.got.own).length;
+    const titles = [...new Set(a.runs.map((r) => r.title))];
+    const said = (told) => () => this.setState({ told });
+    return { ...a, initials: { steward: 'St', 'workflow-author': 'Wa' }[a.id] || a.initials, open: String(open), face: a.id === 'steward' ? 'steward' : a.id === 'workflow-author' ? 'author' : a.family,
+      does: a.helper ? a.does : titles.slice(0, 3).join(', ') + (titles.length > 3 ? ` and ${titles.length - 3} more` : ''),
+      on: own && (uses || a.helper) ? own : kinds.length > 1 ? 'Depends on the work' : a.helper ? 'The choice for the work' : short(runs[0].got.p.model), onClass: own ? 'ag-own' : '', onWhy: own ? 'its own choice' : kinds.length > 1 ? `${kinds.length} models` : 'the usual choice',
+      as: a.helper ? '' : a.app ? a.app : 'Posts as you', asClass: a.app ? 'ag-as' : 'ow-soft',
+      toggle: () => this.setState({ open: open ? '' : a.id, replacing: '' }),
+      d: open ? { steward: a.id === 'steward', claude: s.claude || 'sonnet', setClaude: (e) => this.setState({ claude: e.target.value }), value: own || '', modelLabel: 'For everything it does, unless you choose another when you start work', options: this.options(s.profiles.map((p) => [p.name, `${p.name}: ${this.words(p)}`]), own, 'The usual choice for each kind of work'),
+        set: (e) => { const t = { ...s.personas }; if (e.target.value) t[a.id] = e.target.value; else delete t[a.id]; this.setState({ personas: t, told: `Saved. New sessions of the ${a.name} use it.` }); },
+        passed: own && uses < runs.length ? `It doesn’t fit ${runs.length - uses} of its ${runs.length} workflows, which take their usual choice.` : '',
+        github: a.app ? `It posts as its own App, ${a.app}, so its work shows it came from an agent.` : 'It has no App of its own: what it writes there goes out under your name, with your access.',
+        noApp: !a.app, hasApp: !!a.app, replacing: String(s.replacing === a.id), replaceShown: s.replacing === a.id, replace: () => this.setState({ replacing: s.replacing === a.id ? '' : a.id }),
+        create: said('On the board nothing goes to GitHub. In the hub, GitHub’s form opens with everything filled in, and brings you back here.'), install: said('On the board nothing goes to GitHub. In the hub, GitHub opens and asks which repositories.'),
+        can: Object.entries(a.permissions).sort(([, x], [, y]) => (x === y ? 0 : x === 'write' ? -1 : 1)).map(([k, v]) => ({ write: String(v === 'write'), words: `${v === 'write' ? 'Changes' : 'Reads'} ${CAN[k] || k}` })),
+        runs: runs.map(({ r, got }) => ({ title: r.title, on: this.words(got.p), why: got.why, go: () => location.assign('OrgEditor.dc.html?p.flow=' + encodeURIComponent(r.workflow)) })), text: a.text } : null };
+  }
+  renderVals() {
+    const s = this.state, d = window.ORGAGENTS, q = s.find.trim().toLowerCase();
+    const fits = (a) => !q || [a.name, ...a.runs.map((r) => r.title)].join(' ').toLowerCase().includes(q);
+    const shown = d.agents.filter(fits), apps = d.agents.filter((a) => a.app).length;
+    const rows = [...s.profiles.map((p) => ({ p, id: p.name })), { p: null, id: '+' }];
+    return { listOpen: String(s.list), listShown: s.list, toggleList: () => this.setState({ list: !s.list, profile: '', form: null }), listWords: s.profiles.map((p) => p.name).join(', '),
+      theme: 'white-' + (this.props.scheme || 'paper'), find: s.find, setFind: (e) => this.setState({ find: e.target.value }), clear: () => this.setState({ find: '' }), told: s.told, whole: !q, nothing: !shown.length,
+      summary: `${d.agents.length} agents carry out the workflows. ${apps} post on GitHub under their own name, the others under yours.`,
+      levels: [...LEVELS.map(([id, name, hint]) => { const by = s.profiles.find((p) => p.name === s.levels[id]); return { name: `${name} work`, hint, label: `What ${id} work runs on`, value: s.levels[id] || '', what: by ? this.words(by) : 'Each workflow names its own Claude model.',
+        options: this.options(s.profiles.filter((p) => p.level === id).map((p) => p.name), s.levels[id], 'What the workflow says'), set: (e) => { const t = { ...s.levels }; if (e.target.value) t[id] = e.target.value; else delete t[id]; this.setState({ levels: t, told: `Saved. New ${id} work uses it.` }); } }; }),
+      ...d.helpers.map((h) => { const by = s.profiles.find((p) => p.name === s.personas[h.id]); return { name: h.name, hint: h.id === 'planner' ? 'Writes the briefing before a session starts' : 'Drafts issues and goals from your words', label: `What the ${h.name} runs on`, value: s.personas[h.id] || '', what: by ? this.words(by) : 'A small Claude model.',
+        options: this.options(s.profiles.map((p) => p.name), s.personas[h.id], 'The usual one'), set: (e) => { const t = { ...s.personas }; if (e.target.value) t[h.id] = e.target.value; else delete t[h.id]; this.setState({ personas: t, told: `Saved for the ${h.name}.` }); } }; })],
+      profiles: rows.map(({ p, id }) => { const open = s.profile === id, used = p ? this.usedBy(p.name) : []; return { name: p ? p.name : 'Add a model setting', used: p ? (used.length ? `for ${used.join(', ')}` : 'not used') : 'A model, how hard it thinks, and for which work', words: p ? this.words(p) : '', open: String(open), toggle: () => this.setState({ profile: open ? '' : id, form: null }), f: open ? this.form(p) : null }; }),
+      groups: FAMILIES.map(([id, name]) => ({ id, name, agents: shown.filter((a) => a.family === id).sort((x, y) => (y.id === 'steward') - (x.id === 'steward')).map((a) => this.agent(a)) })).filter((g) => g.agents.length) };
+  }
+}
+</script>
+</body>
+</html>

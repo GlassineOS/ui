@@ -967,6 +967,25 @@
    "title": "The bar on top · what waits for you, new work, the other pages",
    "page": "work-home",
    "is_interactive": true
+  },
+  "OrgAgents.dc.html": {
+   "x": 0,
+   "y": 12500,
+   "w": 1440,
+   "h": 2300,
+   "title": "Agents · who they are, what they run on, and who they are on GitHub",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PhoneOrgAgents.dc.html": {
+   "x": 1520,
+   "y": 12500,
+   "w": 390,
+   "h": 2600,
+   "title": "Phone · Agents",
+   "page": "work-home",
+   "is_interactive": true
   }
  },
  "order": [
@@ -1070,7 +1089,9 @@
   "OrgKnowledge.dc.html",
   "PhoneOrgRoadmap.dc.html",
   "PhoneOrgKnowledge.dc.html",
-  "OrgNotesAsk.dc.html"
+  "OrgNotesAsk.dc.html",
+  "OrgAgents.dc.html",
+  "PhoneOrgAgents.dc.html"
  ],
  "notes": {
   "s1": {

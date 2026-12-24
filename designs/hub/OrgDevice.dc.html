@@ -29,7 +29,8 @@
     <sc-if value="{{ wants }}" hint-placeholder-val="{{ true }}"><p class="ow-held"><span>Waiting for your answer: Implementor asks for note-air.</span><button class="ow-back" aria-haspopup="dialog" onClick="{{ answer }}">Answer</button></p></sc-if>
     <p class="ow-soft">Looking at a device and copying files needs no permission. These do:</p>
     <div class="dv-acts" role="group" aria-label="What may be done"><sc-for list="{{ actions }}" as="a" hint-placeholder-count="5"><label class="dv-act"><input type="checkbox" checked="{{ a.on }}" onChange="{{ a.toggle }}"><span><b>{{ a.label }}</b><span>{{ a.what }}</span></span></label></sc-for></div>
-    <div class="dv-row" role="radiogroup" aria-label="For how long"><sc-for list="{{ lengths }}" as="l" hint-placeholder-count="4"><label class="dv-pick"><input type="radio" name="dv-length" checked="{{ l.on }}" onChange="{{ l.pick }}">{{ l.label }}</label></sc-for></div>
+    <div class="dv-row" role="radiogroup" aria-label="For how long"><sc-for list="{{ lengths }}" as="l" hint-placeholder-count="4"><label class="dv-pick"><input type="radio" name="dv-length" checked="{{ l.on }}" onChange="{{ l.pick }}">{{ l.label }}</label></sc-for>
+      <sc-if value="{{ ownLength }}" hint-placeholder-val="{{ false }}"><input type="number" min="1" class="dv-many" aria-label="How many" value="{{ many }}" onInput="{{ setMany }}"><select aria-label="Runs or hours" value="{{ unit }}" onChange="{{ setUnit }}"><option value="runs">runs</option><option value="hours">hours</option></select></sc-if></div>
     <div class="dv-row"><label>Device <select value="{{ device }}" onChange="{{ setDevice }}"><option value="note-air">note-air</option><option value="any">Any device</option></select></label>
       <label>To <select value="{{ to }}" onChange="{{ setTo }}"><option value="any">Any session</option><sc-for list="{{ sessions }}" as="s" hint-placeholder-count="5"><option value="{{ s }}">{{ s }}</option></sc-for></select></label></div>
     <details class="ow-tools"><summary>Another action, or your own words</summary>
@@ -62,7 +63,7 @@
 <script type="text/x-dc" data-dc-script data-props='{"usb":{"editor":"select","options":["usb","none"],"default":"usb"},"lent":{"editor":"boolean","default":false},"holder":{"editor":"select","options":["","ended"],"default":""},"$preview":{"width":1150,"height":1700},"$states":[{"id":"free","name":"A session asks for the device"},{"id":"lent","name":"A session may use the device","props":{"lent":true}},{"id":"unplugged","name":"The device is not on USB","props":{"usb":"none"}},{"id":"ended","name":"The holder’s session has ended","props":{"holder":"ended"}}]}'>
 const ACTIONS = [['reboot', 'Restart it', 'Everything open on it closes'], ['suspend', 'Put it to sleep', 'It may need its button to wake'], ['close-apps', 'Close apps', 'What isn\u2019t saved there is lost'],
   ['load-test', 'Load it heavily', 'It gets slow and warm for a while'], ['eye-test', 'Ask you to look', 'You say what you see on its screen']];
-const LENGTHS = [['runs', 1, 'One run'], ['runs', 5, 'Five runs'], ['hours', 1, 'An hour'], ['hours', 4, 'Four hours']];
+const LENGTHS = [['runs', 1, 'One run'], ['runs', 5, 'Five runs'], ['hours', 1, 'An hour'], ['hours', 4, 'Four hours'], ['runs', 10, 'Another length']];
 const LENT = { words: 'handoff-lead may use note-air for five runs: restart it.', sub: 'reboot · 4 runs left' };
 class Component extends DCLogic {
   constructor(props) {
@@ -75,7 +76,8 @@ class Component extends DCLogic {
     const allowed = p.allowed || st.allowed, holding = p.holding === undefined ? st.holding : !!p.holding;
     const keep = (next, hold) => { if (p.onKeep) p.onKeep(next, hold); else this.setState({ allowed: next, holding: hold }); };
     const others = st.more.split(',').map((a) => a.trim()).filter(Boolean), all = [...st.actions, ...others];
-    const length = LENGTHS[st.length];
+    const many = st.many === undefined ? '10' : st.many, unit = st.unit || 'runs';
+    const length = st.length === 4 ? [unit, Number(many), `${many} ${Number(many) === 1 ? unit.slice(0, -1) : unit}`] : LENGTHS[st.length];
     const names = [...ACTIONS.filter(([id]) => st.actions.includes(id)).map(([, label]) => label.toLowerCase()), ...others];
     const preview = (st.to === 'any' ? 'Any session' : st.to) + ' may use ' + (st.device === 'any' ? 'any device' : st.device) + ' for ' + length[2].toLowerCase() + ': ' + names.join(', ') + '.';
     const said = st.words.trim() || preview;
@@ -90,6 +92,7 @@ class Component extends DCLogic {
         breakIt: (e) => { e.preventDefault(); this.setState({ broken: true, breaking: false, note: 'The lock on ' + v.name + ' is broken. Its old record is kept on the device.' }); } })),
       why: st.why, noWhy: !st.why.trim(), typeWhy: (e) => this.setState({ why: e.target.value }),
       actions: ACTIONS.map(([id, label, what]) => ({ label, what, on: st.actions.includes(id), toggle: () => this.setState({ said: '', actions: st.actions.includes(id) ? st.actions.filter((a) => a !== id) : [...st.actions, id] }) })),
+      ownLength: st.length === 4, many, unit, setMany: (e) => this.setState({ many: e.target.value }), setUnit: (e) => this.setState({ unit: e.target.value }),
       lengths: LENGTHS.map((l, i) => ({ label: l[2], on: st.length === i, pick: () => this.setState({ length: i }) })),
       device: st.device, setDevice: (e) => this.setState({ device: e.target.value }), to: st.to, setTo: (e) => this.setState({ to: e.target.value }),
       sessions: window.ORGWORK.sessions.map((s) => s.id), more: st.more, setMore: (e) => this.setState({ more: e.target.value }), words: st.words, setWords: (e) => this.setState({ words: e.target.value }), preview,

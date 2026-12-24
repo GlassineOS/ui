@@ -16,15 +16,15 @@
 <div class="ow ow-barwrap" style="min-height: 0; padding: 0; background: transparent">
   <header class="ow-top">
     <strong>GlassineOS</strong>
-    <nav aria-label="Main"><sc-for list="{{ pages }}" as="p" hint-placeholder-count="4"><a href="{{ p.href }}" aria-current="{{ p.on }}">{{ p.label }}</a></sc-for></nav>
+    <nav aria-label="Main"><sc-for list="{{ pages }}" as="p" hint-placeholder-count="5"><a href="{{ p.href }}" aria-current="{{ p.on }}">{{ p.label }}</a></sc-for></nav>
     <div class="fr-end">
       <button class="fr-bell" data-any="{{ any }}" aria-haspopup="dialog" aria-label="{{ waiting }}" onClick="{{ needs }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><sc-if value="{{ n }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true">{{ n }}</span></sc-if></button>
       <button class="fr-plain fr-who" onClick="{{ newWork }}">New work</button>
       <div class="fr-more"><button class="fr-plain" aria-expanded="{{ open }}" onClick="{{ toggle }}" onKeyDown="{{ key }}">More</button>
         <sc-if value="{{ shown }}" hint-placeholder-val="{{ false }}">
           <div class="fr-menu" onKeyDown="{{ key }}">
-            <div role="navigation" aria-label="More pages"><button class="fr-main fr-new" onClick="{{ newWork }}">New work</button><sc-for list="{{ pages }}" as="p" hint-placeholder-count="4"><a class="fr-main" href="{{ p.href }}" aria-current="{{ p.on }}">{{ p.label }}</a></sc-for><hr class="fr-main">
-              <sc-for list="{{ more }}" as="m" hint-placeholder-count="9"><button onClick="{{ m.go }}">{{ m.label }}</button></sc-for></div>
+            <div role="navigation" aria-label="More pages"><button class="fr-main fr-new" onClick="{{ newWork }}">New work</button><sc-for list="{{ pages }}" as="p" hint-placeholder-count="5"><a class="fr-main" href="{{ p.href }}" aria-current="{{ p.on }}">{{ p.label }}</a></sc-for><hr class="fr-main">
+              <sc-for list="{{ more }}" as="m" hint-placeholder-count="7"><button onClick="{{ m.go }}">{{ m.label }}</button></sc-for></div>
             <hr>
             <p role="status">{{ said }}</p>
             <p>Signed in as you · hubd 0.4</p>
@@ -32,11 +32,11 @@
         </sc-if></div></div></header>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"here":{"editor":"select","options":["work","roadmap","knowledge","workflows","device"],"default":"work"},"$preview":{"width":1440,"height":560},"$states":[{"id":"closed","name":"The bar"},{"id":"menu","name":"More, opened","props":{"menu":"open"}},{"id":"quiet","name":"Nothing waits","props":{"count":"0"}}],"menu":{"editor":"select","options":["","open"],"default":""},"count":{"editor":"text","default":"7"}}'>
+<script type="text/x-dc" data-dc-script data-props='{"here":{"editor":"select","options":["work","roadmap","knowledge","workflows","agents","device"],"default":"work"},"$preview":{"width":1440,"height":560},"$states":[{"id":"closed","name":"The bar"},{"id":"menu","name":"More, opened","props":{"menu":"open"}},{"id":"quiet","name":"Nothing waits","props":{"count":"0"}}],"menu":{"editor":"select","options":["","open"],"default":""},"count":{"editor":"text","default":"7"}}'>
 // The pages from before the frame; where the older boards draw one, the entry leads there.
 const MORE = [['Issues and pull requests', 'Work.dc.html'], ['Runs', 'Work.dc.html'], ['Merge queue', 'Work.dc.html'], ['All sessions, side by side', 'Sessions.dc.html'],
-  ['Ended sessions and cleanup', 'History.dc.html'], ['Profiles and models', ''], ['Devices', 'OrgDevicePage.dc.html'], ['GitHub Apps', ''], ['Repositories and host checks', '']];
-const PAGES = [['work', 'Work', 'OrgWork.dc.html'], ['roadmap', 'Roadmap', 'OrgRoadmap.dc.html'], ['knowledge', 'Knowledge', 'OrgKnowledge.dc.html'], ['workflows', 'Workflows', 'OrgWorkflows.dc.html']];
+  ['Ended sessions and cleanup', 'History.dc.html'], ['Devices', 'OrgDevicePage.dc.html'], ['Repositories and host checks', '']];
+const PAGES = [['work', 'Work', 'OrgWork.dc.html'], ['roadmap', 'Roadmap', 'OrgRoadmap.dc.html'], ['knowledge', 'Knowledge', 'OrgKnowledge.dc.html'], ['workflows', 'Workflows', 'OrgWorkflows.dc.html'], ['agents', 'Agents', 'OrgAgents.dc.html']];
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { open: props.menu === 'open', said: '' }; }
   renderVals() {

@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit a workflow</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+<script src="data/orgdefs.js"></script>
+<script src="data/orgeditor.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+<link rel="stylesheet" href="orgflow.css">
+<link rel="stylesheet" href="orgeditor.css">
+</helmet>
+<div class="ow oe" data-theme="{{ theme }}" data-tab="work" data-sheet="{{ sheet }}" onKeyDown="{{ key }}">
+  <header class="ow-top">
+    <strong>GlassineOS</strong>
+    <nav aria-label="Main">
+      <a href="OrgWork.dc.html">Work</a><a href="Roadmap.dc.html">Roadmap</a><a href="Knowledge.dc.html">Knowledge</a><a href="Notes.dc.html">Notes</a><a href="OrgWorkflows.dc.html" aria-current="page">Workflows</a>
+    </nav>
+    <span class="ow-small ow-soft">{{ waitingWords }}</span>
+  </header>
+  <div class="ow-body">
+    <aside class="ow-rail" aria-label="Sessions">
+      <button class="ow-s" onClick="{{ openSteward }}"><i class="ow-face" data-live="working" aria-hidden="true">St</i><span><b>Steward</b><span>Ask about anything in the project</span></span></button>
+      <sc-for list="{{ rail }}" as="g" hint-placeholder-count="3">
+        <section><h2>{{ g.name }} · {{ g.n }}</h2>
+          <ul><sc-for list="{{ g.rows }}" as="s" hint-placeholder-count="3">
+            <li><button class="ow-s" onClick="{{ s.open }}"><i class="ow-face" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.doing }}</b><span class="ow-on">{{ s.about }}</span><span>{{ s.who }} · {{ s.since }}</span></span></button></li>
+          </sc-for></ul></section>
+      </sc-for>
+      <a class="ow-small" style="padding: 0 10px" href="History.dc.html">Ended sessions</a>
+    </aside>
+
+    <div class="ow-content oe-content">
+      <div class="oe-bartop">
+        <div class="oe-title">
+          <a class="oe-back" href="OrgWorkflows.dc.html">Workflows</a>
+          <h1>{{ name }}</h1>
+          <select class="oe-select" aria-label="Version" value="{{ versionSel }}" onChange="{{ setVersion }}"><sc-for list="{{ versions }}" as="v" hint-placeholder-count="3"><option value="{{ v.v }}">{{ v.label }}</option></sc-for></select>
+          <select class="oe-select" aria-label="Where it applies" value="{{ scope }}" onChange="{{ setScope }}"><sc-for list="{{ scopes }}" as="v" hint-placeholder-count="2"><option value="{{ v }}">{{ v }}</option></sc-for></select>
+        </div>
+        <div class="oe-tools">
+          <button class="oe-btn" onClick="{{ undo }}" disabled="{{ noUndo }}">Undo</button>
+          <button class="oe-btn" onClick="{{ redo }}" disabled="{{ noRedo }}">Redo</button>
+          <div class="ow-seg" role="group" aria-label="View"><button aria-pressed="{{ edOn }}" onClick="{{ toEditor }}">Editor</button><button aria-pressed="{{ tomlOn }}" onClick="{{ toToml }}">TOML</button><button aria-pressed="{{ runsOn }}" onClick="{{ toRuns }}">Runs</button></div>
+          <div class="oe-save">
+            <button class="ow-btn" data-main="{{ canSave }}" disabled="{{ noSave }}" aria-describedby="oe-why" onClick="{{ save }}">{{ saveWords }}</button>
+            <p class="ow-small" id="oe-why">{{ why }} <sc-if value="{{ whyGo }}" hint-placeholder-val="{{ false }}"><button class="oe-link" onClick="{{ whyGo }}">Show it</button></sc-if></p>
+          </div>
+        </div>
+        <sc-if value="{{ dirty }}" hint-placeholder-val="{{ false }}"><div class="oe-dirty" role="status"><b>Unsaved changes</b><span>{{ nChanges }}</span><button class="oe-btn" onClick="{{ discard }}">Discard</button></div></sc-if>
+        <sc-if value="{{ notice }}" hint-placeholder-val="{{ false }}"><div class="oe-dirty" role="status">{{ notice }}</div></sc-if>
+      </div>
+
+      <div class="oe-cols">
+        <main class="oe-flow">
+          <sc-if value="{{ isEditor }}" hint-placeholder-val="{{ true }}">
+            <div class="oe-flowtools">
+              <sc-if value="{{ hasLive }}" hint-placeholder-val="{{ true }}"><label class="oe-inline">Test against: <select class="oe-select" value="{{ liveSel }}" onChange="{{ setLive }}"><option value="off">Nothing</option><option value="on">{{ liveName }}</option></select></label></sc-if>
+              <span class="oe-grow"></span>
+              <button class="oe-btn" onClick="{{ expandAll }}">Expand all</button><button class="oe-btn" onClick="{{ collapseAll }}">Collapse all</button>
+            </div>
+            <div class="oe-list">
+              <sc-for list="{{ items }}" as="r" hint-placeholder-count="12">
+                <sc-if value="{{ r.isSection }}" hint-placeholder-val="{{ false }}"><h2 class="oe-section">{{ r.title }}<small>{{ r.sub }}</small></h2></sc-if>
+                <sc-if value="{{ r.isGroup }}" hint-placeholder-val="{{ false }}"><p class="oe-group">Inside <code>{{ r.title }}</code></p></sc-if>
+                <sc-if value="{{ r.isSub }}" hint-placeholder-val="{{ false }}"><h3 class="oe-sub" data-depth="{{ r.depth }}">{{ r.title }}<small>{{ r.sub }}</small></h3></sc-if>
+                <sc-if value="{{ r.isHead }}" hint-placeholder-val="{{ false }}">
+                  <div class="oe-head" data-row="{{ r.id }}" data-depth="{{ r.depth }}" data-sel="{{ r.sel }}" data-off="{{ r.off }}" data-hl="{{ r.hl }}" data-open="{{ r.expanded }}" onDragOver="{{ r.over }}" onDrop="{{ r.drop }}">
+                    <span class="oe-drag" draggable="true" title="Drag to reorder" aria-hidden="true" onDragStart="{{ r.drag }}">⠿</span>
+                    <button class="oe-toggle" aria-expanded="{{ r.expanded }}" onClick="{{ r.toggle }}"><span class="oe-sr">Show {{ r.title }}</span><span aria-hidden="true">{{ r.caret }}</span></button>
+                    <button class="oe-headmain" aria-pressed="{{ r.sel }}" onClick="{{ r.pick }}"><b>{{ r.title }}</b><span>{{ r.summary }}</span><em>{{ r.flags }}</em></button>
+                    <button class="oe-icon" aria-label="{{ r.upLabel }}" disabled="{{ r.noUp }}" onClick="{{ r.up }}">↑</button>
+                    <button class="oe-icon" aria-label="{{ r.downLabel }}" disabled="{{ r.noDown }}" onClick="{{ r.down }}">↓</button>
+                    <button class="oe-icon" aria-label="{{ r.menuLabel }}" aria-expanded="{{ r.menuOpen }}" onClick="{{ r.toggleMenu }}">⋮</button>
+                    <sc-if value="{{ r.menu }}" hint-placeholder-val="{{ false }}"><ul class="oe-menu"><sc-for list="{{ r.menu }}" as="m" hint-placeholder-count="8"><li><button disabled="{{ m.no }}" onClick="{{ m.go }}">{{ m.label }}</button></li></sc-for></ul></sc-if>
+                    <sc-if value="{{ r.note }}" hint-placeholder-val="{{ false }}"><p class="oe-note">Note: {{ r.note }}</p></sc-if>
+                    <sc-if value="{{ r.word }}" hint-placeholder-val="{{ false }}"><div class="oe-mark"><i class="ow-face" aria-hidden="true">{{ r.face }}</i><span>{{ r.word }} by {{ r.by }}</span><button class="oe-btn" onClick="{{ r.keep }}">Keep</button><button class="oe-btn" onClick="{{ r.revert }}">Undo</button></div></sc-if>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ r.isRow }}" hint-placeholder-val="{{ true }}">
+                  <div class="oe-row" data-row="{{ r.id }}" data-depth="{{ r.depth }}" data-sel="{{ r.sel }}" data-off="{{ r.off }}" data-hl="{{ r.hl }}">
+                    <button class="oe-main" aria-pressed="{{ r.sel }}" onClick="{{ r.pick }}">
+                      <span class="oe-num">{{ r.num }}</span>
+                      <span class="oe-text"><span class="oe-line"><b>{{ r.title }}</b><sc-if value="{{ r.offWord }}" hint-placeholder-val="{{ false }}"><em>Disabled</em></sc-if></span><sc-if value="{{ r.sub }}" hint-placeholder-val="{{ false }}"><span class="oe-soft">{{ r.sub }}</span></sc-if></span>
+                      <span class="oe-right"><code>{{ r.right }}</code><sc-if value="{{ r.right2 }}" hint-placeholder-val="{{ false }}"><small>{{ r.right2 }}</small></sc-if></span>
+                    </button>
+                    <sc-if value="{{ r.hasMenu }}" hint-placeholder-val="{{ false }}"><button class="oe-icon" aria-label="{{ r.menuLabel }}" aria-expanded="{{ r.menuOpen }}" onClick="{{ r.toggleMenu }}">⋮</button></sc-if>
+                    <sc-if value="{{ r.menu }}" hint-placeholder-val="{{ false }}"><ul class="oe-menu"><sc-for list="{{ r.menu }}" as="m" hint-placeholder-count="8"><li><button disabled="{{ m.no }}" onClick="{{ m.go }}">{{ m.label }}</button></li></sc-for></ul></sc-if>
+                    <sc-if value="{{ r.grants }}" hint-placeholder-val="{{ false }}"><div class="oe-grants" onClick="{{ r.pick }}"><sc-for list="{{ r.grants }}" as="g" hint-placeholder-count="2"><p><span>{{ g.label }}</span><span class="oe-words"><sc-for list="{{ g.words }}" as="w" hint-placeholder-count="3"><code>{{ w.w }}<sc-if value="{{ w.sensitive }}" hint-placeholder-val="{{ false }}"><em class="oe-warn"><i aria-hidden="true"></i>sensitive</em></sc-if></code></sc-for></span></p></sc-for></div></sc-if>
+                    <sc-if value="{{ r.conds }}" hint-placeholder-val="{{ false }}">
+                      <div class="oe-conds" onClick="{{ r.pick }}">
+                        <sc-for list="{{ r.conds }}" as="c" hint-placeholder-count="3">
+                          <div class="oe-cond" data-any="{{ c.isAny }}">
+                            <sc-if value="{{ c.light }}" hint-placeholder-val="{{ false }}"><span class="oe-light" data-v="{{ c.light }}"><i aria-hidden="true"></i>{{ c.lightWord }}</span></sc-if>
+                            <sc-if value="{{ c.one }}" hint-placeholder-val="{{ true }}"><span class="oe-say">{{ c.one.say }}</span><code>{{ c.one.raw }}</code></sc-if>
+                            <sc-if value="{{ c.alts }}" hint-placeholder-val="{{ false }}"><div class="oe-any"><b>Any of</b><sc-for list="{{ c.alts }}" as="a" hint-placeholder-count="2"><div class="oe-alt"><sc-if value="{{ a.light }}" hint-placeholder-val="{{ false }}"><span class="oe-light" data-v="{{ a.light }}"><i aria-hidden="true"></i>{{ a.lightWord }}</span></sc-if><span class="oe-say">{{ a.say }}</span><code>{{ a.raw }}</code></div></sc-for></div></sc-if>
+                          </div>
+                        </sc-for>
+                        <sc-if value="{{ r.signals }}" hint-placeholder-val="{{ false }}"><p class="oe-signals">Looked at when: <code>{{ r.signals }}</code></p></sc-if>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ r.note }}" hint-placeholder-val="{{ false }}"><p class="oe-note">Note: {{ r.note }}</p></sc-if>
+                    <sc-if value="{{ r.word }}" hint-placeholder-val="{{ false }}"><div class="oe-mark"><i class="ow-face" aria-hidden="true">{{ r.face }}</i><span>{{ r.word }} by {{ r.by }}</span><button class="oe-btn" onClick="{{ r.keep }}">Keep</button><button class="oe-btn" onClick="{{ r.revert }}">Undo</button></div></sc-if>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ r.isAdd }}" hint-placeholder-val="{{ false }}"><div class="oe-add" data-depth="{{ r.depth }}"><button class="oe-btn" onClick="{{ r.go }}">+ {{ r.title }}</button></div></sc-if>
+              </sc-for>
+              <h2 class="oe-section">What the hub checks</h2>
+              <sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+                <div class="oe-check" data-ok="{{ c.ok }}"><span class="oe-light" data-v="{{ c.v }}"><i aria-hidden="true"></i>{{ c.word }}</span><span>{{ c.text }}<sc-for list="{{ c.problems }}" as="p" hint-placeholder-count="0"><button class="oe-link" onClick="{{ p.go }}">{{ p.text }}</button></sc-for></span></div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isToml }}" hint-placeholder-val="{{ false }}">
+            <div class="oe-toml" role="region" aria-label="The workflow as TOML" tabindex="0">
+              <sc-for list="{{ lines }}" as="l" hint-placeholder-count="30"><div class="oe-tl" data-m="{{ l.m }}" data-toml="{{ l.row }}" data-first="{{ l.first }}" data-sel="{{ l.sel }}"><span>{{ l.m }}</span><span>{{ l.n }}</span><span>{{ l.t }}</span></div></sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isRuns }}" hint-placeholder-val="{{ false }}">
+            <div class="oe-runs">
+              <sc-if value="{{ noRuns }}" hint-placeholder-val="{{ false }}"><p>No runs of this workflow are kept.</p></sc-if>
+              <sc-if value="{{ run }}" hint-placeholder-val="{{ true }}">
+                <label class="oe-field">Run<select class="oe-select" value="{{ run.id }}" onChange="{{ setRun }}"><sc-for list="{{ run.all }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select></label>
+                <p class="ow-small ow-soft">{{ run.meta }}</p>
+                <div><button class="ow-btn" onClick="{{ tryDraft }}">Try this draft on this run</button></div>
+                <sc-if value="{{ tried }}" hint-placeholder-val="{{ false }}"><div class="oe-tried" role="status"><b>{{ tried.head }}</b><ol><sc-for list="{{ tried.lines }}" as="t" hint-placeholder-count="4"><li><code>{{ t.state }}</code> {{ t.text }}</li></sc-for></ol><sc-if value="{{ tried.note }}" hint-placeholder-val="{{ false }}"><p class="ow-small">{{ tried.note }}</p></sc-if></div></sc-if>
+                <ol class="oe-path">
+                  <sc-for list="{{ run.steps }}" as="s" hint-placeholder-count="6">
+                    <li><button class="oe-step" aria-pressed="{{ s.on }}" data-end="{{ s.end }}" onClick="{{ s.pick }}"><i class="of-dot" aria-hidden="true"></i><b>{{ s.state }}</b><span>{{ s.at }}<sc-if value="{{ s.took }}" hint-placeholder-val="{{ false }}"> · {{ s.took }}</sc-if></span></button>
+                      <sc-if value="{{ s.taken }}" hint-placeholder-val="{{ true }}"><p class="oe-taken">{{ s.taken }}</p></sc-if></li>
+                  </sc-for>
+                </ol>
+              </sc-if>
+            </div>
+          </sc-if>
+        </main>
+
+        <aside class="oe-panel" aria-label="{{ panelLabel }}">
+          <div class="oe-panelhead">
+            <sc-if value="{{ notRuns }}" hint-placeholder-val="{{ true }}"><div class="oe-tabs" role="tablist"><button role="tab" aria-selected="{{ setOn }}" onClick="{{ toSettings }}">Settings</button><button role="tab" aria-selected="{{ authOn }}" onClick="{{ toAuthor }}">Author</button></div></sc-if>
+            <sc-if value="{{ isRuns }}" hint-placeholder-val="{{ false }}"><b>Step</b></sc-if>
+            <button class="oe-btn oe-close" data-close="true" onClick="{{ close }}">Close</button>
+          </div>
+
+          <sc-if value="{{ picker }}" hint-placeholder-val="{{ false }}">
+            <div class="oe-body">
+              <h2>{{ picker.title }}</h2>
+              <input class="oe-input" type="search" aria-label="Search" placeholder="Search" value="{{ picker.q }}" onInput="{{ picker.setQ }}">
+              <sc-for list="{{ picker.options }}" as="o" hint-placeholder-count="6"><button class="oe-option" onClick="{{ o.go }}"><code>{{ o.id }}</code><span>{{ o.text }}</span></button></sc-for>
+              <button class="oe-btn" onClick="{{ picker.cancel }}">Cancel</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ form }}" hint-placeholder-val="{{ true }}">
+            <div class="oe-body">
+              <div class="oe-formhead"><h2>{{ form.title }}</h2><code>{{ form.path }}</code></div>
+              <p class="ow-small ow-soft">{{ form.hint }}</p>
+              <sc-if value="{{ form.raw }}" hint-placeholder-val="{{ false }}">
+                <label class="oe-field">This row, as TOML<textarea class="oe-input oe-code" rows="18" value="{{ form.raw.text }}" onInput="{{ form.raw.type }}"></textarea></label>
+                <p class="ow-small" role="status">{{ form.raw.error }}</p>
+                <div class="oe-pair"><button class="ow-btn" data-main="true" onClick="{{ form.raw.apply }}">Apply</button><button class="ow-btn" onClick="{{ form.raw.cancel }}">Back to the form</button></div>
+              </sc-if>
+              <sc-for list="{{ form.fields }}" as="f" hint-placeholder-count="6">
+                <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ false }}"><label class="oe-field"><span>{{ f.label }} <code>{{ f.key }}</code></span><input class="oe-input" data-key="{{ f.key }}" value="{{ f.value }}" onInput="{{ f.set }}"></label></sc-if>
+                <sc-if value="{{ f.isArea }}" hint-placeholder-val="{{ false }}"><label class="oe-field"><span>{{ f.label }} <code>{{ f.key }}</code></span><textarea class="oe-input" rows="{{ f.rows }}" value="{{ f.value }}" onInput="{{ f.set }}"></textarea></label></sc-if>
+                <sc-if value="{{ f.isSelect }}" hint-placeholder-val="{{ false }}"><label class="oe-field"><span>{{ f.label }} <code>{{ f.key }}</code></span><select class="oe-select" value="{{ f.value }}" onChange="{{ f.set }}"><sc-for list="{{ f.options }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label></sc-if>
+                <sc-if value="{{ f.isBool }}" hint-placeholder-val="{{ false }}"><label class="oe-box"><input type="checkbox" checked="{{ f.value }}" onChange="{{ f.set }}"><span>{{ f.label }} <code>{{ f.key }}</code></span></label></sc-if>
+                <sc-if value="{{ f.isChecks }}" hint-placeholder-val="{{ false }}">
+                  <fieldset class="oe-checks"><legend>{{ f.label }} <code>{{ f.key }}</code></legend>
+                    <sc-for list="{{ f.options }}" as="o" hint-placeholder-count="6"><label class="oe-box"><input type="checkbox" checked="{{ o.on }}" disabled="{{ o.locked }}" onChange="{{ o.set }}"><span><code>{{ o.v }}</code><sc-if value="{{ o.from }}" hint-placeholder-val="{{ false }}"><small>from {{ o.from }}</small></sc-if><sc-if value="{{ o.sensitive }}" hint-placeholder-val="{{ false }}"><em class="oe-warn" title="{{ o.sensitive }}"><i aria-hidden="true"></i>sensitive</em></sc-if></span></label></sc-for>
+                    <sc-if value="{{ f.more }}" hint-placeholder-val="{{ false }}"><button class="oe-link" aria-expanded="{{ f.allOn }}" onClick="{{ f.toggleAll }}">{{ f.more }}</button></sc-if>
+                  </fieldset>
+                </sc-if>
+                <sc-if value="{{ f.isFilter }}" hint-placeholder-val="{{ false }}"><input class="oe-input" type="search" aria-label="Filter what may be granted" placeholder="Filter" value="{{ f.value }}" onInput="{{ f.set }}"></sc-if>
+                <sc-if value="{{ f.isReqs }}" hint-placeholder-val="{{ false }}">
+                  <fieldset class="oe-reqs"><legend>{{ f.label }} <code>{{ f.key }}</code></legend>
+                    <p class="ow-small ow-soft">All of these must hold.</p>
+                    <sc-for list="{{ f.reqs }}" as="q" hint-placeholder-count="3">
+                      <div class="oe-req">
+                        <sc-for list="{{ q.terms }}" as="t" hint-placeholder-count="1">
+                          <div class="oe-term">
+                            <sc-if value="{{ t.or }}" hint-placeholder-val="{{ false }}"><b class="oe-orword">or</b></sc-if>
+                            <select class="oe-select oe-fact" aria-label="Fact" value="{{ t.fact }}" onChange="{{ t.setFact }}"><sc-for list="{{ t.facts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select>
+                            <select class="oe-select" aria-label="Operator" value="{{ t.op }}" onChange="{{ t.setOp }}"><sc-for list="{{ t.ops }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select>
+                            <sc-if value="{{ t.values }}" hint-placeholder-val="{{ false }}"><select class="oe-select" aria-label="Value" value="{{ t.value }}" onChange="{{ t.setValue }}"><sc-for list="{{ t.values }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></sc-if>
+                            <sc-if value="{{ t.free }}" hint-placeholder-val="{{ false }}"><input class="oe-input oe-num-in" aria-label="Value" value="{{ t.value }}" onInput="{{ t.setValue }}"></sc-if>
+                            <button class="oe-icon" aria-label="{{ t.removeLabel }}" onClick="{{ t.remove }}">×</button>
+                          </div>
+                        </sc-for>
+                        <button class="oe-link" onClick="{{ q.addOr }}">Add an “or”</button>
+                      </div>
+                    </sc-for>
+                    <button class="oe-btn" onClick="{{ f.add }}">+ Add requirement</button>
+                  </fieldset>
+                </sc-if>
+              </sc-for>
+              <sc-if value="{{ form.toml }}" hint-placeholder-val="{{ false }}">
+                <details class="ow-tools oe-rowtoml"><summary>This row as TOML</summary><pre>{{ form.toml }}</pre><button class="oe-link" onClick="{{ form.editToml }}">Edit as TOML</button></details>
+              </sc-if>
+              <sc-if value="{{ form.last }}" hint-placeholder-val="{{ false }}">
+                <div class="oe-last"><h3>Last time</h3><p>{{ form.last.head }}</p><sc-for list="{{ form.last.reqs }}" as="q" hint-placeholder-count="2"><p><span class="oe-light" data-v="{{ q.v }}"><i aria-hidden="true"></i>{{ q.word }}</span><code>{{ q.raw }}</code></p></sc-for><button class="oe-link" onClick="{{ form.last.go }}">See the run</button></div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ step }}" hint-placeholder-val="{{ false }}">
+            <div class="oe-body">
+              <div class="oe-formhead"><h2><code>{{ step.state }}</code></h2><span>{{ step.when }}</span></div>
+              <p><span class="ow-soft">Looked at on</span> <code>{{ step.signal }}</code></p>
+              <div class="oe-last"><h3>Sessions</h3><sc-for list="{{ step.sessions }}" as="s" hint-placeholder-count="1"><p><code>{{ s.name }}</code> {{ s.text }}</p></sc-for></div>
+              <h3>Exits, in the order tried</h3>
+              <sc-for list="{{ step.exits }}" as="x" hint-placeholder-count="3">
+                <div class="oe-ran" data-taken="{{ x.taken }}"><p><b>{{ x.num }} <code>{{ x.to }}</code></b><em>{{ x.word }}</em></p>
+                  <sc-for list="{{ x.reqs }}" as="q" hint-placeholder-count="2"><p><span class="oe-light" data-v="{{ q.v }}"><i aria-hidden="true"></i>{{ q.word }}</span><code>{{ q.raw }}</code></p></sc-for></div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ author }}" hint-placeholder-val="{{ false }}">
+            <div class="oe-author">
+              <div class="oe-who"><i class="ow-face" data-live="{{ author.live }}" aria-hidden="true">Wa</i><div><b>Workflow author</b><p class="ow-small ow-soft">{{ author.doing }}</p></div></div>
+              <div class="ow-log oe-log" role="log">
+                <sc-for list="{{ author.log }}" as="m" hint-placeholder-count="4">
+                  <sc-if value="{{ m.isText }}" hint-placeholder-val="{{ true }}"><div class="ow-m" data-from="{{ m.from }}">{{ m.text }}</div></sc-if>
+                  <sc-if value="{{ m.isTools }}" hint-placeholder-val="{{ false }}"><details class="ow-tools"><summary>{{ m.text }}</summary><ul><sc-for list="{{ m.lines }}" as="l" hint-placeholder-count="2"><li>{{ l }}</li></sc-for></ul></details></sc-if>
+                  <sc-if value="{{ m.isEdits }}" hint-placeholder-val="{{ false }}"><button class="oe-edits" onClick="{{ m.show }}"><b>{{ m.head }}</b> {{ m.text }} <u>Show them</u></button></sc-if>
+                </sc-for>
+                <sc-if value="{{ author.example }}" hint-placeholder-val="{{ false }}"><button class="oe-edits" onClick="{{ author.useExample }}"><b>For example:</b> {{ author.example }}</button></sc-if>
+              </div>
+              <form class="oe-compose" onSubmit="{{ author.send }}">
+                <sc-if value="{{ author.about }}" hint-placeholder-val="{{ false }}"><button type="button" class="oe-chip" onClick="{{ author.dropAbout }}">{{ author.about }} <span aria-hidden="true">×</span><span class="oe-sr">, remove</span></button></sc-if>
+                <textarea class="oe-input" rows="2" aria-label="Message the workflow author" placeholder="{{ author.hint }}" value="{{ author.draft }}" onInput="{{ author.type }}"></textarea>
+                <button class="ow-btn" data-main="true" type="submit">Ask</button>
+              </form>
+            </div>
+          </sc-if>
+        </aside>
+      </div>
+    </div>
+  </div>
+  <nav class="oe-phonebar" aria-label="Editor">
+    <button aria-current="{{ barFlow }}" onClick="{{ close }}">Flow</button><button aria-current="{{ barAuthor }}" onClick="{{ toAuthor }}">Author</button><button class="ow-btn" data-main="{{ canSave }}" disabled="{{ noSave }}" onClick="{{ save }}">{{ saveWords }}</button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"flow":{"editor":"text","default":"implementor"},"draft":{"editor":"select","options":["","security","device"],"default":""},"select":{"editor":"text","default":""},"view":{"editor":"select","options":["editor","toml","runs"],"default":"editor"},"panel":{"editor":"select","options":["settings","author"],"default":"settings"},"said":{"editor":"text","default":""},"live":{"editor":"select","options":["on","off"],"default":"on"},"$preview":{"width":1440,"height":1300},"$states":[{"id":"editor","name":"The editor"},{"id":"exit","name":"An exit selected","props":{"select":"state.review.exit.2"},"from":[{"state":"editor","label":"Choose an exit"}]},{"id":"session","name":"A session selected","props":{"select":"state.review.manages.0"},"from":[{"state":"editor","label":"Choose a session"}]},{"id":"grant","name":"A grant selected","props":{"select":"state.implement.grant"},"from":[{"state":"editor","label":"Choose a grant"}]},{"id":"author","name":"Changes by the workflow author","props":{"draft":"security","panel":"author"},"from":[{"state":"editor","label":"Author"}]},{"id":"blocked","name":"A change that can’t be saved yet","props":{"draft":"device"}},{"id":"toml","name":"As TOML","props":{"view":"toml"},"from":[{"state":"editor","label":"TOML"}]},{"id":"runs","name":"Runs, step by step","props":{"view":"runs"},"from":[{"state":"editor","label":"Runs"}]},{"id":"new","name":"A new workflow","props":{"flow":"","panel":"author"}},{"id":"night","name":"At night","props":{"scheme":"night","select":"state.review.exit.2"}}]}'>
+const clone = (x) => JSON.parse(JSON.stringify(x));
+let serial = 0;
+const uid = () => 'r' + (++serial);
+const own = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => k[0] !== '_'));
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+const FACE = { 'Workflow author': 'Wa', Steward: 'St' };
+
+// every list item and state gets an id that outlives reordering and renaming
+function tag(def) {
+  const d = clone(def);
+  d.start = d.start || [];
+  d.start.forEach((s) => { s._id = uid(); });
+  for (const s of Object.values(d.state)) {
+    s._id = uid();
+    (s.manages || []).forEach((m) => { m._id = uid(); });
+    (s.exit || []).forEach((e) => { e._id = uid(); });
+  }
+  return d;
+}
+
+// a row id to the thing it stands for
+function find(d, id) {
+  if (!id) return null;
+  const [kind, key] = id.split(':');
+  if (kind === 'start') { const i = d.start.findIndex((x) => x._id === key); return i < 0 ? null : { kind, obj: d.start[i], list: d.start, i, path: 'start.' + i }; }
+  for (const [name, s] of Object.entries(d.state)) {
+    if (s._id === key && (kind === 'state' || kind === 'grant')) return { kind, name, state: s, obj: kind === 'state' ? s : (s.grant || {}), path: 'state.' + name + (kind === 'grant' ? '.grant' : '') };
+    const list = kind === 'ses' ? s.manages : kind === 'exit' ? s.exit : null;
+    const i = list ? list.findIndex((x) => x._id === key) : -1;
+    if (i >= 0) return { kind, name, state: s, obj: list[i], list, i, path: 'state.' + name + (kind === 'ses' ? '.manages.' : '.exit.') + i };
+  }
+  return null;
+}
+function rowOfPath(d, path) {
+  const p = (path || '').split('.');
+  if (p[0] === 'start') return d.start[p[1]] ? 'start:' + d.start[p[1]]._id : '';
+  const s = d.state[p[1]];
+  if (p[0] !== 'state' || !s) return '';
+  if (!p[2]) return 'state:' + s._id;
+  if (p[2] === 'grant') return 'grant:' + s._id;
+  const x = (p[2] === 'manages' ? s.manages : s.exit) || [];
+  return x[p[3]] ? (p[2] === 'manages' ? 'ses:' : 'exit:') + x[p[3]]._id : '';
+}
+
+// ---- TOML ------------------------------------------------------------------------------------
+const str = (s) => s.includes('\n') ? '"""\n' + s.replace(/\\/g, '\\\\').replace(/"""/g, '""\\"') + '"""' : JSON.stringify(s);
+const val = (v) => {
+  if (typeof v === 'string') return str(v);
+  if (Array.isArray(v)) {
+    const xs = v.map(val), one = '[' + xs.join(', ') + ']';
+    return one.length <= 68 ? one : '[\n' + xs.map((x) => '  ' + x + ',\n').join('') + ']';
+  }
+  return String(v);
+};
+function pairs(o, skip) {
+  const out = [];
+  for (const [k, v] of Object.entries(o)) {
+    if (k[0] === '_' || (skip || []).includes(k) || v === undefined) continue;
+    if (v && typeof v === 'object' && !Array.isArray(v)) { for (const [a, b] of Object.entries(v)) out.push(...(k + '.' + a + ' = ' + val(b)).split('\n')); }
+    else out.push(...(k + ' = ' + val(v)).split('\n'));
+  }
+  return out;
+}
+function block(header, obj, skip) {
+  let lines = [header, ...pairs(obj, skip)];
+  if (obj._off) lines = ['# disabled', ...lines.map((l) => '# ' + l)];
+  if (obj._note) lines = ['# ' + obj._note.replace(/\n/g, ' '), ...lines];
+  return lines;
+}
+function toml(d) {
+  const out = [];
+  const add = (row, lines) => { if (out.length) out.push({ t: '', row }); lines.forEach((t, i) => out.push({ t, row, first: !i })); };
+  add('wf', pairs({ schema: d.schema, name: d.name, initial: d.initial }));
+  if (d.launch) add('wf', ['[launch]', ...pairs(d.launch)]);
+  d.start.forEach((s) => add('start:' + s._id, block('[[start]]', s)));
+  for (const [name, s] of Object.entries(d.state)) {
+    const head = block('[state.' + name + ']', s, ['grant', 'manages', 'exit']);
+    add('state:' + s._id, head);
+    const inState = (lines) => s._off ? ['# disabled', ...lines.map((l) => l[0] === '#' ? l : '# ' + l)] : lines;
+    if (s.grant && Object.keys(s.grant).length) add('grant:' + s._id, inState(block('[state.' + name + '.grant]', s.grant)));
+    (s.manages || []).forEach((m) => add('ses:' + m._id, inState(block('[[state.' + name + '.manages]]', m))));
+    (s.exit || []).forEach((e) => add('exit:' + e._id, inState(block('[[state.' + name + '.exit]]', e))));
+  }
+  return out;
+}
+// reads back what block() writes, for "Edit as TOML" on one row
+function parse(text) {
+  const out = {}, lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trim();
+    if (!l || l[0] === '#' || l[0] === '[') continue;
+    const m = /^([A-Za-z0-9_.-]+)\s*=\s*(.*)$/.exec(l);
+    if (!m) throw new Error('Line ' + (i + 1) + ' isn’t “key = value”.');
+    let v = m[2];
+    if (v.startsWith('"""')) {
+      let s = v.slice(3), j = i;
+      while (!s.endsWith('"""') && j + 1 < lines.length) s += (j === i && !s ? '' : '\n') + lines[++j];
+      if (!s.endsWith('"""')) throw new Error('The text that starts on line ' + (i + 1) + ' isn’t closed.');
+      v = s.slice(0, -3).replace(/""\\"/g, '"""').replace(/\\\\/g, '\\'); i = j;
+    } else {
+      if (v.startsWith('[')) { while (!v.trim().endsWith(']') && i + 1 < lines.length) v += lines[++i].trim(); v = v.replace(/,\s*\]$/, ']'); }
+      try { v = JSON.parse(v); } catch (e) { throw new Error('The value of ' + m[1] + ' can’t be read.'); }
+    }
+    const [a, b] = m[1].split('.');
+    if (b) (out[a] = out[a] || {})[b] = v; else out[a] = v;
+  }
+  return out;
+}
+function diff(x, y) {
+  const m = Array.from({ length: x.length + 1 }, () => new Int16Array(y.length + 1));
+  for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) m[i][j] = x[i].t === y[j].t ? m[i + 1][j + 1] + 1 : Math.max(m[i + 1][j], m[i][j + 1]);
+  const rows = [];
+  let i = 0, j = 0;
+  while (i < x.length || j < y.length) {
+    if (i < x.length && j < y.length && x[i].t === y[j].t) { rows.push({ m: '', ...y[j] }); i++; j++; }
+    else if (i < x.length && (j === y.length || m[i + 1][j] >= m[i][j + 1])) rows.push({ m: '-', ...x[i++], first: false });
+    else rows.push({ m: '+', ...y[j++] });
+  }
+  return rows;
+}
+// how many rows differ from the base; a list that only changed its order counts once
+function changes(a, b) {
+  const units = (d) => {
+    const u = new Map(), order = [];
+    for (const l of toml(d)) u.set(l.row, (u.get(l.row) || '') + l.t + '\n');
+    order.push(d.start.map((s) => s._id), Object.values(d.state).map((s) => s._id));
+    for (const s of Object.values(d.state)) order.push((s.manages || []).map((x) => x._id), (s.exit || []).map((x) => x._id));
+    return { u, order };
+  };
+  const x = units(a), y = units(b);
+  let n = 0;
+  for (const k of new Set([...x.u.keys(), ...y.u.keys()])) if (x.u.get(k) !== y.u.get(k)) n++;
+  const seq = (o) => new Set(o.flat());
+  const sx = seq(x.order), sy = seq(y.order);
+  x.order.forEach((list, i) => { const other = (y.order[i] || []).filter((k) => sx.has(k)); if (list.filter((k) => sy.has(k)).join() !== other.join()) n++; });
+  return n;
+}
+
+// ---- requirements -----------------------------------------------------------------------------
+const terms = (req) => req.split(' or ').map((t) => {
+  const m = /^(\S+)\s*(==|!=|<=|>=|<|>)\s*(.+)$/.exec(t.trim());
+  if (m) return { raw: t.trim(), fact: m[1], op: m[2], value: m[3] };
+  const n = /^not\s+(\S+)$/.exec(t.trim());
+  return n ? { raw: t.trim(), fact: n[1], op: 'not', value: '' } : { raw: t.trim(), fact: t.trim(), op: '', value: '' };
+});
+const write = (t) => t.op === 'not' ? 'not ' + t.fact : t.op ? t.fact + ' ' + t.op + ' ' + t.value : t.fact;
+const holds = (t, facts) => {
+  const x = facts[t.fact];
+  if (x === undefined || x === null) return null;
+  if (t.op === '') return !!x;
+  if (t.op === 'not') return !x;
+  const v = typeof x === 'number' ? Number(t.value) : t.value;
+  return { '==': x === v, '!=': x !== v, '<': x < v, '<=': x <= v, '>': x > v, '>=': x >= v }[t.op];
+};
+const any = (vs) => vs.includes(true) ? true : vs.includes(null) ? null : false;
+const LIGHT = (v) => v === null ? { light: 'unknown', lightWord: 'not known yet', v: 'unknown', word: 'not known' } : v ? { light: 'yes', lightWord: 'holds', v: 'yes', word: 'held' } : { light: 'no', lightWord: 'doesn’t', v: 'no', word: 'didn’t' };
+
+const BOOL = {
+  'pr.open': ['The pull request is open', 'The pull request isn’t open'], 'pr.merged': ['The pull request is merged', 'The pull request isn’t merged'],
+  'pr.reviewed': ['The change is reviewed', 'The change isn’t reviewed yet'], 'branch.pushed': ['The branch is pushed', 'The branch isn’t pushed'],
+  'issue.linked': ['An issue is linked', 'No issue is linked'], 'design.accepted': ['The design is accepted', 'The design isn’t accepted'],
+  'report.answered': ['The report is answered', 'The report isn’t answered'], 'draft.ok': ['The draft passes the checks', 'The draft doesn’t pass the checks'],
+  'draft.sensitive': ['The draft allows something sensitive', 'The draft allows nothing sensitive'], 'draft.reviewed': ['The draft is reviewed', 'The draft isn’t reviewed'],
+};
+const OPW = { '==': 'is', '!=': 'isn’t', '<': 'is under', '<=': 'is at most', '>': 'is over', '>=': 'is at least' };
+function say(t) {
+  const not = t.op === 'not', p = t.fact.split('.');
+  if (BOOL[t.fact] && (not || !t.op)) return BOOL[t.fact][not ? 1 : 0];
+  if (p[0] === 'started') return p[1] + (not ? ' wasn’t started' : ' was started');
+  if (p[0] === 'when') return p[1] + (not ? '’s “when” doesn’t apply' : '’s “when” applies');
+  if (p[0] === 'waived') return 'You waived ' + p[1] + (not ? ': no' : '');
+  if (p[0] === 'rounds') return 'Rounds of ' + p[1] + ' ' + (t.op === '>=' ? 'reached ' : t.op === '<' ? 'still under ' : OPW[t.op] + ' ') + t.value;
+  if (p[0] === 'managed') return p[1] + ' returned ' + p[2] + (t.op === '!=' ? ' other than ' : ' ') + t.value;
+  if (t.fact === 'pr.checks') return t.value === 'pending' ? 'The checks are ' + (t.op === '!=' ? 'not ' : '') + 'pending' : t.op === '!=' ? 'The checks don’t ' + t.value : 'The checks ' + t.value;
+  if (t.fact === 'pr.review') return t.value === 'approved' ? 'A review approved it' : t.value === 'changes_requested' ? 'A review asks for changes' : 'Nobody has reviewed it';
+  return t.fact + (not ? ' is false' : t.op ? ' ' + OPW[t.op] + ' ' + t.value : ' is true');
+}
+
+const PARAM = ['started', 'when', 'waived', 'rounds', 'time', 'tokens'];
+const sessionsOf = (d) => { const m = new Map(); for (const s of Object.values(d.state)) for (const x of s.manages || []) if (!x._off && !m.has(x.name)) m.set(x.name, x); return m; };
+function factType(d, fact) {
+  const V = window.ORGDEFS.vocab, p = fact.split('.');
+  if (p[0] === 'managed') { const x = sessionsOf(d).get(p[1]); const t = x && x.returns && x.returns[p[2]]; return t === undefined ? (x && !x.returns ? 'text' : null) : t; }
+  if (PARAM.includes(p[0])) {
+    const known = p[0] === 'started' || p[0] === 'when' ? sessionsOf(d).has(p[1]) : !!d.state[p[1]];
+    return known ? V.facts[p[0] + (p[0] === 'started' || p[0] === 'when' ? '.<entry>' : '.<state>')] : null;
+  }
+  return V.facts[fact] || null;
+}
+function factList(d) {
+  const V = window.ORGDEFS.vocab, out = Object.keys(V.facts).filter((f) => !f.includes('<'));
+  for (const [n, x] of sessionsOf(d)) { for (const f of Object.keys(x.returns || {})) out.push('managed.' + n + '.' + f); out.push('started.' + n, 'when.' + n); }
+  for (const p of ['rounds', 'waived', 'time', 'tokens']) for (const n of Object.keys(d.state)) out.push(p + '.' + n);
+  return out;
+}
+
+// ---- what the hub checks ----------------------------------------------------------------------
+function problems(d) {
+  const V = window.ORGDEFS.vocab, out = [];
+  const names = Object.keys(d.state).filter((n) => !d.state[n]._off);
+  const parents = new Set(names.map((n) => d.state[n].parent).filter(Boolean));
+  const leaves = names.filter((n) => !parents.has(n));
+  const exits = (n) => { const all = []; for (let s = d.state[n], seen = 0; s && seen < 8; s = d.state[s.parent], seen++) all.push(...(s.exit || []).filter((e) => !e._off)); return all; };
+  const enter = (n) => { let s = n; for (let i = 0; i < 8 && d.state[s] && parents.has(s); i++) s = d.state[s].initial || names.find((x) => d.state[x].parent === s); return s; };
+  const reached = new Set();
+  const visit = (n) => { n = enter(n); if (!d.state[n] || d.state[n]._off || reached.has(n)) return; reached.add(n); exits(n).forEach((e) => visit(e.to)); };
+  visit(d.initial);
+  d.start.filter((s) => !s._off && s.state).forEach((s) => visit(s.state));
+  for (const n of leaves) {
+    const s = d.state[n];
+    if (!reached.has(n)) out.push({ check: 0, row: 'state:' + s._id, text: n + ' can’t be reached' });
+    if (leaves.length > 1 && !s.final && !exits(n).length) out.push({ check: 0, row: 'state:' + s._id, text: n + ' has no way out' });
+  }
+  if (!names.includes(d.initial)) out.push({ check: 1, row: '', text: 'The first state ' + d.initial + ' doesn’t exist' });
+  d.start.forEach((s, i) => { if (!s._off && s.state && !names.includes(s.state)) out.push({ check: 1, row: 'start:' + s._id, text: 'Start ' + (i + 1) + ' goes to ' + s.state + ', which doesn’t exist' }); });
+  for (const [n, s] of Object.entries(d.state)) {
+    if (s._off) continue;
+    const g = s.grant || {};
+    for (const [key, list] of [['tools', V.tools], ['hub_tools', V.hub_tools], ['github', V.github]]) (g[key] || []).forEach((x) => { if (!list.includes(x)) out.push({ check: 1, row: 'grant:' + s._id, text: x + ' isn’t a known tool' }); });
+    (s.exit || []).forEach((e, i) => {
+      if (e._off) return;
+      const at = ' (' + n + ', exit ' + (i + 1) + ')', row = 'exit:' + e._id;
+      if (!names.includes(e.to)) out.push({ check: 1, row, text: 'The state ' + e.to + ' doesn’t exist' + at });
+      (e.requires || []).forEach((r) => terms(r).forEach((t) => { if (factType(d, t.fact) === null) out.push({ check: 1, row, text: t.fact + ' isn’t a known fact' + at }); }));
+      const target = d.state[e.to];
+      if (e.to === 'fix' && target && s.exit.length > 1 && e.decided_by === 'facts' && e.move === 'on-request' && !(e.requires || []).some((r) => r.startsWith('rounds.'))) out.push({ check: 3, row, text: 'Nothing limits the rounds' + at });
+    });
+  }
+  return out;
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const E = window.ORGEDITOR;
+    const flow = props.flow === undefined ? 'implementor' : props.flow;
+    const found = window.ORGDEFS.defs[flow] || (Array.isArray(window.ORGDEFS.defs) && window.ORGDEFS.defs.find((x) => x.name === flow));
+    serial = 0;
+    const base = tag(found || { schema: 1, name: 'new-workflow', initial: 'work', launch: { personas: [] }, start: [], state: { work: {} } });
+    this.ran = base; // what the runs ran, whatever is saved later
+    const meta = found ? (E.meta[flow] || { v: 1, versions: [[1, 'The file', '']], scopes: ['Every repository'] }) : { v: 0, versions: [], scopes: ['Every repository'] };
+    let snap = { def: base, marks: {} };
+    const hist = [snap];
+    const drafted = props.draft && E.drafts[props.draft] && E.drafts[props.draft].flow === base.name ? props.draft : '';
+    if (drafted) { snap = this.applyDraft(snap, drafted); hist.push(snap); }
+    const first = Object.keys(base.state).find((n) => !Object.values(base.state).some((s) => s.parent === n));
+    const open = { [base.state[first] && base.state[first]._id]: true };
+    Object.keys(snap.marks).forEach((id) => { const f = find(snap.def, id); if (f && f.state) open[f.state._id] = true; });
+    const sel = rowOfPath(snap.def, props.select);
+    const f = find(snap.def, sel);
+    if (f && f.state) open[f.state._id] = true;
+    this.state = { base, hist, at: hist.length - 1, version: meta.v, meta, open, sel, menu: '', picker: null, q: '', filter: '', all: {}, raw: null,
+      view: props.view || 'editor', panel: props.panel || 'settings', drafted, live: props.live !== 'off', clip: null, hl: [], notice: '', scope: meta.scopes[0],
+      run: 0, step: 1, tried: false, input: '', about: true, said: props.said ? [['you', props.said], ['agent', PLAYS]] : [], sheet: !!(sel || props.panel === 'author') };
+  }
+  componentDidMount() {
+    if (this.state.sel && this.state.view === 'editor') this.reveal(this.state.sel);
+  }
+  componentWillUnmount() { clearTimeout(this.flash); }
+
+  applyDraft(snap, key) {
+    const dr = window.ORGEDITOR.drafts[key], next = clone(snap);
+    for (const [path, value] of dr.edits) {
+      const p = path.split('.');
+      const state = next.def.state[p[1]];
+      const appendItem = p.length === 3 && p[2].endsWith('+');
+      let id, was = null, word = 'Changed';
+      if (appendItem) {
+        const listKey = p[2].slice(0, -1), item = { ...clone(value), _id: uid() };
+        (state[listKey] = state[listKey] || []).push(item);
+        id = (listKey === 'manages' ? 'ses:' : 'exit:') + item._id; word = 'Added';
+      } else {
+        const row = state[p[2]][p[3]];
+        id = (p[2] === 'manages' ? 'ses:' : 'exit:') + row._id;
+        was = clone(row);
+        const last = p[p.length - 1];
+        if (last.endsWith('+')) (row[last.slice(0, -1)] = row[last.slice(0, -1)] || []).push(clone(value));
+        else if (p.length === 6) row[p[4]][p[5]] = clone(value);
+        else row[p[4]] = clone(value);
+      }
+      if (!next.marks[id]) next.marks[id] = { by: dr.by, face: dr.face, word, was };
+    }
+    return next;
+  }
+
+  cur() { return this.state.hist[this.state.at]; }
+  // every edit: clone, apply, push. Typing into one field stays one step.
+  edit(fn, field) {
+    const next = clone(this.cur());
+    fn(next.def, next.marks);
+    const now = Date.now(), merge = field && field === this.lastField && now - this.lastAt < 1500;
+    this.lastField = field; this.lastAt = now;
+    this.setState((s) => {
+      const hist = s.hist.slice(0, merge ? s.at : s.at + 1);
+      hist.push(next);
+      return { hist, at: hist.length - 1, menu: '', notice: '', tried: false };
+    });
+  }
+  on(id, fn, field) { this.edit((d, m) => { const f = find(d, id); if (f) fn(f, d, m); }, field); }
+
+  pick(id, extra) {
+    this.opener = id;
+    this.setState({ sel: id, panel: 'settings', picker: null, menu: '', raw: null, sheet: true, filter: '', ...extra }, () => this.focusSheet());
+  }
+  narrow() { return matchMedia('(max-width: 1100px)').matches; }
+  focusSheet() { if (this.narrow()) requestAnimationFrame(() => { const el = document.querySelector('.oe-close'); if (el) el.focus(); }); }
+  reveal(id, view) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.querySelector(view === 'toml' ? '[data-toml="' + id + '"][data-first="true"]' : '[data-row="' + id + '"]');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) window.scrollTo(0, window.scrollY + r.top - Math.min(160, innerHeight / 4));
+    }));
+  }
+  show(ids, andSelect) {
+    const d = this.cur().def, open = { ...this.state.open };
+    ids.forEach((id) => { const f = find(d, id); if (f && f.state) open[f.state._id] = true; });
+    clearTimeout(this.flash);
+    this.setState({ open, view: 'editor', hl: ids, sheet: false, ...(andSelect ? { sel: ids[0], panel: 'settings', sheet: true } : {}) }, () => this.reveal(ids[0]));
+    this.flash = setTimeout(() => this.setState({ hl: [] }), 4000);
+  }
+  scheme() { return this.props.scheme && this.props.scheme !== 'paper' ? 'p.scheme=' + this.props.scheme : ''; }
+  go(query) { location.assign('OrgWork.dc.html?' + [query, this.scheme()].filter(Boolean).join('&')); }
+
+  // ---- what the row menu does -------------------------------------------------------------------
+  rename(d, from, to) {
+    if (!to || d.state[to] || !/^[A-Za-z0-9_-]+$/.test(to)) return;
+    const entries = Object.entries(d.state).map(([n, s]) => [n === from ? to : n, s]);
+    d.state = Object.fromEntries(entries);
+    if (d.initial === from) d.initial = to;
+    d.start.forEach((s) => { if (s.state === from) s.state = to; });
+    for (const s of Object.values(d.state)) {
+      if (s.parent === from) s.parent = to;
+      if (s.initial === from) s.initial = to;
+      (s.exit || []).forEach((e) => {
+        if (e.to === from) e.to = to;
+        if (e.requires) e.requires = e.requires.map((r) => terms(r).map((t) => (/^(rounds|waived|time|tokens)\./.test(t.fact) && t.fact.split('.')[1] === from ? write({ ...t, fact: t.fact.split('.')[0] + '.' + to }) : t.raw)).join(' or '));
+      });
+    }
+  }
+  renameSession(d, from, to) {
+    for (const s of Object.values(d.state)) (s.exit || []).forEach((e) => {
+      if (e.requires) e.requires = e.requires.map((r) => terms(r).map((t) => { const p = t.fact.split('.'); if (['managed', 'started', 'when'].includes(p[0]) && p[1] === from) { p[1] = to; return write({ ...t, fact: p.join('.') }); } return t.raw; }).join(' or '));
+    });
+  }
+  free(d, name) { let n = 2; while (d.state[name + '-' + n]) n++; return name + '-' + n; }
+  freshIds(x) { x._id = uid(); (x.manages || []).forEach((m) => { m._id = uid(); }); (x.exit || []).forEach((e) => { e._id = uid(); }); return x; }
+  insert(d, f, data) {
+    const item = this.freshIds(clone(data));
+    if (f.kind === 'state') {
+      const name = this.free(d, data._name || f.name), entries = Object.entries(d.state);
+      delete item._name;
+      if (f.state.parent) item.parent = f.state.parent; else delete item.parent;
+      entries.splice(entries.findIndex((e) => e[0] === f.name) + 1, 0, [name, item]);
+      d.state = Object.fromEntries(entries);
+    } else {
+      if (f.kind === 'ses' && f.list.some((x) => x.name === item.name)) { let n = 2; while (f.list.some((x) => x.name === item.name + '-' + n)) n++; item.name += '-' + n; }
+      f.list.splice(f.i + 1, 0, item);
+    }
+    return item;
+  }
+  siblings(d, name) { return Object.keys(d.state).filter((n) => d.state[n].parent === d.state[name].parent && !Object.values(d.state).some((s) => s.parent === n)); }
+  move(id, by) {
+    this.on(id, (f, d) => {
+      if (f.kind === 'state') {
+        const sib = this.siblings(d, f.name), j = sib.indexOf(f.name) + by;
+        if (j >= 0 && j < sib.length) this.place(d, f.name, sib[j], by > 0);
+      } else {
+        const j = f.i + by;
+        if (j >= 0 && j < f.list.length) { f.list.splice(f.i, 1); f.list.splice(j, 0, f.obj); }
+      }
+    });
+  }
+  place(d, name, target, after) {
+    const entries = Object.entries(d.state), [moved] = entries.splice(entries.findIndex((e) => e[0] === name), 1);
+    entries.splice(entries.findIndex((e) => e[0] === target) + (after ? 1 : 0), 0, moved);
+    d.state = Object.fromEntries(entries);
+  }
+  menuFor(id) {
+    const d = this.cur().def, f = find(d, id), clip = this.state.clip;
+    const inList = f.kind !== 'state';
+    const n = inList ? f.list.length : this.siblings(d, f.name).length, i = inList ? f.i : this.siblings(d, f.name).indexOf(f.name);
+    const data = () => ({ ...clone(f.obj), ...(f.kind === 'state' ? { _name: f.name } : {}) });
+    const del = () => this.on(id, (x, def, marks) => { delete marks[id]; if (x.kind === 'state') delete def.state[x.name]; else x.list.splice(x.i, 1); });
+    const items = [
+      ...(f.kind === 'state' ? [['Rename', () => this.pick(id, {}), false, 'id']] : []),
+      ['Add a note', () => this.pick(id, {}), false, 'note'],
+      ['Duplicate', () => this.on(id, (x, def) => this.insert(def, x, data()))],
+      [f.obj._off ? 'Enable' : 'Disable', () => this.on(id, (x) => { if (x.obj._off) delete x.obj._off; else x.obj._off = true; })],
+      ['Copy', () => this.setState({ clip: { kind: f.kind, data: data() }, menu: '', notice: 'Copied.' })],
+      ['Cut', () => { this.setState({ clip: { kind: f.kind, data: data() } }); del(); }],
+      [clip && clip.kind === f.kind ? 'Paste below' : 'Paste below (nothing to paste here)', () => this.on(id, (x, def) => this.insert(def, x, clip.data)), !(clip && clip.kind === f.kind)],
+      ['Edit as TOML', () => this.editRaw(id)],
+      ['Move up', () => this.move(id, -1), i <= 0],
+      ['Move down', () => this.move(id, 1), i >= n - 1],
+      ['Delete', del],
+    ];
+    return items.map(([label, go, no, focus]) => ({ label, no: !!no, go: () => {
+      this.setState({ menu: '' }); go();
+      if (focus) setTimeout(() => { const el = document.querySelector('[data-key="' + (focus === 'id' ? 'id' : '# note') + '"]'); if (el) el.focus(); }, 80);
+    } }));
+  }
+  rawOf(f) {
+    const header = { start: '[[start]]', state: '[state.' + f.name + ']', grant: '[state.' + f.name + '.grant]', ses: '[[state.' + f.name + '.manages]]', exit: '[[state.' + f.name + '.exit]]' }[f.kind];
+    return [header, ...pairs(f.obj, f.kind === 'state' ? ['grant', 'manages', 'exit'] : [])].join('\n');
+  }
+  editRaw(id) { this.pick(id, { raw: { id, text: this.rawOf(find(this.cur().def, id)), error: '' } }); }
+  applyRaw() {
+    const { id, text } = this.state.raw;
+    let o;
+    try { o = parse(text); } catch (e) { this.setState({ raw: { id, text, error: e.message } }); return; }
+    this.on(id, (f, d) => {
+      const keep = (k) => k[0] === '_' || (f.kind === 'state' && ['grant', 'manages', 'exit'].includes(k));
+      const target = f.kind === 'grant' ? (f.state.grant = f.state.grant || {}) : f.obj;
+      Object.keys(target).forEach((k) => { if (!keep(k)) delete target[k]; });
+      Object.assign(target, o);
+    });
+    this.setState({ raw: null });
+  }
+
+  // ---- the panel's forms ------------------------------------------------------------------------
+  form() {
+    const st = this.state, { def: d } = this.cur(), V = window.ORGDEFS.vocab;
+    const f = find(d, st.sel);
+    const id = f ? st.sel : 'wf';
+    const target = (x) => !f ? x : f.kind === 'grant' ? (x.state.grant = x.state.grant || {}) : x.obj;
+    const obj = f ? f.obj : d;
+    const setKey = (key, v, sub) => this.edit((def) => {
+      const x = f ? find(def, id) : null;
+      let o = f ? target(x) : def;
+      if (sub) o = o[sub] = o[sub] || {};
+      if (v === '' || v === undefined || (Array.isArray(v) && !v.length)) delete o[key]; else o[key] = v;
+      if (x && x.kind === 'grant' && !Object.keys(o).length) delete x.state.grant;
+    }, id + (sub || '') + key);
+    const opts = (list, value) => list.map((x) => ({ v: String(x[0]), l: x[1], on: String(x[0]) === String(value) }));
+    const same = (list) => list.map((x) => [x, x]);
+    const text = (label, key, sub) => { const o = sub ? obj[sub] || {} : obj; return { isText: true, label, key, value: o[key] === undefined ? '' : String(o[key]), set: (e) => setKey(key, e.target.value, sub) }; };
+    const number = (label, key) => ({ ...text(label, key), set: (e) => { const v = e.target.value.trim(); setKey(key, v === '' ? '' : /^\d+$/.test(v) ? Number(v) : v); } });
+    const area = (label, key, rows, sub) => ({ ...text(label, key, sub), isText: false, isArea: true, rows });
+    const select = (label, key, values, none, sub) => {
+      const o = sub ? obj[sub] || {} : obj, v = o[key] === undefined ? '' : o[key];
+      const list = [...(none !== null ? [['', none]] : []), ...same(values)];
+      if (v !== '' && !values.includes(v)) list.push([v, v + ' (unknown)']);
+      return { isSelect: true, label, key, value: String(v), options: opts(list, v), set: (e) => { const s = e.target.value; setKey(key, s === 'false' && key === 'checkout' ? false : s, sub); } };
+    };
+    const bool = (label, key) => ({ isBool: true, label, key, value: !!obj[key], set: (e) => setKey(key, e.target.checked ? true : undefined) });
+    const list = (label, key, sub) => { const o = sub ? obj[sub] || {} : obj; return { isText: true, label, key, value: (o[key] || []).join(', '), set: (e) => { const v = e.target.value; setKey(key, v === '' ? '' : v.split(/,\s*/), sub); } }; };
+    const checks = (label, key, values, o = {}) => {
+      const sub = o.sub, own = ((sub ? obj[sub] : obj) || {})[key] || [], inh = o.inherited || {};
+      const q = st.filter.trim().toLowerCase(), k = id + key, all = !!st.all[k] || !o.fold;
+      const every = [...new Set([...values, ...own])];
+      const shown = every.filter((v) => q ? v.toLowerCase().includes(q) : all || own.includes(v) || inh[v]);
+      return { isChecks: true, label, key, allOn: String(all), more: o.fold && !q && (all || shown.length < every.length) ? (all ? 'Show only what is granted' : 'Show all ' + every.length) : '',
+        toggleAll: () => this.setState({ all: { ...st.all, [k]: !all } }),
+        options: shown.map((v) => ({ v, on: !!inh[v] || own.includes(v), locked: !!inh[v], from: inh[v] || '', sensitive: o.risk ? V.sensitive[v] || '' : '',
+          set: (e) => setKey(key, e.target.checked ? [...own, v] : own.filter((x) => x !== v), sub) })) };
+    };
+    const note = { isText: true, label: 'Note', key: '# note', value: obj._note || '', set: (e) => setKey('_note', e.target.value) };
+    const states = Object.keys(d.state);
+    let title, path, hint = '', fields;
+    if (!f) {
+      title = 'The workflow'; path = d.name;
+      hint = 'Choose a row to see every key of it here. These are the keys of the workflow itself.';
+      fields = [{ ...text('Name', 'name') }, select('First state', 'initial', states, null),
+        checks('Who may run it', 'personas', V.personas, { sub: 'launch', fold: true }), text('What comes out', 'result', 'launch'),
+        ...Object.keys(d.launch || {}).filter((k) => !['personas', 'result'].includes(k)).map((k) => Array.isArray(d.launch[k]) ? list(cap(k.replace(/_/g, ' ')), k, 'launch') : area(cap(k.replace(/_/g, ' ')), k, String(d.launch[k]).length > 60 ? 4 : 1, 'launch'))];
+    } else if (f.kind === 'start') {
+      title = 'Start'; path = f.path;
+      fields = [select('When it is offered on', 'on', V.start_on, null), text('Button label', 'label'), text('Id', 'id'), area('Summary', 'summary', 3), area('Most it may do', 'ceiling', 3), select('State it starts in', 'state', states, 'The first state (' + d.initial + ')'),
+        bool('Leads the work', 'lead'), select('When the work is already held', 'when_held', V.when_held, 'Not set'), list('Models', 'models'), list('Efforts', 'efforts'), number('Order', 'order'), text('Verb', 'verb'), text('Offered only when', 'when'), text('Needs', 'needs'), bool('Asks for paths', 'asks_paths'), text('Asks you to describe', 'asks_describe'), bool('Asks before it moves', 'ask_move'), area('Prompt', 'prompt', 12), note];
+    } else if (f.kind === 'state') {
+      title = 'State'; path = f.path;
+      const rename = { isText: true, label: 'Id', key: 'id', value: st.nameDraft && st.nameDraft.id === id ? st.nameDraft.v : f.name, set: (e) => {
+        const v = e.target.value;
+        this.setState({ nameDraft: { id, v } });
+        if (v && v !== f.name && !d.state[v] && /^[A-Za-z0-9_-]+$/.test(v)) this.edit((def) => { const x = find(def, id); this.rename(def, x.name, v); }, id + 'name');
+      } };
+      const kids = states.filter((n) => d.state[n].parent === f.name);
+      fields = [rename, select('Inside', 'parent', states.filter((n) => n !== f.name), 'Nothing'), ...(kids.length ? [select('Starts in', 'initial', kids, null)] : []),
+        checks('Personas', 'personas', V.personas, { fold: true }), select('Context on entry', 'context', V.states.contexts, 'Not set'), area('Instructions', 'instructions', 10), bool('Final: the work ends here', 'final'), note];
+    } else if (f.kind === 'grant') {
+      title = 'Grant'; path = f.path;
+      const inherited = {};
+      const from = { tools: {}, hub_tools: {}, github: {}, asks_first: {} };
+      for (let p = f.state.parent, i = 0; p && d.state[p] && i < 8; p = d.state[p].parent, i++) for (const k of Object.keys(from)) ((d.state[p].grant || {})[k] || []).forEach((v) => { from[k][v] = p; inherited[v] = p; });
+      hint = f.state.parent ? 'What ' + f.name + ' adds to what it gets from ' + f.state.parent + '. Ticked and locked: inherited.' : 'What a session may do in ' + f.name + '.';
+      const c = (label, key, values) => checks(label, key, values, { inherited: from[key], fold: true, risk: true });
+      fields = [{ isFilter: true, value: st.filter, set: (e) => this.setState({ filter: e.target.value }) }, c('Tools', 'tools', V.tools), c('Hub tools', 'hub_tools', V.hub_tools), c('GitHub', 'github', V.github), c('Asks you first', 'asks_first', V.hub_tools),
+        select('Checkout', 'checkout', V.checkouts.map(String), 'Not set'), select('Access', 'access', V.access, 'Not set'), select('Permission mode', 'permission_mode', V.permission_modes, 'Not set'), bool('All repositories', 'all_repos'), note];
+    } else if (f.kind === 'ses') {
+      title = 'Session'; path = f.path;
+      // an empty or taken name is only typed, not applied, so the requirements that name the session stay right
+      const name = { ...text('Name', 'name'), value: st.nameDraft && st.nameDraft.id === id ? st.nameDraft.v : obj.name, set: (e) => {
+        const v = e.target.value;
+        this.setState({ nameDraft: { id, v } });
+        if (/^[A-Za-z0-9_-]+$/.test(v) && !(f.list || []).some((x) => x.name === v)) this.edit((def) => { const x = find(def, id); this.renameSession(def, x.obj.name, v); x.obj.name = v; }, id + 'sesname');
+      } };
+      const returns = Object.entries(obj.returns || {}).map(([k, v]) => Array.isArray(v) ? list('Returns ' + k + ', one of', k, 'returns') : text('Returns ' + k, k, 'returns'));
+      fields = [name, select('Persona', 'persona', V.personas, null), select('Workflow it runs', 'workflow', V.workflows, 'None'), select('On a pull request, instead', 'on_pr', V.workflows, 'The same'), select('Starts', 'start', V.starts, null), area('When the judge should start it', 'when', 3), number('At most at once', 'max'),
+        select('Next round', 'reuse', V.reuses, null), select('When the state is left', 'on_exit', V.on_exit, null), checks('Is handed', 'with', V.with), ...returns, area('Prompt', 'prompt', 12), note];
+    } else {
+      title = 'Exit ' + (f.i + 1) + ' of ' + f.name; path = f.path;
+      hint = 'Exits are tried in order. The first whose requirements all hold moves the work.';
+      const reqs = obj.requires || [];
+      const setReqs = (next) => setKey('requires', next);
+      const setTerm = (ri, ti, patch) => { const ts = terms(reqs[ri]); ts[ti] = { ...ts[ti], ...patch }; const out = reqs.slice(); out[ri] = ts.map(write).join(' or '); setReqs(out); };
+      const facts = factList(d);
+      const defaults = (fact) => { const t = factType(d, fact); return t === 'bool' ? { fact, op: '', value: '' } : Array.isArray(t) ? { fact, op: '==', value: t[0] } : t === 'int' ? { fact, op: '<', value: '3' } : { fact, op: '==', value: 'done' }; };
+      const reqField = { isReqs: true, label: 'Requirements', key: 'requires', add: () => setReqs([...reqs, 'pr.open']),
+        reqs: reqs.map((r, ri) => ({ addOr: () => { const out = reqs.slice(); out[ri] = r + ' or pr.open'; setReqs(out); },
+          terms: terms(r).map((t, ti) => {
+            const type = factType(d, t.fact), bools = type === 'bool';
+            const fl = facts.includes(t.fact) ? same(facts) : [[t.fact, t.fact + ' (not a known fact)'], ...same(facts)];
+            const ops = bools ? [['', 'is true'], ['not', 'is false']] : type === 'int' ? same(V.ops) : [['==', '=='], ['!=', '!=']];
+            if (!ops.some((o) => o[0] === t.op)) ops.push([t.op, t.op || 'is true']);
+            return { or: ti > 0, fact: t.fact, facts: opts(fl, t.fact), op: t.op, ops: opts(ops, t.op), value: t.value,
+              values: Array.isArray(type) ? opts(same(type), t.value) : null, free: !bools && !Array.isArray(type) && t.op !== '' && t.op !== 'not',
+              setFact: (e) => setTerm(ri, ti, defaults(e.target.value)), setOp: (e) => setTerm(ri, ti, { op: e.target.value, value: t.value || 'done' }), setValue: (e) => setTerm(ri, ti, { value: e.target.value.trim() }),
+              removeLabel: 'Remove ' + t.raw, remove: () => { const ts = terms(r).filter((_, k) => k !== ti); setReqs(ts.length ? reqs.map((x, k) => k === ri ? ts.map(write).join(' or ') : x) : reqs.filter((_, k) => k !== ri)); } };
+          }) })) };
+      fields = [select('Goes to', 'to', states, null), select('Decided by', 'decided_by', V.deciders, null), select('Moves', 'move', V.moves, 'By itself (auto)'), select('On coming back', 'enter', V.enters, 'Not set'), select('Approved by', 'approve', V.approvers, 'Not set'),
+        area('The judge decides', 'when', 3), reqField, checks('Looked at on', 'on', V.signals, { fold: true }), note];
+    }
+    const raw = st.raw && st.raw.id === id ? { text: st.raw.text, error: st.raw.error, type: (e) => this.setState({ raw: { id, text: e.target.value, error: '' } }), apply: () => this.applyRaw(), cancel: () => this.setState({ raw: null }) } : null;
+    return { title, path, hint, raw, fields: raw ? [] : fields, toml: f && !raw ? this.rawOf(f) : '', editToml: () => this.editRaw(id), last: f && f.kind === 'exit' && !raw ? this.lastTime(f) : null };
+  }
+
+  runs() { return this.state.base.name === 'implementor' ? window.ORGEDITOR.runs : []; }
+  // the newest run in which this exit was evaluated
+  lastTime(f) {
+    const was = find(this.ran, this.state.sel);
+    if (!was) return null;
+    const runs = this.runs();
+    for (let r = 0; r < runs.length; r++) for (let s = runs[r].steps.length - 1; s >= 0; s--) {
+      const step = runs[r].steps[s];
+      const x = step.state === was.name && step.exits.find((e) => e[0] === was.i);
+      if (x) return { head: runs[r].item + ', ' + runs[r].when + ': ' + (x[2] ? 'taken' : 'not taken'), go: () => this.setState({ view: 'runs', run: r, step: s, sheet: false, tried: false }),
+        reqs: x[1].map((v, i) => ({ ...LIGHT(v), raw: (was.obj.requires || [])[i] || '' })) };
+    }
+    return null;
+  }
+  tryRun(run) {
+    const base = this.ran, d = this.cur().def;
+    if (!changes(base, d)) return { head: 'The draft is what ran.', lines: [] };
+    const was = sessionsOf(base), now = sessionsOf(d);
+    const added = [...now.keys()].filter((n) => !was.has(n));
+    const lines = [], asked = [];
+    let unknown = false, other = false;
+    for (const step of run.steps.filter((s) => s.exits.length)) {
+      const name = step.state, b = base.state[name], n = d.state[name];
+      if (!n || n._off) { lines.push({ state: name, text: 'isn’t in the draft. What follows can’t be told.' }); unknown = true; break; }
+      // what the log kept: each requirement that was looked at, and what follows from it for its parts
+      const known = {}, kept = [];
+      step.exits.forEach(([i, values]) => values.forEach((v, j) => {
+        const r = ((b.exit || [])[i] || {}).requires; if (!r || v === null) return;
+        const ts = terms(r[j]); kept.push({ ts, v });
+        if (ts.length === 1 || v === false) ts.forEach((t) => { known[t.raw] = v; if (t.op === 'not') known[t.fact] = !v; if (!t.op) known['not ' + t.fact] = !v; });
+      }));
+      const term = (t) => {
+        const who = t.fact.split('.');
+        if ((who[0] === 'started' || who[0] === 'managed') && added.includes(who[1])) return t.op === 'not';
+        return t.raw in known ? known[t.raw] : null;
+      };
+      const req = (r) => { const ts = terms(r); if (kept.some((k) => k.v && k.ts.every((x) => ts.some((t) => t.raw === x.raw)))) return true; return any(ts.map(term)); };
+      const taken = step.exits.find((e) => e[2]), old = taken && b.exit[taken[0]];
+      let verdict = null, lost = [];
+      for (const e of (n.exit || []).filter((x) => !x._off && x.move !== 'on-request')) {
+        const vs = (e.requires || []).map(req);
+        if (vs.includes(false)) continue;
+        if (vs.includes(null)) { lost = (e.requires || []).filter((r, i) => vs[i] === null); verdict = 'unknown'; break; }
+        verdict = e; break;
+      }
+      const asks = (n.manages || []).filter((m) => !m._off && added.includes(m.name));
+      const ask = asks.map((m) => { asked.push({ m, name }); return m.when ? 'The judge would have been asked whether to start ' + m.name + '. ' : m.name + ' would have started. '; }).join('');
+      if (verdict === 'unknown') { lines.push({ state: name, text: ask + 'Can’t be told: the log didn’t keep ' + lost.join(', ') + '.' }); unknown = true; break; }
+      else if (old && (!verdict || verdict.to !== old.to)) { lines.push({ state: name, text: ask + 'Would not have gone to ' + old.to + (verdict ? ', but to ' + verdict.to : ': no exit holds') + '.' }); other = true; break; }
+      else lines.push({ state: name, text: ask + 'Same exit, to ' + (old ? old.to : '?') + '.' });
+    }
+    const head = asked.length ? 'The judge would have been asked at ' + asked[0].name + (unknown || other ? '.' : '. If it said no, the rest is the same.')
+      : other ? 'The draft would have gone elsewhere.' : unknown ? 'Part of it can’t be told from what the log kept.' : 'The draft would have gone the same way.';
+    return { head, lines, note: asked.length ? 'If ' + asked[0].m.name + ' did start, what it would have returned can’t be told.' : '' };
+  }
+
+  renderVals() {
+    const st = this.state, E = window.ORGEDITOR, V = window.ORGDEFS.vocab, W = window.ORGWORK;
+    const { def: d, marks } = this.cur();
+    const base = st.base, n = changes(base, d), probs = problems(d);
+    const nextV = st.version + 1;
+
+    const face = { Implementor: 'Im', 'QA engineer': 'QA', 'Code reviewer': 'Re', Engineer: 'En', 'CI fixer': 'CI', 'Docs writer': 'Do' };
+    const sessions = W.sessions.map((s) => ({ ...s, face: face[s.who], about: W.work.find((w) => w.id === s.work).title, open: () => this.go('p.open=' + s.id) }));
+    const waits = sessions.filter((s) => s.ask), working = sessions.filter((s) => s.live === 'working'), idle = sessions.filter((s) => !s.ask && s.live !== 'working');
+    const nWaits = waits.length + (Object.keys(marks).length || base.name === 'implementor' ? 1 : 0);
+
+    // ---- the flow column --------------------------------------------------------------------
+    const items = [];
+    const hasLive = d.name === 'implementor';
+    const facts = hasLive && st.live ? E.live.facts : null;
+    const mark = (id) => { const m = marks[id]; return m ? { word: m.word, by: m.by === 'Steward' ? 'the Steward' : 'the workflow author', face: m.face,
+      keep: () => this.edit((def, ms) => { delete ms[id]; }),
+      revert: () => this.edit((def, ms) => { const f = find(def, id); if (f) { if (m.was) { Object.keys(f.obj).forEach((k) => delete f.obj[k]); Object.assign(f.obj, clone(m.was)); } else f.list.splice(f.i, 1); } delete ms[id]; }) } : { word: '' }; };
+    const base_ = (id, obj, depth) => ({ id, depth: String(depth), sel: String(st.sel === id), off: String(!!obj._off), hl: String(st.hl.includes(id)), note: obj._note || '', ...mark(id) });
+    const menuBits = (id, label) => ({ hasMenu: true, menuLabel: 'Menu of ' + label, menuOpen: String(st.menu === id), menu: st.menu === id ? this.menuFor(id) : null,
+      toggleMenu: () => this.setState({ menu: st.menu === id ? '' : id }) });
+    const row = (id, obj, depth, extra) => ({ isRow: true, ...base_(id, obj, depth), offWord: !!obj._off, hasMenu: false, menu: null, pick: () => this.pick(id), ...extra });
+    const addRow = (title, depth, picker) => ({ isAdd: true, title, depth: String(depth), go: () => { this.setState({ picker, q: '', panel: 'settings', sheet: true }, () => this.focusSheet()); } });
+
+    items.push({ isSection: true, title: 'Starts', sub: 'When' });
+    d.start.forEach((s, i) => {
+      const id = 'start:' + s._id;
+      items.push(row(id, s, 0, { num: '', title: 'On ' + ON(s.on) + ': ' + (s.label || '(no label)'), sub: '', right: (s.id || d.name) + ' → ' + (s.state || d.initial), right2: s.lead ? 'lead' : '', ...menuBits(id, 'start ' + s.label) }));
+    });
+    items.push(addRow('Add a start', 0, { type: 'start' }));
+
+    const names = Object.keys(d.state);
+    const parents = names.filter((p) => names.some((c) => d.state[c].parent === p));
+    const leaves = names.filter((x) => !parents.includes(x));
+    const summaryOf = (g) => {
+      const parts = [];
+      if ((g.hub_tools || []).length) parts.push(plural(g.hub_tools.length, 'hub tool'));
+      if ((g.tools || []).length) parts.push(plural(g.tools.length, 'tool'));
+      if ((g.github || []).length) parts.push(plural(g.github.length, 'GitHub right'));
+      if (g.checkout !== undefined) parts.push(g.checkout === false ? 'no checkout' : 'checkout ' + g.checkout);
+      if ((g.asks_first || []).length) parts.push('asks first: ' + g.asks_first.join(', '));
+      return parts.join(', ');
+    };
+    const grantRow = (name, depth) => {
+      const s = d.state[name], g = s.grant || {}, id = 'grant:' + s._id, child = !!s.parent;
+      const risky = [...(g.github || []), ...(g.asks_first || [])].filter((x) => V.sensitive[x]);
+      const full = summaryOf(g);
+      const listed = child || risky.length;
+      const grants = listed && child ? ['tools', 'hub_tools', 'github', 'asks_first'].filter((k) => (g[k] || []).length).map((k) => ({ label: k === 'asks_first' ? 'asks first' : k, words: g[k].map((w) => ({ w, sensitive: !!V.sensitive[w] })) })) : null;
+      const adds = [...(g.tools || []), ...(g.hub_tools || []), ...(g.github || [])];
+      return row(id, g, depth, { offWord: false, num: '', title: !full ? (child ? 'Adds nothing to ' + s.parent : 'Grants nothing') : child ? 'Adds ' + (adds.length && adds.length <= 3 ? adds.join(', ') : plural(adds.length, 'right')) : 'Grants ' + full, sub: child && g.checkout !== undefined ? 'checkout ' + g.checkout : '', right: 'grant', right2: '',
+        grants: grants && (grants.length > 1 || (grants[0] && (grants[0].words.length > 3 || risky.length))) ? grants : (risky.length ? [{ label: 'includes', words: risky.map((w) => ({ w, sensitive: true })) }] : null) });
+    };
+    const lightFor = (name, r) => {
+      if (!facts || name !== E.live.state) return { c: {}, alts: terms(r).map((t) => ({ say: say(t), raw: t.raw, light: '' })) };
+      const vs = terms(r).map((t) => holds(t, facts));
+      return { c: LIGHT(any(vs)), alts: terms(r).map((t, i) => ({ say: say(t), raw: t.raw, ...LIGHT(vs[i]) })) };
+    };
+    const stateRows = (name, depth) => {
+      const s = d.state[name], sid = s._id, child = !!s.parent;
+      const first = (s.instructions || '').split(/(?<=\.)\s/)[0];
+      items.push({ isSub: true, title: 'Instructions', sub: '', depth: String(depth) });
+      items.push(row('state:' + sid, {}, depth, { id: 'instr:' + sid, hl: 'false', word: '', note: '', offWord: false, num: '', title: first || 'No instructions', sub: '', right: 'instructions', right2: '', sel: 'false' }));
+      items.push({ isSub: true, title: 'Grant', sub: child ? 'what this state adds' : '', depth: String(depth) });
+      items.push(grantRow(name, depth));
+      items.push({ isSub: true, title: 'Sessions', sub: 'manages', depth: String(depth) });
+      (s.manages || []).forEach((m) => {
+        const id = 'ses:' + m._id;
+        items.push(row(id, m, depth, { num: '', title: 'Starts ' + m.name + ', persona ' + m.persona + ', ' + (m.start === 'auto' ? 'by itself' : 'on request') + ', ' + (m.reuse === 'resume' ? 'resumed each round' : 'a fresh one each round'),
+          sub: m.when ? 'The judge decides: “' + m.when + '”' : '', right: m.workflow || '', right2: m.max > 1 ? 'at most ' + m.max : '', ...menuBits(id, 'session ' + m.name) }));
+      });
+      items.push(addRow('Add a session', depth, { type: 'ses', state: sid }));
+      items.push({ isSub: true, title: 'Exits', sub: (s.exit || []).length ? 'tried in this order, the first that holds moves' : '', depth: String(depth) });
+      (s.exit || []).forEach((e, i) => {
+        const id = 'exit:' + e._id;
+        const conds = (e.requires || []).map((r) => { const l = lightFor(name, r); return l.alts.length > 1 ? { isAny: 'true', alts: l.alts, one: null, ...l.c } : { isAny: 'false', alts: null, one: l.alts[0], ...l.c }; });
+        items.push(row(id, e, depth, { num: String(i + 1), title: '→ ' + e.to, sub: e.when ? 'The judge decides: “' + e.when + '”' : (e.requires || []).length ? '' : 'No requirement', right: [e.decided_by, e.move === 'on-request' ? 'on request' : ''].filter(Boolean).join(', '), right2: e.approve && e.approve !== 'none' ? 'approved by ' + e.approve : '',
+          conds, signals: (e.on || []).join(', '), ...menuBits(id, 'exit ' + (i + 1) + ' of ' + name) }));
+      });
+      items.push(addRow('Add an exit', depth, { type: 'exit', state: sid }));
+    };
+    const headFor = (name, depth) => {
+      const s = d.state[name], id = 'state:' + s._id, open = !!st.open[s._id];
+      const leaf = !parents.includes(name), sib = leaf ? this.siblings(d, name) : [name], i = sib.indexOf(name);
+      const flags = [d.initial === name || Object.values(d.state).some((p) => p.initial === name) ? '▶ first state' : '', s.final ? '■ final' : '', s._off ? 'Disabled' : ''].filter(Boolean).join('  ');
+      return { isHead: true, ...base_(id, s, depth), title: name, expanded: String(open), caret: open ? '−' : '+', flags, summary: open ? '' : [plural((s.manages || []).length, 'session'), plural((s.exit || []).length, 'exit')].join(', '),
+        toggle: () => this.setState({ open: { ...st.open, [s._id]: !open } }), pick: () => this.pick(id, { open: { ...st.open, [s._id]: true } }),
+        upLabel: 'Move ' + name + ' up', downLabel: 'Move ' + name + ' down', noUp: i <= 0, noDown: i >= sib.length - 1, up: () => this.move(id, -1), down: () => this.move(id, 1),
+        ...menuBits(id, 'state ' + name),
+        drag: (e) => { this.dragged = name; e.dataTransfer.setData('text/plain', name); }, over: (e) => e.preventDefault(),
+        drop: (e) => { e.preventDefault(); const from = this.dragged; if (from && from !== name && d.state[from].parent === s.parent) this.edit((def) => this.place(def, from, name, Object.keys(def.state).indexOf(from) < Object.keys(def.state).indexOf(name))); this.dragged = ''; } };
+    };
+    if (parents.length) parents.forEach((p) => {
+      items.push({ isSection: true, title: 'Shared by all states inside ' + p, sub: 'inherited' });
+      const s = d.state[p];
+      items.push(grantRow(p, 0));
+      items.push(row('state:' + s._id, s, 0, { num: '', title: 'State ' + p, sub: s.personas ? 'persona ' + s.personas.join(', ') : '', right: 'starts in ' + (s.initial || ''), right2: '', offWord: !!s._off }));
+      if ((s.manages || []).length || (s.exit || []).length || s.instructions) stateRows(p, 0);
+    });
+    items.push({ isSection: true, title: 'States', sub: 'Then do' });
+    let group = '';
+    leaves.forEach((name) => {
+      const s = d.state[name], depth = s.parent ? 1 : 0;
+      if (s.parent && s.parent !== group) items.push({ isGroup: true, title: s.parent });
+      group = s.parent || '';
+      items.push(headFor(name, depth));
+      if (st.open[s._id]) stateRows(name, depth);
+    });
+    items.push(addRow('Add a state', 0, { type: 'state' }));
+
+    const checkRows = E.checks.map((text, i) => {
+      const mine = probs.filter((p) => p.check === i);
+      const deferred = i === 2 && n > 0;
+      return { text, ok: String(!mine.length), v: mine.length ? 'no' : deferred ? 'unknown' : 'yes', word: mine.length ? 'fails' : deferred ? 'on save' : 'passes',
+        problems: mine.map((p) => ({ text: p.text, go: () => p.row ? this.show([p.row], true) : this.pick('') })) };
+    });
+
+    // ---- the picker ---------------------------------------------------------------------------
+    let picker = null;
+    if (st.picker) {
+      const p = st.picker, done = () => this.setState({ picker: null, sheet: false });
+      const add = (fn) => () => {
+        let id = '';
+        this.edit((def) => { id = fn(def); });
+        const sid = p.state;
+        this.setState({ picker: null, sel: id, open: { ...this.state.open, ...(sid ? { [sid]: true } : {}), ...(id.startsWith('state:') ? { [id.slice(6)]: true } : {}) }, sheet: true }, () => this.reveal(id));
+      };
+      const stateOf = (def) => Object.values(def.state).find((s) => s._id === p.state);
+      let title, options;
+      if (p.type === 'start') { title = 'Add a start'; options = V.start_on.map((on) => [on, 'A button on ' + (/^[aeiou]/.test(on) ? 'an ' : 'a ') + on, add((def) => { const x = { on, label: 'New button', summary: '', _id: uid() }; def.start.push(x); return 'start:' + x._id; })]); }
+      if (p.type === 'state') {
+        title = 'Add a state';
+        const make = (nm, extra) => add((def) => { let name = nm, k = 2; while (def.state[name]) name = nm + '-' + k++; const x = { ...extra, _id: uid() }; def.state[name] = x; return 'state:' + x._id; });
+        options = [['state', 'A state where work happens', make('new-state', parents.length ? { parent: parents[0] } : {})], ['final', 'A state where the work ends', make('done', { final: true })]];
+      }
+      if (p.type === 'ses') { title = 'Add a session: who?'; options = V.personas.map((x) => [x, 'Starts a ' + x.replace(/-/g, ' '), add((def) => { const s = stateOf(def); const m = { name: x, persona: x, ...(V.workflows.includes(x) ? { workflow: x } : {}), start: 'auto', max: 1, reuse: 'fresh', on_exit: 'stop', _id: uid() }; (s.manages = s.manages || []).push(m); return 'ses:' + m._id; })]); }
+      if (p.type === 'exit') { title = 'Add an exit: to where?'; options = names.map((x) => [x, d.state[x].final ? 'ends the work' : '', add((def) => { const s = stateOf(def); const e = { to: x, decided_by: 'facts', requires: [], _id: uid() }; (s.exit = s.exit || []).push(e); return 'exit:' + e._id; })]); }
+      const q = st.q.trim().toLowerCase();
+      picker = { title, q: st.q, setQ: (e) => this.setState({ q: e.target.value }), cancel: done, options: options.filter((o) => !q || (o[0] + ' ' + o[1]).toLowerCase().includes(q)).map(([id, text, go]) => ({ id, text, go })) };
+    }
+
+    // ---- TOML ---------------------------------------------------------------------------------
+    let lines = [];
+    if (st.view === 'toml') {
+      let k = 0;
+      const f = find(d, st.sel);
+      lines = diff(toml(base), toml(d)).map((l) => ({ m: l.m, n: l.m === '-' ? '' : String(++k), t: l.t, row: l.m === '-' ? '' : l.row, first: String(!!l.first), sel: String(!!f && l.row === st.sel && l.m !== '-' && l.t !== '') }));
+    }
+
+    // ---- runs ---------------------------------------------------------------------------------
+    const runs = this.runs(), r = runs[st.run];
+    let run = null, step = null;
+    if (st.view === 'runs' && r) {
+      const exitOf = (s, i) => ((this.ran.state[s] || {}).exit || [])[i] || {};
+      run = { id: r.id, meta: r.item + ' · ' + r.when + ' · took ' + r.took + ' · ended ' + r.end + ' · ran version 7', all: runs.map((x) => ({ id: x.id, label: x.name })),
+        steps: r.steps.map((s, i) => {
+          const t = s.exits.find((x) => x[2]);
+          return { state: s.state, at: s.at, took: s.took, on: String(i === st.step), end: String(!s.exits.length), pick: () => this.setState({ step: i, sheet: true }, () => this.focusSheet()),
+            taken: t ? 'exit ' + (t[0] + 1) + ' → ' + exitOf(s.state, t[0]).to + ', ' + exitOf(s.state, t[0]).decided_by : '' };
+        }) };
+      const s = r.steps[st.step] || r.steps[0];
+      step = { state: s.state, when: s.at + (s.took ? ', ' + s.took : ''), signal: s.signal || 'the work ended here', sessions: s.sessions.length ? s.sessions.map(([name, took, ret]) => ({ name, text: took + ', returned ' + ret })) : [{ name: '', text: 'None ran.' }],
+        exits: s.exits.map(([i, values, taken]) => ({ num: i + 1, to: '→ ' + exitOf(s.state, i).to, taken: String(!!taken), word: taken ? 'taken' : 'not taken', reqs: values.map((v, j) => ({ ...LIGHT(v), raw: exitOf(s.state, i).requires[j] })) })) };
+    }
+
+    // ---- the author ---------------------------------------------------------------------------
+    const isRuns = st.view === 'runs';
+    let author = null;
+    const dr = st.drafted ? E.drafts[st.drafted] : null;
+    if (st.panel === 'author' && !isRuns) {
+      const log = [];
+      const sayT = (from, text, lines_) => log.push({ from, text, lines: lines_ || [], isText: from !== 'tools', isTools: from === 'tools', isEdits: false });
+      const edits = () => {
+        const ids = Object.keys(marks);
+        if (!ids.length) { sayT('agent', n ? 'Those changes are settled: kept or undone.' : 'Those changes were undone.'); return; }
+        const words = ids.map((id) => { const f = find(d, id); if (!f) return ''; return f.kind === 'ses' ? 'session ' + f.obj.name + ' in ' + f.name : 'exit ' + (f.i + 1) + ' of ' + f.name; }).filter(Boolean);
+        log.push({ isEdits: true, isText: false, isTools: false, head: plural(ids.length, 'change') + ':', text: words.join(', ') + '.', show: () => this.show(ids) });
+      };
+      if (dr) dr.talk.forEach(([from, text, lines_]) => from === 'edits' ? edits() : sayT(from, text, lines_));
+      else sayT('agent', d.name === 'new-workflow' ? 'Say what should happen, and when. I draft it here, in the same editor, and you keep or undo each change.' : 'Say what should change in ' + d.name + '. I edit the same draft you do, and you keep or undo each change.');
+      st.said.forEach(([from, text]) => from === 'edits' ? edits() : sayT(from, text));
+      const f = find(d, st.sel);
+      const about = f && st.about ? 'About ' + (f.kind === 'start' ? 'start ' + (f.i + 1) : f.name + (f.kind === 'exit' ? ', exit ' + (f.i + 1) : f.kind === 'ses' ? ', session ' + f.obj.name : f.kind === 'grant' ? ', grant' : '')) : '';
+      const ex = E.drafts.security;
+      const example = !st.drafted && d.name === ex.flow ? ex.asked : '';
+      author = { log, about, example, dropAbout: () => this.setState({ about: false }), live: Object.keys(marks).length ? 'waits' : 'idle', doing: Object.keys(marks).length ? 'Waits for you to keep or undo' : 'Idle',
+        useExample: () => this.setState({ input: example }), draft: st.input, type: (e) => this.setState({ input: e.target.value }), hint: about ? 'Say what should change here' : 'Say what should happen, or what should change',
+        send: (e) => {
+          e.preventDefault();
+          const t = st.input.trim();
+          if (!t) return;
+          if (example && t === example) {
+            const next = this.applyDraft(this.cur(), 'security');
+            const open = { ...st.open };
+            Object.keys(next.marks).forEach((id) => { const x = find(next.def, id); if (x && x.state) open[x.state._id] = true; });
+            this.setState((s) => ({ hist: [...s.hist.slice(0, s.at + 1), next], at: s.at + 1, drafted: 'security', input: '', open, said: [] }));
+          } else this.setState((s) => ({ input: '', said: [...s.said, ['you', (about ? about + ': ' : '') + t], ['agent', PLAYS]] }));
+        } };
+    }
+
+    const whyProblem = probs[0];
+    const noSave = !n || probs.length > 0;
+    const setView = (view) => () => this.setState({ view, menu: '', picker: null }, () => { if (st.sel && view !== 'runs') this.reveal(st.sel, view); else window.scrollTo(0, 0); });
+    const showPanelForm = !isRuns && st.panel === 'settings' && !st.picker;
+    const versions = st.meta.versions.map(([v, what, when]) => ({ v: String(v), label: 'Version ' + v + (v === st.version ? ', the newest' : ': ' + what) }));
+    if (st.version > st.meta.v) versions.unshift({ v: String(st.version), label: 'Version ' + st.version + ', the newest' });
+    else if (!versions.length) versions.push({ v: '0', label: 'Not saved yet' });
+
+    return {
+      theme: 'white-' + (this.props.scheme || 'paper'),
+      sheet: String(st.sheet),
+      waitingWords: nWaits + (nWaits === 1 ? ' thing waits for you' : ' things wait for you'),
+      rail: [['Needs you', waits], ['Working', working], ['Idle', idle]].filter((g) => g[1].length).map(([name, rows]) => ({ name, n: rows.length, rows })),
+      openSteward: () => this.go('p.open=steward'),
+      name: d.name, versions, versionSel: String(st.version), setVersion: (e) => { const v = Number(e.target.value); e.target.value = String(st.version); if (v !== st.version) this.setState({ notice: 'This board holds only the text of the newest version.' }); },
+      scopes: st.meta.scopes, scope: st.scope, setScope: (e) => this.setState({ scope: e.target.value }),
+      undo: () => this.setState((s) => ({ at: Math.max(0, s.at - 1), menu: '', tried: false, nameDraft: null })), redo: () => this.setState((s) => ({ at: Math.min(s.hist.length - 1, s.at + 1), tried: false, nameDraft: null })),
+      noUndo: st.at === 0, noRedo: st.at >= st.hist.length - 1,
+      isEditor: st.view === 'editor', isToml: st.view === 'toml', isRuns, notRuns: !isRuns, edOn: String(st.view === 'editor'), tomlOn: String(st.view === 'toml'), runsOn: String(isRuns), toEditor: setView('editor'), toToml: setView('toml'), toRuns: setView('runs'),
+      saveWords: 'Save as version ' + nextV, noSave, canSave: String(!noSave),
+      why: n && whyProblem ? 'Can’t save: ' + whyProblem.text + (probs.length > 1 ? ', and ' + (probs.length - 1) + ' more' : '') + '.' : !n ? 'Nothing changed.' : '',
+      whyGo: n && whyProblem && whyProblem.row ? () => this.show([whyProblem.row], true) : null,
+      save: () => { if (noSave) return; this.setState({ base: clone(d), hist: [{ def: clone(d), marks: {} }], at: 0, version: nextV, drafted: '', said: [['agent', 'Saved as version ' + nextV + '.']], notice: 'Saved as version ' + nextV + '.' }); },
+      dirty: n > 0, nChanges: plural(n, 'change'),
+      discard: () => this.setState({ hist: [{ def: clone(base), marks: {} }], at: 0, drafted: '', said: [], sel: '', picker: null, raw: null, sheet: false, nameDraft: null, notice: 'Discarded.' }),
+      notice: st.notice,
+      items, checks: checkRows, hasLive, liveName: E.live.name, liveSel: st.live ? 'on' : 'off', setLive: (e) => this.setState({ live: e.target.value === 'on' }),
+      expandAll: () => this.setState({ open: Object.fromEntries(Object.values(d.state).map((s) => [s._id, true])) }), collapseAll: () => this.setState({ open: {} }),
+      lines, run, step, noRuns: isRuns && !r, setRun: (e) => this.setState({ run: runs.findIndex((x) => x.id === e.target.value), step: 1, tried: false }),
+      tryDraft: () => this.setState({ tried: true }), tried: st.tried && r ? this.tryRun(r) : null,
+      panelLabel: isRuns ? 'The chosen step' : st.panel === 'author' ? 'The workflow author' : 'Settings',
+      setOn: String(st.panel === 'settings'), authOn: String(st.panel === 'author'),
+      toSettings: () => this.setState({ panel: 'settings' }), toAuthor: () => this.setState({ panel: 'author', picker: null, sheet: true, about: true, view: st.view === 'runs' ? 'editor' : st.view }, () => this.focusSheet()),
+      close: () => this.setState({ sheet: false, picker: null, sel: '', raw: null, panel: 'settings' }, () => requestAnimationFrame(() => { const el = this.opener && document.querySelector('[data-row="' + this.opener + '"] button[aria-pressed]'); if (el) el.focus(); })),
+      key: (e) => { if (e.key !== 'Escape') return; if (st.menu) this.setState({ menu: '' }); else if (st.picker) this.setState({ picker: null, sheet: false }); else if (st.sheet && this.narrow()) this.setState({ sheet: false }); },
+      barFlow: String(!st.sheet), barAuthor: String(st.sheet && st.panel === 'author'),
+      picker, form: showPanelForm ? this.form() : null, author,
+    };
+  }
+}
+const PLAYS = 'This board plays one example: the security auditor. Nothing was changed for this text.';
+const ON = (on) => ({ issue: 'an issue', pr: 'a pull request', run: 'a run', repo: 'a repository', project: 'the project', knowledge: 'knowledge', notes: 'the notes' }[on] || on);
+</script>
+</body>
+</html>

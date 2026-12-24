@@ -74,7 +74,7 @@
             </sc-for>
             <sc-if value="{{ g.change }}" hint-placeholder-val="{{ false }}">
               <article class="ow-w">
-                <div><h3><a href="OrgWorkflow.dc.html">{{ g.change.title }}</a></h3><p class="ow-small ow-soft">A change to the workflow “{{ g.change.flow }}”</p></div>
+                <div><h3><a href="OrgEditor.dc.html" onClick="{{ openChange }}">{{ g.change.title }}</a></h3><p class="ow-small ow-soft">A change to the workflow “{{ g.change.flow }}”</p></div>
                 <div class="ow-team"><button onClick="{{ steward.open }}"><i class="ow-face" data-live="waits" aria-hidden="true">St</i><span><b>{{ g.change.by }}</b> · Proposes a change</span></button></div>
               </article>
             </sc-if></section>
@@ -299,7 +299,9 @@ class Component extends DCLogic {
     }
     const shot = views.find((x) => x.id === st.screen);
     return {
-      changeHow: () => location.assign('OrgAuthor.dc.html?p.example=change' + (this.props.scheme && this.props.scheme !== 'paper' ? '&p.scheme=' + this.props.scheme : '')),
+      // a link's query is dropped by the runtime, so the draft goes along by hand
+      openChange: (e) => { e.preventDefault(); location.assign('OrgEditor.dc.html?p.flow=implementor&p.draft=device' + (this.props.scheme && this.props.scheme !== 'paper' ? '&p.scheme=' + this.props.scheme : '')); },
+      changeHow: () => location.assign('OrgEditor.dc.html?p.flow=implementor&p.panel=author' + (this.props.scheme && this.props.scheme !== 'paper' ? '&p.scheme=' + this.props.scheme : '')),
       devices: views, device, isDevice: !!device, focusClose: this.focusClose,
       screen: shot ? { title: 'The ' + shot.name + '’s screen', taken: st.shot === 1 ? 'Taken just now.' : 'Picture ' + st.shot + ', taken just now.',
         again: () => this.setState((s0) => ({ shot: s0.shot + 1 })), close: () => this.setState({ screen: null }), key: (e) => { if (e.key === 'Escape') this.setState({ screen: null }); } } : null,

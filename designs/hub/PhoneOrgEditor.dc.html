@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Editing a workflow on a phone</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+<script src="data/orgdefs.js"></script>
+<script src="data/orgeditor.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<style>body{margin:0}</style>
+</helmet>
+<dc-import name="OrgEditor" select="{{ select }}" draft="{{ draft }}" panel="{{ panel }}"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"select":{"editor":"text","default":""},"draft":{"editor":"select","options":["","security","device"],"default":""},"panel":{"editor":"select","options":["settings","author"],"default":"settings"},"$preview":{"width":390,"height":1500},"$states":[{"id":"editor","name":"The editor"},{"id":"exit","name":"An exit selected","props":{"select":"state.review.exit.2"},"from":[{"state":"editor","label":"Choose an exit"}]},{"id":"author","name":"Changes by the workflow author","props":{"draft":"security","panel":"author"},"from":[{"state":"editor","label":"Author"}]}]}'>
+class Component extends DCLogic { renderVals() { return { select: this.props.select || '', draft: this.props.draft || '', panel: this.props.panel || 'settings' }; } }
+</script>
+</body>
+</html>

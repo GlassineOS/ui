@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Work: the organization and its sessions</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+<script src="data/orgasks.js"></script>
+<script src="data/orgflows.js"></script>
+<script src="data/orgknow.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+<link rel="stylesheet" href="orgask.css">
+<link rel="stylesheet" href="orgknow.css">
+</helmet>
+<div class="ow" data-theme="{{ theme }}" data-tab="{{ tab }}">
+  <dc-import name="OrgBar" here="{{ here }}" count="{{ count }}" needs="{{ openNeeds }}"></dc-import>
+  <div class="ow-body">
+    <aside class="ow-rail" aria-label="Sessions"><dc-import name="OrgRail" sessions="{{ all }}" current="{{ current }}" pick="{{ pick }}" folded="{{ folded }}" settled="{{ stewardSettled }}"></dc-import></aside>
+
+    <div class="ow-content">
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <main class="ow-main">
+        <div class="ow-head">
+          <div><h1>Work</h1><p class="ow-soft">{{ summary }}</p></div>
+          <input class="ow-find" id="ow-find" type="search" aria-label="Find work, an issue, a repository or a session" placeholder="Find" value="{{ find }}" onInput="{{ setFind }}">
+        </div>
+        <section class="ow-org" aria-label="Repositories">
+          <sc-for list="{{ layers }}" as="l" hint-placeholder-count="4">
+            <div><h2>{{ l.name }}</h2>
+              <sc-for list="{{ l.repos }}" as="r" hint-placeholder-count="6">
+                <button class="ow-r" data-quiet="{{ r.quiet }}" aria-pressed="{{ r.on }}" onClick="{{ r.pick }}"><span>{{ r.name }}</span><em class="ow-count" data-both="{{ r.both }}">{{ r.counts }}</em><sc-if value="{{ r.fails }}" hint-placeholder-val="{{ false }}"><em class="ow-tag" data-tone="fail">{{ r.fails }}</em></sc-if><sc-if value="{{ r.words }}" hint-placeholder-val="{{ false }}"><em>{{ r.words }}</em></sc-if></button>
+              </sc-for></div>
+          </sc-for>
+          <sc-for list="{{ devices }}" as="v" hint-placeholder-count="1">
+            <div class="ow-dev">
+              <p><button class="ow-name" onClick="{{ v.open }}">{{ v.name }}</button><span>{{ v.line }}.</span><span class="ow-soft" role="status">{{ v.note }}</span></p>
+              <div><button class="ow-btn" data-plain="true" disabled="{{ v.off }}" onClick="{{ v.ask }}">Ask it now</button><button class="ow-btn" data-plain="true" disabled="{{ v.off }}" onClick="{{ v.look }}">Show its screen</button><button class="ow-btn" data-plain="true" onClick="{{ v.open }}">Lend it</button></div>
+            </div>
+          </sc-for>
+        </section>
+        <sc-if value="{{ filtered }}" hint-placeholder-val="{{ false }}"><p>{{ filterWords }} <button class="ow-back" onClick="{{ clear }}">Show everything</button></p></sc-if>
+        <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+          <section class="ow-group" data-rank="{{ g.rank }}"><h2>{{ g.name }}</h2>
+            <sc-for list="{{ g.rows }}" as="w" hint-placeholder-count="3">
+              <article class="ow-w">
+                <div><h3><button onClick="{{ w.open }}">{{ w.title }}</button></h3>
+                  <ul class="ow-refs"><sc-for list="{{ w.refs }}" as="i" hint-placeholder-count="2"><li><span class="ow-mono">{{ i.ref }}</span><span class="ow-tag" data-tone="{{ i.tone }}">{{ i.state }}</span></li></sc-for></ul><sc-if value="{{ w.goal }}" hint-placeholder-val="{{ false }}"><p class="ow-small ow-soft">Part of <a href="OrgRoadmap.dc.html">{{ w.goal }}</a></p></sc-if></div>
+                <div class="ow-team">
+                  <sc-for list="{{ w.team }}" as="s" hint-placeholder-count="2"><button class="{{ s.cls }}" onClick="{{ s.open }}"><i class="ow-face" data-fam="{{ s.family }}" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.who }}</b> · {{ s.doing }}</span></button></sc-for>
+                  <sc-if value="{{ w.empty }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" style="border: 1.5px solid var(--ink); border-radius: 12px; align-self: start; min-height: 44px; padding: 0 16px" onClick="{{ w.start }}">Start a session</button></sc-if>
+                </div>
+              </article>
+            </sc-for>
+          </section>
+        </sc-for>
+        <sc-if value="{{ hasBumps }}" hint-placeholder-val="{{ true }}">
+          <details class="ow-loose"><summary>Dependency updates · {{ bumpsN }}</summary><p class="ow-soft">The same update in several repositories is one decision.</p>
+            <ul><sc-for list="{{ bumps }}" as="b" hint-placeholder-count="1"><li><span class="ow-mono">{{ b.n }}</span><span>{{ b.title }}</span><a class="ow-tag" href="{{ b.href }}">Open</a></li></sc-for></ul></details>
+        </sc-if>
+        <sc-if value="{{ hasLoose }}" hint-placeholder-val="{{ true }}">
+          <details class="ow-loose"><summary>Not part of any work yet · {{ looseN }}</summary>
+            <p class="ow-soft">Open issues and pull requests that nothing links together. <button class="ow-back" onClick="{{ steward.open }}">Ask the Steward to sort them</button></p>
+            <ul><sc-for list="{{ loose }}" as="i" hint-placeholder-count="5"><li><span class="ow-mono">{{ i.ref }}</span><span>{{ i.title }}</span><span class="ow-tag" data-tone="{{ i.tone }}">{{ i.state }}</span></li></sc-for></ul></details>
+        </sc-if>
+        <sc-if value="{{ nothing }}" hint-placeholder-val="{{ false }}"><p class="ow-soft">Nothing is under way.</p></sc-if>
+        <p class="ow-small ow-soft">Issues and pull requests are the real ones from {{ asOf }}. The sessions and devices are examples.</p>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{ isOne }}" hint-placeholder-val="{{ false }}">
+      <div class="ow-one">
+        <section class="ow-conn" data-open="{{ connOpen }}" aria-label="What belongs to this work">
+          <button class="ow-back" onClick="{{ home }}">All work</button>
+          <h1>{{ one.title }}</h1>
+          <button class="ow-back ow-only-phone" aria-expanded="{{ connOpen }}" onClick="{{ toggleConn }}">{{ one.counts }}</button>
+          <div class="ow-things">
+            <sc-for list="{{ one.things }}" as="t" hint-placeholder-count="3">
+              <div class="ow-thing"><div><a class="ow-mono" href="{{ t.href }}">{{ t.ref }}</a><span class="ow-tag" data-tone="{{ t.tone }}">{{ t.state }}</span></div><p>{{ t.title }}</p>
+                <sc-for list="{{ t.sessions }}" as="s" hint-placeholder-count="1"><button class="ow-s" aria-current="{{ s.on }}" onClick="{{ s.open }}"><i class="ow-face" data-fam="{{ s.family }}" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span><b>{{ s.name }}</b><span>{{ s.doing }}</span></span></button></sc-for>
+              </div>
+            </sc-for>
+            <sc-if value="{{ one.goal }}" hint-placeholder-val="{{ false }}"><p class="ow-small ow-soft">Part of goals <a href="OrgRoadmap.dc.html">{{ one.goal }}</a></p></sc-if>
+            <sc-if value="{{ one.team.length }}" hint-placeholder-val="{{ true }}"><button class="ow-btn" data-plain="true" style="align-self: start" onClick="{{ one.start }}">Start another session on this</button></sc-if>
+            <sc-if value="{{ one.implementor }}" hint-placeholder-val="{{ true }}"><button class="ow-back ow-small ow-soft ow-how" style="min-height: 44px" onClick="{{ changeHow }}">Change how this kind of work runs</button></sc-if>
+          </div>
+        </section>
+        <sc-if value="{{ noChat }}" hint-placeholder-val="{{ false }}"><section class="ow-main"><h2>Nobody is on this yet</h2><p>Say what should happen, and a session starts on it.</p><div><button class="ow-btn" data-main="true" onClick="{{ one.start }}">Start a session</button></div></section></sc-if>
+        <sc-if value="{{ hasChat }}" hint-placeholder-val="{{ true }}"><dc-import name="OrgChat" chat="{{ chat }}" mode="{{ mode }}" on-needs="{{ openNeeds }}"></dc-import></sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isDevice }}" hint-placeholder-val="{{ false }}"><dc-import name="OrgDevice" usb="{{ usb }}" allowed="{{ allowed }}" holding="{{ holding }}" on-keep="{{ keep }}" asking="{{ lendAsked }}" on-needs="{{ openNeeds }}"></dc-import></sc-if>
+    <sc-if value="{{ isSteward }}" hint-placeholder-val="{{ false }}"><dc-import name="OrgChat" chat="{{ chat }}" mode="{{ mode }}" on-needs="{{ openNeeds }}"></dc-import></sc-if>
+    </div>
+  </div>
+  <sc-if value="{{ needs }}" hint-placeholder-val="{{ false }}">
+    <div class="ow-veil">
+      <div class="ny" style="padding: 0" role="dialog" aria-modal="true" aria-labelledby="ny-h" data-one="{{ needs.one }}" onKeyDown="{{ needs.key }}">
+        <header class="ny-head"><h2 id="ny-h">Needs you</h2><span class="ny-status" role="status">{{ needs.status }}</span><button class="ow-btn" data-plain="true" ref="{{ focusClose }}" onClick="{{ needs.close }}">{{ needs.closeWords }}</button></header>
+        <sc-if value="{{ needs.split }}" hint-placeholder-val="{{ true }}">
+          <div class="ny-split" data-one="{{ needs.one }}">
+            <ul class="ny-list" aria-label="What waits"><sc-for list="{{ needs.items }}" as="i" hint-placeholder-count="6"><li><button class="ny-item" aria-current="{{ i.on }}" onClick="{{ i.pick }}"><i class="ow-face" data-fam="{{ i.family }}" aria-hidden="true">{{ i.face }}</i><span><b>{{ i.asked }}</b><small>{{ i.meta }}</small></span></button></li></sc-for></ul>
+            <div class="ny-pager"><button class="ow-btn" aria-label="The one before" disabled="{{ needs.noPrev }}" onClick="{{ needs.prev }}">‹</button><span>{{ needs.place }}</span><button class="ow-btn" aria-label="The one after" disabled="{{ needs.noNext }}" onClick="{{ needs.next }}">›</button></div>
+            <div class="ny-one"><dc-import name="OrgAsk" ask="{{ needs.ask }}" on-answer="{{ needs.answer }}"></dc-import><div hidden="{{ needs.notNotes }}"><dc-import name="OrgNotesAsk" on-answer="{{ needs.answer }}" scheme="{{ needs.scheme }}"></dc-import></div></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ needs.clear }}" hint-placeholder-val="{{ false }}"><div class="ny-split" data-one="true"><div class="ny-one"><div class="ny-clear"><p>Nothing waits for you. Sessions keep working, and anything new shows up here.</p></div></div></div></sc-if>
+        <sc-if value="{{ needs.past }}" hint-placeholder-val="{{ false }}">
+          <div class="ny-past">
+            <section aria-label="What you allowed that still stands"><h3>What you allowed that still stands</h3><sc-for list="{{ needs.allowed }}" as="g" hint-placeholder-count="1"><p>{{ g.words }} <span class="ow-soft">{{ g.sub }}</span></p></sc-for><sc-if value="{{ needs.noGrants }}" hint-placeholder-val="{{ false }}"><p class="ow-soft">Nothing. Sessions may look, and have to ask for the rest.</p></sc-if></section>
+            <section aria-label="Answered"><h3>Answered</h3><sc-for list="{{ needs.sent }}" as="x" hint-placeholder-count="2"><article class="ow oa" style="min-height: 0; padding: 0"><div class="oa-card oa-done"><header><b>{{ x.title }}</b><span>{{ x.word }}</span></header><p>{{ x.words }}</p><p class="ow-small ow-soft">{{ x.session }}</p></div></article></sc-for><sc-if value="{{ needs.noSent }}" hint-placeholder-val="{{ false }}"><p class="ow-soft">Nothing yet.</p></sc-if></section>
+          </div>
+        </sc-if>
+        <footer class="ny-foot"><button class="ow-back" aria-expanded="{{ needs.pastOn }}" onClick="{{ needs.togglePast }}">{{ needs.pastWords }}</button></footer>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ screen }}" hint-placeholder-val="{{ false }}">
+    <div class="ow-veil">
+      <div class="ow-screen" role="dialog" aria-modal="true" aria-labelledby="ow-screen-h" onKeyDown="{{ screen.key }}">
+        <h2 id="ow-screen-h">{{ screen.title }}</h2>
+        <div class="ow-tablet" role="img" aria-label="A drawing that stands for the screen"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <p>It may show what’s private. It goes to this page only and isn’t stored.</p>
+        <p class="ow-small ow-soft" role="status">{{ screen.taken }}</p>
+        <div class="ow-acts"><button class="ow-btn" onClick="{{ screen.again }}">Take another</button><button class="ow-btn" data-main="true" ref="{{ focusClose }}" onClick="{{ screen.close }}">Close</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <nav class="ow-bar" aria-label="Phone"><button aria-current="{{ onWork }}" onClick="{{ home }}">Work</button><button aria-current="{{ onSessions }}" onClick="{{ showSessions }}">Sessions</button><button aria-current="{{ steward.on }}" onClick="{{ steward.open }}">Steward</button></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"open":{"editor":"text","default":""},"folded":{"editor":"text","default":""},"tab":{"editor":"select","options":["work","sessions"],"default":"work"},"mode":{"editor":"select","options":["chat","terminal"],"default":"chat"},"lent":{"editor":"boolean","default":false},"usb":{"editor":"select","options":["usb","none"],"default":"usb"},"needs":{"editor":"select","options":["","open"],"default":""},"at":{"editor":"text","default":""},"demo":{"editor":"select","options":["","sent","empty","past"],"default":""},"$preview":{"width":1440,"height":2080},"$states":[{"id":"home","name":"Work, all repositories"},{"id":"one","name":"One piece of work, its team and a conversation","props":{"open":"handoff-lead"},"from":[{"state":"home","label":"Open the work or a session"}]},{"id":"question","name":"A session waits for your answer","props":{"open":"revoked-fix"}},{"id":"questions","name":"A session has three questions","props":{"open":"devices-page"}},{"id":"asked-terminal","name":"The question in the terminal","props":{"open":"revoked-fix","mode":"terminal"}},{"id":"terminal","name":"The same session as a terminal","props":{"open":"handoff-lead","mode":"terminal"},"from":[{"state":"one","label":"Terminal"}]},{"id":"nobody","name":"Work nobody is on","props":{"open":"repro"}},{"id":"steward","name":"The Steward","props":{"open":"steward"}},{"id":"needs","name":"Needs you: opened by the bell, or by itself when something new comes","props":{"needs":"open"},"from":[{"state":"home","label":"7 things wait for you"}]},{"id":"needs-sent","name":"Needs you, after answering one","props":{"needs":"open","demo":"sent"}},{"id":"needs-empty","name":"Needs you, nothing left","props":{"needs":"open","demo":"empty"}},{"id":"needs-past","name":"Needs you: what you allowed and answered","props":{"needs":"open","demo":"past"},"from":[{"state":"needs","label":"What you allowed and answered"}]},{"id":"device","name":"Devices","props":{"open":"note-air"},"from":[{"state":"home","label":"Lend it"}]},{"id":"lent","name":"A session may use the device","props":{"open":"note-air","lent":true}},{"id":"unplugged","name":"The device is not on USB","props":{"open":"note-air","usb":"none"}},{"id":"threads","name":"Threads folded","props":{"folded":"images-keeper devices-lead"},"from":[{"state":"home","label":"Hide 4 under images, Repo maintainer"}]},{"id":"night","name":"At night","props":{"scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink"}}]}'>
+// an example answer to each request: how it reads afterwards
+const ANSWERS = {
+  'revoked-fix': ['\u2713 Answered', 'Wait for the sync in the test', 'Which fix do you want?', 'Engineer \u00b7 revoked-fix'],
+  'handoff-lead': ['\u2713 Lent', 'Lend it', 'May it use note-air?', 'Implementor \u00b7 handoff-lead'],
+  'devices-page': ['\u2713 Answered', 'Card: A line under the repositories. May run: Only read the state. Results: On this computer', '3 questions: Card, May run, Results', 'Engineer \u00b7 devices-page'],
+  'locks-fix': ['\u2713 Allowed', 'Allow once', 'Run a command?', 'CI fixer \u00b7 locks-fix'],
+  'boards-review': ['\u2713 Approved', 'Approve the merge', 'Merge ui#96?', 'Code reviewer \u00b7 boards-review'],
+  change: ['Said no', 'No', 'Add a step: On the device', 'Steward'],
+  notes: ['\u2713 Applied', '3 changes applied.', 'Changes to the notes', 'Archivist \u00b7 notes-compact'],
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const d = window.ORGWORK;
+    const s = d.sessions.find((x) => x.id === props.open);
+    this.state = { work: s ? s.work : (d.work.some((w) => w.id === props.open) ? props.open : null), sid: s ? s.id : null, steward: props.open === 'steward',
+      device: window.ORGWORK.devices.some((v) => v.id === props.open), screen: null, shot: 1,
+      tab: props.tab || 'work', find: '', repo: null, conn: false, live: {}, said: {}, done: {}, added: [], merged: {},
+      needs: props.needs === 'open', at: props.at || '', past: props.demo === 'past', status: '', sent: [], allowed: props.lent ? [{ words: 'handoff-lead may use note-air for five runs: restart it.', sub: 'reboot \u00b7 4 runs left' }] : [], holding: false, note: '' };
+    this.focusClose = (el) => { if (el) el.focus(); };
+    this.preset(props.demo);
+  }
+  // the board's examples of Needs you: some of it already answered
+  preset(demo) {
+    const gone = { sent: ['revoked-fix'], past: ['revoked-fix', 'handoff-lead'], empty: Object.keys(ANSWERS) }[demo];
+    if (!gone) return;
+    const st = this.state;
+    gone.forEach((id) => {
+      const [word, words, asked, who] = ANSWERS[id];
+      st.done[id] = 1;
+      st.sent.push({ title: asked, word, words, session: who });
+      if (window.ORGWORK.sessions.some((s) => s.id === id)) st.live[id] = id === 'boards-review' ? ['idle', 'Idle'] : ['working', 'Working'];
+      if (id === 'boards-review') st.merged['ui#96'] = 1;
+      if (id === 'handoff-lead') st.allowed.push({ words: 'Go for reboot and eye-test, on note-air, for handoff-lead, 2 runs left.', sub: 'reboot, eye-test \u00b7 2 runs left' });
+    });
+    if (demo === 'sent') st.status = 'Sent.';
+  }
+  askOf(s) { return window.ORGASKS.find((x) => x.id === s.ask.id); }
+  answered(s, out) {
+    const a = this.askOf(s), no = ['Said no', 'Denied', 'Asked back'].includes(out.word), decision = a.kind === 'merge' || a.kind === 'device';
+    const after = out.word === 'Asked back' ? 'Good question. I\u2019ll look, and ask you again.' : no ? 'All right. I\u2019ll leave it, and you can tell me when.' : decision ? a.decision.after : a.after;
+    const word = out.word || '\u2713 Answered';
+    this.setState((st) => ({ done: { ...st.done, [s.id]: 1 },
+      live: { ...st.live, [s.id]: a.kind === 'merge' || no && a.kind === 'device' ? ['idle', 'Idle'] : ['working', 'Working'] },
+      merged: a.kind === 'merge' && !no ? { ...st.merged, 'ui#96': 1 } : st.merged,
+      allowed: a.kind === 'device' && !no ? [...st.allowed, { words: a.decision.says + '.', sub: (out.allow ? out.allow.actions : a.decision.actions).join(', ') + ' \u00b7 ' + (out.allow ? out.allow.amount + ' ' + out.allow.unit : a.decision.ends + ' runs') + ' left' }] : st.allowed,
+      sent: [{ title: window.ORGASKED(a), word, words: out.words, session: s.who + ' \u00b7 ' + s.id }, ...st.sent],
+      said: { ...st.said, [s.id]: [...(st.said[s.id] || []), ['you', out.words], ['agent', after]] } }));
+  }
+  open(s) { this.setState({ work: s.work || null, sid: s.id, steward: s.id === 'steward', device: false, tab: 'work', conn: false }, () => requestAnimationFrame(() => {
+    // from the top, not from where the list was; on a phone the line that says it waits is further down, so go there
+    const held = matchMedia('(max-width: 760px)').matches && document.querySelector('.ow-held');
+    window.scrollTo(0, 0);
+    if (held) held.scrollIntoView({ block: 'nearest' });
+  })); }
+  start(w) {
+    const s = { id: 'new-' + w.id, who: 'Engineer', family: 'build', work: w.id, at: w.refs[0], live: 'working', since: 'just now', doing: 'Reads the issue', log: [['agent', 'I\u2019m reading ' + w.refs.join(', ') + '. What matters most to you here?']] };
+    this.setState((st) => ({ added: [...st.added.filter((x) => x.id !== s.id), s], work: w.id, sid: s.id, steward: false, device: false, tab: 'work' }));
+  }
+  // Needs you opens at one request where the line that was pressed is about one
+  openNeeds(id) { this.setState({ needs: true, past: false, status: '', at: typeof id === 'string' ? id : '' }); }
+  closeNeeds() {
+    this.setState({ needs: false, past: false, status: '' }, () => requestAnimationFrame(() => { const bell = document.querySelector('.fr-bell'); if (bell) bell.focus(); }));
+  }
+  // show one request, from its top
+  show(id, more) {
+    this.setState({ at: id, status: '', ...more }, () => requestAnimationFrame(() => {
+      const one = document.querySelector('.ny-one');
+      if (one) one.scrollTop = 0;
+      if (more) { const card = document.querySelector('.ny-one .oa-card, .ny-one > div:not([hidden]) .ny-notes') || document.querySelector('.ny-head button'); if (card) card.focus({ preventScroll: true }); }
+    }));
+  }
+  renderVals() {
+    const d = window.ORGWORK, st = this.state;
+    const face = window.ORGFACES;
+    const all = [...d.sessions, ...st.added].map((s) => {
+      const l = st.live[s.id], w = d.work.find((x) => x.id === s.work);
+      return { ...s, live: l ? l[0] : s.live, doing: l ? l[1] : s.doing, since: l ? 'just now' : s.since, ask: st.done[s.id] || !s.ask ? null : { ...s.ask, ask: this.askOf(s), answer: (out) => this.answered(s, out), open: () => this.open(s) }, log: [...s.log, ...(st.said[s.id] || [])], face: face[s.who], about: w.title,
+        name: w.lead === s.id ? s.who + ', leads' : s.who, on: String(st.sid === s.id), cls: w.lead && w.lead !== s.id ? 'ow-under' : '', open: () => this.open(s) };
+    });
+    const steward = { ...d.steward, doing: st.done.change ? 'Idle' : d.steward.doing, face: 'St', log: [...d.steward.log, ...(st.said.steward || [])], on: String(st.steward), open: () => this.open(d.steward) };
+    const item = (ref) => {
+      const i = d.items.find((x) => x[0] + '#' + x[1] === ref);
+      const [a, c] = i[4].split(' ');
+      const merged = st.merged[ref];
+      const state = merged ? 'Merged' : i[2] === 'issue' ? 'Issue' : (a === 'draft' ? 'Draft PR' : 'PR') + ({ fail: ', checks fail', pass: ', checks pass', run: ', checks run', none: '' })[c];
+      return { ref, repo: i[0], title: i[3], state, tone: merged ? 'pass' : { fail: 'fail', pass: 'pass', run: 'run' }[c] || 'soft', href: 'https://github.com/GlassineOS/' + i[0] + (i[2] === 'pr' ? '/pull/' : '/issues/') + i[1] };
+    };
+    const off = this.props.usb === 'none';
+    const showDevice = () => this.setState({ device: true, work: null, sid: null, steward: false, tab: 'work', needs: false });
+    const devices = d.devices.map((v) => ({ name: v.name, line: (off ? v.offLines : v.lines)[0], off, open: showDevice,
+      note: off ? 'It isn\u2019t on USB, so it can\u2019t be asked.' : st.note, ask: () => this.setState({ note: 'Asked ' + v.name + '.' }), look: () => this.setState({ screen: v.name, shot: 1 }) }));
+    const works = d.work.map((w) => {
+      const team = all.filter((s) => s.work === w.id && !s.heads).sort((a, b) => (b.id === w.lead) - (a.id === w.lead));
+      const branches = (w.branches || []).map(([repo, b]) => ({ key: repo + ':' + b, ref: repo, repo, title: 'Branch ' + b, state: 'Branch, no PR yet', tone: 'soft', href: 'https://github.com/GlassineOS/' + repo }));
+      const refs = [...w.refs.map((r) => ({ key: r, ...item(r) })), ...branches];
+      return { ...w, team, refs, repos: new Set(refs.map((r) => r.repo)), empty: !team.length, open: () => { const s = team.find((x) => x.ask) || team[0]; this.setState({ work: w.id, sid: s ? s.id : null, steward: false, device: false, conn: false }); },
+        start: () => this.start(w),
+        // merged work leaves the list; ready to merge is a pull request with passing checks that nobody works on
+        group: w.refs.every((r) => st.merged[r]) ? null : team.some((s) => s.ask || s.live === 'working') ? 1 : w.refs.some((r) => !st.merged[r] && d.items.some((i) => i[0] + '#' + i[1] === r && i[4] === 'open pass')) ? 3 : 2 };
+    });
+    const q = st.find.trim().toLowerCase();
+    const shown = works.filter((w) => (!st.repo || w.repos.has(st.repo)) && (!q || [w.title, ...w.refs.flatMap((r) => [r.ref, r.title]), ...w.team.map((s) => s.who + ' ' + s.doing)].join(' ').toLowerCase().includes(q)));
+    const inWork = new Set([...d.work.flatMap((w) => w.refs), ...d.bumps.flatMap((b) => b.refs)]);
+    const loose = d.items.map((i) => i[0] + '#' + i[1]).filter((r) => !inWork.has(r)).map(item).filter((i) => (!st.repo || i.repo === st.repo) && (!q || (i.ref + ' ' + i.title).toLowerCase().includes(q)));
+    const layers = d.layers.map(([name, repos]) => ({ name, repos: repos.map((r) => {
+      const its = d.items.filter((i) => i[0] === r && !st.merged[r + '#' + i[1]]), prs = its.filter((i) => i[2] === 'pr').length, issues = its.filter((i) => i[2] === 'issue').length;
+      const here = all.filter((s) => s.at.split(/[#:]/)[0] === r);
+      const bad = its.some((i) => i[4].endsWith('fail'));
+      return { name: r, quiet: String(!its.length && !here.length), on: String(st.repo === r), pick: () => this.setState({ repo: st.repo === r ? null : r }),
+        words: here.length ? here.length + ' on it' : '', fails: bad ? 'fails' : '', both: String(!!(here.length || bad)),
+        counts: [issues && issues + (issues === 1 ? ' issue' : ' issues'), prs && prs + (prs === 1 ? ' PR' : ' PRs')].filter(Boolean).join(', ') };
+    }) }));
+    const change = window.ORGFLOWS.flows.find((x) => x.change);
+    const later = this.props.scheme && this.props.scheme !== 'paper' ? '&p.scheme=' + this.props.scheme : '';
+    const changeAsk = { id: 'change', title: change.change.title, kind: 'change', session: 'steward', who: 'Steward', family: 'steward', face: 'St', since: '1 h', refs: [], questions: [],
+      decision: { id: 'd-9a02', made: '1 h ago', says: 'Workflow change: a new version of implementor for the organisation, from v7', why: change.change.text,
+        href: 'OrgEditor.dc.html?p.flow=implementor&p.draft=device' + later } };
+    const notesAsk = { id: 'notes', title: 'Changes to the notes', kind: 'notes', session: 'notes-compact', who: 'Archivist', family: 'organise', face: 'AV', since: '3 h' };
+    const settle = (a) => (out) => this.setState((s0) => ({ done: { ...s0.done, [a.id]: 1 }, sent: [{ title: a.title, word: out.word, words: out.words, session: a.who + ' \u00b7 ' + a.session }, ...s0.sent] }));
+    const waits = all.filter((s) => s.ask);
+    const prs = d.items.filter((i) => i[2] === 'pr' && !st.merged[i[0] + '#' + i[1]]);
+    const issues = d.items.filter((i) => i[2] === 'issue').length, repos = new Set(d.items.map((i) => i[0])).size;
+    const on = all.filter((s) => s.work).length;
+    // what holds up a session comes first, and the oldest first
+    const age = (a) => parseInt(a.since, 10) * (/h$/.test(a.since) ? 60 : 1) || 0;
+    const holds = (a) => !['merge', 'device', 'change', 'notes'].includes(a.kind);
+    const cards = [...waits.map((s) => ({ ask: s.ask.ask, answer: s.ask.answer })), ...[changeAsk, notesAsk].filter((a) => !st.done[a.id]).map((a) => ({ ask: a, answer: settle(a) }))]
+      .sort((a, b) => holds(b.ask) - holds(a.ask) || age(b.ask) - age(a.ask));
+    const count = cards.length, held = cards.filter((c) => holds(c.ask)).length;
+    const at = Math.max(0, cards.findIndex((c) => c.ask.id === st.at)), card = cards[at];
+    const step = (n) => () => { if (cards[at + n]) this.show(cards[at + n].ask.id); };
+    const needs = !st.needs ? null : {
+      one: String(count < 2), split: !st.past && !!card, clear: !st.past && !card, past: st.past,
+      status: (st.status ? st.status + ' ' : '') + (count ? count + (count === 1 ? ' thing waits' : ' things wait') + (held ? ', ' + held + (held === 1 ? ' holds' : ' hold') + ' up a session' : '') : 'Nothing waits'),
+      close: () => this.closeNeeds(), closeWords: count ? 'Later' : 'Close', key: (e) => { if (e.key === 'Escape') this.closeNeeds(); },
+      items: cards.map((c, i) => ({ face: c.ask.face, family: c.ask.family, asked: window.ORGASKED(c.ask), meta: c.ask.who + ' \u00b7 waiting ' + c.ask.since, on: String(i === at), pick: () => this.show(c.ask.id) })),
+      place: (at + 1) + ' of ' + count, noPrev: at === 0, noNext: at >= count - 1, prev: step(-1), next: step(1),
+      // the notes are reviewed on a board of their own, which stays mounted so that what you kept is still there when you come back
+      ask: card && card.ask.kind !== 'notes' ? card.ask : null, notNotes: !card || card.ask.kind !== 'notes', scheme: this.props.scheme || 'paper',
+      answer: card ? (out) => { const next = cards[at + 1] || cards[at - 1]; card.answer(out); this.show(next ? next.ask.id : '', { status: 'Sent.' }); } : null,
+      pastOn: String(st.past), pastWords: st.past ? 'Back to what waits' : 'What you allowed and answered', togglePast: () => this.setState({ past: !st.past, status: '' }),
+      allowed: st.allowed, noGrants: !st.allowed.length, sent: st.sent, noSent: !st.sent.length,
+    };
+    const cur = st.steward ? steward : all.find((s) => s.id === st.sid);
+    const w1 = works.find((w) => w.id === st.work);
+    const one = w1 ? { ...w1, counts: w1.refs.length + (w1.refs.length === 1 ? ' item, ' : ' items, ') + w1.team.length + (w1.team.length === 1 ? ' session' : ' sessions'),
+      implementor: window.ORGFLOWS.running.some((r) => r[0] === w1.id && r[1] === 'implementor'),
+      things: [...w1.refs.map((r) => ({ ...r, sessions: w1.team.filter((s) => s.at === r.key) }))] } : null;
+    const groups = [['Ready to merge', 3], ['Being worked on', 1], ['Nobody is on it', 2]].map(([name, rank]) => ({ name, rank: String(rank), rows: shown.filter((w) => w.group === rank) })).filter((g) => g.rows.length);
+    return {
+      changeHow: () => location.assign('OrgEditor.dc.html?p.flow=implementor&p.panel=author' + (this.props.scheme && this.props.scheme !== 'paper' ? '&p.scheme=' + this.props.scheme : '')),
+      devices, isDevice: st.device, focusClose: this.focusClose, usb: this.props.usb || 'usb', allowed: st.allowed, holding: st.holding, keep: (allowed, holding) => this.setState({ allowed, holding }),
+      lendAsked: all.some((s) => s.ask && s.ask.id === 'lend'),
+      here: st.device ? 'device' : 'work', count, needs, openNeeds: (id) => this.openNeeds(id), stewardSettled: !!st.done.change,
+      screen: st.screen ? { title: 'Screen of ' + st.screen, taken: st.shot === 1 ? 'Taken just now.' : 'Picture ' + st.shot + ', taken just now.',
+        again: () => this.setState((s0) => ({ shot: s0.shot + 1 })), close: () => this.setState({ screen: null }), key: (e) => { if (e.key === 'Escape') this.setState({ screen: null }); } } : null,
+      theme: 'white-' + (this.props.scheme || 'paper'), tab: st.tab, mode: this.props.mode || 'chat', asOf: d.asOf, steward,
+      isHome: !w1 && !st.steward && !st.device, isOne: !!w1 && !st.steward && !(cur && cur.heads), isSteward: st.steward || !!(cur && cur.heads), noChat: !cur, hasChat: !!cur, one,
+      onWork: String(st.tab === 'work' && !st.steward), onSessions: String(st.tab === 'sessions'),
+      summary: issues + ' open issues and ' + prs.length + ' pull requests in ' + repos + ' repositories. ' + (on ? on + ' sessions on them.' : 'No session is on them.'),
+      all, folded: this.props.folded || '', current: st.steward ? 'steward' : st.sid || '', pick: (id) => this.open(id === 'steward' ? d.steward : all.find((s) => s.id === id)),
+      layers, groups, nothing: !groups.length, bumps: d.bumps.map((b) => ({ title: b.title, n: b.refs.length + ' pull requests', href: 'https://github.com/GlassineOS/' + b.refs[0].split('#')[0] + '/pulls' })), bumpsN: d.bumps.length, hasBumps: !st.repo && !q && d.bumps.length > 0,
+      loose, looseN: loose.length, hasLoose: loose.length > 0, filtered: !!(st.repo || q), filterWords: shown.length + ' pieces of work and ' + loose.length + ' not linked ' + (st.repo ? 'in ' + st.repo : '') + (q ? ' with \u201c' + st.find.trim() + '\u201d' : '') + '.',
+      find: st.find, setFind: (e) => this.setState({ find: e.target.value }), clear: () => this.setState({ repo: null, find: '' }),
+      home: () => this.setState({ work: null, sid: null, steward: false, device: false, tab: 'work' }), showSessions: () => this.setState({ tab: 'sessions' }),
+      connOpen: String(st.conn), toggleConn: () => this.setState({ conn: !st.conn }),
+      chat: cur ? { ...cur, held: cur.id === 'steward' && !st.done.change ? changeAsk.title : '', title: st.steward ? 'Steward' : cur.name, sub: st.steward ? 'All repositories' : cur.at.replace(':', ', branch ') + ' · ' + cur.doing,
+        say: (text) => this.setState((s0) => ({ said: { ...s0.said, [cur.id]: [...(s0.said[cur.id] || []), ['you', text], ['agent', 'Got it. (An example: no session runs behind this board.)']] } })) } : null,
+    };
+  }
+}
+</script>
+</body>
+</html>

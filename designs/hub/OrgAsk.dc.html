@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>An agent asks you</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+<script src="data/orgasks.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+<link rel="stylesheet" href="orgask.css">
+</helmet>
+<div class="ow oa" data-theme="{{ theme }}" data-alone="{{ alone }}" ref="{{ setRoot }}">
+  <div class="ow-sr" role="status" aria-live="polite">{{ announce }}</div>
+  <div class="oa-stack">
+    <sc-for list="{{ cards }}" as="c" hint-placeholder-count="1">
+      <article class="oa-card" data-sent="{{ c.sent }}" data-ask="{{ c.id }}" tabindex="-1" aria-label="{{ c.label }}">
+        <sc-if value="{{ c.isDone }}" hint-placeholder-val="{{ false }}">
+          <div class="oa-done">
+            <header><b>{{ c.title }}</b><span data-tone="{{ c.doneTone }}">{{ c.doneWord }}</span></header>
+            <ul><sc-for list="{{ c.done }}" as="d" hint-placeholder-count="1"><li><span>{{ d.header }}:</span><b>{{ d.answer }}</b><sc-if value="{{ d.note }}" hint-placeholder-val="{{ false }}"><em>{{ d.noteWords }}</em></sc-if></li></sc-for></ul>
+            <sc-if value="{{ c.result }}" hint-placeholder-val="{{ false }}"><p>{{ c.result }}</p></sc-if>
+            <p class="ow-small ow-soft"><a href="{{ c.sessionHref }}">{{ c.session }}</a>{{ c.refWords }}</p>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ c.isFull }}" hint-placeholder-val="{{ true }}">
+          <header class="oa-head">
+            <i class="ow-face" data-fam="{{ c.family }}" aria-hidden="true">{{ c.face }}</i>
+            <span class="oa-who">{{ c.whoWords }}</span>
+            <span class="oa-meta"><span>{{ c.sinceWords }}</span><a class="ow-mono" href="{{ c.sessionHref }}">{{ c.session }}</a><sc-for list="{{ c.refs }}" as="r" hint-placeholder-count="1"><span class="ow-mono">{{ r }}</span></sc-for></span>
+          </header>
+          <div class="oa-body">
+            <div class="oa-title">
+              <h2>{{ c.title }}</h2>
+              <sc-if value="{{ c.head }}" hint-placeholder-val="{{ false }}"><p class="ow-small ow-soft">{{ c.head }}</p></sc-if>
+              <sc-if value="{{ c.why }}" hint-placeholder-val="{{ false }}"><div class="oa-why"><p><b>Why, in its words:</b> {{ c.why }}</p></div></sc-if>
+            </div>
+
+            <sc-if value="{{ c.showPermission }}" hint-placeholder-val="{{ false }}">
+              <figure class="oa-pane" data-full="true"><figcaption><b>What would run</b><span>{{ c.command.title }}</span></figcaption><div class="oa-pbody" tabindex="0" role="region" aria-label="What would run"><pre data-theme="white-night">$ {{ c.command.body }}</pre></div></figure>
+            </sc-if>
+
+            <sc-if value="{{ c.hasSteps }}" hint-placeholder-val="{{ false }}">
+              <button class="oa-steps-now" aria-expanded="{{ c.stepsOpen }}" onClick="{{ c.toggleSteps }}"><span>{{ c.stepNow }}</span><i aria-hidden="true"></i></button>
+              <nav class="oa-steps" data-open="{{ c.stepsOpen }}" aria-label="Questions"><sc-for list="{{ c.steps }}" as="s" hint-placeholder-count="3"><button class="oa-step" aria-current="{{ s.on }}" data-done="{{ s.done }}" data-step="{{ s.n }}" onClick="{{ s.go }}"><i aria-hidden="true">{{ s.n }}</i><b>{{ s.header }}</b><span>{{ s.short }}</span></button></sc-for></nav>
+            </sc-if>
+
+            <sc-if value="{{ c.hasStage }}" hint-placeholder-val="{{ true }}">
+              <div class="oa-stage">
+                <sc-for list="{{ c.questions }}" as="q" hint-placeholder-count="1">
+                  <section class="oa-q" data-on="{{ q.on }}" aria-labelledby="{{ q.hid }}">
+                    <div class="oa-qhead">
+                      <div><h3 id="{{ q.hid }}" class="{{ q.hcls }}" tabindex="-1">{{ q.question }}</h3><sc-if value="{{ q.count }}" hint-placeholder-val="{{ false }}"><p>{{ q.count }}</p></sc-if></div>
+                      <sc-if value="{{ q.canCompare }}" hint-placeholder-val="{{ false }}"><button class="ow-btn oa-compare" data-plain="true" aria-pressed="{{ q.comparing }}" onClick="{{ q.toggleCompare }}">{{ q.compareWords }}</button></sc-if>
+                    </div>
+                    <div class="oa-choose" data-has="{{ q.hasPreview }}" data-compare="{{ q.comparing }}">
+                      <div class="oa-opts" role="{{ q.role }}" aria-labelledby="{{ q.hid }}" data-preview="{{ q.hasPreview }}" onKeyDown="{{ q.key }}">
+                        <sc-for list="{{ q.options }}" as="o" hint-placeholder-count="3">
+                          <div class="oa-opt" data-picked="{{ o.picked }}" data-shown="{{ o.shown }}" style="order: {{ o.ord }}">
+                            <button class="oa-pick" type="button" role="{{ q.itemRole }}" aria-checked="{{ o.picked }}" tabindex="{{ o.tab }}" data-opt="{{ o.i }}" onClick="{{ o.pick }}" onFocus="{{ o.look }}">
+                              <span class="oa-mark" aria-hidden="true"></span>
+                              <span class="oa-words"><span class="oa-label">{{ o.label }}</span><sc-if value="{{ o.recommended }}" hint-placeholder-val="{{ false }}"><span class="oa-rec">{{ q.recWord }}</span></sc-if><sc-if value="{{ o.description }}" hint-placeholder-val="{{ true }}"><span class="oa-desc">{{ o.description }}</span></sc-if></span>
+                            </button>
+                          </div>
+                        </sc-for>
+                        <sc-if value="{{ q.other }}" hint-placeholder-val="{{ false }}">
+                          <div class="oa-opt oa-else" data-picked="{{ q.elseOn }}" style="order: 900">
+                            <button class="oa-pick" type="button" role="{{ q.itemRole }}" aria-checked="{{ q.elseOn }}" tabindex="{{ q.elseTab }}" onClick="{{ q.pickElse }}"><span class="oa-mark" aria-hidden="true"></span><span class="oa-words"><span class="oa-label">Something else</span></span></button>
+                            <sc-if value="{{ q.elseShown }}" hint-placeholder-val="{{ false }}"><label><span class="ow-sr">Your own answer</span><input class="oa-field" type="text" placeholder="Type your answer" autocomplete="off" value="{{ q.elseText }}" onInput="{{ q.typeElse }}"></label></sc-if>
+                          </div>
+                        </sc-if>
+                      </div>
+                      <sc-if value="{{ q.hasPreview }}" hint-placeholder-val="{{ false }}">
+                        <div class="oa-panes" style="--ord: {{ q.paneOrd }}">
+                          <sc-for list="{{ q.panes }}" as="v" hint-placeholder-count="1">
+                            <figure class="oa-pane">
+                              <figcaption><b>{{ v.label }}</b><span>{{ v.title }}</span></figcaption>
+                              <div class="oa-pbody" tabindex="0" role="region" aria-label="{{ v.aria }}">
+                                <sc-if value="{{ v.isDiff }}" hint-placeholder-val="{{ true }}"><div class="oa-lines"><sc-for list="{{ v.lines }}" as="l" hint-placeholder-count="5"><span data-tone="{{ l.tone }}"><i>{{ l.s }}</i>{{ l.t }}</span></sc-for></div></sc-if>
+                                <sc-if value="{{ v.isCode }}" hint-placeholder-val="{{ false }}"><pre>{{ v.text }}</pre></sc-if>
+                              </div>
+                              <sc-if value="{{ v.choose }}" hint-placeholder-val="{{ false }}"><button class="ow-btn oa-choosethis" data-main="{{ v.chosen }}" aria-pressed="{{ v.chosen }}" onClick="{{ v.choose }}">{{ v.chooseWords }}</button></sc-if>
+                            </figure>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                    </div>
+                    <div class="oa-note">
+                      <button class="oa-link oa-addnote" aria-expanded="{{ q.noteOpen }}" onClick="{{ q.toggleNote }}">{{ q.noteWords }}</button>
+                      <sc-if value="{{ q.noteShown }}" hint-placeholder-val="{{ false }}"><label><span class="ow-sr">Note with this answer</span><textarea class="oa-field" rows="2" placeholder="Goes along with your choice" onInput="{{ q.typeNote }}">{{ q.note }}</textarea></label></sc-if>
+                    </div>
+                  </section>
+                </sc-for>
+                <sc-if value="{{ c.hasSteps }}" hint-placeholder-val="{{ false }}">
+                  <section class="oa-q oa-review" data-on="{{ c.reviewOn }}" aria-label="Review">
+                    <h3 tabindex="-1">Your answers</h3>
+                    <ul><sc-for list="{{ c.review }}" as="v" hint-placeholder-count="3"><li><small>{{ v.question }}</small><b data-missing="{{ v.missing }}">{{ v.answer }}</b><sc-if value="{{ v.note }}" hint-placeholder-val="{{ false }}"><em>{{ v.note }}</em></sc-if><button class="oa-link" aria-label="{{ v.changeLabel }}" onClick="{{ v.change }}">Change</button></li></sc-for></ul>
+                  </section>
+                </sc-if>
+              </div>
+            </sc-if>
+          </div>
+
+          <footer class="oa-foot">
+            <sc-if value="{{ c.covers }}" hint-placeholder-val="{{ false }}"><p class="oa-cover">{{ c.covers }}</p></sc-if>
+            <div class="oa-bar">
+              <sc-if value="{{ c.hasSteps }}" hint-placeholder-val="{{ false }}"><button class="ow-btn oa-back" data-plain="true" disabled="{{ c.noBack }}" onClick="{{ c.back }}">Back</button></sc-if>
+              <sc-if value="{{ c.canTake }}" hint-placeholder-val="{{ false }}"><button class="oa-link oa-take" onClick="{{ c.take }}">Take the recommendations</button></sc-if>
+              <sc-if value="{{ c.hasSend }}" hint-placeholder-val="{{ true }}"><button class="oa-link oa-askback" aria-expanded="{{ c.backOpenWords }}" onClick="{{ c.toggleBack }}">Ask back</button></sc-if>
+              <sc-if value="{{ c.hasSend }}" hint-placeholder-val="{{ true }}"><p class="oa-reason" aria-live="polite">{{ c.reason }}</p></sc-if>
+              <sc-if value="{{ c.hasSend }}" hint-placeholder-val="{{ true }}"><div class="oa-go"><sc-if value="{{ c.hasNext }}" hint-placeholder-val="{{ false }}"><button class="ow-btn oa-next" data-main="true" onClick="{{ c.next }}">{{ c.nextWords }}</button></sc-if><sc-if value="{{ c.isLast }}" hint-placeholder-val="{{ true }}"><button class="ow-btn oa-send" data-main="{{ c.ready }}" disabled="{{ c.notReady }}" onClick="{{ c.send }}">{{ c.sendWords }}</button></sc-if></div></sc-if>
+              <sc-if value="{{ c.hasButtons }}" hint-placeholder-val="{{ false }}"><div class="oa-go" data-stack="true"><sc-for list="{{ c.buttons }}" as="b" hint-placeholder-count="2"><button class="ow-btn" data-main="{{ b.main }}" aria-expanded="{{ b.expanded }}" data-choice="{{ b.i }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div></sc-if>
+            </div>
+            <sc-if value="{{ c.denyOpen }}" hint-placeholder-val="{{ false }}"><form class="oa-open" onSubmit="{{ c.sendDeny }}"><label>Tell it why, or what to do instead<textarea class="oa-field oa-denytext" rows="2" placeholder="For example: push after the build passes" onInput="{{ c.typeDeny }}">{{ c.denyText }}</textarea></label><button class="ow-btn oa-denysend" type="submit">Deny and send</button><small>You can send it without a reason.</small></form></sc-if>
+            <sc-if value="{{ c.backOpen }}" hint-placeholder-val="{{ false }}"><form class="oa-open" onSubmit="{{ c.sendBack }}"><label>Your question to {{ c.asker }}<input class="oa-field oa-backtext" type="text" autocomplete="off" value="{{ c.backText }}" onInput="{{ c.typeBack }}"></label><button class="ow-btn oa-backsend" type="submit" disabled="{{ c.backEmpty }}">Close and ask</button><small>{{ c.backNote }}</small></form></sc-if>
+            <p class="oa-waits"><sc-if value="{{ c.meter }}" hint-placeholder-val="{{ false }}"><span class="oa-meter" role="img" aria-label="{{ c.meter.label }}"><span style="{{ c.meter.style }}"></span></span></sc-if>{{ c.waits }}</p>
+          </footer>
+        </sc-if>
+
+        <sc-if value="{{ c.isRuling }}" hint-placeholder-val="{{ false }}">
+          <header class="oa-head">
+            <i class="ow-face" data-fam="{{ c.family }}" aria-hidden="true">{{ c.face }}</i>
+            <span class="oa-who">{{ c.whoWords }}</span>
+            <span class="oa-meta"><span>{{ c.sinceWords }}</span><a class="ow-mono" href="{{ c.sessionHref }}">{{ c.session }}</a><sc-for list="{{ c.refs }}" as="r" hint-placeholder-count="1"><span class="ow-mono">{{ r }}</span></sc-for></span>
+          </header>
+          <div class="oa-body">
+            <div class="oa-title"><h2>{{ c.title }}</h2><div class="oa-why"><p><b>Why, in its words:</b> {{ c.why }}</p></div></div>
+            <sc-if value="{{ c.go }}" hint-placeholder-val="{{ false }}">
+              <fieldset class="oa-plain"><legend>It may</legend><div class="dv-acts"><sc-for list="{{ c.go.actions }}" as="x" hint-placeholder-count="2"><label class="dv-act"><input type="checkbox" checked="{{ x.on }}" onChange="{{ x.toggle }}"><span><b>{{ x.label }}</b><span>{{ x.what }}</span></span></label></sc-for></div></fieldset>
+              <p class="dv-row"><label>For <input class="oa-num" type="number" min="1" value="{{ c.go.amount }}" onInput="{{ c.go.setAmount }}"></label> <select class="oa-num" aria-label="Runs or hours" value="{{ c.go.unit }}" onChange="{{ c.go.setUnit }}"><option value="runs">runs</option><option value="hours">hours</option></select></p>
+            </sc-if>
+            <p class="ow-small ow-soft">{{ c.fact }}</p>
+            <div class="oa-note"><button class="oa-link oa-addnote" aria-expanded="{{ c.noteOpen }}" onClick="{{ c.toggleNote }}">Add a note</button>
+              <sc-if value="{{ c.noteShown }}" hint-placeholder-val="{{ false }}"><label>Kept with your decision, as your words<input class="oa-field oa-kept" type="text" autocomplete="off" value="{{ c.words }}" onInput="{{ c.typeWords }}"></label></sc-if></div>
+          </div>
+          <footer class="oa-foot">
+            <div class="oa-bar"><div class="oa-go" data-stack="true"><button class="ow-btn" data-main="true" disabled="{{ c.cannotApprove }}" onClick="{{ c.approve }}">{{ c.yes }}</button><button class="ow-btn oa-deny" aria-expanded="{{ c.denyWords }}" onClick="{{ c.toggleDeny }}">Say no</button></div></div>
+            <sc-if value="{{ c.denyOpen }}" hint-placeholder-val="{{ false }}"><form class="oa-open" onSubmit="{{ c.sendDeny }}"><label>Tell it why, or what to do instead<textarea class="oa-field oa-denytext" rows="2" onInput="{{ c.typeDeny }}">{{ c.denyText }}</textarea></label><button class="ow-btn" type="submit">Say no and send</button><small>You can send it without a reason.</small></form></sc-if>
+          </footer>
+        </sc-if>
+
+        <sc-if value="{{ c.isDecision }}" hint-placeholder-val="{{ false }}">
+          <header class="oa-head">
+            <i class="ow-face" data-fam="{{ c.family }}" aria-hidden="true">{{ c.face }}</i>
+            <span class="oa-who">{{ c.kindWord }}</span>
+            <span class="oa-meta"><a class="ow-mono" href="{{ c.sessionHref }}">{{ c.session }}</a><sc-for list="{{ c.refs }}" as="r" hint-placeholder-count="1"><span class="ow-mono">{{ r }}</span></sc-for></span>
+          </header>
+          <div class="oa-body oa-dec">
+            <p class="oa-dstate"><span class="oa-badge" data-done="{{ c.decided }}">{{ c.stateWord }}</span><span class="ow-mono">{{ c.d.id }}</span><span class="ow-small ow-soft">made {{ c.d.made }}</span></p>
+            <p>{{ c.d.says }}.</p>
+            <p class="ow-small ow-soft">Asked for by {{ c.session }}, in its own words, which aren’t yours: {{ c.d.why }}</p>
+            <sc-if value="{{ c.open }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ c.href }}" hint-placeholder-val="{{ false }}"><div><button class="ow-btn" data-main="true" onClick="{{ c.openDraft }}">Open it in the editor</button></div></sc-if>
+              <label class="oa-label2">Your words, if you want them on the record<input class="oa-field" type="text" autocomplete="off" value="{{ c.words }}" onInput="{{ c.typeWords }}"></label>
+              <div class="oa-row"><input class="oa-field oa-whynot" type="text" aria-label="Why not" placeholder="Why not, if you like" autocomplete="off" value="{{ c.whyNot }}" onInput="{{ c.typeWhyNot }}"><button class="ow-btn" data-plain="true" onClick="{{ c.sayNo }}">Say no</button></div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </article>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"iid":{"editor":"select","options":["revoked-fix","devices-page","keep-branch","push-locks","merge-96","lend","all"],"default":"revoked-fix"},"demo":{"editor":"select","options":["","compare","multi","review","askback","denied","sent"],"default":""},"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"alone":{"editor":"boolean","default":true},"$preview":{"width":1000,"height":900},"$states":[{"id":"preview","name":"Options with previews"},{"id":"compare","name":"Previews side by side","props":{"demo":"compare"}},{"id":"steps","name":"Three questions, the first","props":{"iid":"devices-page"}},{"id":"multi","name":"Choose any","props":{"iid":"devices-page","demo":"multi"}},{"id":"review","name":"Review before sending","props":{"iid":"devices-page","demo":"review"}},{"id":"askback","name":"Ask back, its field open","props":{"demo":"askback"}},{"id":"permission","name":"Permission","props":{"iid":"push-locks"}},{"id":"denied","name":"Deny, with the reason field","props":{"iid":"push-locks","demo":"denied"}},{"id":"simple","name":"A simple one","props":{"iid":"keep-branch"}},{"id":"merge","name":"A merge to decide","props":{"iid":"merge-96"}},{"id":"go","name":"A session asks for a device","props":{"iid":"lend"}},{"id":"sent","name":"Sent","props":{"iid":"devices-page","demo":"sent"}},{"id":"night","name":"Night","props":{"scheme":"night"}},{"id":"eink","name":"E-ink","props":{"scheme":"eink"}}]}'>
+const RECOMMENDED = ' (Recommended)';
+// what a device may be asked for, in the words of the Devices page
+const ACTIONS = { reboot: ['Restart it', 'Everything open on it closes'], suspend: ['Put it to sleep', 'It may need its button to wake'], 'close-apps': ['Close apps', 'What isn\u2019t saved there is lost'],
+  'load-test': ['Load it heavily', 'It gets slow and warm for a while'], 'eye-test': ['Ask you to look', 'You say what you see on its screen'] };
+const shown1 = (label) => (label.endsWith(RECOMMENDED) ? label.slice(0, -RECOMMENDED.length) : label);
+const picksOf = (st, q) => st.picks[q.id] || [];
+const textOf = (st, q) => (st.elseOn[q.id] ? (st.elseText[q.id] || '').trim() : '');
+const emptyElse = (st, q) => !!st.elseOn[q.id] && !textOf(st, q);
+const answered = (st, q) => !emptyElse(st, q) && (picksOf(st, q).length > 0 || !!textOf(st, q));
+const wordsOf = (st, q) => [...picksOf(st, q).map(shown1), ...(textOf(st, q) ? [textOf(st, q)] : [])].join(', ');
+const recs = (q) => q.options.filter((o) => o.recommended).map((o) => o.label);
+const isDecision = (a) => ['merge', 'device', 'change'].includes(a.kind);
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { by: {} }; }
+  fresh(a) {
+    const demo = this.props.demo;
+    const st = { step: 0, picks: {}, elseOn: {}, elseText: {}, notes: {}, noteOpen: {}, shown: {}, compare: false, stepsOpen: false, backOpen: false, backText: '', deny: false, denyText: '', sent: null, off: {}, amount: a.decision ? a.decision.ends || 1 : 1, unit: 'runs', words: '', whyNot: '' };
+    const rec = () => a.questions.forEach((q) => { st.picks[q.id] = recs(q); });
+    if (demo === 'compare') st.compare = true;
+    if (demo === 'askback') { st.backOpen = true; st.backText = 'Would users notice any of this?'; }
+    if (demo === 'denied') st.deny = true;
+    if (demo === 'multi') { rec(); st.picks.mayrun = [a.questions[1].options[0].label, 'Take a picture of the screen']; delete st.picks.results; st.step = 1; }
+    if (demo === 'review' || demo === 'sent') {
+      rec();
+      if (a.questions.length > 1) { st.step = a.questions.length; st.notes.mayrun = 'Ask before anything while I am reading on it.'; }
+      if (demo === 'sent') st.sent = this.result(a, st);
+    }
+    return st;
+  }
+  st(a) { return this.state.by[a.id] || (this.cache || (this.cache = {}))[a.id + this.props.demo] || (this.cache[a.id + this.props.demo] = this.fresh(a)); }
+  set(a, change) { const st = this.st(a); this.setState((s) => ({ by: { ...s.by, [a.id]: { ...(s.by[a.id] || st), ...change(s.by[a.id] || st) } } })); }
+  result(a, st) {
+    const answers = a.questions.map((q) => ({ question: q.question, header: q.header, labels: picksOf(st, q), other: textOf(st, q), note: (st.notes[q.id] || '').trim() }));
+    return { word: '\u2713 Answered', tone: 'pass', result: '', answers, words: answers.map((x) => (answers.length > 1 ? x.header + ': ' : '') + [...x.labels.map(shown1), ...(x.other ? [x.other] : [])].join(', ')).join('. ') };
+  }
+  finish(a, out) {
+    this.focus = '[data-ask="' + a.id + '"]';
+    this.set(a, () => ({ sent: out, deny: false, backOpen: false }));
+    if (this.props.onAnswer) this.props.onAnswer(out);
+  }
+  // a permission or a decision: one button is the whole answer
+  decide(a, label, word, tone, result, words) {
+    this.finish(a, { word, tone, result, answers: [{ header: '', labels: [label], other: '', note: '' }], words: words || label });
+  }
+  focusIn(a, what) { this.focus = '[data-ask="' + a.id + '"] ' + what; }
+  go(a, step) { this.focusIn(a, '.oa-q[data-on="true"] h3'); this.set(a, () => ({ step, stepsOpen: false, compare: false })); }
+  componentDidUpdate() {
+    if (this.anchor) { const [el, top] = this.anchor; this.anchor = null; const d = el.getBoundingClientRect().top - top; if (d) window.scrollBy(0, d); }
+    if (this.focus && this.root) { const el = this.root.querySelector(this.focus); this.focus = null; if (el) el.focus(); }
+  }
+  question(a, st, q, i, many) {
+    const picks = picksOf(st, q), elseOn = !!st.elseOn[q.id];
+    const withPreview = q.options.filter((o) => o.preview), hasPreview = withPreview.length > 0;
+    const shown = withPreview.find((o) => o.label === st.shown[q.id]) || withPreview.find((o) => o.recommended) || withPreview[0];
+    const steward = a.session === 'steward';
+    const comparing = st.compare && withPreview.length > 1;
+    const look = (label) => this.set(a, () => ({ shown: { ...st.shown, [q.id]: label } }));
+    const choose = (label) => {
+      const s = this.st(a), now = picksOf(s, q);
+      const next = q.multi ? (now.includes(label) ? now.filter((x) => x !== label) : q.options.map((o) => o.label).filter((x) => x === label || now.includes(x))) : [label];
+      this.set(a, (c) => ({ picks: { ...c.picks, [q.id]: next }, elseOn: q.multi ? c.elseOn : { ...c.elseOn, [q.id]: false }, shown: { ...c.shown, [q.id]: label } }));
+    };
+    const first = picks.length ? q.options.findIndex((o) => o.label === picks[0]) : elseOn ? -1 : 0;
+    const pane = (o) => {
+      const v = o.preview, on = picks.includes(o.label);
+      return { label: shown1(o.label), title: v.kind === 'diff' ? 'Preview: a change' : 'Preview', aria: 'Preview of ' + shown1(o.label), isDiff: v.kind === 'diff', isCode: v.kind !== 'diff', text: v.body,
+        lines: v.kind === 'diff' ? v.body.split('\n').map((l) => ({ s: l[0] === ' ' ? '' : l[0], t: l.slice(1), tone: l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : 'same' })) : [],
+        choose: comparing ? () => choose(o.label) : null, chosen: String(on), chooseWords: on ? '\u2713 Chosen' : 'Choose this' };
+    };
+    return {
+      on: String(!many || st.step === i), hid: 'oa-' + a.id + '-' + q.id, hcls: many ? '' : 'ow-sr', question: q.question, recWord: steward ? 'Steward\u2019s pick' : 'Recommended',
+      count: q.multi ? 'Choose any. ' + (picks.length + (elseOn ? 1 : 0)) + ' chosen.' : '',
+      canCompare: withPreview.length > 1, comparing: String(comparing), compareWords: comparing ? 'Close compare' : 'Compare previews', toggleCompare: () => this.set(a, () => ({ compare: !comparing })),
+      hasPreview, role: q.multi ? 'group' : 'radiogroup', itemRole: q.multi ? 'checkbox' : 'radio',
+      options: q.options.map((o, n) => ({ i: n, ord: n * 2, label: shown1(o.label), recommended: !!o.recommended, description: o.description || '', picked: String(picks.includes(o.label)), shown: String(o === shown), tab: q.multi || n === first ? '0' : '-1',
+        pick: (e) => { const el = e.currentTarget; if (el && el.getBoundingClientRect) this.anchor = [el, el.getBoundingClientRect().top]; choose(o.label); },
+        // only keys move the preview on focus: a pointer's focus comes before its click, and the row must not move under it
+        look: (e) => { if (o.preview && e.target.matches && e.target.matches(':focus-visible') && this.st(a).shown[q.id] !== o.label) look(o.label); } })),
+      other: true, elseOn: String(elseOn), elseShown: elseOn, elseTab: q.multi || first === -1 ? '0' : '-1', elseText: st.elseText[q.id] || '',
+      pickElse: () => this.set(a, (c) => ({ elseOn: { ...c.elseOn, [q.id]: q.multi ? !c.elseOn[q.id] : true }, picks: q.multi ? c.picks : { ...c.picks, [q.id]: [] } })),
+      typeElse: (e) => { const t = e.target.value; this.set(a, (c) => ({ elseText: { ...c.elseText, [q.id]: t } })); },
+      key: (e) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (!step || q.multi || e.target.getAttribute('role') !== 'radio') return;
+        e.preventDefault();
+        const all = [...e.currentTarget.querySelectorAll('[role="radio"]')], n = (all.indexOf(e.target) + step + all.length) % all.length;
+        all[n].focus(); all[n].click();
+      },
+      paneOrd: String(shown ? q.options.indexOf(shown) * 2 + 1 : 0), panes: !hasPreview ? [] : (comparing ? withPreview : [shown]).map(pane),
+      noteOpen: String(!!st.noteOpen[q.id] || !!st.notes[q.id]), noteShown: !!st.noteOpen[q.id] || !!st.notes[q.id], note: st.notes[q.id] || '',
+      noteWords: st.noteOpen[q.id] || st.notes[q.id] ? 'Remove note' : 'Add a note',
+      toggleNote: () => this.set(a, (c) => { const open = !!c.noteOpen[q.id] || !!c.notes[q.id]; return { noteOpen: { ...c.noteOpen, [q.id]: !open }, notes: open ? { ...c.notes, [q.id]: '' } : c.notes }; }),
+      typeNote: (e) => { const t = e.target.value; this.set(a, (c) => ({ notes: { ...c.notes, [q.id]: t } })); },
+    };
+  }
+  card(a) {
+    const st = this.st(a), sent = st.sent, qs = a.questions, q0 = qs[0], dec = isDecision(a), permission = a.kind === 'permission', steward = a.session === 'steward';
+    const many = qs.length > 1, review = many && st.step >= qs.length;
+    // a merge or a device is a card of its own; only a drafted workflow change keeps the record's card
+    const ruling = a.kind === 'merge' || a.kind === 'device', merge = a.kind === 'merge';
+    const title = ruling ? (merge ? 'Merge ' + a.refs[0] + '?' : 'May it use ' + a.decision.device + '?') : dec ? a.decision.says : permission ? 'Run a command?' : many ? qs.length + ' questions' : q0.question;
+    const who = steward ? 'The Steward' : a.who;
+    const change = a.kind === 'change';
+    const base = { id: a.id, label: ruling ? 'Decision for ' + a.session + ', waiting' : who + ': ' + title, sent: String(!!sent), isDone: !change && !!sent, isFull: !dec && !sent, isRuling: ruling && !sent, isDecision: change,
+      title, family: a.family, face: a.face, session: a.session, sessionHref: 'OrgWork.dc.html?p.open=' + a.session, refs: a.refs };
+    if (change) {
+      const d = a.decision;
+      const set = (k) => (e) => { const v = e.target.value; this.set(a, () => ({ [k]: v })); };
+      return { ...base, d, kindWord: 'WORKFLOW CHANGE', href: d.href || '', openDraft: () => location.assign(d.href), stateWord: sent ? sent.word : 'Waiting for your answer', decided: String(!!sent), open: !sent,
+        words: st.words, typeWords: set('words'), whyNot: st.whyNot, typeWhyNot: set('whyNot'),
+        sayNo: () => this.decide(a, 'Say no', 'Said no', 'soft', '', this.st(a).whyNot || 'No') };
+    }
+    if (ruling && !sent) {
+      const d = a.decision, actions = d.actions || [], on = actions.filter((x) => !st.off[x]);
+      const yes = merge ? 'Approve the merge' : 'Lend it';
+      const approve = () => {
+        const s = this.st(a), note = s.words.trim();
+        this.finish(a, { word: merge ? '\u2713 Approved' : '\u2713 Lent', tone: 'pass', result: note ? 'Your words: \u201c' + note + '\u201d' : '', answers: [], words: note || yes,
+          allow: merge ? null : { actions: actions.filter((x) => !s.off[x]), amount: Number(s.amount), unit: s.unit } });
+      };
+      const no = (why) => this.finish(a, { word: 'Said no', tone: 'soft', result: why ? 'It was told: \u201c' + why + '\u201d' : '', answers: [], words: why || 'Say no' });
+      return { ...base, whoWords: who + (merge ? ' asks to merge' : ' asks for a device'), sinceWords: 'Waiting ' + a.since, why: d.why, yes, approve,
+        fact: merge ? 'For the commit ' + d.head + ' only. If the pull request changes, this ends.' : 'Only ' + a.session + ' may use this.',
+        go: merge ? null : { actions: actions.map((x) => ({ label: ACTIONS[x][0], what: ACTIONS[x][1], on: !st.off[x], toggle: () => this.set(a, (c) => ({ off: { ...c.off, [x]: !c.off[x] } })) })),
+          amount: st.amount, setAmount: (e) => { const v = e.target.value; this.set(a, () => ({ amount: v })); }, unit: st.unit, setUnit: (e) => { const v = e.target.value; this.set(a, () => ({ unit: v })); } },
+        cannotApprove: !merge && (!on.length || !(Number(st.amount) > 0)),
+        noteOpen: String(!!st.ruleNote), noteShown: !!st.ruleNote, toggleNote: () => { if (!this.st(a).ruleNote) this.focusIn(a, '.oa-kept'); this.set(a, (c) => ({ ruleNote: !c.ruleNote })); },
+        words: st.words, typeWords: (e) => { const t = e.target.value; this.set(a, () => ({ words: t })); },
+        denyOpen: st.deny, denyWords: String(st.deny), toggleDeny: () => { if (!this.st(a).deny) this.focusIn(a, '.oa-denytext'); this.set(a, (c) => ({ deny: !c.deny })); },
+        denyText: st.denyText, typeDeny: (e) => { const t = e.target.value; this.set(a, () => ({ denyText: t })); }, sendDeny: (e) => { e.preventDefault(); no(this.st(a).denyText.trim()); } };
+    }
+    if (sent) {
+      return { ...base, doneWord: sent.word, doneTone: sent.tone, result: sent.result, refWords: a.refs.map((r) => ' \u00b7 ' + r).join(''),
+        done: sent.answers.filter((x) => x.header && !sent.result).map((x) => ({ header: x.header, answer: [...x.labels.map(shown1), ...(x.other ? [x.other] : [])].join(', '), note: x.note, noteWords: 'Note: ' + x.note })) };
+    }
+    const missing = qs.filter((q) => !answered(st, q));
+    const typing = qs.filter((q) => emptyElse(st, q));
+    const reason = !missing.length || (many && !review) ? ''
+      : typing.length ? (many ? 'Type your answer for ' + typing.map((q) => q.header).join(' and ') + ' first.' : 'Type your answer first.')
+      : many ? 'Still to answer: ' + missing.map((q) => q.header).join(', ') + '.' : q0.multi ? 'Choose at least one to send.' : 'Choose an option to send.';
+    const asker = steward ? 'the Steward' : 'the ' + a.who.replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase());
+    const left = a.left ? Math.floor(a.left / 60) + ':' + String(a.left % 60).padStart(2, '0') : '';
+    return { ...base,
+      whoWords: who + (permission ? ' needs your permission' : steward ? ' asks you to decide' : many ? ' has ' + qs.length + ' questions' : ' has a question'),
+      asker, backNote: 'This closes the question without an answer. ' + asker.replace(/^t/, 'T') + ' reads your words and has to ask again.',
+      sinceWords: 'Waiting ' + a.since, head: !permission && !many ? q0.header : '', why: permission ? a.why : '',
+      waits: permission ? 'Waits for ' + left + ' more, then it is refused. Nothing runs until you allow it.' : 'It waits until you answer. Esc in its terminal cancels the question.',
+      meter: a.left ? { label: Math.round(100 * a.left / a.wait) + '% of the wait is left', style: { width: Math.round(100 * a.left / a.wait) + '%' } } : null,
+      showPermission: permission, command: permission ? { title: a.tool, body: a.command } : { title: '', body: '' },
+      hasStage: !permission,
+      questions: permission ? [] : qs.map((q, i) => this.question(a, st, q, i, many)),
+      hasSteps: many, stepsOpen: String(st.stepsOpen), toggleSteps: () => this.set(a, (c) => ({ stepsOpen: !c.stepsOpen })),
+      stepNow: review ? 'Review your answers' : many ? 'Question ' + (st.step + 1) + ' of ' + qs.length + ': ' + qs[st.step].header : '',
+      steps: !many ? [] : [...qs.map((q, i) => ({ n: String(i + 1), header: q.header, on: st.step === i ? 'step' : 'false', done: String(answered(st, q)),
+        short: answered(st, q) ? '\u2713 ' + (picksOf(st, q).length + (textOf(st, q) ? 1 : 0) > 1 ? picksOf(st, q).length + (textOf(st, q) ? 1 : 0) + ' chosen' : wordsOf(st, q)) : 'Not answered', go: () => this.go(a, i) })),
+      { n: String(qs.length + 1), header: 'Review', on: review ? 'step' : 'false', done: 'false', short: missing.length ? missing.length + ' to answer' : 'Ready to send', go: () => this.go(a, qs.length) }],
+      reviewOn: String(review),
+      review: !many ? [] : qs.map((q, i) => ({ question: q.question, answer: answered(st, q) ? wordsOf(st, q) : emptyElse(st, q) ? 'Something else: nothing typed yet' : 'Not answered yet', missing: String(!answered(st, q)),
+        note: st.notes[q.id] ? 'Note: ' + st.notes[q.id] : '', changeLabel: 'Change ' + q.header, change: () => this.go(a, i) })),
+      hasSend: !permission, hasNext: many && !review, isLast: !many || review, nextWords: many && st.step === qs.length - 1 ? 'Review' : 'Next',
+      next: () => this.go(a, st.step + 1), noBack: st.step === 0, back: () => this.go(a, Math.max(0, st.step - 1)),
+      reason, ready: String(!missing.length), notReady: missing.length > 0, sendWords: steward ? 'Decide' : many ? 'Send answers' : 'Send answer',
+      send: () => { const s = this.st(a); if (qs.every((q) => answered(s, q))) this.finish(a, this.result(a, s)); },
+      canTake: many && qs.every((q) => recs(q).length),
+      take: () => { this.focusIn(a, '.oa-review h3'); this.set(a, () => ({ picks: Object.fromEntries(qs.map((q) => [q.id, q.multi ? recs(q) : recs(q).slice(0, 1)])), elseOn: {}, step: qs.length, compare: false })); },
+      backOpen: st.backOpen && !permission, backOpenWords: String(st.backOpen), toggleBack: () => { if (!this.st(a).backOpen) this.focusIn(a, '.oa-backtext'); this.set(a, (c) => ({ backOpen: !c.backOpen })); }, backText: st.backText, backEmpty: !st.backText.trim(),
+      typeBack: (e) => { const t = e.target.value; this.set(a, () => ({ backText: t })); },
+      sendBack: (e) => { e.preventDefault(); const t = this.st(a).backText.trim(); if (t) this.decide(a, 'Asked back', 'Asked back', 'pass', 'Asked back \u00b7 the question closed without an answer, and Claude got your words: \u201c' + t + '\u201d.', t); },
+      hasButtons: permission, buttons: !permission ? [] : [
+        { i: 0, label: 'Allow once', main: 'true', expanded: null, pick: () => this.decide(a, 'Allow once', '\u2713 Allowed', 'pass', 'Allowed from hub \u00b7 the prompt closed and the tool ran.') },
+        { i: 1, label: 'Always allow ' + a.always, main: 'false', expanded: null, pick: () => this.decide(a, 'Always allow', '\u2713 Allowed', 'pass', 'Allowed \u00b7 it won\u2019t ask again for ' + a.always + ' in this session.') },
+        { i: 2, label: 'Deny', main: 'false', expanded: String(st.deny), pick: () => { if (!this.st(a).deny) this.focusIn(a, '.oa-denytext'); this.set(a, (c) => ({ deny: !c.deny })); } }],
+      covers: permission ? '\u201cAlways allow\u201d covers ' + a.always + ', in this session only.' : '',
+      denyOpen: permission && st.deny, denyText: st.denyText, typeDeny: (e) => { const t = e.target.value; this.set(a, () => ({ denyText: t })); },
+      sendDeny: (e) => { e.preventDefault(); const t = this.st(a).denyText.trim(); this.decide(a, 'Deny', 'Denied', 'soft', 'Denied \u00b7 Claude was told: \u201c' + t + '\u201d. The tool doesn\u2019t run, unless the terminal had already said yes.', t || 'Deny'); },
+    };
+  }
+  renderVals() {
+    const p = this.props, all = window.ORGASKS || [];
+    // a page that passes `ask` and has none shows nothing, never an example
+    const asks = 'ask' in p ? (p.ask ? [p.ask] : []) : p.iid === 'all' ? all : all.filter((a) => a.id === (p.iid || 'revoked-fix'));
+    const cards = asks.map((a) => this.card(a));
+    const sent = cards.filter((c) => c.isDone);
+    return {
+      theme: p.scheme === 'night' ? 'white-night' : p.scheme === 'eink' ? 'white-eink' : p.scheme === 'paper' ? 'white-paper' : null,
+      alone: String(!!p.alone), setRoot: this.setRoot || (this.setRoot = (el) => { this.root = el; }),
+      announce: Object.keys(this.state.by).some((id) => this.state.by[id].sent) && sent.length ? 'Sent.' : '',
+      cards,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A session as a conversation</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+<script src="data/orgasks.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+</helmet>
+<section class="ow ow-chat" style="background: transparent; padding: 0" aria-label="{{ label }}">
+  <div class="ow-chathead"><i class="ow-face" data-fam="{{ family }}" data-live="{{ live }}" aria-hidden="true">{{ face }}</i>
+    <div><h2>{{ title }}</h2><p class="ow-small ow-soft">{{ sub }}</p></div>
+    <div class="ow-seg" role="group" aria-label="Show as"><button aria-pressed="{{ chatOn }}" onClick="{{ toChat }}">Chat</button><button aria-pressed="{{ termOn }}" onClick="{{ toTerm }}">Terminal</button></div>
+  </div>
+  <sc-if value="{{ isSteward }}" hint-placeholder-val="{{ false }}">
+    <div class="st-more">
+      <div class="ow-small"><b>Sees</b> <span class="ow-soft">{{ sees }}</span></div>
+      <div class="ow-acts"><button class="ow-btn" data-plain="true" aria-expanded="{{ planning }}" onClick="{{ togglePlan }}">Plan new work</button><button class="ow-btn" data-plain="true" aria-expanded="{{ modelOpen }}" aria-label="{{ modelLabel }}" onClick="{{ toggleModel }}">Model: {{ model }}</button><button class="ow-btn" data-plain="true" aria-expanded="{{ stopping }}" onClick="{{ toggleStop }}">Stop…</button></div>
+      <sc-if value="{{ modelShown }}" hint-placeholder-val="{{ false }}"><div class="st-open"><b>Steward model</b><div class="ow-seg" role="group" aria-label="Steward model" style="align-self: flex-start"><sc-for list="{{ models }}" as="m" hint-placeholder-count="3"><button aria-pressed="{{ m.on }}" onClick="{{ m.pick }}">{{ m.label }}</button></sc-for></div><span class="ow-small ow-soft">{{ modelNote }}</span></div></sc-if>
+      <sc-if value="{{ planShown }}" hint-placeholder-val="{{ false }}"><form class="st-open" onSubmit="{{ sendPlan }}"><b>Plan new work with the Steward</b><span class="ow-small ow-soft">It gets what Sees shows, and your words.</span><label class="ow-small">Your words (optional)<textarea rows="2" placeholder="Start with the failing runs." value="{{ own }}" onInput="{{ typeOwn }}"></textarea></label><div class="ow-acts"><button class="ow-btn" data-main="true" type="submit">Send to the Steward</button><button class="ow-btn" data-plain="true" type="button" onClick="{{ togglePlan }}">Close</button></div></form></sc-if>
+      <sc-if value="{{ stopShown }}" hint-placeholder-val="{{ false }}"><div class="st-open"><b>Stop the Steward?</b><span>Stops the Steward: Claude and everything running in its terminal. Its conversation can be resumed later.</span><div class="ow-acts"><button class="ow-btn" onClick="{{ stopIt }}">Stop session</button><button class="ow-btn" data-plain="true" onClick="{{ toggleStop }}">Cancel</button></div></div></sc-if>
+      <p class="ow-small" role="status">{{ note }}</p>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isChat }}" hint-placeholder-val="{{ true }}">
+    <div class="ow-log">
+      <sc-for list="{{ log }}" as="m" hint-placeholder-count="4">
+        <sc-if value="{{ m.isText }}" hint-placeholder-val="{{ true }}"><div class="ow-m" data-from="{{ m.from }}">{{ m.text }}</div></sc-if>
+        <sc-if value="{{ m.isFold }}" hint-placeholder-val="{{ false }}"><details class="ow-tools"><summary>{{ m.summary }}</summary><ul style="white-space: pre-wrap">{{ m.text }}</ul></details></sc-if>
+        <sc-if value="{{ m.isTools }}" hint-placeholder-val="{{ false }}"><details class="ow-tools"><summary>{{ m.text }}</summary><ul><sc-for list="{{ m.lines }}" as="l" hint-placeholder-count="2"><li>{{ l }}</li></sc-for></ul></details></sc-if>
+      </sc-for>
+      <sc-if value="{{ working }}" hint-placeholder-val="{{ false }}"><p class="ow-small ow-soft" role="status">{{ working }}</p></sc-if>
+      <sc-if value="{{ held }}" hint-placeholder-val="{{ false }}"><p class="ow-held"><span>Waiting for your answer: {{ held }}</span><button class="ow-back" aria-haspopup="dialog" onClick="{{ answer }}">Answer</button></p></sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isTerm }}" hint-placeholder-val="{{ false }}"><pre class="ow-term" data-theme="white-night" tabindex="0" aria-label="Terminal">{{ terminal }}</pre></sc-if>
+  <form class="ow-write" onSubmit="{{ send }}"><textarea id="ow-say" rows="1" aria-label="{{ sayLabel }}" placeholder="{{ hint }}" disabled="{{ off }}" value="{{ draft }}" onInput="{{ type }}" onKeyDown="{{ enter }}"></textarea><button class="ow-btn" type="submit" disabled="{{ off }}">Send</button></form>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"select","options":["chat","terminal"],"default":"chat"},"$preview":{"width":820,"height":900}}'>
+class Component extends DCLogic {
+  state = { mode: null, draft: '', planning: false, modelOpen: false, stopping: false, stopped: false, model: 'Sonnet', own: '', note: '' };
+  renderVals() {
+    const c = this.props.chat || { ...window.ORGWORK.sessions[0], title: 'Implementor, leads', sub: 'images#147', face: 'Im' };
+    const mode = this.state.mode || this.props.mode || 'chat';
+    // what it asks is answered in Needs you: here only one line says what, and leads there
+    const ask = c.ask ? c.ask.ask || window.ORGASKS.find((a) => a.id === c.ask.id) : null;
+    // the terminal has no previews: each question with its choices, and where the previews are
+    const decision = ask && (ask.kind === 'merge' || ask.kind === 'device');
+    const asked = !ask || decision ? '' : ask.kind === 'permission' ? '\n' + ask.tool + ': ' + ask.command : ['', ...ask.questions.flatMap((q) => ['', '? ' + q.question + (q.multi ? ' (choose any)' : ''),
+      ...q.options.map((o, i) => '  ' + (i + 1) + '. ' + o.label + (o.description ? '\n     ' + o.description : '')), '  ' + (q.options.length + 1) + '. Type an answer']),
+      ...(ask.questions.some((q) => q.options.some((o) => o.preview)) ? ['', 'The previews are with the question, in Needs you.'] : [])].join('\n');
+    const st = this.state, steward = c.id === 'steward', mode2 = mode === 'chat';
+    // an open question is answered there, so the message field waits; a permission or a decision leaves it open
+    const off = !!ask && !decision && ask.kind !== 'permission' && mode2;
+    const send = () => { const t = this.state.draft.trim(); if (t && c.say) { c.say(t); this.setState({ draft: '' }); } };
+    const panel = (k) => () => this.setState({ planning: false, modelOpen: false, stopping: false, [k]: !st[k], note: '' });
+    return { isSteward: steward && !st.stopped, sees: 'Work · all repositories', planning: String(st.planning), planShown: st.planning, togglePlan: panel('planning'), own: st.own, typeOwn: (e) => this.setState({ own: e.target.value }),
+      sendPlan: (e) => { e.preventDefault(); this.setState({ planning: false, own: '', note: 'Sent to the Steward as your turn.' }); },
+      modelOpen: String(st.modelOpen), modelShown: st.modelOpen, toggleModel: panel('modelOpen'), model: st.model, modelLabel: 'Steward model: ' + st.model + '. Change',
+      models: ['Sonnet', 'Opus', 'Fable'].map((m) => ({ label: m + (m === 'Sonnet' ? ' \u00b7 default' : ''), on: String(st.model === m), pick: () => this.setState({ model: m }) })),
+      modelNote: st.model === 'Sonnet' ? 'Sonnet by default. A change takes effect the next time it starts or resumes.' : 'Running on Sonnet now. ' + st.model + ' takes over the next time it starts or resumes.',
+      stopping: String(st.stopping), stopShown: st.stopping, toggleStop: panel('stopping'), stopIt: () => this.setState({ stopping: false, stopped: true }), note: st.note,
+      working: c.live === 'working' && !ask ? c.doing + '\u2026' : '', sayLabel: 'Message to ' + c.title, label: c.title, title: c.title, sub: c.sub, face: c.face, family: c.id === 'steward' ? 'steward' : c.family, live: c.live, held: ask ? window.ORGASKED(ask) : c.held || '',
+      answer: () => { const id = c.held ? 'change' : c.id; if (this.props.onNeeds) this.props.onNeeds(id); else location.assign('OrgWork.dc.html?p.needs=open&p.at=' + id); },
+      off, isChat: mode === 'chat', isTerm: mode === 'terminal', chatOn: String(mode === 'chat'), termOn: String(mode === 'terminal'), toChat: () => this.setState({ mode: 'chat' }), toTerm: () => this.setState({ mode: 'terminal' }),
+      log: c.log.map(([from, text, lines], i) => {
+        // what another session or the hub said folds away, and so does a long first prompt
+        const summary = from === 'lead' ? 'From ' + (c.under || 'the hub') : from === 'hub' ? 'From the hub' : from === 'you' && i === 0 && text.length > 280 ? 'What it was started with' : '';
+        return { from, text, summary, lines: lines || [], isTools: from === 'tools', isFold: !!summary, isText: from !== 'tools' && !summary };
+      }),
+      terminal: c.log.map(([from, text, lines]) => from === 'tools' ? lines.map((l) => '$ ' + l).join('\n') : (from === 'agent' ? '' : '> ') + text).join('\n\n') + (asked ? '\n' + asked : ''),
+      hint: off ? 'Answer its question first' : steward ? 'Ask about any open work' : 'Message', draft: st.stopped ? '' : st.draft, enter: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }, type: (e) => this.setState({ draft: e.target.value }),
+      send: (e) => { e.preventDefault(); send(); } };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Knowledge</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+<script src="data/orgknow.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+<link rel="stylesheet" href="orgknow.css">
+</helmet>
+<div class="ow ok" data-theme="{{ theme }}" data-tab="work" data-view="{{ view }}" data-pins="{{ hasPins }}">
+  <dc-import name="OrgBar" count="{{ waitingCount }}" here="knowledge"></dc-import>
+  <div class="ow-body">
+    <aside class="ow-rail" aria-label="Sessions"><dc-import name="OrgRail"></dc-import></aside>
+
+    <div class="ow-content">
+      <main class="ow-main ok-main" data-view="{{ view }}">
+        <sc-if value="{{ isLead }}" hint-placeholder-val="{{ true }}">
+          <div class="ok-lead">
+            <div><h1>Knowledge</h1><p class="ow-soft">{{ summary }}</p></div>
+            <form class="ok-search" role="search" onSubmit="{{ search }}"><label class="ow-sr" for="ok-q">Search</label><input id="ok-q" type="search" maxlength="500" autocomplete="off" placeholder="Ask in plain words, or type the exact words" value="{{ typed }}" onInput="{{ setTyped }}"><button class="ow-btn" data-main="true" type="submit">Search</button></form>
+            <div class="ok-chips" role="group" aria-label="Where to look"><span class="ow-soft">Look in</span>
+              <sc-for list="{{ sources }}" as="s" hint-placeholder-count="3"><button class="ok-chip" aria-pressed="{{ s.on }}" onClick="{{ s.toggle }}">{{ s.label }}</button></sc-for>
+              <button class="ok-chip" data-planned="true" disabled="{{ true }}">Code: not indexed yet</button>
+              <button class="ok-more" aria-expanded="{{ moreOpen }}" onClick="{{ toggleMore }}">More<i class="ok-chev" aria-hidden="true"></i></button>
+            </div>
+            <sc-if value="{{ more }}" hint-placeholder-val="{{ false }}">
+              <div class="ok-options">
+                <div><b>Match docs and issues</b><div class="ow-seg" role="group" aria-label="Match by"><button aria-pressed="{{ meaningOn }}" onClick="{{ useMeaning }}">By meaning</button><button aria-pressed="{{ exactOn }}" onClick="{{ useExact }}">Exact words</button></div><small>Notes are always matched by their words.</small></div>
+                <div><b>Repositories</b><div class="ok-chips"><sc-for list="{{ repos }}" as="r" hint-placeholder-count="5"><button class="ok-chip" aria-pressed="{{ r.on }}" onClick="{{ r.toggle }}">{{ r.name }}</button></sc-for></div><small>None chosen means all. The docs are one site and are searched whole.</small></div>
+                <div><b>Issues and pull requests</b><label class="ok-box"><input type="checkbox" checked="{{ openOnly }}" onChange="{{ toggleOpenOnly }}">Open only</label></div>
+                <div><b>Show results</b><div class="ow-seg" role="group" aria-label="Layout"><button aria-pressed="{{ rankedOn }}" onClick="{{ useRanked }}">Ranked</button><button aria-pressed="{{ groupedOn }}" onClick="{{ useGrouped }}">By repository</button></div></div>
+              </div>
+            </sc-if>
+            <button class="ok-fresh" aria-expanded="{{ freshOpen }}" onClick="{{ toggleFresh }}"><span>{{ freshLine }}</span><i class="ok-chev" aria-hidden="true"></i></button>
+            <sc-if value="{{ fresh }}" hint-placeholder-val="{{ false }}">
+              <ul class="ok-freshlist"><sc-for list="{{ freshRows }}" as="f" hint-placeholder-count="4"><li><b>{{ f.name }}</b><span>{{ f.state }}<small>{{ f.what }}</small></span><sc-if value="{{ f.go }}" hint-placeholder-val="{{ false }}"><button class="ow-btn" onClick="{{ f.go }}">{{ f.action }}</button></sc-if></li></sc-for></ul>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isTopic }}" hint-placeholder-val="{{ false }}">
+          <div class="ok-thead">
+            <button class="ok-back" onClick="{{ back }}">All topics</button>
+            <h1>{{ topic.name }}</h1>
+            <p class="ow-soft">{{ topic.words }}</p>
+          </div>
+        </sc-if>
+
+        <section class="ok-buddy" aria-label="Archivist" data-dock="{{ isTopic }}">
+          <div class="ok-bhead"><i class="ow-face" data-fam="organise" aria-hidden="true">AV</i><div><h2>Archivist</h2><p class="ow-small ow-soft">{{ buddy.at }}</p></div></div>
+          <p class="ok-says">{{ buddy.says }}</p>
+          <form class="ok-ask" onSubmit="{{ ask }}"><input aria-label="Ask, or tell me something to remember" placeholder="Ask, or tell me something to remember" autocomplete="off" maxlength="500" value="{{ wish }}" onInput="{{ setWish }}"><button class="ow-btn" type="submit">{{ buddy.button }}</button></form>
+          <p class="ow-small ow-soft">{{ buddy.goes }}</p>
+          <div class="ok-ideas"><sc-for list="{{ buddy.ideas }}" as="i" hint-placeholder-count="3"><button onClick="{{ i.go }}">{{ i.text }}<small>{{ i.why }}</small></button></sc-for></div>
+          <p class="ok-says ok-reply" role="status">{{ buddy.reply }}</p>
+          <sc-if value="{{ buddy.file }}" hint-placeholder-val="{{ false }}"><button class="ow-btn ok-filebtn" onClick="{{ buddy.file }}">Put my words in a new note</button></sc-if>
+        </section>
+
+        <sc-if value="{{ broken }}" hint-placeholder-val="{{ false }}">
+          <div class="ok-broken" role="alert"><b>{{ broken.title }}</b><p class="ow-mono">{{ broken.says }}</p><p>{{ broken.then }}</p><button class="ow-btn" onClick="{{ broken.retry }}">Try again</button></div>
+        </sc-if>
+
+        <sc-if value="{{ showNeeds }}" hint-placeholder-val="{{ true }}">
+          <p class="ow-held"><span>{{ opsLine }}</span><button class="ow-back" aria-haspopup="dialog" onClick="{{ lookOps }}">{{ opsGo }}</button></p>
+        </sc-if>
+
+        <sc-if value="{{ showAdd }}" hint-placeholder-val="{{ true }}">
+          <section class="ok-add"><button class="ok-bar" aria-expanded="{{ upkeepOpen }}" onClick="{{ toggleUpkeep }}"><span><b>Keep notes useful</b><small>Compact them, or sweep them for the docs and issues</small></span><i class="ok-chev" aria-hidden="true"></i></button>
+            <sc-if value="{{ upkeep }}" hint-placeholder-val="{{ false }}">
+              <div class="ok-form">
+                <p class="ow-small">Compact: an Archivist proposes changes (merge, distil, supersede, answer), each with its exact command, and you apply them. Nothing is deleted. Sweep: a docs writer drafts issues for what belongs in the docs.</p>
+                <ul class="ok-legend"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><li><span class="ok-sure" data-tone="{{ l.tone }}"><i aria-hidden="true">{{ l.mark }}</i>{{ l.word }}</span><span>{{ l.what }}</span></li></sc-for></ul>
+                <sc-for list="{{ upkeep.rows }}" as="u" hint-placeholder-count="4"><div class="kn-line"><span>{{ u.words }}</span><button class="ow-btn" aria-label="{{ u.compactLabel }}" onClick="{{ u.compact }}">Compact</button><button class="ow-btn" aria-label="{{ u.sweepLabel }}" onClick="{{ u.sweep }}">Sweep</button></div></sc-for>
+              </div>
+            </sc-if>
+          </section>
+          <section class="ok-add" data-on="{{ addOpen }}">
+            <button class="ok-bar" aria-expanded="{{ addOpen }}" onClick="{{ toggleAdd }}"><span><b>Add a note</b><small>Stays on this computer. Say how you know it.</small></span><i class="ok-chev" aria-hidden="true"></i></button>
+            <sc-if value="{{ add }}" hint-placeholder-val="{{ false }}">
+              <form class="ok-form" onSubmit="{{ add.save }}">
+                <label class="ok-field">The words<textarea rows="3" maxlength="2000" value="{{ add.text }}" onInput="{{ add.setText }}"></textarea></label>
+                <label class="ok-field">Topic<select value="{{ add.topic }}" onChange="{{ add.setTopic }}"><sc-for list="{{ add.topics }}" as="t" hint-placeholder-count="14"><option value="{{ t.v }}" selected="{{ t.on }}">{{ t.l }}</option></sc-for></select></label>
+                <fieldset><legend>File it under</legend><div class="ow-seg"><button type="button" aria-pressed="{{ add.knownOn }}" onClick="{{ add.asKnown }}">What we know</button><button type="button" aria-pressed="{{ add.openOn }}" onClick="{{ add.asOpen }}">Open questions</button></div></fieldset>
+                <fieldset><legend>How do you know?</legend>
+                  <div class="ok-hows"><sc-for list="{{ add.hows }}" as="h" hint-placeholder-count="4"><button type="button" class="ok-how" role="radio" aria-checked="{{ h.on }}" onClick="{{ h.pick }}"><i aria-hidden="true">{{ h.mark }}</i><span><b>{{ h.label }}</b><small>{{ h.what }}</small></span></button></sc-for></div>
+                </fieldset>
+                <sc-if value="{{ add.isSeen }}" hint-placeholder-val="{{ false }}"><div class="ok-pair"><label class="ok-field">System version<input value="{{ add.base }}" onInput="{{ add.setBase }}" placeholder="20261213-31290efc"></label><label class="ok-field">Command or saved result<input value="{{ add.cmd }}" onInput="{{ add.setCmd }}" placeholder="What shows it"></label></div></sc-if>
+                <sc-if value="{{ add.isInferred }}" hint-placeholder-val="{{ false }}"><fieldset><legend>It follows from</legend><sc-if value="{{ add.noPicks }}" hint-placeholder-val="{{ false }}"><p class="ow-small">Nothing is known in this topic yet, so nothing can follow from it.</p></sc-if><sc-for list="{{ add.picks }}" as="c" hint-placeholder-count="3"><label class="ok-box"><input type="checkbox" checked="{{ c.on }}" onChange="{{ c.toggle }}">{{ c.text }}</label></sc-for></fieldset></sc-if>
+                <div class="ok-lands" data-bad="{{ add.bad }}" role="status"><b>{{ add.landWord }}</b><span>{{ add.lands }}</span></div>
+                <div class="ok-acts"><button class="ow-btn" data-main="{{ add.ready }}" disabled="{{ add.notReady }}" type="submit">Save the note</button><span class="ow-mono ow-soft">{{ add.command }}</span></div>
+              </form>
+            </sc-if>
+            <sc-if value="{{ addedMsg }}" hint-placeholder-val="{{ false }}"><p class="ok-done" role="status">{{ addedMsg }}</p></sc-if>
+          </section>
+        </sc-if>
+
+        <div class="ok-rest">
+          <sc-if value="{{ isResults }}" hint-placeholder-val="{{ false }}">
+            <div class="ok-rhead"><p role="status"><b>{{ found.title }}</b> <span class="ow-soft">{{ found.how }}</span></p><button class="ow-btn" data-plain="true" onClick="{{ found.clear }}">Clear the search</button></div>
+            <sc-if value="{{ found.weak }}" hint-placeholder-val="{{ false }}">
+              <div class="ok-weak"><b>{{ found.weak.title }}</b><p>That does not prove it isn’t written down. A research session can look further and hand in a report.</p>
+                <button class="ow-btn" data-main="true" aria-expanded="{{ found.weak.on }}" onClick="{{ found.weak.go }}">Research this</button>
+                <sc-if value="{{ found.weak.shown }}" hint-placeholder-val="{{ false }}"><div class="ok-panel"><label class="ok-field">Question<textarea rows="2" maxlength="2000" value="{{ research.q }}" onInput="{{ research.set }}"></textarea></label><p class="ow-small">{{ research.scope }}</p><button class="ow-btn" data-main="true" onClick="{{ research.plan }}">Plan a research session</button><p class="ow-small" role="status">{{ research.planned }}</p></div></sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{ found.limit }}" hint-placeholder-val="{{ false }}">
+              <div class="ok-weak"><b>That is as many notes as this page shows (100).</b><p>137 notes match. Narrow the words, or list them all in a terminal:</p><div class="ok-cmd"><code>{{ found.limit.cmd }}</code><button class="ow-btn" onClick="{{ found.limit.copy }}">{{ found.limit.copyWords }}</button></div></div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ noNotes }}" hint-placeholder-val="{{ false }}">
+              <div class="ok-weak"><b>No notes yet.</b><p>What you see below comes from the public docs. A note appears when you or a session adds one, and each says how it is known:</p>
+                <ul class="ok-legend"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><li><span class="ok-sure" data-tone="{{ l.tone }}"><i aria-hidden="true">{{ l.mark }}</i>{{ l.word }}</span><span>{{ l.what }}</span></li></sc-for></ul></div>
+            </sc-if>
+            <section class="ok-map" aria-label="Topics">
+              <sc-for list="{{ areas }}" as="a" hint-placeholder-count="4">
+                <div><h2>{{ a.name }}</h2>
+                  <sc-for list="{{ a.topics }}" as="t" hint-placeholder-count="4"><button class="ok-topic" onClick="{{ t.open }}"><b>{{ t.name }}</b><span>{{ t.words }}</span><sc-if value="{{ t.tag }}" hint-placeholder-val="{{ false }}"><em data-tone="{{ t.tone }}">{{ t.tag }}</em></sc-if></button></sc-for></div>
+              </sc-for>
+            </section>
+          </sc-if>
+
+          <sc-for list="{{ blocks }}" as="k" hint-placeholder-count="4">
+            <section class="ok-block" data-tone="{{ k.tone }}">
+              <sc-if value="{{ k.plain }}" hint-placeholder-val="{{ true }}"><h2><span>{{ k.title }}</span><small>{{ k.sub }}</small></h2></sc-if>
+              <sc-if value="{{ k.fold }}" hint-placeholder-val="{{ false }}"><button class="ok-h" aria-expanded="{{ k.expanded }}" onClick="{{ k.fold }}"><span>{{ k.title }}</span><small>{{ k.sub }}</small><i class="ok-chev" aria-hidden="true"></i></button></sc-if>
+              <sc-for list="{{ k.groups }}" as="g" hint-placeholder-count="2">
+                <sc-if value="{{ g.name }}" hint-placeholder-val="{{ false }}"><h3>{{ g.name }}</h3></sc-if>
+                <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="4">
+                  <div class="ok-unit" data-on="{{ r.expanded }}">
+                    <button class="ok-row" data-row="{{ r.id }}" data-dim="{{ r.dim }}" aria-expanded="{{ r.expanded }}" onClick="{{ r.toggle }}">
+                      <span class="ok-sure" data-tone="{{ r.tone }}"><i aria-hidden="true">{{ r.mark }}</i>{{ r.word }}</span>
+                      <span class="ok-text"><span class="ok-claim"><sc-for list="{{ r.parts }}" as="p" hint-placeholder-count="1"><sc-if value="{{ p.hit }}" hint-placeholder-val="{{ false }}"><mark>{{ p.t }}</mark></sc-if><sc-if value="{{ p.plain }}" hint-placeholder-val="{{ true }}">{{ p.t }}</sc-if></sc-for></span><span class="ok-meta"><sc-for list="{{ r.tags }}" as="t" hint-placeholder-count="0"><em data-tone="{{ t.tone }}">{{ t.text }}</em></sc-for><small>{{ r.meta }}</small></span></span>
+                      <span class="ok-where" data-pub="{{ r.pub }}">{{ r.where }}</span>
+                      <i class="ok-chev" aria-hidden="true"></i>
+                    </button>
+                    <sc-if value="{{ r.detail }}" hint-placeholder-val="{{ false }}">
+                      <div class="ok-detail">
+                        <dl><sc-for list="{{ r.detail.pairs }}" as="d" hint-placeholder-count="2"><div><dt>{{ d.k }}</dt><dd>{{ d.v }}</dd></div></sc-for>
+                          <sc-for list="{{ r.detail.links }}" as="l" hint-placeholder-count="0"><div><dt>{{ l.k }}</dt><dd><sc-for list="{{ l.to }}" as="t" hint-placeholder-count="1"><button class="ok-link" onClick="{{ t.go }}">{{ t.text }}</button></sc-for></dd></div></sc-for></dl>
+                        <sc-if value="{{ r.detail.raw }}" hint-placeholder-val="{{ true }}"><p class="ow-mono ok-raw">{{ r.detail.raw }}</p></sc-if>
+                        <sc-if value="{{ r.detail.sessions }}" hint-placeholder-val="{{ false }}"><div class="ok-sessions"><sc-for list="{{ r.detail.sessions }}" as="s" hint-placeholder-count="1"><a href="{{ s.href }}"><i class="ow-face" data-fam="{{ s.family }}" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span>{{ s.who }}<small>{{ s.doing }}</small></span></a></sc-for></div></sc-if>
+                        <div class="ok-acts"><sc-for list="{{ r.detail.acts }}" as="a" hint-placeholder-count="4"><button class="ow-btn" data-act="{{ a.key }}" data-main="{{ a.main }}" aria-expanded="{{ a.on }}" aria-pressed="{{ a.pressed }}" onClick="{{ a.go }}">{{ a.label }}</button></sc-for></div>
+                        <sc-if value="{{ r.detail.panel }}" hint-placeholder-val="{{ false }}">
+                          <div class="ok-panel">
+                            <b>{{ r.detail.panel.title }}</b>
+                            <sc-if value="{{ r.detail.panel.hasLines }}" hint-placeholder-val="{{ true }}"><ul><sc-for list="{{ r.detail.panel.lines }}" as="l" hint-placeholder-count="2"><li>{{ l }}</li></sc-for></ul></sc-if>
+                            <sc-if value="{{ r.detail.panel.words }}" hint-placeholder-val="{{ false }}"><label class="ok-field">{{ r.detail.panel.words.label }}<textarea rows="2" maxlength="2000" value="{{ r.detail.panel.words.value }}" onInput="{{ r.detail.panel.words.set }}"></textarea></label></sc-if>
+                            <sc-if value="{{ r.detail.panel.by }}" hint-placeholder-val="{{ false }}"><label class="ok-field">{{ r.detail.panel.by.label }}<select value="{{ r.detail.panel.by.value }}" onChange="{{ r.detail.panel.by.set }}"><sc-for list="{{ r.detail.panel.by.options }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.on }}">{{ o.l }}</option></sc-for></select></label></sc-if>
+                            <sc-if value="{{ r.detail.panel.why }}" hint-placeholder-val="{{ false }}"><label class="ok-field">{{ r.detail.panel.why.label }}<input maxlength="200" value="{{ r.detail.panel.why.value }}" onInput="{{ r.detail.panel.why.set }}"></label></sc-if>
+                            <sc-if value="{{ r.detail.panel.cmd }}" hint-placeholder-val="{{ false }}"><div class="ok-cmd"><code>{{ r.detail.panel.cmd }}</code><button class="ow-btn" data-plain="true" onClick="{{ r.detail.panel.copy }}">{{ r.detail.panel.copyWords }}</button></div></sc-if>
+                            <sc-if value="{{ r.detail.panel.go }}" hint-placeholder-val="{{ false }}"><div class="ok-acts"><button class="ow-btn" data-main="{{ r.detail.panel.ready }}" data-confirm="true" disabled="{{ r.detail.panel.notReady }}" onClick="{{ r.detail.panel.go }}">{{ r.detail.panel.yes }}</button><button class="ow-btn" data-plain="true" onClick="{{ r.detail.panel.cancel }}">Cancel</button><span class="ow-small">{{ r.detail.panel.missing }}</span></div></sc-if>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ r.detail.done }}" hint-placeholder-val="{{ false }}"><p class="ok-done" role="status">{{ r.detail.done }}</p></sc-if>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </sc-for>
+            </section>
+          </sc-for>
+          <sc-if value="{{ isTopic }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ topic.related }}" hint-placeholder-val="{{ true }}">
+              <section class="ok-block" data-tone="soft"><h2><span>Related work and sessions</span></h2>
+                <sc-for list="{{ topic.related }}" as="w" hint-placeholder-count="2">
+                  <div class="ok-work"><div><b>{{ w.title }}</b><small class="ow-mono">{{ w.refs }}</small></div><div class="ok-sessions"><sc-for list="{{ w.sessions }}" as="s" hint-placeholder-count="1"><a href="{{ s.href }}"><i class="ow-face" data-fam="{{ s.family }}" data-live="{{ s.live }}" aria-hidden="true">{{ s.face }}</i><span>{{ s.who }}<small>{{ s.doing }}</small></span></a></sc-for></div></div>
+                </sc-for>
+              </section>
+            </sc-if>
+          </sc-if>
+          <p class="ow-small ow-soft ok-fine">What the docs say is shortened from docs.glassine.org as of commit {{ commit }}, with its real dates. The notes, research reports, proposals and sessions are examples: there are no notes yet. Saving and research are played on this board.</p>
+        </div>
+
+        <sc-if value="{{ tray }}" hint-placeholder-val="{{ false }}">
+          <section class="ok-tray" aria-label="Pinned">
+            <sc-if value="{{ tray.panel }}" hint-placeholder-val="{{ false }}">
+              <div class="ok-trayopen">
+                <sc-if value="{{ tray.isList }}" hint-placeholder-val="{{ false }}"><ul><sc-for list="{{ tray.items }}" as="p" hint-placeholder-count="2"><li><span>{{ p.text }}</span><span class="ok-where" data-pub="{{ p.pub }}">{{ p.where }}</span><button class="ow-btn" data-plain="true" aria-label="{{ p.removeLabel }}" onClick="{{ p.remove }}">Unpin</button></li></sc-for></ul></sc-if>
+                <sc-if value="{{ tray.isUse }}" hint-placeholder-val="{{ false }}"><div class="ok-panel"><b>Which session gets the pins?</b><div class="ok-hows"><sc-for list="{{ tray.kinds }}" as="h" hint-placeholder-count="2"><button type="button" class="ok-how" role="radio" aria-checked="{{ h.on }}" onClick="{{ h.pick }}"><i aria-hidden="true">{{ h.mark }}</i><span><b>{{ h.label }}</b><small>{{ h.what }}</small></span></button></sc-for></div>
+                  <div class="ok-lands" data-bad="{{ tray.bad }}" role="status"><b>{{ tray.landWord }}</b><span>{{ tray.lands }}</span></div>
+                  <button class="ow-btn" data-main="{{ tray.ready }}" disabled="{{ tray.notReady }}" onClick="{{ tray.start }}">Plan the session</button><p class="ow-small" role="status">{{ tray.started }}</p></div></sc-if>
+                <sc-if value="{{ tray.isResearch }}" hint-placeholder-val="{{ false }}"><div class="ok-panel"><label class="ok-field">Question<textarea rows="2" maxlength="2000" value="{{ research.q }}" onInput="{{ research.set }}"></textarea></label><p class="ow-small">A research session reads only, hands in a report and posts nothing, so it may read pinned notes.</p><button class="ow-btn" data-main="true" onClick="{{ research.plan }}">Plan a research session</button><p class="ow-small" role="status">{{ research.planned }}</p></div></sc-if>
+              </div>
+            </sc-if>
+            <div class="ok-traybar"><button class="ok-count" aria-expanded="{{ tray.listOn }}" onClick="{{ tray.toggleList }}"><b>{{ tray.count }}</b><i class="ok-chev" aria-hidden="true"></i></button>
+              <button class="ow-btn" data-tray="use" aria-expanded="{{ tray.useOn }}" onClick="{{ tray.toggleUse }}">Use in a new session</button>
+              <button class="ow-btn" data-tray="research" aria-expanded="{{ tray.researchOn }}" onClick="{{ tray.toggleResearch }}">Research with these</button>
+              <button class="ow-btn" data-plain="true" data-tray="clear" onClick="{{ tray.clear }}">Clear</button></div>
+          </section>
+        </sc-if>
+      </main>
+    </div>
+  </div>
+  <nav class="ow-bar" aria-label="Phone"><button onClick="{{ openWork }}">Work</button><button onClick="{{ openSessions }}">Sessions</button><button onClick="{{ openSteward }}">Steward</button></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"text","default":""},"row":{"editor":"text","default":""},"archivist":{"editor":"select","options":["","running"],"default":""},"demo":{"editor":"select","options":["","results","nothing","limit","add","pins","report"],"default":""},"notes":{"editor":"select","options":["ok","empty","missing","failed"],"default":"ok"},"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"$preview":{"width":1440,"height":1900},"$states":[{"id":"home","name":"Topics and what waits"},{"id":"topic","name":"A topic","props":{"open":"storage"}},{"id":"claim","name":"A note opened","props":{"open":"storage","row":"c10"}},{"id":"results","name":"Search results","props":{"demo":"results"}},{"id":"nothing","name":"Nothing found","props":{"demo":"nothing"}},{"id":"limit","name":"More than 100 notes match","props":{"demo":"limit"}},{"id":"add","name":"Add a note, a guess refused","props":{"demo":"add"}},{"id":"pins","name":"Pinned, a posting session refused","props":{"open":"storage","demo":"pins"}},{"id":"report","name":"A research report","props":{"demo":"report"}},{"id":"empty","name":"No notes yet","props":{"notes":"empty"}},{"id":"broken","name":"The notes tool failed","props":{"notes":"failed"}},{"id":"missing","name":"The notes tool is missing","props":{"notes":"missing"}},{"id":"night","name":"At night","props":{"scheme":"night"}},{"id":"eink","name":"On e-ink","props":{"scheme":"eink"}}]}'>
+const HOW = {
+  decided: ['◆', 'Decided', 'go'], user: ['◆', 'You decided', 'go'], seen: ['✓', 'Seen on a device', 'pass'],
+  inferred: ['∴', 'Follows from', 'run'], guess: ['?', 'Guess', 'back'], open: ['?', 'Open question', 'back'], archive: ['≈', 'Not reviewed', 'soft'],
+};
+const STOP = 'the a an of to is are does do did why how what when which in on it its for and or with this that be can i we my there'.split(' ');
+const ALSO = { encrypted: ['luks', 'encrypt'], encryption: ['luks'], sleep: ['suspend'], fast: ['hs200', 'hs400'], speed: ['hs200', 'hs400'], sound: ['speaker', 'audio'], storage: ['emmc'], wifi: ['wi-fi'] };
+const tokens = (q) => q.toLowerCase().split(/[^a-z0-9.#-]+/).filter((w) => w && !STOP.includes(w));
+const stem = (w) => w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w;
+// docs and work items by meaning (played: stems and a few like words) or exactly; notes by their words only
+function match(q, hay, mode, isNote) {
+  const want = tokens(q), text = hay.toLowerCase();
+  if (!want.length) return null;
+  if (isNote || mode === 'exact') return want.every((w) => text.includes(w)) ? { score: 1, marks: want, why: 'words: ' + want.join(', ') } : null;
+  const hits = want.map((w) => [stem(w), ...(ALSO[w] || [])].find((s) => text.includes(s))).filter(Boolean);
+  const part = hits.length / want.length;
+  if (part < 0.5) return null;
+  const score = 0.4 + 0.54 * part;
+  return { score, marks: hits, why: 'meaning ' + score.toFixed(2) };
+}
+function marked(text, marks) {
+  if (!marks || !marks.length) return [{ t: text, plain: true, hit: false }];
+  const re = new RegExp('(' + marks.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'ig');
+  return text.split(re).filter(Boolean).map((t) => { const hit = marks.includes(t.toLowerCase()); return { t, hit, plain: !hit }; });
+}
+const quote = (s) => /^[\w./#=-]+$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'";
+const when = (d) => d ? d.split('-').reverse().map((x, i) => i === 1 ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x - 1] : String(+x)).join(' ') : '';
+const n = (k, one, many) => k + ' ' + (k === 1 ? one : many || one + 's');
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const K = window.ORGKNOW, demo = props.demo || '';
+    const q = demo === 'results' ? 'storage' : demo === 'nothing' ? 'why LUT version 3' : demo === 'limit' ? 'storage' : '';
+    const st = {
+      open: props.open || '', rows: {}, sel: '', panel: null, gone: {}, added: [], upkeep: false,
+      typed: q, q, where: { docs: true, notes: true, work: true }, more: false, mode: 'meaning', repos: {}, openOnly: true, layout: 'ranked', fresh: false, freshDone: {}, updating: false,
+      pins: {}, tray: '', useKind: '', started: '', research: '', planned: '', weakOpen: false, folds: {}, add: null, addedMsg: '', wish: '', reply: '', done: {}, copied: '', retried: false, limit: demo === 'limit',
+    };
+    if (props.row) { st.rows[props.row] = true; st.sel = props.row; const c = K.claims.find((x) => x.id === props.row); if (c && !st.open) st.open = c.topic; }
+    if (demo === 'add') st.add = { text: 'The faint ghost comes from the panel temperature.', topic: 'display', under: 'known', how: 'guess', base: '', cmd: '', from: {} };
+    if (demo === 'pins') { st.pins = { c10: true, d50: true }; st.tray = 'use'; st.useKind = 'post'; }
+    if (demo === 'report') st.rows = { rp1: true };
+    this.state = st;
+  }
+  componentDidUpdate() {
+    if (!this.want) return;
+    const id = this.want; this.want = '';
+    requestAnimationFrame(() => {
+      const el = document.querySelector('[data-row="' + id + '"]');
+      if (el) { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 200) window.scrollBy(0, r.top - 120); el.focus({ preventScroll: true }); }
+    });
+  }
+  // ---- what there is ----
+  noNotes() { const s = this.props.notes; return s === 'empty' || ((s === 'missing' || s === 'failed') && !this.state.retried); }
+  claims() { const st = this.state; return [...window.ORGKNOW.claims, ...st.added].filter((c) => c.doc || !this.noNotes()); }
+  // current: seen, decided or yours, and what follows only from current claims
+  currentSet() {
+    const st = this.state, all = this.claims();
+    const set = new Set(all.filter((c) => !st.gone[c.id] && !['open', 'guess', 'archive'].includes(c.how)).map((c) => c.id));
+    let again = true;
+    while (again) { again = false; all.forEach((c) => { if (set.has(c.id) && c.how === 'inferred' && !(c.rests || []).every((r) => set.has(r))) { set.delete(c.id); again = true; } }); }
+    return set;
+  }
+  // everything current that would lose its standing with this claim
+  wouldLose(id) {
+    const cur = this.currentSet(), lost = new Set([id]);
+    let again = true;
+    while (again) { again = false; this.claims().forEach((c) => { if (!lost.has(c.id) && cur.has(c.id) && (c.rests || []).some((r) => lost.has(r))) { lost.add(c.id); again = true; } }); }
+    lost.delete(id);
+    return [...lost];
+  }
+  opsLeft() { return this.noNotes() ? [] : window.ORGKNOW.ops; }
+  topicName(id) { for (const [, ts] of window.ORGKNOW.areas) { const t = ts.find((x) => x[0] === id); if (t) return t[1]; } return id; }
+  // AREA/TOPIC, as the notes tool names it
+  path(topic) { const K = window.ORGKNOW; return K.folders[K.areas.findIndex(([, ts]) => ts.some((t) => t[0] === topic))] + '/' + topic; }
+  claim(id) { return this.claims().find((c) => c.id === id); }
+  status(c, cur) {
+    const g = this.state.gone[c.id];
+    if (g) return g.kind === 'deleted' ? ['×', 'Deleted', 'soft', 'HISTORY'] : g.kind === 'retracted' ? ['×', 'Retracted', 'fail', 'RETRACTED'] : ['×', 'Replaced', 'soft', 'HISTORY'];
+    const [mark, word, tone] = HOW[c.how];
+    if (c.how === 'archive') return [mark, word, tone, 'ARCHIVE·UNREVIEWED'];
+    if (c.how === 'open' || c.how === 'guess') return [mark, word, tone, 'OPEN QUESTION'];
+    if (!cur.has(c.id)) return ['×', 'No longer current', 'back', 'HISTORY'];
+    return [mark, word, tone, 'CURRENT'];
+  }
+  // ---- moving around ----
+  go(patch) { this.setState({ panel: null, reply: '', ...patch }); }
+  openTopic(id) { this.go({ open: id, q: '', typed: '', rows: {}, sel: '', tray: '' }); if (window.scrollTo) window.scrollTo(0, 0); }
+  openClaim(id, panel) {
+    const c = this.claim(id) || window.ORGKNOW.decisions.find((d) => d.id === id);
+    if (!c) return;
+    this.want = id;
+    this.setState((s) => ({ open: c.topic, q: '', typed: '', sel: id, rows: { ...(s.open === c.topic ? s.rows : {}), [id]: true }, panel: panel ? this.panelFor(id, panel) : null, reply: '' }));
+  }
+  panelFor(id, kind) { const c = this.claim(id); return { id, kind, why: '', by: '', text: kind === 'correct' && c ? c.text : kind === 'research' && c ? c.text : '' }; }
+  togglePin(id) { this.setState((s) => { const pins = { ...s.pins }; if (pins[id]) delete pins[id]; else pins[id] = true; return { pins, tray: Object.keys(pins).length ? s.tray : '', started: '' }; }); }
+  copy(text, key) { try { navigator.clipboard.writeText(text).catch(() => {}); } catch (e) { /* no clipboard: the command stays on screen to select */ } this.setState({ copied: key }); }
+  // ---- changing notes ----
+  drop(id, kind, why, by) { this.setState((s) => ({ gone: { ...s.gone, [id]: { kind, why, by } }, panel: null, done: { ...s.done, [id]: (kind === 'deleted' ? 'Deleted. Only the id, today’s date and your reason stay.' : kind === 'retracted' ? 'Retracted. It moved to History.' : 'Replaced. The old words moved to History.') } })); }
+  newId() { return 'c' + (100 + this.state.added.length); }
+  // ---- rows ----
+  claimRow(c, cur, marks, why) {
+    const st = this.state, [mark, word, tone, label] = this.status(c, cur), gone = st.gone[c.id];
+    const tags = [];
+    const under = c.doc || gone ? 0 : this.wouldLose(c.id).length;
+    if (under) tags.push({ tone: 'soft', text: under + ' rest on it' });
+    if (why) tags.push({ tone: 'soft', text: why });
+    const src = c.doc ? (c.how === 'seen' && c.date ? 'Says it was verified on ' + when(c.date) : 'Gives no date') : c.how === 'seen' ? 'Note, seen on a system' : c.how === 'user' ? 'Note, your word' : c.how === 'archive' ? 'Note from an old archive' : 'Note';
+    const open = !!st.rows[c.id];
+    const text = gone && gone.kind === 'deleted' ? c.id + ': text removed' : c.text;
+    return {
+      id: c.id, mark: c.doc && !gone ? '¶' : mark, word: c.doc && !gone ? 'Docs say' : word, tone: c.doc && !gone ? 'soft' : tone, parts: marked(text, marks), tags, meta: src + (c.date && !c.doc ? ', ' + when(c.date) : '') + (why ? ', ' + this.topicName(c.topic) : ''),
+      where: c.doc ? 'Published' : 'Only on this computer', pub: String(!!c.doc), dim: String(!!gone || label === 'HISTORY'),
+      expanded: String(open), toggle: () => this.setState((s) => ({ rows: { ...s.rows, [c.id]: !s.rows[c.id] }, sel: s.rows[c.id] ? '' : c.id, panel: null, reply: '' })),
+      detail: open ? this.detail(c, cur, label) : null,
+    };
+  }
+  detail(c, cur, label) {
+    const st = this.state, gone = st.gone[c.id];
+    const link = (id) => { const x = this.claim(id); return { text: (x ? x.text : id), go: () => this.openClaim(id) }; };
+    const pairs = [], links = [];
+    if (gone && gone.kind === 'deleted') return { pairs: [{ k: 'Reason', v: gone.why }, { k: 'Date', v: '24 Dec' }], links, raw: c.id + ' · HISTORY · deleted', sessions: null, acts: [], panel: null, done: st.done[c.id] || '' };
+    if (c.doc) pairs.push({ k: 'Evidence', v: c.how === 'seen' ? (c.date ? 'The docs give ' + when(c.date) + ' as the date it was checked on hardware.' : 'The docs give no date for this one.') : c.how === 'open' ? 'The docs name this as not settled.' : 'A decision record, or the page that sums it up.' }, { k: 'Page', v: 'docs.glassine.org/' + c.page });
+    else if (c.how === 'seen') pairs.push({ k: 'Evidence', v: 'Seen on system ' + c.base + ', by “' + c.cmd + '”.' });
+    else if (c.how === 'user') pairs.push({ k: 'Evidence', v: 'You said so on ' + when(c.date) + '.' });
+    else if (c.how === 'inferred') pairs.push({ k: 'Evidence', v: 'Nothing of its own. It holds as long as what it follows from holds.' });
+    else if (c.how === 'archive') pairs.push({ k: 'Evidence', v: 'Taken from ' + c.from + '. Nobody has checked it.' });
+    else pairs.push({ k: 'Evidence', v: c.docsay || 'None yet.' });
+    if (gone) pairs.push({ k: 'Why it left', v: gone.why });
+    if ((c.rests || []).length) links.push({ k: 'Rests on', to: c.rests.map(link) });
+    const under = this.claims().filter((x) => (x.rests || []).includes(c.id));
+    if (under.length) links.push({ k: 'Rests on this', to: under.map((x) => link(x.id)) });
+    const raw = c.doc ? c.id + ' · docs@' + window.ORGKNOW.commit + ' · ' + c.page
+      : c.id + ' · ' + label + ' · notes/' + this.path(c.topic) + ' · ' + (c.how === 'seen' ? 'seen: base=' + c.base + ', cmd=' + c.cmd : c.how === 'inferred' ? 'inferred: ' + c.rests.join(',') : c.how === 'archive' ? 'archive: ' + c.from : c.how);
+    const p = st.panel && st.panel.id === c.id ? st.panel : null;
+    const act = (key, label2, main) => ({ key, label: label2, main: String(!!main), on: String(!!p && p.kind === key), pressed: null, go: () => this.setState({ panel: p && p.kind === key ? null : this.panelFor(c.id, key), copied: '', sel: c.id }) });
+    const pinned = !!st.pins[c.id];
+    const acts = [{ key: 'pin', label: pinned ? 'Pinned ✓' : 'Pin for a session', main: 'false', on: null, pressed: String(pinned), go: () => this.togglePin(c.id) }];
+    if (c.how === 'open' || c.how === 'guess') acts.push(act('research', 'Research this', true));
+    if (c.doc) acts.push(...this.docActs(c.page));
+    else if (!gone) {
+      acts.push(act('correct', 'Correct'));
+      if (c.how === 'open' || c.how === 'guess') acts.push(act('close', 'Close'));
+      acts.push(act('retract', 'Retract'), act('delete', 'Delete'));
+    }
+    if (!c.doc) acts.push(act('command', 'Copy the command'));
+    return { pairs, links, raw, sessions: null, acts, panel: p ? this.panel(c, cur, p) : null, done: st.done[c.id] || '' };
+  }
+  panel(c, cur, p) {
+    const st = this.state, lose = this.wouldLose(c.id), topic = this.path(c.topic), here = c.topic;
+    const set = (k) => (e) => { const v = e.target.value; this.setState((s) => ({ panel: { ...s.panel, [k]: v } })); };
+    const losing = lose.length ? ['Also loses its standing, because it rests on this:', ...lose.map((id) => id + ': ' + this.claim(id).text)] : ['Nothing else rests on it.'];
+    const base = { title: '', lines: [], words: null, by: null, why: null, cmd: '', go: null, yes: '', missing: '', copy: null, copyWords: st.copied === c.id + p.kind ? 'Copied' : 'Copy' };
+    const done = (words) => this.setState((s) => ({ panel: null, done: { ...s.done, [c.id]: words } }));
+    const need = [];
+    const others = this.claims().filter((x) => x.topic === here && x.id !== c.id && cur.has(x.id));
+    const by = (label2) => ({ label: label2, value: p.by, set: set('by'), options: [{ v: '', l: 'Choose a claim', on: p.by === '' }, ...others.map((x) => ({ v: x.id, l: x.id + ': ' + x.text, on: p.by === x.id }))] });
+    let out;
+    if (p.kind === 'retract') {
+      if (!p.by) need.push('which claim shows it wrong'); if (!p.why.trim()) need.push('a reason');
+      out = { title: 'Retract ' + c.id + ': it moves to History, marked', lines: losing, by: by('Which claim shows it wrong?'), why: { label: 'Reason', value: p.why, set: set('why') },
+        cmd: 'tools/notes set ' + topic + ' --retract ' + c.id + ' --by ' + (p.by || 'cM') + ' --why ' + quote(p.why || '…'), yes: 'Retract', go: () => this.drop(c.id, 'retracted', p.why.trim(), p.by) };
+    } else if (p.kind === 'delete') {
+      if (!p.why.trim()) need.push('a reason');
+      out = { title: 'Delete ' + c.id + ': the words are taken out', lines: ['Only the id, the date and your reason stay. The notes’ own history on this computer still has the words.', ...losing], why: { label: 'Reason', value: p.why, set: set('why') },
+        cmd: 'tools/notes set ' + topic + ' --delete ' + c.id + ' --why ' + quote(p.why || '…'), yes: 'Delete for good', go: () => this.drop(c.id, 'deleted', p.why.trim()) };
+    } else if (p.kind === 'close') {
+      if (!p.why.trim()) need.push('a reason');
+      out = { title: 'Close ' + c.id + ': it moves to History', why: { label: 'Reason', value: p.why, set: set('why') },
+        cmd: 'tools/notes set ' + topic + ' --close ' + c.id + ' --why ' + quote(p.why || '…'), yes: 'Close it', go: () => this.drop(c.id, 'replaced', p.why.trim()) };
+    } else if (p.kind === 'correct') {
+      if (!p.text.trim() || p.text.trim() === c.text) need.push('the new words');
+      out = { title: 'Correct ' + c.id + ': the new words replace it, marked as your decision', lines: ['The old words move to History.', ...losing], words: { label: 'What it should say', value: p.text, set: set('text') },
+        cmd: 'tools/notes set ' + topic + ' ' + quote(p.text) + ' --user --replaces ' + c.id, yes: 'Replace', go: () => {
+          const id = this.newId();
+          this.setState((s) => ({ added: [...s.added, { id, topic: here, how: 'user', text: p.text.trim(), date: '2026-12-24', doc: false }] }));
+          this.drop(c.id, 'replaced', 'Replaced by ' + id);
+        } };
+    } else if (p.kind === 'research') {
+      if (!p.text.trim()) need.push('a question');
+      out = { title: 'Research this', lines: ['The session reads only, hands in a report and posts nothing.'], words: { label: 'Question', value: p.text, set: set('text') },
+        yes: 'Plan a research session', go: () => done('Planned (played on this board). The report will be listed under Research reports.') };
+    } else {
+      const how = c.how === 'seen' ? '--seen ' + quote('base=' + c.base + ', cmd=' + c.cmd) : c.how === 'inferred' ? '--inferred ' + c.rests.join(',') : c.how === 'archive' ? '--archive ' + quote(c.from) : c.how === 'user' ? '--user' : '--guess --open';
+      out = { title: 'The command that writes this note', lines: ['Run it from the workspace.'], cmd: 'tools/notes set ' + topic + ' ' + quote(c.text) + ' ' + how };
+    }
+    const full = { ...base, ...out };
+    full.hasLines = full.lines.length > 0;
+    full.cancel = () => this.setState({ panel: null });
+    full.copy = () => this.copy(full.cmd, c.id + p.kind);
+    full.ready = String(!need.length); full.notReady = need.length > 0; full.missing = need.length ? 'Still needed: ' + need.join(' and ') + '.' : '';
+    return full;
+  }
+  // a row that is only words and facts: decisions, dead ends, history, work items, reports
+  plainRow(id, mark, word, tone, text, meta, pub, pairs, more) {
+    const open = !!this.state.rows[id];
+    return { id, mark, word, tone, parts: marked(text, more && more.marks), tags: (more && more.tags) || [], meta, where: pub ? 'Published' : 'Only on this computer', pub: String(!!pub), dim: 'false',
+      expanded: String(open), toggle: () => this.setState((s) => ({ rows: { ...s.rows, [id]: !s.rows[id] }, sel: '', panel: null })),
+      detail: open ? { pairs, links: (more && more.links) || [], raw: (more && more.raw) || '', sessions: (more && more.sessions) || null, acts: (more && more.acts) || [], panel: null, done: this.state.done[id] || '' } : null };
+  }
+  docActs(page) {
+    const plain = (key, label, go) => ({ key, label, main: 'false', on: null, pressed: null, go });
+    return [plain('open', 'Open on docs.glassine.org', () => location.assign('https://docs.glassine.org/' + page)),
+      plain('report', 'Report it as wrong', () => location.assign('Launch.dc.html'))];
+  }
+  pinAct(id) { const on = !!this.state.pins[id]; return { key: 'pin', label: on ? 'Pinned ✓' : 'Pin for a session', main: 'false', on: null, pressed: String(on), go: () => this.togglePin(id) }; }
+  decisionRow(d, marks, why) {
+    const proposed = d.status.startsWith('Proposed');
+    return this.plainRow(d.id, proposed ? '○' : '◆', proposed ? 'Proposed' : 'Decided', proposed ? 'back' : 'go', d.n + ': ' + d.title, d.status + (why ? ', ' + why : ''), true,
+      [{ k: 'What it means', v: d.text }, { k: 'Page', v: 'docs.glassine.org/' + d.page }], { marks, raw: d.id + ' · docs@' + window.ORGKNOW.commit + ' · ' + d.page, acts: [this.pinAct(d.id), ...this.docActs(d.page)] });
+  }
+  deadRow(x, marks, why) {
+    return this.plainRow(x.id, '✕', 'Didn’t work', 'fail', x.title, 'Dead end, ' + when(x.date) + (why ? ', ' + why : ''), true,
+      [{ k: 'Tried', v: x.tried }, { k: 'Why it stopped', v: x.why }, { k: 'What we do instead', v: x.instead }], { marks, raw: 'docs@' + window.ORGKNOW.commit + ' · ' + x.page, acts: [this.pinAct(x.id), ...this.docActs(x.page)] });
+  }
+  sessionsOf(work) {
+    return window.ORGWORK.sessions.filter((s) => s.work === work).map((s) => ({ who: s.who, doing: s.doing, family: s.family, live: s.ask ? 'waits' : s.live, face: window.ORGFACES[s.who], href: 'OrgWork.dc.html?p.open=' + s.id }));
+  }
+  // ---- search ----
+  results() {
+    const st = this.state, K = window.ORGKNOW, cur = this.currentSet(), q = st.q, hits = [];
+    const add = (src, group, m, row) => hits.push({ src, group, score: m.score, row });
+    this.claims().forEach((c) => {
+      if (c.doc ? !st.where.docs : !st.where.notes) return;
+      const m = match(q, c.text + ' ' + this.topicName(c.topic), st.mode, !c.doc);
+      if (!m) return;
+      // a hit in the topic’s name only says so, and ranks after one in the words
+      const inText = m.marks.some((w) => c.text.toLowerCase().includes(w));
+      add(c.doc ? 'docs' : 'notes', c.doc ? 'docs.glassine.org' : 'Notes on this computer', { score: Math.min(m.score, 0.94) - (inText ? 0 : 0.08) - (cur.has(c.id) ? 0 : 0.05) }, this.claimRow(c, cur, m.marks, m.why + (inText ? '' : ', in the topic name')));
+    });
+    if (st.where.docs) {
+      K.decisions.forEach((d) => { const m = match(q, d.title + ' ' + d.text, st.mode); if (m) add('docs', 'docs.glassine.org', m, this.decisionRow(d, m.marks, m.why)); });
+      K.dead.forEach((x) => { const m = match(q, x.title + ' ' + x.tried + ' ' + x.why + ' ' + x.instead, st.mode); if (m) add('docs', 'docs.glassine.org', m, this.deadRow(x, m.marks, m.why)); });
+    }
+    if (st.where.work) {
+      const chosen = Object.keys(st.repos).filter((r) => st.repos[r]);
+      [...window.ORGWORK.items, ...K.closed].forEach(([repo, num, kind, title, state]) => {
+        if (chosen.length && !chosen.includes(repo)) return;
+        if (st.openOnly && state === 'closed') return;
+        const ref = repo + '#' + num, m = match(q, title + ' ' + ref, st.mode);
+        if (!m) return;
+        const work = window.ORGWORK.work.find((w) => w.refs.includes(ref)), sessions = work ? this.sessionsOf(work.id) : [];
+        add('work', repo, m, this.plainRow(ref, state === 'closed' ? '×' : '○', state === 'closed' ? 'Closed' : kind === 'pr' ? 'Pull request' : 'Issue', state === 'closed' ? 'soft' : 'run', title, ref + ', ' + m.why + (sessions.length ? ', ' + n(sessions.length, 'session') + ' on it' : ''), true,
+          [{ k: 'Where', v: 'On GitHub, ' + ref }, ...(work ? [{ k: 'Part of', v: work.title }] : [])], { marks: m.marks, sessions: sessions.length ? sessions : null, acts: [this.pinAct(ref)] }));
+      });
+    }
+    return hits.sort((a, b) => b.score - a.score);
+  }
+  // ---- the topic ----
+  counts(topic, cur) {
+    const mine = this.claims().filter((c) => c.topic === topic && !this.state.gone[c.id]);
+    return { known: mine.filter((c) => cur.has(c.id)).length, open: mine.filter((c) => ['open', 'guess', 'archive'].includes(c.how)).length,
+ };
+  }
+  topicBlocks(id, cur) {
+    const K = window.ORGKNOW, st = this.state, mine = this.claims().filter((c) => c.topic === id);
+    const rows = (list) => list.map((c) => this.claimRow(c, cur));
+    const opening = (c) => ['open', 'guess', 'archive'].includes(c.how);
+    const group = (name, hows) => ({ name, rows: rows(mine.filter((c) => hows.includes(c.how))) });
+    const known = [group('Decided', ['decided', 'user']), group('Seen on a device', ['seen']), group('Follows from others', ['inferred'])].filter((g) => g.rows.length);
+    const open = rows(mine.filter(opening));
+    const decisions = K.decisions.filter((d) => d.topic === id), dead = K.dead.filter((x) => x.topic === id);
+    const history = this.noNotes() ? [] : K.history.filter((h) => h.topic === id);
+    const block = (title, sub, tone, groups) => ({ title, sub, tone, groups, plain: true, fold: null, expanded: null });
+    const out = [];
+    if (known.length) out.push(block('What we know', n(mine.filter((c) => cur.has(c.id)).length, 'claim') + ' current', 'pass', known));
+    if (open.length) out.push(block('Open questions', 'Not settled, so not part of what we know', 'back', [{ name: '', rows: open }]));
+    if (decisions.length) out.push(block('Decisions', 'Records in the docs', 'go', [{ name: '', rows: decisions.map((d) => this.decisionRow(d)) }]));
+    if (dead.length) out.push(block('What didn’t work', 'Tried, and why it stopped', 'fail', [{ name: '', rows: dead.map((x) => this.deadRow(x)) }]));
+    if (history.length) {
+      const shown = !!st.folds.history;
+      out.push({ title: 'History', sub: n(history.length, 'old line'), tone: 'soft', plain: false, expanded: String(shown), fold: () => this.setState((s) => ({ folds: { ...s.folds, history: !s.folds.history } })),
+        groups: shown ? [{ name: '', rows: history.map((h, i) => this.plainRow('h' + i, '×', 'History', 'soft', h.text, when(h.date), false, [{ k: 'Kept because', v: 'What was retracted or replaced stays readable, marked.' }])) }] : [] });
+    }
+    return out;
+  }
+  reportBlock() {
+    const K = window.ORGKNOW, st = this.state;
+    const rows = K.reports.map((r) => this.plainRow(r.id, '▤', 'Report', 'run', r.q, 'Researcher, ' + r.when, false,
+      [{ k: 'Answer', v: r.answer }, { k: 'Not settled', v: r.open }, { k: 'Sources', v: r.sources.join(', ') }], { acts: [
+        { key: 'follow', label: 'Follow up', main: 'true', on: null, pressed: null, go: () => this.setState((s) => ({ done: { ...s.done, [r.id]: 'Planned (played): a research session gets this report by its id, not its text.' } })) },
+        { key: 'keep', label: 'Keep as a note', main: 'false', on: null, pressed: null, go: () => this.setState({ add: { text: r.keep.text, topic: r.keep.topic, under: 'open', how: 'guess', base: '', cmd: '', from: {} }, addedMsg: '' }) },
+      ] }));
+    return { title: 'Research reports', sub: 'What a Researcher session handed in and you kept', tone: 'soft', plain: true, fold: null, expanded: null, groups: [{ name: '', rows }] };
+  }
+  // ---- the Archivist ----
+  buddy(cur) {
+    const st = this.state;
+    const idea = (text, why, go) => ({ text, why, go });
+    const launch = () => location.assign('Launch.dc.html');
+    const running = this.props.archivist === 'running';
+    const live = this.claims().filter((c) => !c.doc && !st.gone[c.id]);
+    const known = live.filter((c) => cur.has(c.id)).length, openN = live.filter((c) => ['open', 'guess'].includes(c.how)).length;
+    const topics = new Set(live.map((c) => c.topic)).size;
+    let at = 'Keeps the notes tidy', says, ideas = [];
+    if (this.noNotes()) {
+      says = this.props.notes === 'empty' ? 'There are no notes yet. Tell me something worth keeping and say how you know it.' : 'I can\u2019t read the notes, so I only have the public docs.';
+    } else if (st.open) {
+      const first = live.find((x) => x.topic === st.open && ['open', 'guess'].includes(x.how));
+      at = 'Looking at ' + this.topicName(st.open);
+      says = first ? 'There is an open question here.' : 'Open a note and I can tell you what rests on it.';
+      if (first) ideas.push(idea('Research the open question', first.text, () => this.openClaim(first.id, 'research')));
+      ideas.push(idea('Compact this topic', 'Proposes changes you apply', launch), idea('Sweep this topic', 'Drafts issues for what belongs in the docs', launch));
+    } else {
+      says = n(known, 'thing') + ' known and ' + n(openN, 'open question') + ' in ' + n(topics, 'topic') + '.';
+      ideas.push(idea('Compact all notes', 'Proposes changes you apply', launch), idea('Sweep all notes', 'Drafts issues for what belongs in the docs', launch));
+    }
+    return { at, says, reply: st.reply, ideas: ideas.slice(0, 3), file: null, button: running ? 'Send' : 'Start',
+      goes: running ? 'Goes to the Archivist session that is running (Idle).' : 'No Archivist is running. What you type starts one: Launch opens first, and you read it before it runs.' };
+  }
+  // ---- adding ----
+  addVals(cur) {
+    const st = this.state, a = st.add;
+    if (!a) return null;
+    const set = (k) => (e) => { const v = e.target.value; this.setState((s) => ({ add: { ...s.add, [k]: v, ...(k === 'topic' ? { from: {} } : {}) } })); };
+    const put = (patch) => this.setState((s) => ({ add: { ...s.add, ...patch } }));
+    const picks = this.claims().filter((c) => c.topic === a.topic && cur.has(c.id));
+    const from = picks.filter((c) => a.from[c.id]).map((c) => c.id);
+    let bad = '', need = '';
+    if (a.under === 'known' && a.how === 'guess') bad = 'A guess can’t be filed as known. Put it under open questions, or say how you saw it.';
+    else if (!a.text.trim()) need = 'Write the words first.';
+    else if (a.how === 'seen' && (!a.base.trim() || !a.cmd.trim())) need = 'Name the system version and the command or saved result.';
+    else if (a.how === 'inferred' && !from.length) need = 'Pick at least one claim it follows from.';
+    const under = a.under === 'open' || a.how === 'guess' ? 'open' : 'known';
+    const sect = a.how === 'seen' ? 'Seen on a device' : a.how === 'user' ? 'Decided' : 'Follows from others';
+    const flag = a.how === 'seen' ? '--seen ' + quote('base=' + (a.base || '…') + ', cmd=' + (a.cmd || '…')) : a.how === 'inferred' ? '--inferred ' + (from.join(',') || 'cN') : a.how === 'user' ? '--user' : '--guess';
+    return {
+      text: a.text, setText: set('text'), topic: a.topic, setTopic: set('topic'), base: a.base, setBase: set('base'), cmd: a.cmd, setCmd: set('cmd'),
+      topics: window.ORGKNOW.areas.flatMap(([, ts]) => ts.map(([v, l]) => ({ v, l, on: v === a.topic }))),
+      knownOn: String(a.under === 'known'), openOn: String(a.under === 'open'), asKnown: () => put({ under: 'known' }), asOpen: () => put({ under: 'open' }),
+      hows: [['seen', '✓', 'I saw it', 'On a device or a build. Name the system version and what shows it.'], ['inferred', '∴', 'It follows from', 'Pick the claims. If one falls, this falls with it.'],
+        ['user', '◆', 'You decided', 'Your word is enough. Use it for choices, not for facts about hardware.'], ['guess', '?', 'A guess', 'Stays an open question until something shows it.']].map(([id, mark, label, what]) => ({ mark, label, what, on: String(a.how === id), pick: () => put({ how: id }) })),
+      isSeen: a.how === 'seen', isInferred: a.how === 'inferred', noPicks: !picks.length, picks: picks.map((c) => ({ text: c.id + ': ' + c.text, on: !!a.from[c.id], toggle: () => put({ from: { ...a.from, [c.id]: !a.from[c.id] } }) })),
+      bad: String(!!bad), landWord: bad ? '✕ Refused' : under === 'open' ? '? Will land as an open question' : '✓ Will land as known',
+      lands: bad || need || 'In ' + this.topicName(a.topic) + ', ' + (under === 'open' ? 'under Open questions' : 'under What we know, “' + sect + '”') + '. Only on this computer.',
+      ready: String(!bad && !need), notReady: !!(bad || need), command: 'tools/notes set ' + this.path(a.topic) + ' ' + quote(a.text || '…') + ' ' + flag + (under === 'open' ? ' --open' : ''),
+      save: (e) => {
+        e.preventDefault();
+        if (bad || need) return;
+        const id = this.newId();
+        const claim = { id, topic: a.topic, text: a.text.trim(), date: '2026-12-24', doc: false, how: under === 'open' ? (a.how === 'guess' ? 'guess' : 'open') : a.how, base: a.base, cmd: a.cmd, rests: a.how === 'inferred' ? from : [] };
+        this.setState((s) => ({ added: [...s.added, claim], add: null, addedMsg: 'Saved as ' + id + ' in ' + this.topicName(a.topic) + ', ' + (under === 'open' ? 'as an open question.' : 'as known.') + ' (Kept until you reload this board.)' }));
+      },
+    };
+  }
+  renderVals() {
+    const st = this.state, K = window.ORGKNOW, cur = this.currentSet(), noNotes = this.noNotes();
+    const scheme = this.props.scheme || 'paper';
+    const view = st.open ? 'topic' : st.q ? 'results' : 'home';
+    const topicIds = K.areas.flatMap(([, ts]) => ts.map((t) => t[0]));
+    const all = this.claims(), known = all.filter((c) => cur.has(c.id)).length;
+    const openN = all.filter((c) => !st.gone[c.id] && ['open', 'guess', 'archive'].includes(c.how)).length;
+    const ops = this.opsLeft();
+
+    // topics
+    const areas = K.areas.map(([name, ts]) => ({ name, topics: ts.map(([id, label]) => {
+      const c = this.counts(id, cur);
+      return { name: label, open: () => this.openTopic(id), words: c.known + ' known' + (c.open ? ', ' + n(c.open, 'open question') : ''), tag: '', tone: 'soft' };
+    }) }));
+
+    // results
+    let found = null, blocks = [];
+    if (view === 'results') {
+      const hits = this.results(), weak = !hits.length || hits[0].score < 0.75;
+      const groups = st.layout === 'grouped' ? [...new Set(hits.map((h) => h.group))].map((g) => ({ name: g + ' (' + hits.filter((h) => h.group === g).length + ')', rows: hits.filter((h) => h.group === g).map((h) => h.row) })) : [{ name: '', rows: hits.map((h) => h.row) }];
+      if (hits.length) blocks = [{ title: 'Results', sub: st.layout === 'grouped' ? 'By repository' : 'Best match first', tone: 'go', plain: true, fold: null, expanded: null, groups }];
+      const cmd = 'tools/notes find ' + st.q.trim().split(/\s+/).map(quote).join(' ') + ' --limit 137';
+      found = {
+        title: hits.length ? n(hits.length, 'result') + ' for “' + st.q + '”' : 'Nothing found for “' + st.q + '”', how: st.mode === 'exact' ? 'Every word, exactly' : 'Docs and issues by meaning, notes by words',
+        clear: () => this.go({ q: '', typed: '', rows: {}, sel: '', weakOpen: false, limit: false }),
+        weak: weak ? { title: hits.length ? 'Nothing here answers it well.' : 'Nothing found.', on: String(st.weakOpen), shown: st.weakOpen, go: () => this.setState((s) => ({ weakOpen: !s.weakOpen, research: s.research || s.q, planned: '' })) } : null,
+        limit: st.limit ? { cmd, copy: () => this.copy(cmd, 'limit'), copyWords: st.copied === 'limit' ? 'Copied' : 'Copy' } : null,
+      };
+    } else if (view === 'topic') blocks = this.topicBlocks(st.open, cur);
+    else blocks = noNotes ? [] : [this.reportBlock()];
+
+    // topic head
+    let topic = null;
+    if (view === 'topic') {
+      const c = this.counts(st.open, cur), area = K.areas.find(([, ts]) => ts.some((t) => t[0] === st.open));
+      const related = (K.related[st.open] || []).map((id) => window.ORGWORK.work.find((w) => w.id === id)).filter(Boolean).map((w) => ({ title: w.title, refs: w.refs.join(', '), sessions: this.sessionsOf(w.id) }));
+      topic = { name: this.topicName(st.open), words: (area ? area[0] : '') + ' · ' + c.known + ' known, ' + n(c.open, 'open question'), related: related.length ? related : null };
+    }
+
+    // pins
+    const pinIds = Object.keys(st.pins).filter((id) => st.pins[id] && !(noNotes && /^c\d/.test(id)));
+    let tray = null;
+    if (pinIds.length) {
+      const items = pinIds.map((id) => {
+        const c = this.claim(id), d = K.decisions.find((x) => x.id === id), x = K.dead.find((y) => y.id === id), w = window.ORGWORK.items.find((i) => i[0] + '#' + i[1] === id);
+        const local = !!c && !c.doc;
+        return { text: c ? c.text : d ? d.title : x ? x.title : w ? id + ': ' + w[3] : id, pub: String(!local), where: local ? 'Only on this computer' : 'Published', local, removeLabel: 'Unpin ' + id, remove: () => this.togglePin(id) };
+      });
+      const locals = items.filter((i) => i.local).length, bad = st.useKind === 'post' && locals > 0;
+      const tog = (k) => () => this.setState((s) => ({ tray: s.tray === k ? '' : k, research: s.research || 'What do these pins not settle?', planned: '', started: '' }));
+      tray = {
+        count: n(pinIds.length, 'pin'), panel: !!st.tray, isList: st.tray === 'list', isUse: st.tray === 'use', isResearch: st.tray === 'research',
+        listOn: String(st.tray === 'list'), useOn: String(st.tray === 'use'), researchOn: String(st.tray === 'research'), toggleList: tog('list'), toggleUse: tog('use'), toggleResearch: tog('research'),
+        clear: () => this.setState({ pins: {}, tray: '', useKind: '', started: '' }), items,
+        kinds: [['read', 'A session that only reads', 'Research: it hands in a report and posts nothing.', '◇'], ['post', 'A session that can post', 'Any other action. You choose it in Launch.', '✎']].map(([k, label, what, mark]) => ({ label, what, mark, on: String(st.useKind === k), pick: () => this.setState({ useKind: k, started: '' }) })),
+        bad: String(bad), landWord: !st.useKind ? 'Choose a session' : bad ? '✕ Refused' : '✓ They can go',
+        lands: !st.useKind ? 'Notes are only handed to sessions that cannot post.' : bad ? 'A pinned note is only on this computer and never goes to a session that can post. Unpin the notes, or use a session that only reads.' : 'It gets ' + n(pinIds.length, 'pin') + ' as context.',
+        ready: String(!!st.useKind && !bad), notReady: !st.useKind || bad, start: () => this.setState({ started: 'Opens Launch with the pins (played on this board).' }), started: st.started,
+      };
+    }
+
+    const fresh = st.freshDone;
+    const notesState = this.props.notes === 'missing' && noNotes ? 'Tool missing' : this.props.notes === 'failed' && noNotes ? 'Failed' : st.updating ? 'Updating' : noNotes ? 'No notes yet' : 'Up to date';
+    const freshRows = [
+      { name: 'Docs', state: fresh.docs || 'Read 2 hours ago', what: 'Built by the docs CI on every change.', action: 'Run docs CI now', go: () => this.setState((s) => ({ freshDone: { ...s.freshDone, docs: 'Docs CI started' } })) },
+      { name: 'Issues and pull requests', state: fresh.work || 'Read 6 minutes ago', what: 'Read from GitHub on a timer.', action: 'Read again now', go: () => this.setState((s) => ({ freshDone: { ...s.freshDone, work: 'Read just now' } })) },
+      { name: 'Notes', state: notesState, what: 'Brought up to date by each search.', action: '', go: null },
+      { name: 'Code', state: 'Not indexed yet', what: 'Planned.', action: '', go: null },
+    ];
+    const broken = this.props.notes === 'missing' && noNotes ? { title: 'The notes tool isn’t here.', says: 'tools/notes: no such file or directory', then: 'Docs and issues still work. Notes come back when the workspace has the tool.' }
+      : this.props.notes === 'failed' && noNotes ? { title: 'The notes tool failed. It said:', says: 'notes: the index is locked by another process', then: 'Nothing was changed. Docs and issues still work.' } : null;
+    const tog = (k, v) => () => this.setState((s) => ({ [k]: v === undefined ? !s[k] : v }));
+    const freshShort = (i) => freshRows[i].state.replace(/^Read /, '').replace(/^./, (ch) => ch.toLowerCase());
+
+    const mine = this.claims().filter((c) => !c.doc && !st.gone[c.id]);
+    const notesKnown = mine.filter((c) => cur.has(c.id)).length, notesOpen = mine.filter((c) => ['open', 'guess'].includes(c.how)).length, notesTopics = new Set(mine.map((c) => c.topic)).size;
+    return {
+      theme: 'white-' + scheme, view, isLead: view !== 'topic', isHome: view === 'home', isResults: view === 'results', isTopic: view === 'topic', commit: K.commit,
+      summary: n(notesKnown, 'thing') + ' known in ' + notesTopics + ' notes topics, ' + n(notesOpen, 'open question') + '. ' + n(new Set(this.claims().filter((c) => c.doc).map((c) => c.page)).size, 'page') + ' in the docs' + (!noNotes ? '. Notes are only on this computer.' : this.props.notes === 'empty' ? '. No notes yet: all of it is from the docs.' : '. The notes can’t be read: this is only the docs.'),
+      typed: st.typed, setTyped: (e) => this.setState({ typed: e.target.value.slice(0, 500) }),
+      search: (e) => {
+        e.preventDefault();
+        const q = this.state.typed.trim();
+        if (!q) return;
+        this.go({ q, rows: {}, sel: '', weakOpen: false, research: q, planned: '', limit: false, updating: this.state.where.notes && !noNotes });
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.setState({ updating: false }), 1500);
+      },
+      sources: [['docs', 'Docs'], ['notes', 'Notes'], ['work', 'Issues and pull requests']].map(([k, label]) => ({ label: (st.where[k] ? '✓ ' : '') + label, on: String(st.where[k]),
+        toggle: () => this.setState((s) => { const where = { ...s.where, [k]: !s.where[k] }; return Object.values(where).some(Boolean) ? { where } : null; }) })),
+      more: st.more, moreOpen: String(st.more), toggleMore: tog('more'), meaningOn: String(st.mode === 'meaning'), exactOn: String(st.mode === 'exact'), useMeaning: tog('mode', 'meaning'), useExact: tog('mode', 'exact'),
+      repos: ['hub', 'images', 'installer', 'boot', 'shell'].map((name) => ({ name, on: String(!!st.repos[name]), toggle: () => this.setState((s) => ({ repos: { ...s.repos, [name]: !s.repos[name] } })) })),
+      openOnly: st.openOnly, toggleOpenOnly: tog('openOnly'), rankedOn: String(st.layout === 'ranked'), groupedOn: String(st.layout === 'grouped'), useRanked: tog('layout', 'ranked'), useGrouped: tog('layout', 'grouped'),
+      fresh: st.fresh, freshOpen: String(st.fresh), toggleFresh: tog('fresh'), freshRows,
+      freshLine: 'Docs ' + freshShort(0) + ' · Issues ' + freshShort(1) + ' · ' + (notesState === 'No notes yet' ? notesState : 'Notes ' + notesState.toLowerCase()) + ' · Code not indexed',
+      research: { q: st.research, set: (e) => this.setState({ research: e.target.value }), planned: st.planned,
+        scope: 'Looks in ' + [st.where.docs && 'the docs', st.where.work && 'issues and pull requests', st.where.notes && 'your notes'].filter(Boolean).join(', ') + '. It reads only and posts nothing.',
+        plan: () => this.setState({ planned: 'Planned (played on this board). The report will be listed under Research reports.' }) },
+      buddy: this.buddy(cur), wish: st.wish, setWish: (e) => this.setState({ wish: e.target.value }),
+      ask: (e) => { e.preventDefault(); const t = this.state.wish.trim(); if (!t) return; if (this.props.archivist !== 'running') { location.assign('Launch.dc.html'); return; } this.setState({ wish: '', reply: 'Sent. Its answer shows here. (No session runs behind this board.)' }); },
+      broken: broken && view !== 'topic' ? { ...broken, retry: () => this.setState({ retried: true }) } : null,
+      waitingCount: ops.length ? 7 : 6,
+      showNeeds: view === 'home' && !!ops.length,
+      opsLine: n(ops.length, 'proposed change') + ' to the notes ' + (ops.length === 1 ? 'waits' : 'wait') + ' for your answer.', opsGo: ops.length === 1 ? 'Look at it' : 'Look at them',
+      lookOps: () => location.assign('OrgWork.dc.html?p.needs=open&p.at=notes' + (scheme !== 'paper' ? '&p.scheme=' + scheme : '')),
+      upkeepOpen: String(st.upkeep), toggleUpkeep: tog('upkeep'), upkeep: !st.upkeep ? null : { rows: [['', 'All notes'], ...topicIds.map((id) => [id, this.topicName(id)])].map(([id, name]) => {
+        const mine = noNotes ? [] : this.claims().filter((c) => !c.doc && !st.gone[c.id] && (!id || c.topic === id));
+        const old = window.ORGKNOW.history.filter((x) => !id || x.topic === id).length;
+        const go = () => location.assign('Launch.dc.html');
+        return { words: name + ': ' + mine.filter((c) => cur.has(c.id)).length + ' current, ' + mine.filter((c) => ['open', 'guess'].includes(c.how)).length + ' open, ' + old + ' in History', compact: go, sweep: go, compactLabel: 'Compact ' + (id ? name : 'all notes'), sweepLabel: 'Sweep ' + (id ? name : 'all notes') + ' for the docs and issues' };
+      }) },
+      showAdd: view !== 'results' && !broken, addOpen: String(!!st.add), add: this.addVals(cur), addedMsg: st.addedMsg,
+      toggleAdd: () => this.setState((s) => ({ add: s.add ? null : { text: '', topic: s.open || 'storage', under: 'known', how: 'seen', base: '', cmd: '', from: {} }, addedMsg: '' })),
+      noNotes: view === 'home' && this.props.notes === 'empty',
+      legend: [['pass', '✓', 'Seen on a device', 'With the system version and what shows it.'], ['run', '∴', 'Follows from', 'From other claims, and falls with them.'], ['go', '◆', 'You decided', 'Your word.'], ['back', '?', 'Open question', 'Guesses stay here.'], ['soft', '≈', 'Not reviewed', 'From an old archive.']].map(([tone, mark, word, what]) => ({ tone, mark, word, what })),
+      areas, found, blocks, topic, back: () => this.openTopic(''), tray, hasPins: String(!!pinIds.length),
+      openWork: () => location.assign('OrgWork.dc.html?p.tab=work'), openSessions: () => location.assign('OrgWork.dc.html?p.tab=sessions'), openSteward: () => location.assign('OrgWork.dc.html?p.open=steward'),
+    };
+  }
+}
+</script>
+</body>
+</html>

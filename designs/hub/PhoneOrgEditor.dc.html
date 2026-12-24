@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Editing a workflow on a phone</title>
+<script src="./support.js"></script>
+<script src="data/orgwork.js"></script>
+<script src="data/orgdefs.js"></script>
+<script src="data/orgeditor.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<style>body{margin:0}</style>
+</helmet>
+<dc-import name="OrgEditor" flow="{{ flow }}" select="{{ select }}" draft="{{ draft }}" panel="{{ panel }}" did="{{ did }}" view="{{ view }}" scheme="{{ scheme }}"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"flow":{"editor":"text","default":"implementor"},"select":{"editor":"text","default":""},"draft":{"editor":"select","options":["","security","device"],"default":""},"panel":{"editor":"select","options":["","author"],"default":""},"did":{"editor":"select","options":["","remove-security"],"default":""},"view":{"editor":"select","options":["editor","toml","runs"],"default":"editor"},"scheme":{"editor":"select","options":["paper","night","eink"],"default":"paper"},"$preview":{"width":390,"height":1500},"$states":[{"id":"editor","name":"The editor"},{"id":"exit","name":"An exit selected","props":{"select":"state.review.exit.2"},"from":[{"state":"editor","label":"Choose an exit"}]},{"id":"author","name":"Changes by the workflow author","props":{"draft":"security","panel":"author"},"from":[{"state":"editor","label":"Open the conversation"}]},{"id":"removed","name":"A session removed by hand","props":{"draft":"security","did":"remove-security","panel":"author"}},{"id":"new","name":"A new workflow","props":{"flow":"","panel":"author"}}]}'>
+class Component extends DCLogic { renderVals() { const p = this.props; return { flow: p.flow === undefined ? 'implementor' : p.flow, select: p.select || '', draft: p.draft || '', panel: p.panel || '', did: p.did || '', view: p.view || 'editor', scheme: p.scheme || 'paper' }; } }
+</script>
+</body>
+</html>

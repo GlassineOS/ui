@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The bar on top</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="ds/web/tokens.css">
+<link rel="stylesheet" href="orgwork.css">
+</helmet>
+<div class="ow ow-barwrap" style="min-height: 0; padding: 0; background: transparent">
+  <header class="ow-top">
+    <strong>GlassineOS</strong>
+    <nav aria-label="Main"><sc-for list="{{ pages }}" as="p" hint-placeholder-count="5"><a href="{{ p.href }}" aria-current="{{ p.on }}">{{ p.label }}</a></sc-for></nav>
+    <div class="fr-end">
+      <button class="fr-bell" data-any="{{ any }}" aria-haspopup="dialog" aria-label="{{ waiting }}" onClick="{{ needs }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><sc-if value="{{ n }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true">{{ n }}</span></sc-if></button>
+      <button class="fr-plain fr-who" onClick="{{ newWork }}">New work</button>
+      <div class="fr-more"><button class="fr-plain" aria-expanded="{{ open }}" onClick="{{ toggle }}" onKeyDown="{{ key }}">More</button>
+        <sc-if value="{{ shown }}" hint-placeholder-val="{{ false }}">
+          <div class="fr-menu" onKeyDown="{{ key }}">
+            <div role="navigation" aria-label="More pages"><button class="fr-main fr-new" onClick="{{ newWork }}">New work</button><sc-for list="{{ pages }}" as="p" hint-placeholder-count="5"><a class="fr-main" href="{{ p.href }}" aria-current="{{ p.on }}">{{ p.label }}</a></sc-for><hr class="fr-main">
+              <sc-for list="{{ more }}" as="m" hint-placeholder-count="7"><button onClick="{{ m.go }}">{{ m.label }}</button></sc-for></div>
+            <hr>
+            <p role="status">{{ said }}</p>
+            <p>Signed in as you · hubd 0.4</p>
+            <button onClick="{{ out }}">Sign out</button></div>
+        </sc-if></div></div></header>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"here":{"editor":"select","options":["work","roadmap","knowledge","workflows","agents","device"],"default":"work"},"$preview":{"width":1440,"height":560},"$states":[{"id":"closed","name":"The bar"},{"id":"menu","name":"More, opened","props":{"menu":"open"}},{"id":"quiet","name":"Nothing waits","props":{"count":"0"}}],"menu":{"editor":"select","options":["","open"],"default":""},"count":{"editor":"text","default":"7"}}'>
+// The pages from before the frame; where the older boards draw one, the entry leads there.
+const MORE = [['Issues and pull requests', 'Work.dc.html'], ['Runs', 'Work.dc.html'], ['Merge queue', 'Work.dc.html'], ['All sessions, side by side', 'Sessions.dc.html'],
+  ['Ended sessions and cleanup', 'History.dc.html'], ['Devices', 'OrgDevicePage.dc.html'], ['Repositories and host checks', '']];
+const PAGES = [['work', 'Work', 'OrgWork.dc.html'], ['roadmap', 'Roadmap', 'OrgRoadmap.dc.html'], ['knowledge', 'Knowledge', 'OrgKnowledge.dc.html'], ['workflows', 'Workflows', 'OrgWorkflows.dc.html'], ['agents', 'Agents', 'OrgAgents.dc.html']];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: props.menu === 'open', said: '' }; }
+  renderVals() {
+    const p = this.props, open = this.state.open, n = p.count === undefined ? 7 : Number(p.count);
+    return {
+      pages: PAGES.map(([id, label, href]) => ({ label, href, on: (p.here || 'work') === id ? 'page' : null })),
+      any: String(n > 0), n: n || '', waiting: n ? n + (n === 1 ? ' thing waits for you' : ' things wait for you') : 'Nothing waits for you',
+      needs: () => { if (p.needs) p.needs(); else location.assign('OrgWork.dc.html?p.needs=open'); },
+      newWork: () => location.assign('Launch.dc.html'),
+      open: String(open), shown: open, toggle: () => this.setState({ open: !open, said: '' }), key: (e) => { if (e.key === 'Escape') this.setState({ open: false }); },
+      more: MORE.map(([label, href]) => ({ label, go: () => { if (href) location.assign(href); else this.setState({ said: label + ' has no board of its own.' }); } })),
+      said: this.state.said, out: () => this.setState({ said: 'On the board nobody is signed in.' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

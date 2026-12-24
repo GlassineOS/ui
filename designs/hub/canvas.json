@@ -15,6 +15,10 @@
    "name": "Read me"
   },
   {
+   "id": "work-home",
+   "name": "Work and sessions, merged"
+  },
+  {
    "id": "screens",
    "name": "Screens"
   },
@@ -758,6 +762,230 @@
    "title": "SessionsPhone · the tree as a drill-down list, one panel at a time (props: at, panel)",
    "page": "components",
    "is_interactive": true
+  },
+  "OrgWork.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2080,
+   "title": "Work · the organization, its work and who is on it",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OrgWorkItem.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "One piece of work · what belongs to it, its team, the conversation",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PhoneOrgWork.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 390,
+   "h": 2400,
+   "title": "Phone · Work",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "PhoneOrgWorkItem.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 390,
+   "h": 1100,
+   "title": "Phone · one piece of work",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "PhoneOrgSessions.dc.html": {
+   "x": 3980,
+   "y": 0,
+   "w": 390,
+   "h": 1100,
+   "title": "Phone · Sessions",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgChat.dc.html": {
+   "x": 4450,
+   "y": 0,
+   "w": 820,
+   "h": 900,
+   "title": "OrgChat · a session as a conversation",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgWorkflows.dc.html": {
+   "x": 0,
+   "y": 2900,
+   "w": 1440,
+   "h": 1900,
+   "title": "Workflows · where each one starts, its steps, the work in them",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PhoneOrgWorkflows.dc.html": {
+   "x": 3040,
+   "y": 2900,
+   "w": 390,
+   "h": 2600,
+   "title": "Phone · Workflows",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgDevicePage.dc.html": {
+   "x": 0,
+   "y": 6000,
+   "w": 1440,
+   "h": 1700,
+   "title": "Devices · what each last said, what may be done with it, what is allowed now",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PhoneOrgDevice.dc.html": {
+   "x": 1520,
+   "y": 6000,
+   "w": 390,
+   "h": 2600,
+   "title": "Phone · Devices",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgDevice.dc.html": {
+   "x": 1990,
+   "y": 6000,
+   "w": 1150,
+   "h": 1700,
+   "title": "OrgDevice · the Devices page by itself",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgEditor.dc.html": {
+   "x": 1520,
+   "y": 2900,
+   "w": 1440,
+   "h": 1300,
+   "title": "The workflow editor · the real definition as rows, its settings, its TOML, its runs, and the author",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PhoneOrgEditor.dc.html": {
+   "x": 3510,
+   "y": 2900,
+   "w": 390,
+   "h": 1500,
+   "title": "Phone · the workflow editor",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgRail.dc.html": {
+   "x": 5350,
+   "y": 0,
+   "w": 304,
+   "h": 1200,
+   "title": "The sessions as threads · who started whom, folded or open",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgAsk.dc.html": {
+   "x": 0,
+   "y": 7900,
+   "w": 1000,
+   "h": 1100,
+   "title": "An agent asks you · choices with reasons and previews, several questions, a review",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "PhoneOrgAsk.dc.html": {
+   "x": 1080,
+   "y": 7900,
+   "w": 390,
+   "h": 1400,
+   "title": "The same question on a phone",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgRoadmap.dc.html": {
+   "x": 0,
+   "y": 9900,
+   "w": 1440,
+   "h": 1900,
+   "title": "Roadmap · the goals in order, how far each is, and who is on it",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OrgKnowledge.dc.html": {
+   "x": 1520,
+   "y": 9900,
+   "w": 1440,
+   "h": 1900,
+   "title": "Knowledge · what the docs say and what the notes know, by topic",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PhoneOrgRoadmap.dc.html": {
+   "x": 3040,
+   "y": 9900,
+   "w": 390,
+   "h": 2400,
+   "title": "Phone · Roadmap",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "PhoneOrgKnowledge.dc.html": {
+   "x": 3510,
+   "y": 9900,
+   "w": 390,
+   "h": 2400,
+   "title": "Phone · Knowledge",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgNotesAsk.dc.html": {
+   "x": 3960,
+   "y": 9900,
+   "w": 840,
+   "h": 1500,
+   "title": "Needs you · proposed changes to the notes",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgBar.dc.html": {
+   "x": 5750,
+   "y": 0,
+   "w": 1440,
+   "h": 560,
+   "title": "The bar on top · what waits for you, new work, the other pages",
+   "page": "work-home",
+   "is_interactive": true
+  },
+  "OrgAgents.dc.html": {
+   "x": 0,
+   "y": 12500,
+   "w": 1440,
+   "h": 2300,
+   "title": "Agents · who they are, what they run on, and who they are on GitHub",
+   "page": "work-home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PhoneOrgAgents.dc.html": {
+   "x": 1520,
+   "y": 12500,
+   "w": 390,
+   "h": 2600,
+   "title": "Phone · Agents",
+   "page": "work-home",
+   "is_interactive": true
   }
  },
  "order": [
@@ -839,7 +1067,31 @@
   "SessionTreeStates.dc.html",
   "SessionsData.dc.html",
   "FlowSessionsLive.dc.html",
-  "SessionsPhone.dc.html"
+  "SessionsPhone.dc.html",
+  "OrgWork.dc.html",
+  "OrgWorkItem.dc.html",
+  "PhoneOrgWork.dc.html",
+  "PhoneOrgWorkItem.dc.html",
+  "PhoneOrgSessions.dc.html",
+  "OrgChat.dc.html",
+  "OrgWorkflows.dc.html",
+  "PhoneOrgWorkflows.dc.html",
+  "OrgDevicePage.dc.html",
+  "PhoneOrgDevice.dc.html",
+  "OrgDevice.dc.html",
+  "OrgEditor.dc.html",
+  "PhoneOrgEditor.dc.html",
+  "OrgRail.dc.html",
+  "OrgBar.dc.html",
+  "OrgAsk.dc.html",
+  "PhoneOrgAsk.dc.html",
+  "OrgRoadmap.dc.html",
+  "OrgKnowledge.dc.html",
+  "PhoneOrgRoadmap.dc.html",
+  "PhoneOrgKnowledge.dc.html",
+  "OrgNotesAsk.dc.html",
+  "OrgAgents.dc.html",
+  "PhoneOrgAgents.dc.html"
  ],
  "notes": {
   "s1": {
@@ -1002,6 +1254,46 @@
    "kind": "title1",
    "maxW": 3080,
    "page": "components"
+  },
+  "w1": {
+   "x": 0,
+   "y": -300,
+   "text": "Overview, Work and Sessions as one page",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "work-home"
+  },
+  "w2": {
+   "x": 0,
+   "y": 2600,
+   "text": "Workflows: the overview, and the editor with the author beside it",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "work-home"
+  },
+  "w3": {
+   "x": 0,
+   "y": 5700,
+   "text": "You lend the device, the hub runs the tests",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "work-home"
+  },
+  "w4": {
+   "x": 0,
+   "y": 7600,
+   "text": "An agent asks, you answer",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "work-home"
+  },
+  "w5": {
+   "x": 0,
+   "y": 9600,
+   "text": "Where it is going, and what is known",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "work-home"
   }
  }
 }
